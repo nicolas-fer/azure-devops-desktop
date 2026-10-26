@@ -1,4 +1,5 @@
 // Editor/visualizador de código (Monaco local, sem CDN) e visualizador de diff.
+import { useEffect, useRef } from 'react'
 import Editor, { DiffEditor, loader } from '@monaco-editor/react'
 import * as monaco from 'monaco-editor'
 import EditorWorker from 'monaco-editor/editor/editor.worker?worker'
@@ -75,6 +76,20 @@ export function DiffViewer({
   sideBySide?: boolean
   height?: string | number
 }) {
+  const editorRef = useRef<monaco.editor.IStandaloneDiffEditor | null>(null)
+  // O DiffEditor da lib descarta os modelos antes de soltá-los do widget e o Monaco lança
+  // "TextModel got disposed before DiffEditorWidget model got reset". Soltamos e descartamos nós mesmos.
+  useEffect(
+    () => () => {
+      const ed = editorRef.current
+      if (!ed) return
+      const model = ed.getModel()
+      ed.setModel(null)
+      model?.original.dispose()
+      model?.modified.dispose()
+    },
+    []
+  )
   return (
     <DiffEditor
       height={height}
@@ -82,6 +97,11 @@ export function DiffViewer({
       modified={modified}
       language={path ? languageFromPath(path) : 'plaintext'}
       theme={theme()}
+      keepCurrentOriginalModel
+      keepCurrentModifiedModel
+      onMount={(ed) => {
+        editorRef.current = ed
+      }}
       options={{ readOnly: true, renderSideBySide: sideBySide, minimap: { enabled: false }, fontSize: 13, automaticLayout: true }}
     />
   )

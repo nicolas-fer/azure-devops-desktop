@@ -46,7 +46,8 @@ import {
   type GitPullRequest,
   type GitRef,
   type GitRepo,
-  type GitStatus
+  type GitStatus,
+  changePath
 } from './repoApi'
 
 const OBSOLETE_DAYS = 90
@@ -497,9 +498,9 @@ function CompareModal({
             <ul className="max-h-80 overflow-auto rounded-sm border border-border">
               {diff.data.changes.length === 0 && <li className="px-3 py-2 text-muted">Nenhuma diferença.</li>}
               {diff.data.changes.map((c) => (
-                <li key={c.item.path} className="flex items-center gap-2 border-b border-border px-3 py-1 last:border-b-0">
+                <li key={changePath(c)} className="flex items-center gap-2 border-b border-border px-3 py-1 last:border-b-0">
                   <span className="narrow w-16 text-[11px] uppercase text-muted">{c.changeType}</span>
-                  <span className="truncate font-mono text-[12px]">{c.item.path}</span>
+                  <span className="truncate font-mono text-[12px]">{changePath(c)}</span>
                 </li>
               ))}
             </ul>

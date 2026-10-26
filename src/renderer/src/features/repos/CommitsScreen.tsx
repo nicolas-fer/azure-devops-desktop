@@ -37,7 +37,8 @@ import {
   type GitCommit,
   type GitRepo,
   type GitStatus,
-  type Version
+  type Version,
+  changePath
 } from './repoApi'
 
 const PAGE = 50
@@ -307,17 +308,17 @@ function CommitDetail({
             ) : (
               <ul>
                 {changes.data?.changes.map((c) => (
-                  <li key={c.item.path}>
+                  <li key={changePath(c)}>
                     <button
                       type="button"
                       onClick={() => setFile(c)}
                       className={cx(
                         'flex w-full items-center gap-2 border-b border-border px-3 py-1.5 text-left hover:bg-surface-2',
-                        file?.item.path === c.item.path && 'bg-surface-2'
+                        !!file && changePath(file) === changePath(c) && 'bg-surface-2'
                       )}
                     >
                       <ChangeIcon type={c.changeType} />
-                      <span className="flex-1 truncate font-mono text-[12px]">{c.item.path}</span>
+                      <span className="flex-1 truncate font-mono text-[12px]">{changePath(c)}</span>
                       <span className="text-[11px] text-muted">{c.changeType}</span>
                     </button>
                   </li>
@@ -350,11 +351,13 @@ function FileDiff({
   parentId?: string
   change: GitChange
 }) {
-  const path = change.item.path
+  const path = changePath(change)
+  // Renomeado ou excluído: o lado original está no caminho antigo
+  const origPath = change.originalPath ?? path
   const original = useQuery({
-    queryKey: repoKey(org, project, 'diff-orig', repo, parentId ?? 'none', path),
+    queryKey: repoKey(org, project, 'diff-orig', repo, parentId ?? 'none', origPath),
     enabled: change.changeType !== 'add' && !!parentId,
-    queryFn: () => fileText(org, project, repo, path, { type: 'commit', name: parentId! })
+    queryFn: () => fileText(org, project, repo, origPath, { type: 'commit', name: parentId! })
   })
   const modified = useQuery({
     queryKey: repoKey(org, project, 'diff-mod', repo, commitId, path),

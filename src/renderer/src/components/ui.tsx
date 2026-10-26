@@ -6,6 +6,7 @@ import { formatDistanceToNow, format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { Loader2, AlertTriangle, X, ExternalLink, ChevronDown, ChevronUp, Inbox } from 'lucide-react'
 import {
+  Component,
   useEffect,
   useSyncExternalStore,
   type CSSProperties,
@@ -130,9 +131,19 @@ function errorCopy(error: unknown): { title: string; hint: string } {
   return { title: 'Não foi possível carregar', hint: 'A requisição foi recusada pelo servidor.' }
 }
 
-export function ErrorBox({ error, className, onRetry }: { error: unknown; className?: string; onRetry?: () => void }) {
+export function ErrorBox({
+  error,
+  className,
+  onRetry,
+  copy
+}: {
+  error: unknown
+  className?: string
+  onRetry?: () => void
+  copy?: { title: string; hint: string }
+}) {
   const msg = error instanceof Error ? error.message : String(error)
-  const { title, hint } = errorCopy(error)
+  const { title, hint } = copy ?? errorCopy(error)
   return (
     <div role="alert" className={clsx('mx-6 my-4 flex flex-wrap items-start gap-x-3 gap-y-2 rounded-sm border border-zone-fail/40 bg-surface px-3 py-2', className)}>
       <AlertTriangle className="mt-0.5 size-4 shrink-0 text-fail-ink" />
@@ -151,6 +162,37 @@ export function ErrorBox({ error, className, onRetry }: { error: unknown; classN
       )}
     </div>
   )
+}
+
+/**
+ * Contém erros de renderização de uma tela: sem isso o React desmonta a árvore inteira e a janela fica vazia.
+ * Mudar `resetKey` (ex.: a rota) limpa o erro sem remontar a tela.
+ */
+export class ScreenBoundary extends Component<{ children: ReactNode; resetKey?: string }, { error: unknown }> {
+  state: { error: unknown } = { error: null }
+
+  static getDerivedStateFromError(error: unknown) {
+    return { error }
+  }
+
+  componentDidUpdate(prev: { resetKey?: string }) {
+    if (prev.resetKey !== this.props.resetKey && this.state.error != null) this.setState({ error: null })
+  }
+
+  componentDidCatch(error: unknown) {
+    console.error('Erro ao renderizar a tela:', error)
+  }
+
+  render() {
+    if (this.state.error == null) return this.props.children
+    return (
+      <ErrorBox
+        error={this.state.error}
+        copy={{ title: 'Esta tela falhou ao abrir', hint: 'Um dado veio num formato inesperado. Tente de novo ou volte para a tela anterior.' }}
+        onRetry={() => this.setState({ error: null })}
+      />
+    )
+  }
 }
 
 export function Empty({ title, children, icon }: { title: string; children?: ReactNode; icon?: ReactNode }) {

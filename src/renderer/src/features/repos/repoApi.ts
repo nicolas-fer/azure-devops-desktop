@@ -61,9 +61,13 @@ export interface GitItem {
 export interface GitChange {
   changeId?: number
   changeType: string
-  item: { path: string; objectId?: string; isFolder?: boolean; gitObjectType?: string }
+  /** Em exclusões a API devolve `item.path` nulo; o caminho fica só em `originalPath`. */
+  item: { path?: string | null; objectId?: string; isFolder?: boolean; gitObjectType?: string }
   originalPath?: string
 }
+
+/** Caminho de uma alteração, inclusive de arquivo excluído. */
+export const changePath = (c: GitChange): string => c.item?.path ?? c.originalPath ?? ''
 
 export interface GitPush {
   pushId: number

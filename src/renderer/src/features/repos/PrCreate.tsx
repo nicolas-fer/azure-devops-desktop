@@ -8,7 +8,7 @@ import { Button, Code, Empty, ErrorBox, Field, Input, Loading, PageHeader, Secti
 import { ado, adoList, seg, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
 import { RepoGate, RepoSwitcher, useRefs, useReposBase } from './repoParts'
-import { refName, repoKey, repoPath, shortRef, useRepoMutation, type GitChange, type GitCommit, type GitRepo } from './repoApi'
+import { changePath, refName, repoKey, repoPath, shortRef, useRepoMutation, type GitChange, type GitCommit, type GitRepo } from './repoApi'
 
 interface Hit {
   id: string
@@ -237,11 +237,11 @@ function PrCreateView({ repo }: { repo: GitRepo }) {
                 <ul className="max-h-72 overflow-auto rounded-sm border border-border">
                   {preview.data.diff.changes.length === 0 && <Empty title="Nenhuma diferença" />}
                   {preview.data.diff.changes.map((c) => (
-                    <li key={c.item.path} className="flex items-center gap-2 border-b border-border px-3 py-1 last:border-b-0">
+                    <li key={changePath(c)} className="flex items-center gap-2 border-b border-border px-3 py-1 last:border-b-0">
                       <span className={cx('narrow w-4 text-[12px] font-bold', c.changeType.includes('add') ? 'text-done-ink' : c.changeType.includes('delete') ? 'text-fail-ink' : 'text-progress-ink')}>
                         {c.changeType.includes('add') ? 'A' : c.changeType.includes('delete') ? 'D' : 'M'}
                       </span>
-                      <span className="truncate font-mono text-[12px]">{c.item.path}</span>
+                      <span className="truncate font-mono text-[12px]">{changePath(c)}</span>
                     </li>
                   ))}
                 </ul>

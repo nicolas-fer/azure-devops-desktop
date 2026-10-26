@@ -28,7 +28,7 @@ import { DiffViewer } from '@/components/CodeEditor'
 import { adoList, seg, webUrl, openExternal, type IdentityRef } from '@/lib/api'
 import { useScope, useMe, isMe } from '@/lib/context'
 import { prZone } from '@/lib/zones'
-import { useRepos, repoKey, shortHash, shortRef, useRepoMutation, type GitChange, type GitPullRequest, type PrComment, type PrIteration, type PrThread } from './repoApi'
+import { changePath, useRepos, repoKey, shortHash, shortRef, useRepoMutation, type GitChange, type GitPullRequest, type PrComment, type PrIteration, type PrThread } from './repoApi'
 import { useReposBase } from './repoParts'
 import { PrRail, useVoteMutation } from './PrRail'
 import { NewThreadForm, ThreadCard } from './PrThreads'
@@ -297,12 +297,12 @@ function FilesTab({
   }
 
   const entries = useMemo(
-    () => (changes.data?.changeEntries ?? []).slice().sort((a, b) => a.item.path.localeCompare(b.item.path, 'pt-BR')),
+    () => (changes.data?.changeEntries ?? []).slice().sort((a, b) => changePath(a).localeCompare(changePath(b), 'pt-BR')),
     [changes.data]
   )
-  const treeItems = useMemo(() => entries.map((e) => ({ path: e.item.path, changeType: e.changeType })), [entries])
-  const selected = entries.find((e) => e.item.path === file) ?? entries[0]
-  const fileThreads = (threads.data ?? []).filter((t) => t.threadContext?.filePath === selected?.item.path)
+  const treeItems = useMemo(() => entries.map((e) => ({ path: changePath(e), changeType: e.changeType })), [entries])
+  const selected = entries.find((e) => changePath(e) === file) ?? entries[0]
+  const fileThreads = (threads.data ?? []).filter((t) => t.threadContext?.filePath === (selected ? changePath(selected) : undefined))
 
   if (iterations.isLoading) return <Loading label="Carregando iterações…" />
   if (iterations.isError) return <ErrorBox error={iterations.error} onRetry={() => iterations.refetch()} />
@@ -343,7 +343,7 @@ function FilesTab({
       ) : entries.length === 0 ? (
         <Empty title="Nenhum arquivo alterado" />
       ) : (
-        <PrFilesPane items={treeItems} selectedPath={selected?.item.path} onSelect={setFile}>
+        <PrFilesPane items={treeItems} selectedPath={selected ? changePath(selected) : undefined} onSelect={setFile}>
           {selected && (
             <FileDiffPr org={org} project={project} repo={repo} pr={pr} iter={iter} cmp={cmp} change={selected} sideBySide={side} />
           )}
@@ -367,7 +367,7 @@ function FilesTab({
                     org={org}
                     project={project}
                     pr={pr}
-                    filePath={selected.item.path}
+                    filePath={changePath(selected)}
                     line={Number(line) || undefined}
                     placeholder="Comentário nesta linha…"
                     onDone={() => setCommenting(false)}
@@ -408,13 +408,15 @@ function FileDiffPr({
   change: GitChange
   sideBySide: boolean
 }) {
-  const path = change.item.path
+  const path = changePath(change)
+  // Renomeado ou excluído: o lado original está no caminho antigo
+  const origPath = change.originalPath ?? path
   const modCommit = iter?.sourceRefCommit?.commitId
   const origCommit = cmp ? cmp.sourceRefCommit?.commitId : (iter?.targetRefCommit ?? iter?.commonRefCommit)?.commitId
   const orig = useQuery({
-    queryKey: repoKey(org, project, 'pr-diff-o', repo, pr.pullRequestId, origCommit ?? '', path),
+    queryKey: repoKey(org, project, 'pr-diff-o', repo, pr.pullRequestId, origCommit ?? '', origPath),
     enabled: !!origCommit && change.changeType !== 'add',
-    queryFn: () => fileText(org, project, repo, path, { type: 'commit', name: origCommit! })
+    queryFn: () => fileText(org, project, repo, origPath, { type: 'commit', name: origCommit! })
   })
   const mod = useQuery({
     queryKey: repoKey(org, project, 'pr-diff-m', repo, pr.pullRequestId, modCommit ?? '', path),

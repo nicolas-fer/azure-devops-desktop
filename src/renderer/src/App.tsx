@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, ArrowRight, ChevronDown, PanelLeftClose, PanelLeftOpen, RefreshCw, Search as SearchIcon, Settings } from 'lucide-react'
-import { cx, ErrorBox, Loading, Avatar } from '@/components/ui'
+import { cx, ErrorBox, Loading, Avatar, ScreenBoundary } from '@/components/ui'
 import { useAccounts, useProfile, useProjects } from '@/lib/context'
 import { home, orgSettings, projectFeatures, projectSettings, search } from '@/features/registry'
 import type { FeatureModule } from '@/features/types'
@@ -79,9 +79,14 @@ function OrgShell() {
 }
 
 /** Área de trabalho: as features ocupam a altura toda e controlam o próprio scroll interno. */
-const Main = ({ children }: { children: ReactNode }) => (
-  <main className="flex min-w-0 flex-1 flex-col overflow-auto bg-bg">{children}</main>
-)
+function Main({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation()
+  return (
+    <main className="flex min-w-0 flex-1 flex-col overflow-auto bg-bg">
+      <ScreenBoundary resetKey={pathname}>{children}</ScreenBoundary>
+    </main>
+  )
+}
 
 function OrgLevel({ feature, sidebar }: { feature: FeatureModule; sidebar?: boolean }) {
   const { org = '' } = useParams()
