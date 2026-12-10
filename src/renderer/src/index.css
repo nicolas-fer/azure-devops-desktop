@@ -75,8 +75,34 @@
   --radius: 3px;
 }
 
+/* Tema: o atributo data-theme em <html> (claro | escuro | sistema) é definido em shell/theme.ts */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+    --color-bg: #10181a;
+    --color-surface: #172124;
+    --color-surface-2: #1d2a2d;
+    --color-border: #2a3a3d;
+    --color-rule-strong: #c9d6d3;
+    --color-fg: #e3ecea;
+    --color-muted: #8da09d;
+    --color-done-ink: #4cc985;
+    --color-progress-ink: #f0c24b;
+    --color-review-ink: #f08cc4;
+    --color-fail-ink: #f07a7a;
+    --color-new-ink: #7fa6f0;
+    --color-mine-ink: #c3a5ff;
+    --color-mine-bg: #2a2140;
+    --color-mine-line: #4b3a78;
+}
+:root[data-theme='system'] {
+  color-scheme: light dark;
+}
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root[data-theme='system'],
+  :root:not([data-theme]) {
     --color-bg: #10181a;
     --color-surface: #172124;
     --color-surface-2: #1d2a2d;
