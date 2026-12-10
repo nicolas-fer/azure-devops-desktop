@@ -1,5 +1,5 @@
 // Modal "Novo work item": escolhe o tipo (_apis/wit/workitemtypes) e cria com título.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ado, seg } from '@/lib/api'
 import { Button, Field, Input, Loading, Modal, ErrorBox } from '@/components/ui'
@@ -13,7 +13,8 @@ export function NewWorkItemModal({
   onCreated,
   areaPath,
   iterationPath,
-  defaultType
+  defaultType,
+  lockType
 }: {
   org: string
   project: string
@@ -23,12 +24,23 @@ export function NewWorkItemModal({
   areaPath?: string
   iterationPath?: string
   defaultType?: string
+  /** Com defaultType: o tipo vem do menu "Novo work item" e não pode ser trocado aqui. */
+  lockType?: boolean
 }) {
   const qc = useQueryClient()
   const types = useWorkItemTypes(org, project)
   const [type, setType] = useState<string>('')
   const [title, setTitle] = useState('')
   const chosen = type || defaultType || types.data?.[0]?.name || ''
+  const locked = !!lockType && !!defaultType
+
+  // Cada abertura começa limpa (o tipo vem do menu ou do primeiro da lista)
+  useEffect(() => {
+    if (open) {
+      setTitle('')
+      setType('')
+    }
+  }, [open, defaultType])
 
   const create = useMutation({
     mutationFn: () => {
@@ -55,7 +67,7 @@ export function NewWorkItemModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Novo work item"
+      title={locked ? `Novo ${defaultType}` : 'Novo work item'}
       width={520}
       footer={
         <>
@@ -80,7 +92,17 @@ export function NewWorkItemModal({
       >
         {types.isLoading && <Loading label="Carregando tipos…" />}
         {types.isError && <ErrorBox error={types.error} onRetry={() => types.refetch()} />}
-        {types.data && (
+        {locked && (
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            {(() => {
+              const ico = typeIcon(defaultType)
+              const Icon = ico.icon
+              return <Icon className="size-4 shrink-0" style={{ color: ico.color }} />
+            })()}
+            {defaultType}
+          </div>
+        )}
+        {types.data && !locked && (
           <Field label="Tipo">
             <div className="grid grid-cols-2 gap-1.5">
               {types.data.map((t) => {
