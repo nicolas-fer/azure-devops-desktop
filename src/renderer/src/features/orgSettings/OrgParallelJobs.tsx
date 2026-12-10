@@ -1,10 +1,5 @@
-import { Empty, PageHeader } from '@/components/ui'
+import { ParallelJobs } from './poolParts/ParallelScreen'
 
 export function OrgParallelJobs() {
-  return (
-    <div>
-      <PageHeader title="Parallel jobs" />
-      <Empty title="Em construção" />
-    </div>
-  )
+  return <ParallelJobs />
 }
