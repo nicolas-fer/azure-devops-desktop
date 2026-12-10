@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AdoIcon } from '@/components/AdoIcon'
-import { Button, Empty, ErrorBox, Input, Loading, Person, Select, Table, TimeAgo, ZoneSquare, cx, formatDate, type Column } from '@/components/ui'
+import { Button, Empty, ErrorBox, Input, Loading, Person, Select, StatusIcon, Table, TimeAgo, cx, formatDate, type Column } from '@/components/ui'
 import { ado, openExternal } from '@/lib/api'
 import { ConfirmModal } from '../common'
 import { useReleasesPaged } from './hooks'
@@ -68,7 +68,7 @@ export function ReleasesTable({ org, project, base, definitionId }: { org: strin
         <span className="flex min-w-0 items-center gap-1.5">
           <span className="truncate font-semibold">{r.name}</span>
           {r.keepForever && <span title="Retida indefinidamente"><AdoIcon name="Pinned" size={14} className=" shrink-0 text-muted" /></span>}
-          {r.status === 'abandoned' && <span className="text-2xs font-semibold text-muted">Abandonada</span>}
+          {r.status === 'abandoned' && <span className="text-[12px] font-semibold text-muted">Abandonada</span>}
         </span>
       )
     },
@@ -120,7 +120,7 @@ export function ReleasesTable({ org, project, base, definitionId }: { org: strin
                   }}
                   className="inline-flex h-5 items-center gap-1 rounded-full bg-fill px-2 text-[12px] whitespace-nowrap hover:bg-fill-hover"
                 >
-                  <ZoneSquare zone={st.zone} />
+                  <StatusIcon zone={st.zone} size={14} />
                   {e.name}
                 </button>
               )
@@ -169,7 +169,7 @@ export function ReleasesTable({ org, project, base, definitionId }: { org: strin
           ))}
         </Select>
         {(text || status || by) && (
-          <Button variant="ghost" size="sm" onClick={() => { setText(''); setStatus(''); setBy('') }}>Limpar filtros</Button>
+          <Button variant="ghost" onClick={() => { setText(''); setStatus(''); setBy('') }}>Limpar filtros</Button>
         )}
       </div>
       {patch.isError && <ErrorBox error={patch.error} />}

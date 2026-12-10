@@ -1,7 +1,7 @@
 // Abas Deployments e Analytics da definição (calculadas a partir de GET release/deployments).
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Empty, ErrorBox, Loading, Person, Select, StateLabel, Table, TimeAgo, ZoneSquare, formatDuration, type Column } from '@/components/ui'
+import { Empty, ErrorBox, Loading, Person, Select, StateLabel, StatusIcon, Table, TimeAgo, ZoneSquare, formatDuration, type Column } from '@/components/ui'
 import { useDeployments, useFullDefinition } from './hooks'
 import { DEPLOY_LABEL, deployZone, type RDeployment } from './model'
 
@@ -19,7 +19,7 @@ export function DefinitionDeployments({ org, project, base, definitionId }: { or
       key: 'status',
       header: 'Estado',
       width: 160,
-      render: (d) => <StateLabel zone={deployZone(d.deploymentStatus)}>{DEPLOY_LABEL[d.deploymentStatus ?? 'undefined'] ?? d.deploymentStatus}</StateLabel>
+      render: (d) => <StateLabel zone={deployZone(d.deploymentStatus)} icon={<StatusIcon zone={deployZone(d.deploymentStatus)} />}>{DEPLOY_LABEL[d.deploymentStatus ?? 'undefined'] ?? d.deploymentStatus}</StateLabel>
     },
     { key: 'attempt', header: 'Tentativa', width: 90, render: (d) => <span className="narrow">{d.attempt ?? 1}</span> },
     { key: 'by', header: 'Solicitada por', width: 200, render: (d) => <Person identity={d.requestedFor ?? d.requestedBy ?? null} size={18} /> },

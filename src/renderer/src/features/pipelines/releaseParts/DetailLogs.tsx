@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { AdoIcon } from '@/components/AdoIcon'
-import { Button, Empty, ErrorBox, Loading, Select, StateLabel, ZoneSquare, cx, formatDuration } from '@/components/ui'
+import { Button, Empty, ErrorBox, Loading, Select, StateLabel, StatusIcon, cx, formatDuration } from '@/components/ui'
 import { ado, saveBase64 } from '@/lib/api'
 import { LogViewer } from '../common'
 import { errorText } from '../errors'
@@ -49,7 +49,7 @@ export function DetailLogs({ org, project, rel, envId, onEnv }: { org: string; p
                   onClick={() => onEnv(e.id)}
                   className={cx('flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-fill', e.id === env?.id && 'bg-row-selected font-semibold')}
                 >
-                  <ZoneSquare zone={st.zone} />
+                  <StatusIcon zone={st.zone} size={14} />
                   <span className="min-w-0 flex-1 truncate">{e.name}</span>
                 </button>
               </li>
@@ -77,7 +77,7 @@ export function DetailLogs({ org, project, rel, envId, onEnv }: { org: string; p
         {(step?.releaseDeployPhases ?? []).slice().sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0)).map((ph) => (
           <div key={ph.id} className="border-b border-border">
             <div className="flex items-center gap-2 bg-surface-2 px-3 py-1.5">
-              <ZoneSquare zone={taskZone(ph.status)} />
+              <StatusIcon zone={taskZone(ph.status)} size={14} />
               <span className="min-w-0 flex-1 truncate font-semibold">{ph.name}</span>
               <span className="text-[12px] text-muted">{taskLabel(ph.status)}</span>
             </div>
@@ -87,9 +87,9 @@ export function DetailLogs({ org, project, rel, envId, onEnv }: { org: string; p
                 type="button"
                 disabled={!t.logUrl}
                 onClick={() => setTask(t)}
-                className={cx('flex w-full items-center gap-2 px-3 py-1.5 pl-6 text-left hover:bg-fill disabled:cursor-default disabled:opacity-70', task?.id === t.id && 'bg-row-selected font-semibold')}
+                className={cx('flex w-full items-center gap-2 px-3 py-1.5 pl-6 text-left hover:bg-fill disabled:cursor-default disabled:text-disabled', task?.id === t.id && 'bg-row-selected font-semibold')}
               >
-                <ZoneSquare zone={taskZone(t.status)} />
+                <StatusIcon zone={taskZone(t.status)} size={14} />
                 <span className="min-w-0 flex-1 truncate" title={t.name}>{t.name}</span>
                 <span className="narrow shrink-0 text-[12px] text-muted">{formatDuration(taskStart(t), taskEnd(t))}</span>
               </button>
@@ -105,7 +105,7 @@ export function DetailLogs({ org, project, rel, envId, onEnv }: { org: string; p
           <>
             <div className="mb-2 flex items-center gap-3">
               <span className="font-semibold">{task.name}</span>
-              <StateLabel zone={taskZone(task.status)}>{taskLabel(task.status)}</StateLabel>
+              <StateLabel zone={taskZone(task.status)} icon={<StatusIcon zone={taskZone(task.status)} />}>{taskLabel(task.status)}</StateLabel>
               {task.agentName && <span className="text-[12px] text-muted">Agente: {task.agentName}</span>}
             </div>
             {log.isLoading && <Loading label="Carregando log…" />}

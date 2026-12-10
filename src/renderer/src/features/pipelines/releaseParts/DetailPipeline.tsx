@@ -2,10 +2,9 @@
 import { useMemo, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { AdoIcon } from '@/components/AdoIcon'
-import { Button, Field, StateLabel, Textarea, ZoneSquare, TimeAgo, cx } from '@/components/ui'
+import { Button, Field, StateLabel, StatusIcon, Textarea, TimeAgo, cx } from '@/components/ui'
 import { ado } from '@/lib/api'
 import { ConfirmModal, InlineNote } from '../common'
-import { zoneBgFor } from '../lib'
 import { errorText } from '../errors'
 import {
   APPROVAL_LABEL,
@@ -29,7 +28,7 @@ function ApprovalLine({ a }: { a: RApproval }) {
   const who = a.status === 'pending' ? a.approver?.displayName : (a.approvedBy ?? a.approver)?.displayName
   return (
     <div className="flex items-start gap-1.5 text-[12px]">
-      <ZoneSquare zone={approvalZone(a.status)} className="mt-1" />
+      <StatusIcon zone={approvalZone(a.status)} size={14} className="mt-0.5" />
       <span className="min-w-0">
         <span className="font-medium">{APPROVAL_LABEL[a.status] ?? a.status}</span>
         {a.isAutomated ? <span className="text-muted"> · automática</span> : who && <span className="text-muted"> · {who}</span>}
@@ -43,7 +42,7 @@ function GateLine({ g, label }: { g?: RGates; label: string }) {
   if (!g || !g.status || g.status === 'none') return null
   return (
     <div className="flex items-center gap-1.5 text-[12px]">
-      <ZoneSquare zone={gateZone(g.status)} />
+      <StatusIcon zone={gateZone(g.status)} size={14} />
       <span className="font-medium">{label}: {GATE_LABEL[g.status] ?? g.status}</span>
     </div>
   )
@@ -140,11 +139,10 @@ export function DetailPipeline({
                 const post = (e.postDeployApprovals ?? []).filter((a) => !a.isAutomated || a.status !== 'approved')
                 return (
                   <div key={e.id} className={cx('flex rounded-md bg-surface shadow-sm')}>
-                    <span className={cx('w-1 shrink-0', zoneBgFor(st.zone))} />
                     <div className="flex min-w-0 flex-1 flex-col gap-2 p-3">
                       <div className="flex items-center gap-2">
                         <span className="min-w-0 flex-1 truncate font-semibold" title={e.name}>{e.name}</span>
-                        <StateLabel zone={st.zone}>{st.label}</StateLabel>
+                        <StateLabel zone={st.zone} icon={<StatusIcon zone={st.zone} />}>{st.label}</StateLabel>
                       </div>
                       {step && (
                         <div className="text-[12px] text-muted">

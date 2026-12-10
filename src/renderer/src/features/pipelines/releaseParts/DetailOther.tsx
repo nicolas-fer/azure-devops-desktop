@@ -1,7 +1,7 @@
 // Abas Variáveis, Histórico, Deployments, Commits e Work items da release.
 import { useMemo } from 'react'
 import { AdoIcon } from '@/components/AdoIcon'
-import { Button, Empty, ErrorBox, Loading, Person, Section, StateLabel, Table, TimeAgo, formatDate, formatDuration, type Column } from '@/components/ui'
+import { Button, Empty, ErrorBox, Loading, Person, Section, StateLabel, StatusIcon, Table, TimeAgo, formatDate, formatDuration, type Column } from '@/components/ui'
 import { openExternal } from '@/lib/api'
 import { workItemZone } from '@/lib/zones'
 import { useBuildChanges, useBuildWorkItems, type BuildChangeRow, type WorkItemRow } from './hooks'
@@ -74,7 +74,7 @@ export function DetailDeployments({ rel, onOpenLogs }: { rel: RRelease; onOpenLo
   const cols: Column<DepRow>[] = [
     { key: 'env', header: 'Stage', width: '22%', render: (r) => <span className="truncate font-semibold">{r.env}</span> },
     { key: 'attempt', header: 'Tentativa', width: 90, render: (r) => <span className="narrow">{r.step.attempt}</span> },
-    { key: 'status', header: 'Estado', width: 160, render: (r) => <StateLabel zone={stageZone(r.step.status)}>{stageLabel(r.step.status)}</StateLabel> },
+    { key: 'status', header: 'Estado', width: 160, render: (r) => <StateLabel zone={stageZone(r.step.status)} icon={<StatusIcon zone={stageZone(r.step.status)} />}>{stageLabel(r.step.status)}</StateLabel> },
     { key: 'by', header: 'Solicitada por', width: 220, render: (r) => <Person identity={r.step.requestedFor ?? r.step.requestedBy ?? null} size={18} /> },
     { key: 'when', header: 'Na fila', width: 130, render: (r) => <span className="text-[12px] whitespace-nowrap text-muted"><TimeAgo date={r.step.queuedOn} /></span> },
     { key: 'dur', header: 'Duração', width: 100, render: (r) => <span className="narrow text-[12px] text-muted">{formatDuration(r.step.queuedOn, r.step.status === 'inProgress' ? null : r.step.lastModifiedOn)}</span> },

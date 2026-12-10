@@ -89,14 +89,14 @@ export function DefinitionEditor({ org, project, definitionId, onClose }: { org:
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-border bg-surface px-6 py-2">
-        <Button variant="ghost" size="sm" icon={<AdoIcon name="Back" size={14} />} onClick={onClose}>Voltar às releases</Button>
+        <Button variant="ghost" icon={<AdoIcon name="Back" size={14} />} onClick={onClose}>Voltar às releases</Button>
         <span className="text-xl font-semibold tracking-[-0.02em]">Editar · {draft?.name ?? '…'}</span>
         {draft?.revision !== undefined && <span className="narrow text-[12px] text-muted">revisão {draft.revision}</span>}
         <div className="flex-1" />
-        <Button size="sm" icon={<AdoIcon name="NavigateExternalInline" size={14} />} onClick={() => openExternal(portalDefinitionEditor(org, project, definitionId))}>
+        <Button icon={<AdoIcon name="NavigateExternalInline" size={14} />} onClick={() => openExternal(portalDefinitionEditor(org, project, definitionId))}>
           Editor gráfico no portal
         </Button>
-        <Button variant="primary" size="sm" icon={<AdoIcon name="Save" size={14} />} disabled={!dirty || invalidVars} onClick={() => setConfirm(true)}>
+        <Button variant="primary" icon={<AdoIcon name="Save" size={14} />} disabled={!dirty || invalidVars} onClick={() => setConfirm(true)}>
           Salvar
         </Button>
       </div>
@@ -184,7 +184,7 @@ function PipelineTab({ org, draft, update }: { org: string; draft: RDef; update:
           const i = artifactInfo(a)
           return (
             <div key={a.alias} className="flex items-center gap-4 border-b border-border px-3 py-2 last:border-b-0">
-              <span className="w-48 min-w-0 shrink-0 truncate font-semibold">{a.alias}{a.isPrimary && <span className="ml-2 text-2xs text-muted">Primário</span>}</span>
+              <span className="w-48 min-w-0 shrink-0 truncate font-semibold">{a.alias}{a.isPrimary && <span className="ml-2 text-[12px] text-muted">Primário</span>}</span>
               <span className="w-24 shrink-0 text-muted">{a.type}</span>
               <span className="min-w-0 flex-1 truncate">{i.source || '—'}</span>
               <label className="flex items-center gap-2 text-sm">
@@ -334,7 +334,7 @@ function TasksTab({ org, project, draft, definitionId }: { org: string; project:
     <div className="flex flex-col gap-4">
       <InlineNote kind="ok">
         Leitura. Para editar jobs e tasks use o editor gráfico:{' '}
-        <button type="button" className="underline" onClick={() => openExternal(portalDefinitionEditor(org, project, definitionId))}>abrir no portal</button>
+        <button type="button" className="text-link hover:text-link-hover hover:underline" onClick={() => openExternal(portalDefinitionEditor(org, project, definitionId))}>abrir no portal</button>
       </InlineNote>
       {envs.map((e) => (
         <Section key={e.id} title={e.name}>
@@ -349,7 +349,7 @@ function TasksTab({ org, project, draft, definitionId }: { org: string; project:
                   <summary className="flex cursor-pointer items-center gap-2 text-sm">
                     <span className={cx('truncate', t.enabled === false && 'text-muted line-through')}>{t.name}</span>
                     <span className="narrow text-[12px] text-muted">v{t.version}</span>
-                    {t.enabled === false && <span className="text-2xs font-semibold text-muted">Desabilitada</span>}
+                    {t.enabled === false && <span className="text-[12px] font-semibold text-muted">Desabilitada</span>}
                   </summary>
                   <table className="mt-1 mb-2 w-full text-[12px]">
                     <tbody>

@@ -103,7 +103,7 @@ export function Menu({
                   it.onClick()
                 }}
                 className={cx(
-                  'flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-fill disabled:cursor-not-allowed disabled:opacity-50',
+                  'flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-fill disabled:cursor-not-allowed disabled:text-disabled',
                   it.danger && 'text-fail-ink'
                 )}
               >

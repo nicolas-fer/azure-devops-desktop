@@ -1,7 +1,6 @@
 // Página de um grupo de variáveis: Propriedades, grade de variáveis e barra de comandos (Salvar, Clonar, Segurança, Permissões, Checks, Excluir).
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { KeyRound } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 import { Button, Empty, ErrorBox, Field, IconButton, Input, Loading, Modal, PageHeader, Section, Select, Textarea } from '@/components/ui'
 import { ado, adoList, seg } from '@/lib/api'
@@ -155,7 +154,7 @@ function GroupEditor({ org, project, group, initial, fromClone, onBack, onOpen, 
           <Button icon={<AdoIcon name="Lock" size={14} />} disabled={!group} onClick={() => setPanel('security')}>
             Segurança
           </Button>
-          <Button icon={<KeyRound className="size-3.5" />} disabled={!group} onClick={() => setPanel('perms')}>
+          <Button icon={<AdoIcon name="Key" size={14} />} disabled={!group} onClick={() => setPanel('perms')}>
             Permissões de pipeline
           </Button>
           <Button icon={<AdoIcon name="Shield" size={14} />} disabled={!group} onClick={() => setPanel('checks')}>
@@ -237,7 +236,7 @@ function GroupEditor({ org, project, group, initial, fromClone, onBack, onOpen, 
               <div className="flex w-16 items-center justify-end gap-1">
                 {!d.isKv && (
                   <IconButton title={r.isSecret ? 'Variável secreta (clique para tornar pública)' : 'Tornar secreta'} aria-pressed={r.isSecret} onClick={() => setRow(i, { isSecret: !r.isSecret, value: '', keepSecret: false })}>
-                    <AdoIcon name="Lock" size={14} className={r.isSecret ? 'text-fg' : 'opacity-40'} />
+                    <AdoIcon name="Lock" size={14} className={r.isSecret ? 'text-fg' : 'text-disabled'} />
                   </IconButton>
                 )}
                 <IconButton title="Remover variável" onClick={() => set({ rows: d.rows.filter((_, j) => j !== i) })}>
