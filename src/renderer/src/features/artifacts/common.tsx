@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AdoIcon } from '@/components/AdoIcon'
-import { Check, Plug } from 'lucide-react'
 import { Button, Empty, ErrorBox, IconButton, Input, Loading, PageHeader, cx } from '@/components/ui'
 import { useScope } from '@/lib/context'
 import { openExternal, seg, webUrl } from '@/lib/api'
@@ -105,7 +104,7 @@ export function ArtifactsFrame({
             <Button variant="primary" size="sm" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setCreating(true)}>
               Criar feed
             </Button>
-            <Button size="sm" icon={<Plug className="size-3.5" />} onClick={() => nav.go('connect')}>
+            <Button size="sm" icon={<AdoIcon name="Plug" size={14} />} onClick={() => nav.go('connect')}>
               Conectar ao feed
             </Button>
             <Button size="sm" icon={<AdoIcon name="Search" size={14} />} onClick={() => openExternal(feedPortalUrl(org, feed, '/search'))} title="A busca em upstreams não tem API pública: abre o portal">
@@ -197,7 +196,7 @@ export function FeedSelector({ feeds, feed, onSelect }: { feeds: Feed[]; feed: F
                     className={cx('flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-row-hover', f.id === feed.id && 'bg-row-selected font-semibold')}
                   >
                     <span className="min-w-0 flex-1 truncate">{f.name}</span>
-                    {f.id === feed.id && <Check className="size-3.5 text-muted" />}
+                    {f.id === feed.id && <AdoIcon name="CheckMark" size={14} className="text-muted" />}
                   </button>
                 ))}
               </div>
@@ -226,12 +225,12 @@ export function CopyBlock({ title, text, code }: { title?: string; text?: string
       <div className="mb-1 flex items-center gap-2">
         {title && <span className="text-base font-semibold flex-1">{title}</span>}
         {!title && <span className="flex-1" />}
-        <Button size="sm" variant="ghost" onClick={copy} icon={copied ? <Check className="size-3.5" /> : <AdoIcon name="Copy" size={14} />}>
+        <Button size="sm" variant="ghost" onClick={copy} icon={copied ? <AdoIcon name="CheckMark" size={14} /> : <AdoIcon name="Copy" size={14} />}>
           {copied ? 'Copiado' : 'Copiar'}
         </Button>
       </div>
       {text && <p className="mb-1 text-[12px] text-muted">{text}</p>}
-      <pre className="overflow-auto rounded-sm bg-surface-2 p-2 font-mono text-[12.5px] whitespace-pre-wrap break-all">{code}</pre>
+      <pre className="overflow-auto rounded-sm bg-surface-2 p-2 font-mono text-sm whitespace-pre-wrap break-all">{code}</pre>
     </section>
   )
 }

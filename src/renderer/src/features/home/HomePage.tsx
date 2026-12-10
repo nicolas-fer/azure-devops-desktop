@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type MouseEvent } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { AdoIcon } from '@/components/AdoIcon'
-import { Building2, FolderOpen, GitBranch, LayoutGrid, List, Package, Rocket, SquareKanban } from 'lucide-react'
+import { AdoIcon, type AdoIconName } from '@/components/AdoIcon'
+
 import {
   Badge,
   Button,
@@ -29,7 +29,7 @@ import { pushRecent, readRecents } from './recents'
 type View = 'grid' | 'list'
 type HomeTab = 'projects' | 'workitems' | 'pullrequests'
 const VIEW_KEY = 'devops-desktop:home-view'
-const PROJECT_PALETTE = ['#3E7C6B', '#8A5A2B', '#4B5FA8', '#9C3D5A', '#5B7A2E', '#2D6E8A', '#A0522D']
+const PROJECT_PALETTE = ['var(--color-zone-progress)', 'var(--color-zone-done)', 'var(--color-zone-review)', 'var(--color-zone-fail)', 'var(--color-accent)', 'var(--color-zone-idle)', 'var(--color-accent-active)']
 
 const visibilityLabel = (v: string) => (v === 'public' ? 'Público' : v === 'organization' ? 'Organização' : 'Privado')
 
@@ -140,11 +140,11 @@ export function HomePage() {
   }
 
   const count = projects.data?.length
-  const hubShortcuts: { hub: 'boards' | 'repos' | 'pipelines' | 'artifacts'; label: string; icon: typeof SquareKanban }[] = [
-    { hub: 'boards', label: 'Boards', icon: SquareKanban },
-    { hub: 'repos', label: 'Repos', icon: GitBranch },
-    { hub: 'pipelines', label: 'Pipelines', icon: Rocket },
-    { hub: 'artifacts', label: 'Artifacts', icon: Package }
+  const hubShortcuts: { hub: 'boards' | 'repos' | 'pipelines' | 'artifacts'; label: string; icon: AdoIconName }[] = [
+    { hub: 'boards', label: 'Boards', icon: 'Board' },
+    { hub: 'repos', label: 'Repos', icon: 'Branch' },
+    { hub: 'pipelines', label: 'Pipelines', icon: 'Rocket' },
+    { hub: 'artifacts', label: 'Artifacts', icon: 'Package' }
   ]
 
   return (
@@ -167,11 +167,11 @@ export function HomePage() {
                   if (e.button === 1) openOrg(acc.accountName, true)
                 }}
                 className={cx(
-                  'flex h-8 w-full items-center gap-2 border-l-[3px] px-3 text-left text-sm transition-colors hover:bg-surface-2',
+                  'flex h-8 w-full items-center gap-2 border-l-[3px] px-3 text-left text-sm transition-colors hover:bg-row-hover',
                   active ? 'border-accent bg-row-selected font-semibold text-fg' : 'border-transparent text-muted hover:text-fg'
                 )}
               >
-                <Building2 className="size-3.5 shrink-0" />
+                <AdoIcon name="Building" size={14} className="shrink-0" />
                 <span className="min-w-0 flex-1 truncate">{acc.accountName}</span>
               </button>
             )
@@ -195,7 +195,7 @@ export function HomePage() {
             onAuxClick={(e) => {
               if (e.button === 1 && org) openTab(`/${seg(org)}/_settings`, { background: true })
             }}
-            className="flex h-8 w-full items-center gap-2 rounded-sm px-2.5 text-left text-sm font-medium text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-50"
+            className="flex h-8 w-full items-center gap-2 rounded-sm px-2.5 text-left text-sm font-medium text-muted hover:bg-row-hover hover:text-fg disabled:text-disabled"
           >
             <AdoIcon name="Settings" size={16} className="shrink-0" />
             <span className="truncate">Configurações da organização</span>
@@ -235,12 +235,12 @@ export function HomePage() {
                 <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Filtrar projetos" aria-label="Filtrar projetos" className="pl-8" />
               </div>
               <div className="flex-1" />
-              <div className="flex overflow-hidden rounded-sm border border-border">
-                <IconButton title="Visualizar em grade" aria-pressed={view === 'grid'} onClick={() => setView('grid')} className={cx('rounded-none', view === 'grid' && 'bg-surface-2 text-fg')}>
-                  <LayoutGrid className="size-4" />
+              <div className="flex overflow-hidden rounded-sm">
+                <IconButton title="Visualizar em grade" aria-pressed={view === 'grid'} onClick={() => setView('grid')} className={cx('rounded-none', view === 'grid' && 'bg-tint text-fg')}>
+                  <AdoIcon name="GridViewSmall" size={16} />
                 </IconButton>
-                <IconButton title="Visualizar em lista" aria-pressed={view === 'list'} onClick={() => setView('list')} className={cx('rounded-none', view === 'list' && 'bg-surface-2 text-fg')}>
-                  <List className="size-4" />
+                <IconButton title="Visualizar em lista" aria-pressed={view === 'list'} onClick={() => setView('list')} className={cx('rounded-none', view === 'list' && 'bg-tint text-fg')}>
+                  <AdoIcon name="List" size={16} />
                 </IconButton>
               </div>
             </div>
@@ -260,7 +260,7 @@ export function HomePage() {
                         }}
                         className="inline-flex h-7 items-center gap-1.5 rounded-sm bg-fill px-2.5 text-sm font-semibold hover:bg-fill-hover"
                       >
-                        <FolderOpen className="size-3.5 text-muted" />
+                        <AdoIcon name="FolderOpen" size={14} className="text-muted" />
                         {p.name}
                       </button>
                     ))}
@@ -314,7 +314,6 @@ export function HomePage() {
                               onAuxClick={(e) => e.stopPropagation()}
                             >
                               {hubShortcuts.map((s) => {
-                                const Icon = s.icon
                                 return (
                                   <IconButton
                                     key={s.hub}
@@ -326,7 +325,7 @@ export function HomePage() {
                                     }}
                                     className="size-6"
                                   >
-                                    <Icon className="size-3.5" />
+                                    <AdoIcon name={s.icon} size={14} />
                                   </IconButton>
                                 )
                               })}

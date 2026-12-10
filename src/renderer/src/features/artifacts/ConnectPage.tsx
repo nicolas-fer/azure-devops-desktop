@@ -32,7 +32,6 @@ function ConnectBody({ org, project, feeds, feed }: { org: string; project: stri
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <nav aria-label="Ferramentas" className="w-56 shrink-0 overflow-auto border-r border-border py-2">
           {CONNECT_TOOLS.map((t) => {
-            const Icon = PROTOCOL_ICON[t.protocol]
             return (
               <button
                 key={t.key}
@@ -40,7 +39,7 @@ function ConnectBody({ org, project, feeds, feed }: { org: string; project: stri
                 onClick={() => set({ tool: t.key })}
                 className={cx('flex w-full items-center gap-2 border-l-[3px] px-4 py-2 text-left text-sm hover:bg-fill', tool.key === t.key ? 'border-accent bg-row-selected font-semibold' : 'border-transparent')}
               >
-                <Icon className="size-3.5 text-muted" />
+                <AdoIcon name={PROTOCOL_ICON[t.protocol]} size={14} className="text-muted" />
                 {t.label}
               </button>
             )

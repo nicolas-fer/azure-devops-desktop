@@ -96,10 +96,9 @@ function RecycleBody({ org, project, feeds, feed }: { org: string; project: stri
                 header: 'Pacote',
                 render: (r) => {
                   const g = protocolGroup(r.pkg.protocolType)
-                  const Icon = PROTOCOL_ICON[g]
                   return (
                     <span className="flex items-center gap-2" title={PROTOCOL_LABEL[g]}>
-                      <Icon className="size-3.5 text-muted" />
+                      <AdoIcon name={PROTOCOL_ICON[g]} size={14} className="text-muted" />
                       <span className="font-medium">{r.pkg.name}</span>
                     </span>
                   )

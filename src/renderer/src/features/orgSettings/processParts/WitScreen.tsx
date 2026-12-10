@@ -230,7 +230,7 @@ export function WitScreen({ processId, witRef }: { processId: string; witRef: st
               >
                 <div className="flex flex-col gap-3 p-3">
                   {(page.sections ?? []).flatMap((s) => s.groups ?? []).map((group) => (
-                    <div key={group.id} className="rounded-sm border border-border">
+                    <div key={group.id} className="rounded-md bg-surface shadow-sm">
                       <div className="flex items-center gap-2 border-b border-border px-3 py-1.5">
                         <span className="flex-1 text-sm font-semibold">{group.label ?? group.id}</span>
                         {!locked && (
