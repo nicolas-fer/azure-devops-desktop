@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { ChevronDown, ChevronRight } from 'lucide-react'
 import { Button, ErrorBox, Field, Input, Modal, Select, Textarea, Loading } from '@/components/ui'
 import { useProjects } from '@/lib/context'
 import { seg } from '@/lib/api'
@@ -17,6 +18,7 @@ export function CreateProjectModal({ org, open, onClose }: { org: string; open: 
   const [form, setForm] = useState({ name: '', description: '', visibility: 'private' as 'private' | 'public', sourceControl: 'Git' as 'Git' | 'Tfvc', processId: '' })
   const [error, setError] = useState<string | null>(null)
   const [opId, setOpId] = useState<string | null>(null)
+  const [advancedOpen, setAdvancedOpen] = useState(false)
 
   // Processo padrão assim que a lista chega
   useEffect(() => {
@@ -31,6 +33,7 @@ export function CreateProjectModal({ org, open, onClose }: { org: string; open: 
     if (open) {
       setError(null)
       setOpId(null)
+      setAdvancedOpen(false)
       setForm((f) => ({ ...f, name: '', description: '' }))
     }
   }, [open])
@@ -117,30 +120,43 @@ export function CreateProjectModal({ org, open, onClose }: { org: string; open: 
           <Field label="Descrição">
             <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} disabled={running} rows={3} />
           </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Visibilidade">
-              <Select value={form.visibility} onChange={(e) => setForm({ ...form, visibility: e.target.value as 'private' | 'public' })} disabled={running}>
-                <option value="private">Privado</option>
-                <option value="public">Público</option>
-              </Select>
-            </Field>
-            <Field label="Controle de versão">
-              <Select value={form.sourceControl} onChange={(e) => setForm({ ...form, sourceControl: e.target.value as 'Git' | 'Tfvc' })} disabled={running}>
-                <option value="Git">Git</option>
-                <option value="Tfvc">TFVC</option>
-              </Select>
-            </Field>
-          </div>
-          <Field label="Processo">
-            <Select value={form.processId} onChange={(e) => setForm({ ...form, processId: e.target.value })} disabled={running}>
-              {(processes.data ?? []).map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                  {p.isDefault ? ' (padrão)' : ''}
-                </option>
-              ))}
+          <Field label="Visibilidade">
+            <Select value={form.visibility} onChange={(e) => setForm({ ...form, visibility: e.target.value as 'private' | 'public' })} disabled={running}>
+              <option value="private">Privado</option>
+              <option value="public">Público</option>
             </Select>
           </Field>
+          <div className="border-t border-border pt-2">
+            <button
+              type="button"
+              onClick={() => setAdvancedOpen((v) => !v)}
+              aria-expanded={advancedOpen}
+              className="flex items-center gap-1.5 text-sm font-medium text-muted hover:text-fg"
+            >
+              {advancedOpen ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
+              Avançado
+            </button>
+            {advancedOpen && (
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <Field label="Controle de versão">
+                  <Select value={form.sourceControl} onChange={(e) => setForm({ ...form, sourceControl: e.target.value as 'Git' | 'Tfvc' })} disabled={running}>
+                    <option value="Git">Git</option>
+                    <option value="Tfvc">TFVC</option>
+                  </Select>
+                </Field>
+                <Field label="Processo">
+                  <Select value={form.processId} onChange={(e) => setForm({ ...form, processId: e.target.value })} disabled={running}>
+                    {(processes.data ?? []).map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                        {p.isDefault ? ' (padrão)' : ''}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              </div>
+            )}
+          </div>
           {opId && !finished && <div className="text-sm text-muted">Operação {opId.slice(0, 8)} em andamento ({status ?? 'na fila'})…</div>}
           {(error || (opId && failed)) && (
             <ErrorBox error={error ?? op.data?.detailedMessage ?? op.data?.resultMessage ?? 'A criação do projeto falhou.'} className="mx-0 my-0" />
