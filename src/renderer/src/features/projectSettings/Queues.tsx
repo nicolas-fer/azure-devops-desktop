@@ -105,7 +105,6 @@ function QueueList() {
       <PageHeader
         title="Agent pools"
         subtitle={queues.data ? `${queues.data.length} ${queues.data.length === 1 ? 'pool' : 'pools'}` : undefined}
-        breadcrumb={<span>Configurações do projeto · {project}</span>}
       >
         <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />} onClick={() => { setError(null); setOpen(true) }}>
           Adicionar pool

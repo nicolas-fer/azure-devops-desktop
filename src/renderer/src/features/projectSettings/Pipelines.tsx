@@ -89,7 +89,7 @@ export function Pipelines() {
 
   return (
     <>
-      <PageHeader title="Pipelines" subtitle="Retenção e configurações gerais" breadcrumb={<span>Configurações do projeto · {project}</span>}>
+      <PageHeader title="Pipelines" subtitle="Retenção e configurações gerais">
         <Button variant="primary" loading={save.isPending} disabled={!ret && !gen} onClick={() => save.mutate()}>
           Salvar
         </Button>

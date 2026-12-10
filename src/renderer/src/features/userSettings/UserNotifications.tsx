@@ -91,7 +91,6 @@ export function UserNotifications() {
       <PageHeader
         title="Notificações"
         subtitle={subs.data ? total + (total === 1 ? ' assinatura' : ' assinaturas') : undefined}
-        breadcrumb={<span>Configurações do usuário</span>}
       />
       <div className="flex max-w-4xl flex-col gap-4 p-6">
         {loading && <Loading />}

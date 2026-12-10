@@ -1,7 +1,7 @@
 // Página de Artifacts: topo do portal (feed, criar, conectar, upstreams, lixeira, configurações), lista de pacotes e configurações do feed.
 import { useEffect, useMemo, useState } from 'react'
 import { AdoIcon } from '@/components/AdoIcon'
-import { Badge, Button, Empty, ErrorBox, IdCell, Input, Loading, Select, Standings, Table, Tabs, TimeAgo, cx } from '@/components/ui'
+import { Badge, Button, Empty, ErrorBox, IdCell, Loading, Select, Standings, Table, Tabs, TimeAgo, Toolbar, ToolbarGroup, ToolbarSearch, cx } from '@/components/ui'
 import type { Zone } from '@/lib/zones'
 import {
   KNOWN_PROTOCOLS,
@@ -123,7 +123,7 @@ function PackagesView({ org, feed }: { org: string; feed: Feed }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-3 border-b border-border px-6 py-3">
+      <Toolbar>
         <Standings
           items={[
             { key: 'listado', label: 'Listados', zone: 'done', count: countOf('done') },
@@ -133,26 +133,24 @@ function PackagesView({ org, feed }: { org: string; feed: Feed }) {
           value={(estado || null) as 'listado' | 'pre-release' | 'nao-listado' | null}
           onSelect={(k) => set({ estado: k })}
         />
-        <div className="flex-1" />
-        <div className="relative">
-          <AdoIcon name="Search" size={14} className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-muted" />
-          <Input className="w-56 pl-7" placeholder="Filtrar por palavra-chave" aria-label="Filtrar por palavra-chave" value={text} onChange={(e) => setText(e.target.value)} />
-        </div>
-        <Select className="w-36" aria-label="Origem" value={origem} onChange={(e) => set({ origem: e.target.value || null })}>
-          <option value="">Todas as origens</option>
-          <option value="feed">Este feed</option>
-          <option value="upstream">Upstream</option>
-        </Select>
-        <Select className="w-36" aria-label="Tipo de pacote" value={proto} onChange={(e) => set({ proto: e.target.value === 'todos' ? null : e.target.value })}>
-          <option value="todos">Todos os tipos</option>
-          {KNOWN_PROTOCOLS.map((g) => (
-            <option key={g} value={g}>
-              {PROTOCOL_LABEL[g]}
-            </option>
-          ))}
-        </Select>
-        <ViewSelect org={org} feed={feed} value={view} onChange={(v) => set({ view: v || null })} />
-      </div>
+        <ToolbarSearch placeholder="Filtrar por palavra-chave" aria-label="Filtrar por palavra-chave" value={text} onChange={(e) => setText(e.target.value)} />
+        <ToolbarGroup>
+          <Select className="w-36" aria-label="Origem" value={origem} onChange={(e) => set({ origem: e.target.value || null })}>
+            <option value="">Todas as origens</option>
+            <option value="feed">Este feed</option>
+            <option value="upstream">Upstream</option>
+          </Select>
+          <Select className="w-36" aria-label="Tipo de pacote" value={proto} onChange={(e) => set({ proto: e.target.value === 'todos' ? null : e.target.value })}>
+            <option value="todos">Todos os tipos</option>
+            {KNOWN_PROTOCOLS.map((g) => (
+              <option key={g} value={g}>
+                {PROTOCOL_LABEL[g]}
+              </option>
+            ))}
+          </Select>
+          <ViewSelect org={org} feed={feed} value={view} onChange={(v) => set({ view: v || null })} />
+        </ToolbarGroup>
+      </Toolbar>
 
       {chosen.length > 0 && <BulkBar org={org} feed={feed} chosen={chosen} onDone={() => setSelected(new Set())} />}
 

@@ -17,7 +17,9 @@ import {
   Section,
   Select,
   Table,
-  Tabs
+  Tabs,
+  Toolbar,
+  ToolbarGroup
 } from '@/components/ui'
 import { errMsg } from './shared'
 import {
@@ -48,7 +50,6 @@ export function Iterations() {
     <>
       <PageHeader
         title="Configuração do projeto"
-        breadcrumb={<span>Configurações do projeto · {project}</span>}
         actions={<ExternalButton url={webUrl(org, `${seg(project)}/_settings/work`)} />}
       >
         <Tabs<Tab>
@@ -150,15 +151,16 @@ function ClassificationTree({ org, project, structure }: { org: string; project:
 
   return (
     <div className="flex flex-col gap-4 p-6">
-      <div className="flex items-center gap-2">
-        <span className="text-sm text-muted">
+      <Toolbar variant="command" className="mx-0! my-0!">
+        <span className="px-2 text-sm text-muted">
           {rows.length - 1} {isIter ? (rows.length - 1 === 1 ? 'iteração' : 'iterações') : rows.length - 1 === 1 ? 'área' : 'áreas'}
         </span>
-        <div className="flex-1" />
-        <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />} onClick={() => setDialog({ kind: 'create', parent: rows[0] })}>
-          {isIter ? 'Nova iteração' : 'Nova área'}
-        </Button>
-      </div>
+        <ToolbarGroup end>
+          <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />} onClick={() => setDialog({ kind: 'create', parent: rows[0] })}>
+            {isIter ? 'Nova iteração' : 'Nova área'}
+          </Button>
+        </ToolbarGroup>
+      </Toolbar>
       <Section title={isIter ? 'Árvore de iterações' : 'Árvore de áreas'}>
         <Table
           persistKey="projectSettings.iterations"

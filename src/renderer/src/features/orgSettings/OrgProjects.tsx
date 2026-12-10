@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AdoIcon } from '@/components/AdoIcon'
 import { ado, adoList, seg, type Project } from '@/lib/api'
 import { useProjects, useScope } from '@/lib/context'
-import { Badge, Button, Empty, ErrorBox, Field, Input, Loading, Modal, PageHeader, Section, Table, Tabs, TimeAgo } from '@/components/ui'
+import { Badge, Button, Empty, ErrorBox, Field, Input, Loading, Modal, PageHeader, Section, Table, Tabs, TimeAgo, Toolbar, ToolbarSearch } from '@/components/ui'
 import { CreateProjectModal } from '@/features/home/CreateProjectModal'
 import { ConfirmTyped, errMsg } from '../projectSettings/shared'
 import { RowMenu } from './geralParts/RowMenu'
@@ -77,7 +77,9 @@ export function OrgProjects() {
         />
       </PageHeader>
       <div className="flex flex-col gap-4 p-6">
-        <Input value={text} onChange={(event) => setText(event.target.value)} placeholder="Filtrar por nome ou descrição" className="w-72" aria-label="Filtrar projetos" />
+        <Toolbar className="mx-0! my-0!">
+          <ToolbarSearch value={text} onChange={(event) => setText(event.target.value)} placeholder="Filtrar por nome ou descrição" aria-label="Filtrar projetos" />
+        </Toolbar>
         {error && tab === 'deleted' && <ErrorBox error={error} />}
         {source.isLoading && <Loading />}
         {source.isError && <ErrorBox error={source.error} onRetry={() => source.refetch()} />}

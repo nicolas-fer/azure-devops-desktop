@@ -1,7 +1,7 @@
 // Lixeira do feed: versões excluídas, com Restaurar e Excluir permanentemente.
 import { useState } from 'react'
 import { AdoIcon } from '@/components/AdoIcon'
-import { Button, ErrorBox, Empty, IdCell, Loading, Table, TimeAgo, formatDate } from '@/components/ui'
+import { Button, ErrorBox, Empty, IdCell, Loading, Table, TimeAgo, Toolbar, formatDate } from '@/components/ui'
 import { PROTOCOL_LABEL, errMsg, protocolGroup, useRecycleAction, useRecycleBin, type Feed, type RecycledRow } from './api'
 import { ArtifactsFrame, FeedGate, useFeedNav } from './common'
 import { PROTOCOL_ICON } from './icons'
@@ -59,8 +59,8 @@ function RecycleBody({ org, project, feeds, feed }: { org: string; project: stri
           </Button>
         }
       />
-      <div className="flex flex-wrap items-center gap-2 border-b border-border px-6 py-2">
-        <span className="text-sm font-medium">{chosen.length > 0 ? chosen.length + ' selecionado(s)' : rows.length + ' versão(ões) excluída(s)'}</span>
+      <Toolbar variant="command">
+        <span className="px-2 text-sm font-medium">{chosen.length > 0 ? chosen.length + ' selecionado(s)' : rows.length + ' versão(ões) excluída(s)'}</span>
         <Button size="sm" icon={<AdoIcon name="Undo" size={14} />} disabled={chosen.length === 0 || act.isPending} onClick={() => run(chosen, 'restore')}>
           Restaurar
         </Button>
@@ -68,7 +68,7 @@ function RecycleBody({ org, project, feeds, feed }: { org: string; project: stri
           Excluir permanentemente
         </Button>
         {msg && <span className="text-[12px] break-words text-muted">{msg}</span>}
-      </div>
+      </Toolbar>
       {bin.isLoading ? (
         <Loading label="Carregando lixeira…" />
       ) : bin.isError ? (
@@ -81,7 +81,6 @@ function RecycleBody({ org, project, feeds, feed }: { org: string; project: stri
             persistKey="artifacts.recycle"
             rows={rows}
             rowKey={rowId}
-            zone={() => 'fail'}
             columns={[
               {
                 key: 'sel',

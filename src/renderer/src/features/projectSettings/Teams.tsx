@@ -128,7 +128,6 @@ function TeamsList() {
       <PageHeader
         title="Times"
         subtitle={teams.data ? `${teams.data.length} ${teams.data.length === 1 ? 'time' : 'times'}` : undefined}
-        breadcrumb={<span>Configurações do projeto · {project}</span>}
         actions={
           <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />} onClick={() => setDialog({ kind: 'create' })}>
             Novo time

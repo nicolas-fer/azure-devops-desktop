@@ -17,7 +17,7 @@ export function UserProfile() {
   const p = profile.data
   return (
     <>
-      <PageHeader title="Perfil" breadcrumb={<span>Configurações do usuário</span>} />
+      <PageHeader title="Perfil" />
       <div className="flex max-w-3xl flex-col gap-4 p-6">
         {profile.isLoading && <Loading />}
         {profile.isError && <ErrorBox error={profile.error} onRetry={() => profile.refetch()} />}
