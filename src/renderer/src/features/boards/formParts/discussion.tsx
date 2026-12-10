@@ -146,7 +146,7 @@ export function Discussion({ org, project, id }: { org: string; project: string;
                               type="button"
                               title={def?.label ?? r.type}
                               onClick={() => react.mutate({ cid: c.id, type: r.type, on: !!r.isCurrentUserEngaged })}
-                              className={cx('inline-flex items-center gap-1 rounded-full border px-1.5 text-[12px]', r.isCurrentUserEngaged ? 'border-focus bg-surface-2' : 'border-border')}
+                              className={cx('inline-flex items-center gap-1 rounded-full border px-1.5 text-[12px]', r.isCurrentUserEngaged ? 'border-transparent bg-tint font-semibold' : 'border-border')}
                             >
                               <span>{def?.emoji ?? r.type}</span>
                               <span className="narrow font-semibold">{r.count}</span>

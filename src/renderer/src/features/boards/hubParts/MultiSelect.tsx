@@ -1,7 +1,7 @@
 // Filtro de seleção múltipla (Tipos, Atribuído a, Estados, Área, Tags).
 import { useEffect, useRef, useState } from 'react'
 import { AdoIcon } from '@/components/AdoIcon'
-import { Input, cx } from '@/components/ui'
+import { Input, cx, filterTriggerCls } from '@/components/ui'
 
 export interface Opt {
   value: string
@@ -36,8 +36,9 @@ export function MultiSelect({ label, options, value, onChange, width = 260 }: { 
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className={cx(
-          'flex h-8 items-center gap-1.5 rounded-sm border border-field-border bg-field px-2 text-sm hover:bg-fill',
-          value.length > 0 && 'border-accent font-semibold'
+          filterTriggerCls,
+          'flex items-center gap-1.5',
+          value.length > 0 && 'bg-tint font-semibold'
         )}
       >
         {label}

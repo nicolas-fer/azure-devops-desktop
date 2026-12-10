@@ -2,7 +2,6 @@
 import { useMemo, useState, type DragEvent } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { AdoIcon } from '@/components/AdoIcon'
-import { History as HistoryIcon, Paperclip, X } from 'lucide-react'
 import { workItemZone } from '@/lib/zones'
 import { ado, openExternal, saveBase64, seg } from '@/lib/api'
 import { Badge, Button, Empty, ExternalButton, formatDate, IconButton, Modal, QueryView, StateLabel, TimeAgo, cx } from '@/components/ui'
@@ -97,13 +96,13 @@ export function History({ org, project, id }: { org: string; project: string; id
             return (
               <li key={u.id} className="rounded-md bg-surface-2 px-3 py-2">
                 <div className="mb-1 flex items-center gap-2 text-[12px] text-muted">
-                  <HistoryIcon className="size-3.5" />
+                  <AdoIcon name="History" size={16} />
                   <span className="font-semibold text-fg">{u.revisedBy?.displayName ?? '—'}</span>
                   <span>Revisão {u.rev ?? u.id}</span>
                   <span>{formatDate(u.revisedDate)}</span>
                 </div>
                 {changes.length === 0 && !u.relations && <div className="text-[12px] text-muted">Alteração sem campos visíveis</div>}
-                <ul className="flex flex-col gap-1 text-[12.5px]">
+                <ul className="flex flex-col gap-1 text-sm">
                   {changes.map(([k, c]) => (
                     <li key={k}>
                       <span className="mr-1 text-muted">{LABEL[k] ?? k.split('.').pop()}:</span>
@@ -158,7 +157,7 @@ export function LinksTab({ org, project, wi, onOpen }: { org: string; project: s
             const Icon = ico.icon
             const state: string | undefined = item?.fields['System.State']
             return (
-              <tr key={i + r.url} className="border-b border-border align-top hover:bg-fill/60">
+              <tr key={i + r.url} className="border-b border-grid-line align-top hover:bg-row-hover">
                 <td className="px-2 py-1.5">
                   <Badge>{relLabel(r, types.data)}</Badge>
                 </td>
@@ -289,14 +288,14 @@ export function Attachments({ org, project, wi, onChanged }: { org: string; proj
       </div>
       {err && <div className="text-[12px] text-fail-ink">{err}</div>}
       {files.length === 0 ? (
-        <Empty title="Nenhum anexo" icon={<Paperclip className="size-6" />} />
+        <Empty title="Nenhum anexo" icon={<AdoIcon name="Attach" size={24} />} />
       ) : (
         <ul className="flex flex-col divide-y divide-border border-y border-border">
           {files.map(({ r, index }) => {
             const name = String(r.attributes?.name ?? r.url)
             return (
               <li key={r.url} className="flex items-center gap-2 py-2">
-                <Paperclip className="size-3.5 text-muted" />
+                <AdoIcon name="Attach" size={16} className="text-muted" />
                 <span className="min-w-0 flex-1 truncate">{name}</span>
                 {r.attributes?.resourceSize !== undefined && <span className="narrow text-muted">{Math.max(1, Math.round(Number(r.attributes.resourceSize) / 1024))} KB</span>}
                 {IMG.test(name) && (
@@ -327,4 +326,4 @@ export function Attachments({ org, project, wi, onChanged }: { org: string; proj
   )
 }
 
-export { ExternalButton, X }
+export { ExternalButton }

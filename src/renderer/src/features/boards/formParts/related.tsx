@@ -77,7 +77,7 @@ export function AddExistingLinkDialog({ org, project, wi, onClose, onChanged }: 
             const ico = typeIcon(w.fields['System.WorkItemType'])
             const Icon = ico.icon
             return (
-              <button key={w.id} type="button" onClick={() => setPicked(w.id)} className={'flex items-center gap-2 px-2 py-1 text-left hover:bg-fill ' + (picked === w.id ? 'bg-surface-2 font-semibold' : '')}>
+              <button key={w.id} type="button" onClick={() => setPicked(w.id)} className={'flex items-center gap-2 px-2 py-1 text-left hover:bg-row-hover ' + (picked === w.id ? 'bg-row-selected font-semibold' : '')}>
                 <Icon className="size-3.5" style={{ color: ico.color }} />
                 <span className="narrow">#{w.id}</span>
                 <span className="min-w-0 flex-1 truncate">{w.fields['System.Title']}</span>

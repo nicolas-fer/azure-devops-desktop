@@ -53,7 +53,7 @@ export function DropMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-7 items-center gap-1 rounded-sm bg-transparent px-2 text-sm font-semibold text-fg hover:bg-fill"
+        className="inline-flex h-8 items-center gap-1 rounded-sm bg-transparent px-2 text-sm font-semibold text-fg hover:bg-fill"
       >
         {trigger}
       </button>
@@ -101,7 +101,7 @@ export function SplitButton({
 }) {
   const [open, setOpen] = useState(false)
   const ref = useDismiss(open, () => setOpen(false))
-  const base = 'inline-flex h-7 items-center gap-1.5 bg-accent text-sm font-semibold text-accent-fg hover:bg-accent-hover disabled:cursor-not-allowed disabled:text-disabled'
+  const base = 'inline-flex h-8 items-center gap-1.5 bg-accent text-sm font-semibold text-accent-fg hover:bg-accent-hover disabled:cursor-not-allowed disabled:text-disabled'
   return (
     <div ref={ref} className="relative inline-flex">
       <button type="button" disabled={disabled || loading} onClick={onMain} className={cx(base, 'rounded-l-sm px-2')}>

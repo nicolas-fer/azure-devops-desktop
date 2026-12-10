@@ -1,7 +1,7 @@
 // Tabela do hub Work items: seleção múltipla (Ctrl/Shift), menu por linha e ordenação por cabeçalho.
 import type { MouseEvent as ReactMouseEvent } from 'react'
 import { AdoIcon } from '@/components/AdoIcon'
-import { IconButton, ZoneStripe, cx, useResizableColumns } from '@/components/ui'
+import { IconButton, cx, useResizableColumns } from '@/components/ui'
 import type { Zone } from '@/lib/zones'
 import type { WorkItem } from '../lib'
 import { columnByKey, renderCell } from './columns'
@@ -18,7 +18,6 @@ export function WiTable({
   selected,
   openId,
   zone,
-  mine,
   onRowClick,
   onContext,
   onMore,
@@ -38,14 +37,13 @@ export function WiTable({
   persistKey: string
 }) {
   const defs = columns.map((k) => columnByKey(k)).filter((c): c is NonNullable<ReturnType<typeof columnByKey>> => !!c)
-  const resize = useResizableColumns(persistKey, [...defs.map((c) => ({ key: c.key, width: c.width })), { key: '__more', width: MORE_W }], 6)
+  const resize = useResizableColumns(persistKey, [...defs.map((c) => ({ key: c.key, width: c.width })), { key: '__more', width: MORE_W }])
 
   return (
     <div className="overflow-auto bg-surface select-none">
       <table className={cx('w-full border-collapse text-sm', resize.custom && '[&_td]:overflow-hidden')} style={resize.tableStyle}>
         <thead className="sticky top-0 z-[1] bg-surface">
           <tr className="border-b border-border">
-            <th className="w-1.5 p-0" style={resize.custom ? { width: 6 } : undefined} />
             {defs.map((c) => {
               const active = sort?.key === c.key
               return (
@@ -84,13 +82,8 @@ export function WiTable({
                   e.preventDefault()
                   onContext(w, e)
                 }}
-                className={cx('h-8 cursor-pointer border-b border-border transition-colors duration-100 hover:bg-fill', (on || openId === w.id) && 'bg-surface-2')}
+                className={cx('h-8 cursor-pointer border-b border-grid-line transition-colors duration-100 hover:bg-row-hover', (on || openId === w.id) && 'bg-row-selected')}
               >
-                <td className="w-1.5 p-0">
-                  <span className="flex h-8">
-                    <ZoneStripe zone={zone(w)} mine={mine(w)} />
-                  </span>
-                </td>
                 {defs.map((c) => (
                   <td key={c.key} className={cx('px-3 py-1 align-middle', c.align === 'right' && 'text-right')}>
                     {renderCell(c.key, w, zone)}

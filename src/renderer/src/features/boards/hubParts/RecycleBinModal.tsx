@@ -109,7 +109,7 @@ export function RecycleBinModal({ org, project, open, onClose }: { org: string; 
               const ico = typeIcon(r.type)
               const Icon = ico.icon
               return (
-                <tr key={r.id} className="h-8 cursor-pointer border-b border-border hover:bg-fill" onClick={() => toggle(r.id)}>
+                <tr key={r.id} className="h-8 cursor-pointer border-b border-grid-line hover:bg-row-hover" onClick={() => toggle(r.id)}>
                   <td className="px-2">
                     <input type="checkbox" className="size-3.5 accent-accent" aria-label={`Selecionar #${r.id}`} checked={sel.has(r.id)} onChange={() => toggle(r.id)} onClick={(e) => e.stopPropagation()} />
                   </td>

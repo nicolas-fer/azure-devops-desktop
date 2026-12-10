@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AdoIcon } from '@/components/AdoIcon'
-import { Bell, BellOff, UserCheck } from 'lucide-react'
 import { useMe, isMe, useProject } from '@/lib/context'
 import { useTabActive } from '@/tabs/context'
 import { ado, openExternal, seg } from '@/lib/api'
@@ -319,7 +318,7 @@ function Editor({
       className="flex min-h-full flex-col"
     >
       {/* Cabeçalho */}
-      <div className="border-b border-border bg-surface px-5 pt-3 pb-3" style={{ borderTop: '3px solid ' + ico.color }}>
+      <div className="border-b border-border bg-surface px-5 pt-3 pb-3">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <div className="flex min-w-0 flex-1 basis-80 items-center gap-2">
             <Icon className="size-4 shrink-0" style={{ color: ico.color }} aria-label={type} />
@@ -341,7 +340,7 @@ function Editor({
               disabled={!dirty}
               items={[{ key: 'close', label: 'Salvar e fechar', onClick: () => trySave(true) }]}
             />
-            <Button size="sm" variant="ghost" loading={toggleFollow.isPending} disabled={!me.data} onClick={() => toggleFollow.mutate()} icon={follow.data ? <BellOff className="size-3.5" /> : <Bell className="size-3.5" />}>
+            <Button variant="ghost" loading={toggleFollow.isPending} disabled={!me.data} onClick={() => toggleFollow.mutate()} icon={follow.data ? <AdoIcon name="BellOff" size={16} /> : <AdoIcon name="Bell" size={16} />}>
               {follow.data ? 'Seguindo' : 'Seguir'}
             </Button>
             <IconButton title="Atualizar" onClick={refreshAll}>
@@ -359,7 +358,7 @@ function Editor({
             <PeoplePicker org={org} value={asIdentity(val('System.AssignedTo'))} onPick={(v) => set('System.AssignedTo', v)} me={me.data} className="flex-1" />
             {canAssignMe && (
               <IconButton title="Atribuir a mim (Alt+M)" onClick={() => assignMe.mutate()} disabled={assignMe.isPending}>
-                <UserCheck className="size-3.5" />
+                <AdoIcon name="PersonAvailable" size={16} />
               </IconButton>
             )}
           </div>

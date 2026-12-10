@@ -5,7 +5,6 @@ import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { DndContext, PointerSensor, rectIntersection, useDroppable, useSensor, useSensors, type CollisionDetection, type DragEndEvent } from '@dnd-kit/core'
 import { AdoIcon } from '@/components/AdoIcon'
-import { ListTree, Maximize2, Minimize2 } from 'lucide-react'
 import { ado, adoList, openExternal, seg, webUrl } from '@/lib/api'
 import { useScope, useMe, isMe } from '@/lib/context'
 import { workItemZone, type Zone } from '@/lib/zones'
@@ -447,7 +446,7 @@ export function BoardPage() {
               }}
               placeholder="Digite o título e tecle Enter"
               aria-label="Título do novo item"
-              className="h-9 w-full rounded-sm border border-focus bg-surface px-2 text-sm text-fg outline-none"
+              className="h-8 w-full rounded-sm border border-focus bg-surface px-2 text-sm text-fg outline-none"
             />
           )}
           {list.map((w) => cardFor(w, lane))}
@@ -546,7 +545,7 @@ export function BoardPage() {
       title="Quadro"
       subtitle={
         <span className="flex flex-wrap items-center gap-3">
-          <Select value={teamName} onChange={(e) => setTeam(e.target.value)} className="h-7 w-auto min-w-44 font-semibold" aria-label="Time">
+          <Select value={teamName} onChange={(e) => setTeam(e.target.value)} className="h-8 w-auto min-w-44 font-semibold" aria-label="Time">
             {(teams.data ?? []).map((t) => (
               <option key={t.id} value={t.name}>
                 {t.name}
@@ -571,8 +570,7 @@ export function BoardPage() {
           {boardUrl && <ExternalButton url={boardUrl} label="Configurar quadro" />}
           <Button
             variant="ghost"
-            size="sm"
-            icon={<ListTree className="size-3.5" />}
+            icon={<AdoIcon name="ListTree" size={16} />}
             disabled={!level}
             onClick={() => navigate(`/${org}/${seg(project)}/boards/backlogs?team=${encodeURIComponent(teamName)}&level=${encodeURIComponent(level?.name ?? '')}`)}
           >
@@ -581,7 +579,7 @@ export function BoardPage() {
           <Popover
             align="right"
             trigger={({ toggle }) => (
-              <Button variant="ghost" size="sm" icon={<AdoIcon name="EyeShow" className="size-3.5" />} onClick={toggle}>
+              <Button variant="ghost" icon={<AdoIcon name="EyeShow" className="size-3.5" />} onClick={toggle}>
                 Opções de exibição
               </Button>
             )}
@@ -598,7 +596,7 @@ export function BoardPage() {
             )}
           </Popover>
           <IconButton title={full ? 'Sair da tela cheia' : 'Tela cheia'} onClick={toggleFull}>
-            {full ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+            {full ? <AdoIcon name="Minimize" size={16} /> : <AdoIcon name="Maximize" size={16} />}
           </IconButton>
           <IconButton title="Configurações do quadro" onClick={() => setSettingsOpen(true)} disabled={!board}>
             <AdoIcon name="Settings" className="size-4" />
@@ -630,7 +628,7 @@ export function BoardPage() {
       <Toolbar>
         <QueryView query={items}>{() => <Standings items={standings} value={colF} onSelect={(k) => setColF(k)} />}</QueryView>
         {colF && (
-          <Button size="sm" variant="ghost" onClick={() => setColF(null)}>
+          <Button variant="ghost" onClick={() => setColF(null)}>
             Mostrar todas as colunas
           </Button>
         )}
