@@ -14,16 +14,6 @@ export const zoneBg: Record<Zone, string> = {
   idle: 'bg-zone-idle'
 }
 
-/** Cor de texto com contraste AA para rótulos de estado. */
-export const zoneInk: Record<Zone, string> = {
-  done: 'text-done-ink',
-  progress: 'text-progress-ink',
-  review: 'text-review-ink',
-  fail: 'text-fail-ink',
-  new: 'text-muted',
-  idle: 'text-muted'
-}
-
 // Estados intermediários com nome próprio (processos customizados costumam ter vários na categoria InProgress)
 const REVIEW_RE = /(review|revis|test|qa\b|homolog|valida|aprova|approv)/
 const FAIL_RE = /(fail|falh|reprov|rejeit|reject|bloque|blocked|impediment)/

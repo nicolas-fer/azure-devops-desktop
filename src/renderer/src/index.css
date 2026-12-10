@@ -476,16 +476,12 @@
   --color-zone-fail: var(--component-status-error);
   --color-zone-new: var(--zone-new);
   --color-zone-idle: var(--component-status-neutral);
-  --color-zone-mine: var(--communication-background);
 
   --color-done-ink: var(--status-success-foreground);
   --color-progress-ink: var(--communication-foreground);
   --color-review-ink: var(--status-warning-text);
   --color-fail-ink: var(--status-error-text);
   --color-new-ink: var(--communication-foreground);
-  --color-mine-ink: var(--communication-foreground);
-  --color-mine-bg: rgba(var(--palette-primary-tint-30), 1);
-  --color-mine-line: rgba(var(--palette-primary-tint-20), 1);
 
   --color-success: var(--component-status-success);
   --color-success-bg: var(--status-success-background);
