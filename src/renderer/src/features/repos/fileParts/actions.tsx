@@ -1,4 +1,3 @@
-import { FilePlus, FolderPlus, History, FileArchive } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 // Ações de pasta e arquivo (menu "…" da árvore e da lista): novo arquivo/pasta, enviar, zip, baixar,
 // renomear, excluir e histórico. Cada escrita vira um commit pela API de pushes (CommitDialog).
@@ -71,10 +70,10 @@ export function useItemActions(ctx: ActionCtx) {
     const entries: MenuEntry[] = []
     if (isFolder) {
       entries.push(
-        { key: 'newFile', label: 'Novo › Arquivo', icon: <FilePlus className="size-3.5" />, onSelect: () => setDialog({ kind: 'newFile', folder: item.path }) },
-        { key: 'newFolder', label: 'Novo › Pasta', icon: <FolderPlus className="size-3.5" />, onSelect: () => setDialog({ kind: 'newFolder', folder: item.path }) },
+        { key: 'newFile', label: 'Novo › Arquivo', icon: <AdoIcon name="DocumentAdd" size={16} />, onSelect: () => setDialog({ kind: 'newFile', folder: item.path }) },
+        { key: 'newFolder', label: 'Novo › Pasta', icon: <AdoIcon name="FolderAdd" size={16} />, onSelect: () => setDialog({ kind: 'newFolder', folder: item.path }) },
         { key: 'upload', label: 'Enviar arquivo(s)', icon: <AdoIcon name="Upload" className="size-3.5" />, onSelect: () => setDialog({ kind: 'upload', folder: item.path }) },
-        { key: 'zip', label: 'Baixar como Zip', icon: <FileArchive className="size-3.5" />, onSelect: () => void zip(item.path) }
+        { key: 'zip', label: 'Baixar como Zip', icon: <AdoIcon name="FolderZip" size={16} />, onSelect: () => void zip(item.path) }
       )
     } else {
       entries.push({ key: 'download', label: 'Baixar', icon: <AdoIcon name="Download" className="size-3.5" />, onSelect: () => void download(item.path) })
@@ -82,7 +81,7 @@ export function useItemActions(ctx: ActionCtx) {
     entries.push(
       { key: 'rename', label: 'Renomear', icon: <AdoIcon name="Edit" className="size-3.5" />, sep: true, onSelect: () => setDialog({ kind: 'rename', item: { path: item.path, isFolder } }) },
       { key: 'delete', label: 'Excluir', icon: <AdoIcon name="Delete" className="size-3.5" />, danger: true, onSelect: () => setDialog({ kind: 'delete', item: { path: item.path, isFolder } }) },
-      { key: 'history', label: 'Ver histórico', icon: <History className="size-3.5" />, sep: true, onSelect: () => ctx.onHistory(item.path) }
+      { key: 'history', label: 'Ver histórico', icon: <AdoIcon name="History" size={16} />, sep: true, onSelect: () => ctx.onHistory(item.path) }
     )
     return entries
   }

@@ -1,4 +1,3 @@
-import { File as FileIcon, FileMinus, FilePen, FilePlus } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 // Árvore dos arquivos alterados de um commit, com filtro por texto e pastas recolhíveis.
 import { useMemo, useState } from 'react'
@@ -28,10 +27,10 @@ function build(changes: GitChange[]): Node {
 }
 
 export function ChangeIcon({ type }: { type: string }) {
-  if (type.includes('add')) return <FilePlus className="size-3.5 shrink-0 text-done-ink" />
-  if (type.includes('delete')) return <FileMinus className="size-3.5 shrink-0 text-fail-ink" />
-  if (type.includes('edit')) return <FilePen className="size-3.5 shrink-0 text-progress-ink" />
-  return <FileIcon className="size-3.5 shrink-0 text-muted" />
+  if (type.includes('add')) return <AdoIcon name="DocumentAdd" size={16} className="shrink-0 text-done-ink" />
+  if (type.includes('delete')) return <AdoIcon name="DocumentDismiss" size={16} className="shrink-0 text-fail-ink" />
+  if (type.includes('edit')) return <AdoIcon name="DocumentEdit" size={16} className="shrink-0 text-progress-ink" />
+  return <AdoIcon name="Document" size={16} className="shrink-0 text-muted" />
 }
 
 export function ChangesTree({ changes, selected, onSelect }: { changes: GitChange[]; selected?: string | null; onSelect: (c: GitChange) => void }) {

@@ -1,4 +1,3 @@
-import { History } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 // Arquivo aberto: abas Conteúdo, Histórico, Comparar e Blame; edição com diff, pré-visualização e commit.
 import { useEffect, useRef, useState } from 'react'
@@ -46,7 +45,7 @@ function LinesView({ text, line, onLine }: { text: string; line: { from: number;
     if (line) ref.current?.querySelector('#L' + line.from)?.scrollIntoView({ block: 'center' })
   }, [line?.from]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div ref={ref} className="scroll h-full overflow-auto bg-surface font-mono text-[12.5px] leading-5">
+    <div ref={ref} className="scroll h-full overflow-auto bg-surface font-mono text-sm leading-5">
       {shown.map((t, i) => {
         const n = i + 1
         const hl = !!line && n >= line.from && n <= line.to
@@ -288,7 +287,7 @@ export function FilePane({
               </Button>
             )}
             {!editing && (
-              <Button size="sm" variant="ghost" icon={<History className="size-3.5" />} onClick={() => onTab('historico')}>
+              <Button size="sm" variant="ghost" icon={<AdoIcon name="History" size={16} />} onClick={() => onTab('historico')}>
                 Histórico
               </Button>
             )}

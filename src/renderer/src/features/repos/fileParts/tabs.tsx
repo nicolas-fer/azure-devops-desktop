@@ -303,7 +303,7 @@ export function BlameTab({ scope, tip, binary, line, onLine, portalUrl }: { scop
   return (
     <div className="scroll min-h-0 flex-1 overflow-auto">
       {d.approx && <div className="border-b border-border bg-surface-2 px-4 py-1 text-[12px] text-muted">Histórico longo: as linhas mais antigas aparecem no commit mais antigo analisado.</div>}
-      <div className="font-mono text-[12.5px] leading-5">
+      <div className="font-mono text-sm leading-5">
         {d.lines.map((text, i) => {
           const c = d.owners[i]!
           const first = i === 0 || d.owners[i - 1]!.commitId !== c.commitId

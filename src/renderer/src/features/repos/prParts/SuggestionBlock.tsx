@@ -1,7 +1,7 @@
 // Conteúdo de comentário com blocos ```suggestion: mostra a sugestão e o botão "Aplicar alteração",
 // que gera um commit na branch de origem da pull request.
 import { useState } from 'react'
-import { Check, Replace } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, Markdown } from '@/components/ui'
 import { ado, adoList } from '@/lib/api'
 import { repoPath, shortRef, useRepoMutation, type GitPullRequest, type PrThread } from '../repoApi'
@@ -82,11 +82,11 @@ export function CommentContent({ org, project, pr, thread, content }: { org: str
         ) : (
           <div key={i} className="overflow-hidden rounded-sm border border-border">
             <div className="flex items-center gap-2 border-b border-border bg-surface-2 px-2.5 py-1 text-[12px] text-muted">
-              <Replace className="size-3.5" /> Alteração sugerida
+              <AdoIcon name="DiffInline" size={16} /> Alteração sugerida
               <div className="flex-1" />
               {applied === seg.index ? (
                 <span className="inline-flex items-center gap-1 text-done-ink">
-                  <Check className="size-3.5" /> Aplicada em um commit
+                  <AdoIcon name="CheckMark" size={16} /> Aplicada em um commit
                 </span>
               ) : (
                 <Button

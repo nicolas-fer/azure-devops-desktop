@@ -1,9 +1,8 @@
-import { Link2Off } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 // Painel de work items da PR: lista, adiciona por busca (título ou número) e remove o vínculo.
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Button, Empty, ErrorBox, Field, Input, Loading, Modal, Section, ZoneStripe } from '@/components/ui'
+import { Button, Empty, ErrorBox, Field, Input, Loading, Modal, Section, ZoneSquare } from '@/components/ui'
 import { ado, adoList, seg } from '@/lib/api'
 import { repoKey, useRepoMutation, type GitPullRequest } from '../repoApi'
 import { usePrWorkItems, wiZone } from '../prData'
@@ -108,11 +107,11 @@ export function WorkItemsSection({ org, project, pr }: { org: string; project: s
       {wis.data && wis.data.length === 0 && <div className="px-3 py-2 text-[12px] text-muted">Nenhum work item vinculado.</div>}
       {wis.data?.map((w) => (
         <div key={w.id} className="flex items-center border-b border-border last:border-b-0">
-          <ZoneStripe zone={wiZone(w)} />
+          <ZoneSquare zone={wiZone(w)} className="ml-3" />
           <span className="narrow w-14 shrink-0 pr-2 text-right text-muted">#{w.id}</span>
           <span className="min-w-0 flex-1 truncate px-2 py-1.5">{String(w.fields['System.Title'] ?? '')}</span>
           <button type="button" title="Remover vínculo" aria-label={`Remover vínculo do work item ${w.id}`} className="px-2 text-muted hover:text-fg" onClick={() => remove.mutate(w.id, { onError: (e) => setErr(errMsg(e)) })}>
-            <Link2Off className="size-3.5" />
+            <AdoIcon name="RemoveLink" size={16} />
           </button>
         </div>
       ))}
