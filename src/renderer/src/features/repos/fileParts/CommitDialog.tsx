@@ -190,7 +190,7 @@ export function CommitDialog({
           </label>
           {target === 'new' && (
             <div className="ml-6 flex flex-col gap-2">
-              <Input placeholder="Nome da nova branch" value={newBranch} onChange={(e) => setNewBranch(e.target.value)} className="font-mono text-[12px]" />
+              <Input placeholder="Nome da nova branch" value={newBranch} onChange={(e) => setNewBranch(e.target.value)} className="text-[12px]" />
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={createPr} onChange={(e) => setCreatePr(e.target.checked)} />
                 Criar um pull request para esta alteração

@@ -1,7 +1,8 @@
 import { AdoIcon } from '@/components/AdoIcon'
 // Conteúdo de uma pasta: colunas Nome / Última alteração / Commits, README renderizado e menu "…" por linha.
+import type { CSSProperties } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Avatar, Button, Empty, ErrorBox, Loading, Markdown, cx, formatDate, useResizableColumns } from '@/components/ui'
+import { Avatar, Button, Empty, ErrorBox, Loading, Markdown, Toolbar, formatDate, useResizableColumns } from '@/components/ui'
 import { ado } from '@/lib/api'
 import { repoKey, repoPath, shortHash, versionQuery, versionToStr, type GitItem, type GitRepo, type Version } from '../repoApi'
 import { lastCommitOf } from './gitApi'
@@ -46,6 +47,8 @@ function CommitCells({ org, project, repo, version, path, enabled }: { org: stri
 }
 
 const LAST_LIMIT = 100
+// Largura mínima da coluna Commits (flexível): o que sobra do contêiner vai para ela.
+const COMMIT_MIN = 240
 
 export function FolderPane({
   org,
@@ -93,23 +96,32 @@ export function FolderPane({
   })
   const rz = useResizableColumns('repos.files.folder', [{ key: 'name', width: 280 }, { key: 'date', width: 150 }, { key: 'commit' }, { key: 'size', width: 90 }, { key: 'menu', width: 40 }])
 
+  // Mesma regra da Table: width 100%, min-width igual à soma das larguras e a coluna Commits (sem largura) flexível.
+  const fixedCols = ['name', 'date', 'size', 'menu'].reduce((s, k) => {
+    const w = rz.width(k)
+    return s + (typeof w === 'number' ? w : 0)
+  }, 0)
+  const tableStyle: CSSProperties = { tableLayout: 'fixed', width: '100%', minWidth: fixedCols + COMMIT_MIN }
+
   return (
     <div className="scroll flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4">
-      <div className="flex items-center gap-2">
-        <span className="text-base font-semibold flex-1">Conteúdo da pasta</span>
-        <Button size="sm" icon={<AdoIcon name="DocumentAdd" size={16} />} onClick={actions.newFile}>
-          Novo arquivo
-        </Button>
-        <Button size="sm" icon={<AdoIcon name="FolderAdd" size={16} />} onClick={actions.newFolder}>
-          Nova pasta
-        </Button>
-        <Button size="sm" icon={<AdoIcon name="Upload" size={16} />} onClick={actions.upload}>
-          Upload
-        </Button>
-        <Button size="sm" variant="ghost" loading={actions.busy} icon={<AdoIcon name="FolderZip" size={16} />} onClick={actions.zip}>
-          Baixar como Zip
-        </Button>
-        <DotsMenu entries={folderMenu} title="Ações da pasta" />
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="min-w-0 flex-1 text-base font-semibold">Conteúdo da pasta</span>
+        <Toolbar variant="command" className="mx-0! my-0!">
+          <Button size="sm" icon={<AdoIcon name="DocumentAdd" size={16} />} onClick={actions.newFile}>
+            Novo arquivo
+          </Button>
+          <Button size="sm" icon={<AdoIcon name="FolderAdd" size={16} />} onClick={actions.newFolder}>
+            Nova pasta
+          </Button>
+          <Button size="sm" icon={<AdoIcon name="Upload" size={16} />} onClick={actions.upload}>
+            Upload
+          </Button>
+          <Button size="sm" loading={actions.busy} icon={<AdoIcon name="FolderZip" size={16} />} onClick={actions.zip}>
+            Baixar como Zip
+          </Button>
+          <DotsMenu entries={folderMenu} title="Ações da pasta" />
+        </Toolbar>
       </div>
       {children.isLoading ? (
         <Loading label="Carregando pasta…" />
@@ -118,7 +130,7 @@ export function FolderPane({
       ) : !children.data || children.data.length === 0 ? (
         <Empty title="Pasta vazia" />
       ) : (
-        <table className={cx('w-full border-collapse text-sm', rz.custom && '[&_td]:overflow-hidden')} style={rz.tableStyle}>
+        <table className="w-full border-collapse text-sm [&_td]:overflow-hidden" style={tableStyle}>
           <thead className="sticky top-0 z-[1] bg-surface">
             <tr className="border-b border-grid-line">
               <th data-col="name" style={{ width: rz.width('name') }} className="colhead relative h-8 overflow-visible px-2 text-left">Nome{rz.handle('name')}</th>

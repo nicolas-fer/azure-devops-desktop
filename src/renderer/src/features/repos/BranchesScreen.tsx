@@ -22,6 +22,8 @@ import {
   Table,
   Tabs,
   Toolbar,
+  ToolbarGroup,
+  ToolbarSearch,
   TimeAgo,
   type Column,
   type Zone
@@ -52,6 +54,7 @@ import {
 } from './repoApi'
 import { AheadBehindBar, BranchMenu, DeletedBranchDialog, FavStar, SetDefaultDialog, useBranchFavorites, useCompareBranch } from './historyParts/BranchParts'
 import { NewBranchDialog } from './historyParts/common'
+import { EmptyRepoGate } from './historyParts/EmptyRepoGate'
 import { flattenTree, type TreeItem } from './historyParts/tree'
 
 const OBSOLETE_DAYS = 90
@@ -73,7 +76,15 @@ interface BranchRow {
 }
 
 export function BranchesScreen() {
-  return <RepoGate>{(repo) => <BranchesView repo={repo} />}</RepoGate>
+  return (
+    <RepoGate>
+      {(repo) => (
+        <EmptyRepoGate repo={repo} title="Branches" screen="branches">
+          <BranchesView repo={repo} />
+        </EmptyRepoGate>
+      )}
+    </RepoGate>
+  )
 }
 
 function BranchesView({ repo }: { repo: GitRepo }) {
@@ -309,29 +320,27 @@ function BranchesView({ repo }: { repo: GitRepo }) {
           ]}
         />
       </PageHeader>
-      <Toolbar className="py-2">
-        <div className="relative">
-          <AdoIcon name="Search" size={14} className="pointer-events-none absolute top-[9px] left-2 text-muted" />
-          <Input className="w-64 pl-7" placeholder="Buscar branch pelo nome" value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
-        <Button variant="ghost" onClick={() => setDeletedOpen(true)}>
-          Branch excluída…
-        </Button>
-        <Standings
-          items={[
-            { key: 'fail', label: 'Build com falha', zone: 'fail', count: counts.fail },
-            { key: 'progress', label: 'Em execução', zone: 'progress', count: counts.progress },
-            { key: 'done', label: 'Build ok', zone: 'done', count: counts.done },
-            { key: 'idle', label: 'Sem build', zone: 'idle', count: counts.idle }
-          ]}
-          value={zoneFilter}
-          onSelect={(k) => setZoneFilter(k)}
-        />
-        <div className="flex-1" />
-        <span className="text-[12px] text-muted">
-          Comparação: <Code>{compareBranch}</Code>
-        </span>
-        <MineToggle active={mineOnly} onChange={setMineOnly} label="Minhas" count={tabRows.filter((r) => r.mine).length} />
+      <Toolbar variant="command">
+        <Button onClick={() => setDeletedOpen(true)}>Branch excluída…</Button>
+      </Toolbar>
+      <Toolbar>
+        <ToolbarSearch placeholder="Buscar branch pelo nome" aria-label="Buscar branch pelo nome" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <ToolbarGroup>
+          <Standings
+            items={[
+              { key: 'fail', label: 'Build com falha', zone: 'fail', count: counts.fail },
+              { key: 'progress', label: 'Em execução', zone: 'progress', count: counts.progress },
+              { key: 'done', label: 'Build ok', zone: 'done', count: counts.done },
+              { key: 'idle', label: 'Sem build', zone: 'idle', count: counts.idle }
+            ]}
+            value={zoneFilter}
+            onSelect={(k) => setZoneFilter(k)}
+          />
+          <span className="text-[12px] whitespace-nowrap text-muted">
+            Comparação: <Code>{compareBranch}</Code>
+          </span>
+          <MineToggle active={mineOnly} onChange={setMineOnly} label="Minhas" count={tabRows.filter((r) => r.mine).length} />
+        </ToolbarGroup>
       </Toolbar>
       {fav.error && <div className="border-b border-border px-4 py-1 text-[12px] text-fail-ink">Favoritos: {fav.error instanceof Error ? fav.error.message : String(fav.error)}</div>}
       <div className="scroll min-h-0 flex-1 overflow-auto">
@@ -349,7 +358,7 @@ function BranchesView({ repo }: { repo: GitRepo }) {
             columns={columns}
             rowKey={(it) => (it.kind === 'folder' ? `d:${it.path}` : it.row.name)}
             onRowClick={(it) => it.kind === 'folder' && toggleFolder(it.path)}
-            zone={(it) => (it.kind === 'leaf' ? it.row.zone : 'idle')}
+            zone={(it) => (it.kind === 'leaf' ? it.row.zone : undefined)}
             mine={(it) => it.kind === 'leaf' && it.row.mine}
             persistKey="repos.branches"
             className="h-full"

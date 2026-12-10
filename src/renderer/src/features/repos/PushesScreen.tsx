@@ -2,18 +2,27 @@
 // Filtros: branch, enviado por e período.
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Button, Empty, ErrorBox, ExternalButton, Field, Input, Loading, PageHeader, Select, Toolbar, cx, useResizableColumns } from '@/components/ui'
+import { Button, Empty, ErrorBox, ExternalButton, Field, Input, Loading, PageHeader, Select, Toolbar, ToolbarGroup, ToolbarSearch, cx, useResizableColumns } from '@/components/ui'
 import { adoList, seg, webUrl, type IdentityRef } from '@/lib/api'
 import { useMe, useScope } from '@/lib/context'
 import { RepoGate, RepoSwitcher } from './repoParts'
 import { repoKey, repoPath, type GitPush, type GitRepo } from './repoApi'
 import { PushRow } from './historyParts/PushRow'
+import { EmptyRepoGate } from './historyParts/EmptyRepoGate'
 
 const PAGE = 30
 const EMPTY = { branch: '', pusher: '', from: '', to: '' }
 
 export function PushesScreen() {
-  return <RepoGate>{(repo) => <PushesView repo={repo} />}</RepoGate>
+  return (
+    <RepoGate>
+      {(repo) => (
+        <EmptyRepoGate repo={repo} title="Pushes" screen="pushes">
+          <PushesView repo={repo} />
+        </EmptyRepoGate>
+      )}
+    </RepoGate>
+  )
 }
 
 function PushesView({ repo }: { repo: GitRepo }) {
@@ -75,49 +84,51 @@ function PushesView({ repo }: { repo: GitRepo }) {
           </>
         }
       />
-      <Toolbar className="py-2">
-        <Input
-          className="w-56 font-mono text-[12px]"
+      <Toolbar>
+        <ToolbarSearch
           placeholder="Branch (ex.: develop)"
+          aria-label="Branch"
           value={branch}
           onChange={(e) => setBranch(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && apply()}
         />
-        <Field label="Enviado por" className="flex-row items-center gap-2">
-          <Select className="w-52" value={pusher} onChange={(e) => setPusher(e.target.value)}>
-            <option value="">Todos</option>
-            {me.data && <option value={me.data.id}>Eu ({me.data.displayName})</option>}
-            {people
-              .filter((p) => p.id !== me.data?.id)
-              .map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.displayName}
-                </option>
-              ))}
-          </Select>
-        </Field>
-        <Field label="De" className="flex-row items-center gap-2">
-          <Input type="date" className="w-36" value={from} onChange={(e) => setFrom(e.target.value)} />
-        </Field>
-        <Field label="Até" className="flex-row items-center gap-2">
-          <Input type="date" className="w-36" value={to} onChange={(e) => setTo(e.target.value)} />
-        </Field>
-        <Button variant="primary" onClick={apply}>
-          Filtrar
-        </Button>
-        <Button
-          variant="ghost"
-          onClick={() => {
-            setBranch('')
-            setPusher('')
-            setFrom('')
-            setTo('')
-            setPage(0)
-            setApplied(EMPTY)
-          }}
-        >
-          Limpar
-        </Button>
+        <ToolbarGroup>
+          <Field label="Enviado por" className="flex-row items-center gap-2">
+            <Select className="w-52" value={pusher} onChange={(e) => setPusher(e.target.value)}>
+              <option value="">Todos</option>
+              {me.data && <option value={me.data.id}>Eu ({me.data.displayName})</option>}
+              {people
+                .filter((p) => p.id !== me.data?.id)
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.displayName}
+                  </option>
+                ))}
+            </Select>
+          </Field>
+          <Field label="De" className="flex-row items-center gap-2">
+            <Input type="date" className="w-36" value={from} onChange={(e) => setFrom(e.target.value)} />
+          </Field>
+          <Field label="Até" className="flex-row items-center gap-2">
+            <Input type="date" className="w-36" value={to} onChange={(e) => setTo(e.target.value)} />
+          </Field>
+          <Button variant="primary" onClick={apply}>
+            Filtrar
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setBranch('')
+              setPusher('')
+              setFrom('')
+              setTo('')
+              setPage(0)
+              setApplied(EMPTY)
+            }}
+          >
+            Limpar
+          </Button>
+        </ToolbarGroup>
       </Toolbar>
       <div className="scroll min-h-0 flex-1 overflow-auto bg-surface">
         {pushes.isLoading ? (

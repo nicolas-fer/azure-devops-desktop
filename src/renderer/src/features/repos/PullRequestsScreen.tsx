@@ -20,7 +20,6 @@ import {
   TimeAgo,
   Button,
   Code,
-  Toolbar,
   cx,
   type Column,
   type Zone
@@ -268,12 +267,8 @@ export function PullRequestsScreen() {
         targets={options.targets}
         tags={options.tags}
         branchSuggestions={options.sources}
+        zones={tab !== 'meus' && zoneItems.length > 1 ? <Standings items={zoneItems} value={zoneFilter} onSelect={(k) => setZoneFilter(k)} /> : undefined}
       />
-      {tab !== 'meus' && zoneItems.length > 1 && (
-        <Toolbar className="py-2">
-          <Standings items={zoneItems} value={zoneFilter} onSelect={(k) => setZoneFilter(k)} />
-        </Toolbar>
-      )}
 
       <div className="min-h-0 flex-1 overflow-auto">
         {tab === 'meus' ? (
