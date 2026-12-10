@@ -9,6 +9,7 @@ import { columnByKey, renderCell } from './columns'
 export type Sort = { key: string; dir: 'asc' | 'desc' } | null
 
 const MORE_W = 40
+const TITLE_MIN_W = 320
 
 export function WiTable({
   rows,
@@ -40,7 +41,13 @@ export function WiTable({
   // Larguras são preferência: se a soma passa do contêiner as colunas encolhem na proporção até o mínimo de cada uma, e a
   // sobra vai para o Título (texto principal), nunca para uma coluna vazia à direita. A coluna de ações é fixa.
   const resize = useResizableColumns(persistKey, [
-    ...defs.map((c) => ({ key: c.key, width: c.width, flex: c.key === 'title', ...(c.key === 'title' ? { minWidth: 320 } : {}) })),
+    ...defs.map((c) => ({
+      key: c.key,
+      // Título: largura preferida nunca abaixo do mínimo, senão fitColumnWidths usa min(preferida, minWidth) como piso.
+      width: c.key === 'title' ? Math.max(c.width ?? 0, TITLE_MIN_W) : c.width,
+      flex: c.key === 'title',
+      ...(c.key === 'title' ? { minWidth: TITLE_MIN_W } : {})
+    })),
     { key: '__more', width: MORE_W, minWidth: MORE_W }
   ])
 
