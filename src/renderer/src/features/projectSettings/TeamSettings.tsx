@@ -174,8 +174,8 @@ function TeamGeneralForm({
               return (
                 <label
                   key={day}
-                  className={`inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-sm border px-2.5 text-[12px] font-semibold ${
-                    checked ? 'border-accent bg-surface-2 text-fg' : 'border-border bg-surface text-muted'
+                  className={`inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[12px] font-semibold ${
+                    checked ? 'bg-tint text-fg' : 'bg-fill text-muted'
                   }`}
                 >
                   <input type="checkbox" checked={checked} onChange={() => toggleDay(day)} className="accent-accent" />

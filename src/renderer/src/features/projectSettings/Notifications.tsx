@@ -1,7 +1,6 @@
 import { AdoIcon } from '@/components/AdoIcon'
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Power } from 'lucide-react'
 import { ado, seg, webUrl } from '@/lib/api'
 import { isMe, useMe, useScope } from '@/lib/context'
 import {
@@ -214,7 +213,7 @@ export function Notifications() {
                               disabled={toggle.isPending}
                               onClick={() => toggle.mutate(s)}
                             >
-                              <Power className={`size-3.5 ${isEnabled(s) ? 'text-done-ink' : 'text-muted'}`} />
+                              <AdoIcon name="Power" size={16} className={`size-3.5 ${isEnabled(s) ? 'text-done-ink' : 'text-muted'}`} />
                             </IconButton>
                             <IconButton
                               title="Editar assinatura"

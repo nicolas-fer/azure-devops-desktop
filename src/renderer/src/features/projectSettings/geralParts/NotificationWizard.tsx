@@ -247,7 +247,7 @@ export function NotificationWizard({
         {step === 2 && (
           <div className="flex flex-col gap-2">
             <div className="text-sm text-muted">Escolha o modelo de evento:</div>
-            <ul className="max-h-72 divide-y divide-border overflow-auto rounded-sm border border-border">
+            <ul className="max-h-72 divide-y divide-grid-line overflow-auto">
               {categoryEvents.map((ev) => (
                 <li key={ev.id}>
                   <button

@@ -2,7 +2,6 @@ import { AdoIcon } from '@/components/AdoIcon'
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowRight } from 'lucide-react'
 import { ado, adoList, seg, webUrl, type IdentityRef, type Team } from '@/lib/api'
 import { useScope, useTeams } from '@/lib/context'
 import {
@@ -393,14 +392,14 @@ function TeamSettingsTab({ org, project, team }: { org: string; project: string;
             className="inline-flex h-8 items-center gap-2 rounded-sm bg-fill px-3 text-sm font-semibold hover:bg-fill-hover active:bg-fill-active"
           >
             Iterações do time
-            <ArrowRight className="size-3.5 text-muted" />
+            <AdoIcon name="ArrowRight" size={16} className="size-3.5 text-muted" />
           </Link>
           <Link
             to={`/${org}/${seg(project)}/_settings/board?team=${encodeURIComponent(team.id)}&tab=areas`}
             className="inline-flex h-8 items-center gap-2 rounded-sm bg-fill px-3 text-sm font-semibold hover:bg-fill-hover active:bg-fill-active"
           >
             Áreas do time
-            <ArrowRight className="size-3.5 text-muted" />
+            <AdoIcon name="ArrowRight" size={16} className="size-3.5 text-muted" />
           </Link>
         </div>
       </Section>

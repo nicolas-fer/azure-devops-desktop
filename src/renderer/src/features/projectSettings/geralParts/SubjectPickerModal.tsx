@@ -69,7 +69,7 @@ export function SubjectPickerModal({
         ) : items.length === 0 ? (
           <div className="py-4 text-center text-sm text-muted">Nenhum resultado encontrado.</div>
         ) : (
-          <ul className="max-h-72 divide-y divide-border overflow-auto rounded-sm border border-border">
+          <ul className="max-h-72 divide-y divide-grid-line overflow-auto">
             {items.map((s) => (
               <li key={s.descriptor} className="flex items-center gap-2.5 px-3 py-2">
                 <Avatar name={s.displayName} size={24} />
