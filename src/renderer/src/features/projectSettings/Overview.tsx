@@ -72,7 +72,6 @@ export function Overview() {
     <>
       <PageHeader
         title="Visão geral"
-        breadcrumb={<span>Configurações do projeto · {project}</span>}
         actions={<ExternalButton url={webUrl(org, `${seg(project)}/_settings/projects`)} />}
       />
       <div className="flex flex-col gap-6 p-6">

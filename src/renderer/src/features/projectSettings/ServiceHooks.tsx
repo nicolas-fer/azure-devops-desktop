@@ -104,7 +104,7 @@ function HookList() {
 
   return (
     <>
-      <PageHeader title="Service hooks" breadcrumb={<span>Configurações do projeto · {project}</span>}>
+      <PageHeader title="Service hooks">
         <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />} onClick={() => navigate('new')}>
           Criar assinatura
         </Button>

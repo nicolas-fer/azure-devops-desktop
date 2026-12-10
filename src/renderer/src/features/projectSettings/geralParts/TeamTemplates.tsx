@@ -14,7 +14,9 @@ import {
   Section,
   Select,
   Table,
-  Textarea
+  Textarea,
+  Toolbar,
+  ToolbarGroup
 } from '@/components/ui'
 import { errMsg } from '../shared'
 
@@ -119,28 +121,31 @@ export function TeamTemplates({ org, project, team }: { org: string; project: st
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="colhead">Tipo de work item</span>
-        <Select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="w-56">
-          <option value="">Todos os tipos</option>
-          {(types.data ?? []).map((wt) => (
-            <option key={wt.name} value={wt.name}>
-              {wt.name}
-            </option>
-          ))}
-        </Select>
-        <div className="flex-1" />
-        <Button
-          variant="primary"
-          icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />}
-          onClick={() => {
-            setError(null)
-            setDialog({ kind: 'create' })
-          }}
-        >
-          Novo template
-        </Button>
-      </div>
+      <Toolbar variant="command" className="mx-0! my-0!">
+        <ToolbarGroup>
+          <span className="colhead">Tipo de work item</span>
+          <Select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="w-56">
+            <option value="">Todos os tipos</option>
+            {(types.data ?? []).map((wt) => (
+              <option key={wt.name} value={wt.name}>
+                {wt.name}
+              </option>
+            ))}
+          </Select>
+        </ToolbarGroup>
+        <ToolbarGroup end>
+          <Button
+            variant="primary"
+            icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />}
+            onClick={() => {
+              setError(null)
+              setDialog({ kind: 'create' })
+            }}
+          >
+            Novo template
+          </Button>
+        </ToolbarGroup>
+      </Toolbar>
 
       {templates.isLoading && <Loading label="Carregando templates…" />}
       {templates.isError && <ErrorBox error={templates.error} onRetry={() => templates.refetch()} />}

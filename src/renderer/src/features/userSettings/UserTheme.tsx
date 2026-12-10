@@ -13,7 +13,7 @@ export function UserTheme() {
   const [theme, setTheme] = useTheme()
   return (
     <>
-      <PageHeader title="Tema" breadcrumb={<span>Configurações do usuário</span>} />
+      <PageHeader title="Tema" />
       <div className="flex max-w-3xl flex-col gap-4 p-6">
         <Section title="Aparência">
           <div role="radiogroup" aria-label="Tema" className="grid gap-3 p-3 sm:grid-cols-3">

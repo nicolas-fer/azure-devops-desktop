@@ -6,7 +6,6 @@ import {
   Empty,
   ErrorBox,
   IdCell,
-  Input,
   Loading,
   Person,
   Section,
@@ -15,6 +14,8 @@ import {
   Table,
   TimeAgo,
   Toolbar,
+  ToolbarGroup,
+  ToolbarSearch,
   cx,
   type Column
 } from '@/components/ui'
@@ -151,8 +152,8 @@ export function MyWorkItemsTab({ org }: { org: string }) {
 
   return (
     <>
-      <Toolbar className="bg-surface">
-        <div className="flex flex-wrap items-center gap-1">
+      <Toolbar>
+        <ToolbarGroup className="gap-1">
           {PIVOTS.map((p) => (
             <button
               key={p.key}
@@ -166,19 +167,18 @@ export function MyWorkItemsTab({ org }: { org: string }) {
               {p.label}
             </button>
           ))}
-        </div>
-        <div className="relative w-60">
-          <AdoIcon name="Search" size={16} className="absolute top-1.5 left-2 text-muted" />
-          <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Filtrar work items" aria-label="Filtrar work items" className="pl-8" />
-        </div>
-        <Select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} aria-label="Filtrar por projeto">
-          <option value="">Todos os projetos</option>
-          {projectNames.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </Select>
+        </ToolbarGroup>
+        <ToolbarSearch value={text} onChange={(e) => setText(e.target.value)} placeholder="Filtrar work items" aria-label="Filtrar work items" />
+        <ToolbarGroup>
+          <Select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} aria-label="Filtrar por projeto">
+            <option value="">Todos os projetos</option>
+            {projectNames.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </Select>
+        </ToolbarGroup>
       </Toolbar>
 
       <div className="p-6">
@@ -204,7 +204,6 @@ export function MyWorkItemsTab({ org }: { org: string }) {
                 persistKey="home.myWorkItems"
                 rows={filtered}
                 rowKey={(w) => w.id}
-                zone={(w) => workItemZone(undefined, String(w.fields['System.State'] ?? ''))}
                 mine={() => pivot === 'assigned'}
                 sort={sort}
                 onSortChange={setSort}

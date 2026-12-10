@@ -20,6 +20,7 @@ import {
   StateLabel,
   Tabs,
   Toolbar,
+  ToolbarGroup,
   ZoneSquare,
   cx
 } from '@/components/ui'
@@ -351,58 +352,59 @@ export function SearchPage() {
         </Empty>
       ) : (
         <>
-          <Toolbar className="bg-surface">
-            {FILTER_DEFS[kind].map((def) => {
-              if (def.key === PROJECT_FILTER[kind] && project) return null
-              const options: Facet[] = facets[def.key] ?? []
-              const current = selected[def.key]?.[0] ?? ''
-              return (
-                <Select
-                  key={def.key}
-                  aria-label={def.label}
-                  value={current}
-                  onChange={(e) => setFilterValue(def.key, e.target.value)}
-                  disabled={options.length === 0 && !current}
-                >
-                  <option value="">{def.label}: Todos</option>
-                  {options.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.name} ({f.resultCount})
+          <Toolbar>
+            <ToolbarGroup>
+              {FILTER_DEFS[kind].map((def) => {
+                if (def.key === PROJECT_FILTER[kind] && project) return null
+                const options: Facet[] = facets[def.key] ?? []
+                const current = selected[def.key]?.[0] ?? ''
+                return (
+                  <Select
+                    key={def.key}
+                    aria-label={def.label}
+                    value={current}
+                    onChange={(e) => setFilterValue(def.key, e.target.value)}
+                    disabled={options.length === 0 && !current}
+                  >
+                    <option value="">{def.label}: Todos</option>
+                    {options.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.name} ({f.resultCount})
+                      </option>
+                    ))}
+                  </Select>
+                )
+              })}
+
+              {kind === 'workitem' && (
+                <Select aria-label="Ordenar por" value={wiSort} onChange={(e) => { setPage(0); setWiSort(e.target.value) }}>
+                  {WI_SORT_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      Ordenar: {o.label}
                     </option>
                   ))}
                 </Select>
-              )
-            })}
+              )}
 
-            {kind === 'workitem' && (
-              <Select aria-label="Ordenar por" value={wiSort} onChange={(e) => { setPage(0); setWiSort(e.target.value) }}>
-                {WI_SORT_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    Ordenar: {o.label}
-                  </option>
-                ))}
-              </Select>
-            )}
+              {hasActiveFilters && (
+                <Button size="sm" variant="ghost" onClick={() => { setPage(0); setSelected({}) }}>
+                  Limpar filtros
+                </Button>
+              )}
 
-            {hasActiveFilters && (
-              <Button size="sm" variant="ghost" onClick={() => { setPage(0); setSelected({}) }}>
-                Limpar filtros
-              </Button>
-            )}
-
-            {kind === 'workitem' && wiId && (
-              <Button
-                size="sm"
-                variant="primary"
-                onClick={() => navigate(`/${org}/${seg(project || (projects.data?.[0]?.name ?? ''))}/boards/workitems/${wiId}`)}
-                disabled={!project && !projects.data?.length}
-              >
-                Abrir #{wiId}
-              </Button>
-            )}
-            <div className="flex-1" />
+              {kind === 'workitem' && wiId && (
+                <Button
+                  size="sm"
+                  variant="primary"
+                  onClick={() => navigate(`/${org}/${seg(project || (projects.data?.[0]?.name ?? ''))}/boards/workitems/${wiId}`)}
+                  disabled={!project && !projects.data?.length}
+                >
+                  Abrir #{wiId}
+                </Button>
+              )}
+            </ToolbarGroup>
             {active.data && (
-              <div className="flex items-center gap-2 text-sm text-muted">
+              <ToolbarGroup end className="text-sm text-muted">
                 <span>
                   {total} {total === 1 ? 'resultado' : 'resultados'}
                 </span>
@@ -415,7 +417,7 @@ export function SearchPage() {
                 <Button size="sm" disabled={page >= lastPage} onClick={() => setPage((p) => p + 1)}>
                   Próxima <AdoIcon name="ChevronRight" size={14} />
                 </Button>
-              </div>
+              </ToolbarGroup>
             )}
           </Toolbar>
 

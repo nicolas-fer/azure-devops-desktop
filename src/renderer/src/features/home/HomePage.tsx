@@ -8,7 +8,6 @@ import {
   Empty,
   ExternalButton,
   IconButton,
-  Input,
   PageHeader,
   QueryView,
   Section,
@@ -16,6 +15,9 @@ import {
   Table,
   Tabs,
   TimeAgo,
+  Toolbar,
+  ToolbarGroup,
+  ToolbarSearch,
   cx
 } from '@/components/ui'
 import { useAccounts, useProjects } from '@/lib/context'
@@ -229,21 +231,19 @@ export function HomePage() {
 
         {tab === 'projects' && (
           <>
-            <div className="flex flex-wrap items-center gap-3 border-b border-border bg-surface px-6 py-3">
-              <div className="relative w-72">
-                <AdoIcon name="Search" size={16} className="absolute top-1.5 left-2 text-muted" />
-                <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Filtrar projetos" aria-label="Filtrar projetos" className="pl-8" />
-              </div>
-              <div className="flex-1" />
-              <div className="flex overflow-hidden rounded-sm">
-                <IconButton title="Visualizar em grade" aria-pressed={view === 'grid'} onClick={() => setView('grid')} className={cx('rounded-none', view === 'grid' && 'bg-tint text-fg')}>
-                  <AdoIcon name="GridViewSmall" size={16} />
-                </IconButton>
-                <IconButton title="Visualizar em lista" aria-pressed={view === 'list'} onClick={() => setView('list')} className={cx('rounded-none', view === 'list' && 'bg-tint text-fg')}>
-                  <AdoIcon name="List" size={16} />
-                </IconButton>
-              </div>
-            </div>
+            <Toolbar>
+              <ToolbarSearch value={text} onChange={(e) => setText(e.target.value)} placeholder="Filtrar projetos" aria-label="Filtrar projetos" />
+              <ToolbarGroup>
+                <div className="flex overflow-hidden rounded-sm">
+                  <IconButton title="Visualizar em grade" aria-pressed={view === 'grid'} onClick={() => setView('grid')} className={cx('rounded-none', view === 'grid' && 'bg-tint text-fg')}>
+                    <AdoIcon name="GridViewSmall" size={16} />
+                  </IconButton>
+                  <IconButton title="Visualizar em lista" aria-pressed={view === 'list'} onClick={() => setView('list')} className={cx('rounded-none', view === 'list' && 'bg-tint text-fg')}>
+                    <AdoIcon name="List" size={16} />
+                  </IconButton>
+                </div>
+              </ToolbarGroup>
+            </Toolbar>
 
             <div className="flex flex-col gap-6 p-6">
               {!q && recents.length > 0 && (

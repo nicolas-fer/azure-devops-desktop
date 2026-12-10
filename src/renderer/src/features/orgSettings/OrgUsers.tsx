@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AdoIcon } from '@/components/AdoIcon'
 import { useProjects, useScope } from '@/lib/context'
-import { Button, Empty, ErrorBox, Input, Loading, PageHeader, Section, Select, Table, Tabs, formatDate } from '@/components/ui'
+import { Button, Empty, ErrorBox, Loading, PageHeader, Section, Select, Table, Tabs, Toolbar, ToolbarGroup, ToolbarSearch, formatDate } from '@/components/ui'
 import { errMsg } from '../projectSettings/shared'
 import { downloadText, toCsv } from './geralParts/download'
 import { levelLabel, LEVELS } from './geralParts/levels'
@@ -118,17 +118,19 @@ export function OrgUsers() {
           <GroupRules org={org} projects={projects.data ?? []} />
         ) : (
           <>
-            <div className="flex flex-wrap items-center gap-3">
-              <Input value={text} onChange={(event) => setText(event.target.value)} placeholder="Filtrar por nome ou e-mail" className="w-72" aria-label="Filtrar usuários" />
-              <Select value={level} onChange={(event) => setLevel(event.target.value)} aria-label="Filtrar por nível de acesso" className="w-64">
-                <option value="">Todos os níveis</option>
-                {LEVELS.map((item) => (
-                  <option key={item.value} value={item.value}>
-                    {item.label}
-                  </option>
-                ))}
-              </Select>
-            </div>
+            <Toolbar className="mx-0! my-0!">
+              <ToolbarSearch value={text} onChange={(event) => setText(event.target.value)} placeholder="Filtrar por nome ou e-mail" aria-label="Filtrar usuários" />
+              <ToolbarGroup>
+                <Select value={level} onChange={(event) => setLevel(event.target.value)} aria-label="Filtrar por nível de acesso" className="w-64">
+                  <option value="">Todos os níveis</option>
+                  {LEVELS.map((item) => (
+                    <option key={item.value} value={item.value}>
+                      {item.label}
+                    </option>
+                  ))}
+                </Select>
+              </ToolbarGroup>
+            </Toolbar>
             {notice && <div className="text-sm text-muted">{notice}</div>}
             {users.isLoading && <Loading label="Carregando usuários…" />}
             {users.isError && <ErrorBox error={users.error} onRetry={() => users.refetch()} />}

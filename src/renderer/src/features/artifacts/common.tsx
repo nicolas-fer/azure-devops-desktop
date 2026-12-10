@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AdoIcon } from '@/components/AdoIcon'
-import { Button, Empty, ErrorBox, IconButton, Input, Loading, PageHeader, cx } from '@/components/ui'
+import { Button, Empty, ErrorBox, IconButton, Input, Loading, PageHeader, Toolbar, cx } from '@/components/ui'
 import { useScope } from '@/lib/context'
 import { openExternal, seg, webUrl } from '@/lib/api'
 import { useFeeds, type Feed } from './api'
@@ -121,19 +121,19 @@ export function ArtifactsFrame({
       >
         {tabs}
       </PageHeader>
-      <div className="flex flex-wrap items-center gap-3 border-b border-border px-6 py-3">
+      <Toolbar variant="command">
         <FeedSelector feeds={feeds} feed={feed} onSelect={(id) => nav.go('', {}, id)} />
-        <span className="text-[12px] text-muted">
+        <span className="px-2 text-[12px] text-muted">
           Upstreams:{' '}
           {feed.upstreamSources && feed.upstreamSources.length > 0 ? feed.upstreamSources.map((u) => u.name).join(' · ') : 'nenhum'}
           {feed.upstreamEnabled === false && ' · desativados'}
         </span>
         <div className="flex-1" />
         {children}
-        <Button variant="ghost" size="sm" icon={<AdoIcon name="NavigateExternalInline" size={14} />} onClick={() => openExternal(feedPortalUrl(org, feed))}>
+        <Button size="sm" icon={<AdoIcon name="NavigateExternalInline" size={14} />} onClick={() => openExternal(feedPortalUrl(org, feed))}>
           Abrir no navegador
         </Button>
-      </div>
+      </Toolbar>
       <CreateFeedModal open={creating} onClose={() => setCreating(false)} org={org} project={project} onCreated={(id) => nav.go('', {}, id)} />
     </>
   )

@@ -66,7 +66,7 @@ export function ReleaseRetention() {
 
   return (
     <>
-      <PageHeader title="Retenção de releases" breadcrumb={<span>Configurações do projeto · {project}</span>}>
+      <PageHeader title="Retenção de releases">
         <Button variant="primary" loading={save.isPending} disabled={!draft} onClick={() => save.mutate()}>
           Salvar
         </Button>

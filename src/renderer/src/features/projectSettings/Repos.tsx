@@ -120,7 +120,7 @@ function RepoBrowser() {
 
   return (
     <>
-      <PageHeader title="Repositórios" breadcrumb={<span>Configurações do projeto · {project}</span>} />
+      <PageHeader title="Repositórios" />
       <div className="flex min-h-0">
         <aside className="flex w-64 shrink-0 flex-col gap-2 border-r border-border p-3">
           <Input placeholder="Buscar" value={q} onChange={(e) => setQ(e.target.value)} />
