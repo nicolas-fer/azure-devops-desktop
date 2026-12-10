@@ -2,7 +2,7 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AdoIcon } from '@/components/AdoIcon'
-import { Button, ErrorBox, Field, Input, Loading, Modal, cx } from '@/components/ui'
+import { Button, ErrorBox, Field, Input, Loading, Modal, ToolbarSearch, cx } from '@/components/ui'
 import { ado, openExternal } from '@/lib/api'
 import { ConfirmModal } from '../common'
 import type { ReleaseDefinition } from '../types'
@@ -195,10 +195,7 @@ export function DefinitionsPane({
         <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = '' }} />
       </div>
       <div className="border-b border-border p-2">
-        <div className="relative">
-          <AdoIcon name="Search" size={14} className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-muted" />
-          <Input aria-label="Buscar release pipelines" placeholder="Buscar release pipelines" value={q} onChange={(e) => setQ(e.target.value)} className="pl-7" />
-        </div>
+        <ToolbarSearch aria-label="Buscar release pipelines" placeholder="Buscar release pipelines" value={q} onChange={(e) => setQ(e.target.value)} />
         {impErr && <div className="mt-2 text-[12px] text-fail-ink">{impErr}</div>}
       </div>
       <div className="min-h-0 flex-1 overflow-auto text-sm">

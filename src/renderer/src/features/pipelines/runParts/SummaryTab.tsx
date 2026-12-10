@@ -29,7 +29,7 @@ function Line({ label, children }: { label: string; children: React.ReactNode })
   return (
     <div className="flex items-center gap-2">
       <span className="w-24 shrink-0 text-muted">{label}</span>
-      <span className="flex min-w-0 flex-1 items-center gap-2 break-all">{children}</span>
+      <span className="flex min-w-0 flex-1 items-center gap-2">{children}</span>
     </div>
   )
 }
@@ -162,12 +162,12 @@ export function SummaryTab({
           </Line>
           <Line label="Disparado por">
             <Person identity={build.requestedFor ?? build.requestedBy ?? null} size={18} />
-            {isMe(me.data, build.requestedFor) && <span className="text-[12px] font-semibold text-link">(você)</span>}
+            {isMe(me.data, build.requestedFor) && <span className="text-[12px] font-semibold whitespace-nowrap text-link">(você)</span>}
             {build.reason && <Badge>{reasonLabel(build.reason)}</Badge>}
           </Line>
           <Line label="Repositório">
             {repoName ? (
-              <Link className={linkCls} to={`/${org}/${seg(project)}/repos/files/${seg(repoName)}`}>
+              <Link className={`${linkCls} min-w-0 truncate`} to={`/${org}/${seg(project)}/repos/files/${seg(repoName)}`}>
                 {repoName}
               </Link>
             ) : (
@@ -176,7 +176,7 @@ export function SummaryTab({
           </Line>
           <Line label="Branch">
             {build.sourceBranch ? (
-              <Code>
+              <Code className="min-w-0 truncate">
                 <AdoIcon name="OpenSource" size={12} className="mr-1 inline" />
                 {shortRef(build.sourceBranch)}
               </Code>
@@ -187,10 +187,10 @@ export function SummaryTab({
           <Line label="Commit">
             {sha ? (
               <>
-                <Link className={`${linkCls} mono`} title={`Commit ${sha}`} to={repoName ? `/${org}/${seg(project)}/repos/commits/${seg(repoName)}?c=${sha}` : `/${org}/${seg(project)}/repos/commits`}>
+                <Link className={`${linkCls} mono whitespace-nowrap`} title={`Commit ${sha}`} to={repoName ? `/${org}/${seg(project)}/repos/commits/${seg(repoName)}?c=${sha}` : `/${org}/${seg(project)}/repos/commits`}>
                   {sha7(sha)}
                 </Link>
-                {msg && <span className="min-w-0 truncate text-muted">{msg}</span>}
+                {msg && <span className="min-w-0 truncate text-muted" title={msg}>{msg}</span>}
               </>
             ) : (
               '—'
@@ -199,14 +199,17 @@ export function SummaryTab({
           <Line label="Início">
             {build.startTime || build.queueTime ? (
               <>
-                {formatDate(build.startTime ?? build.queueTime)} <span className="text-muted">(<TimeAgo date={build.startTime ?? build.queueTime} />)</span>
+                <span className="whitespace-nowrap">{formatDate(build.startTime ?? build.queueTime)}</span>
+                <span className="whitespace-nowrap text-muted">
+                  (<TimeAgo date={build.startTime ?? build.queueTime} />)
+                </span>
               </>
             ) : (
               '—'
             )}
           </Line>
           <Line label="Duração">
-            <span className="narrow">{running ? formatDuration(build.startTime ?? build.queueTime, null) : formatMs(runDurationMs(build))}</span>
+            <span className="narrow whitespace-nowrap">{running ? formatDuration(build.startTime ?? build.queueTime, null) : formatMs(runDurationMs(build))}</span>
           </Line>
         </Card>
         <Card title="Relacionados">

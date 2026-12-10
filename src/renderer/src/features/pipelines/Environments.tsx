@@ -1,7 +1,7 @@
 // Environments: lista com a última implantação por zona e detalhe com abas (Recursos, Deployments, Aprovações e checks, Permissões de pipeline).
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Button, Empty, ErrorBox, Input, Loading, PageHeader, StateLabel, Standings, Table, Tabs, TimeAgo, Toolbar, type Column, type Zone } from '@/components/ui'
+import { Button, Empty, ErrorBox, Loading, PageHeader, StateLabel, Standings, Table, Tabs, TimeAgo, Toolbar, ToolbarGroup, ToolbarSearch, type Column, type Zone } from '@/components/ui'
 import { useScope } from '@/lib/context'
 import { pipelinesBase } from './lib'
 import { useEnvLastRecords, useEnvRecords, useEnvironment, useEnvironments } from './queries'
@@ -112,17 +112,18 @@ export function EnvironmentsList() {
           </Button>
         }
       />
-      <Toolbar>
-        {envs.data && list.length > 0 && (
-          <Standings
-            items={ZONE_ORDER.filter((z) => counts[z]).map((z) => ({ key: z, label: ENV_LABEL[z], zone: z, count: counts[z]! }))}
-            value={zone}
-            onSelect={setZone}
-          />
-        )}
-        <div className="flex-1" />
-        <Input className="w-56" placeholder="Filtrar environments" value={search} onChange={(e) => setSearch(e.target.value)} />
-      </Toolbar>
+      {envs.data && list.length > 0 && (
+        <Toolbar>
+          <ToolbarSearch placeholder="Filtrar environments" aria-label="Filtrar environments" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <ToolbarGroup end>
+            <Standings
+              items={ZONE_ORDER.filter((z) => counts[z]).map((z) => ({ key: z, label: ENV_LABEL[z], zone: z, count: counts[z]! }))}
+              value={zone}
+              onSelect={setZone}
+            />
+          </ToolbarGroup>
+        </Toolbar>
+      )}
       {envs.isLoading && <Loading label="Carregando environments…" />}
       {envs.isError && <ErrorBox error={envs.error} onRetry={() => envs.refetch()} />}
       {envs.data && list.length === 0 && (
@@ -135,7 +136,7 @@ export function EnvironmentsList() {
         (shown.length === 0 ? (
           <Empty title="Nenhum environment corresponde ao filtro" />
         ) : (
-          <Table persistKey="pipelines.environments" rows={shown} columns={columns} rowKey={(r) => r.env.id} zone={(r) => r.zone} onRowClick={(r) => navigate(`${base}/environments/${r.env.id}`)} />
+          <Table persistKey="pipelines.environments" rows={shown} columns={columns} rowKey={(r) => r.env.id} onRowClick={(r) => navigate(`${base}/environments/${r.env.id}`)} />
         ))}
       {creating && (
         <NewEnvironmentModal

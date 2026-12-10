@@ -251,7 +251,6 @@ export function TargetDetailPanel({
                   rows={history.data}
                   columns={historyCols}
                   rowKey={(r) => r.requestId}
-                  zone={(r) => jobResultZone(r)}
                 />
               )}
             </Section>

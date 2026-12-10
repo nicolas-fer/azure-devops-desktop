@@ -81,7 +81,7 @@ export function DetailDeployments({ rel, onOpenLogs }: { rel: RRelease; onOpenLo
     { key: 'reason', header: 'Motivo', render: (r) => <span className="truncate text-muted">{r.step.reason ?? ''}</span> }
   ]
   if (!rows.length) return <Empty title="Nenhuma implantação nesta release" />
-  return <Table persistKey="pipelines.releases.detaildeps" rows={rows} rowKey={(r) => r.key} zone={(r) => stageZone(r.step.status)} onRowClick={(r) => onOpenLogs(r.envId)} columns={cols} />
+  return <Table persistKey="pipelines.releases.detaildeps" rows={rows} rowKey={(r) => r.key} onRowClick={(r) => onOpenLogs(r.envId)} columns={cols} />
 }
 
 // ---------------------------------------------------------------- Commits e Work items (via builds dos artefatos)

@@ -20,6 +20,8 @@ import {
   Textarea,
   TimeAgo,
   Toolbar,
+  ToolbarGroup,
+  ToolbarSearch,
   formatDate,
   type Column
 } from '@/components/ui'
@@ -324,29 +326,27 @@ export function DeploymentGroupDetail() {
 
       {tab === 'targets' && (
         <>
-          <Toolbar className="bg-bg">
-            <Input
-              className="w-56"
-              placeholder="Buscar target por nome"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-            <Select aria-label="Filtrar por estado" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as 'all' | 'online' | 'offline')}>
-              <option value="all">Todos os estados</option>
-              <option value="online">Online</option>
-              <option value="offline">Offline</option>
-            </Select>
-            <Select aria-label="Filtrar por tag" value={tagFilter} onChange={(e) => setTagFilter(e.target.value)}>
-              <option value="">Todas as tags</option>
-              {allTags.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </Select>
-            <div className="flex-1" />
-            <span className="text-[12px] text-muted">{filteredTargets.length} target(s)</span>
-          </Toolbar>
+          {targets.length > 0 && (
+            <Toolbar>
+              <ToolbarSearch placeholder="Buscar target por nome" aria-label="Buscar target por nome" value={search} onChange={(e) => setSearch(e.target.value)} />
+              <ToolbarGroup end>
+                <Select aria-label="Filtrar por estado" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as 'all' | 'online' | 'offline')}>
+                  <option value="all">Todos os estados</option>
+                  <option value="online">Online</option>
+                  <option value="offline">Offline</option>
+                </Select>
+                <Select className="max-w-48" aria-label="Filtrar por tag" value={tagFilter} onChange={(e) => setTagFilter(e.target.value)}>
+                  <option value="">Todas as tags</option>
+                  {allTags.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </Select>
+                <span className="text-[12px] whitespace-nowrap text-muted">{filteredTargets.length} target(s)</span>
+              </ToolbarGroup>
+            </Toolbar>
+          )}
 
           {targetsQuery.isLoading && targets.length === 0 ? (
             <Loading label="Carregando targets…" />
@@ -362,7 +362,6 @@ export function DeploymentGroupDetail() {
               rows={filteredTargets}
               columns={targetCols}
               rowKey={(r) => r.id}
-              zone={(r) => (r.agent?.status === 'online' ? 'done' : 'idle')}
               onRowClick={(r) => setSelectedTarget(r)}
             />
           )}

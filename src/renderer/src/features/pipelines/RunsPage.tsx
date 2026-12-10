@@ -20,6 +20,8 @@ import {
   Table,
   Tabs,
   Toolbar,
+  ToolbarGroup,
+  ToolbarSearch,
   TimeAgo,
   cx,
   type Column,
@@ -250,39 +252,42 @@ export function RunsPage() {
       {def.data && tab === 'runs' && (
         <>
           <Toolbar>
-            <Standings
-              items={(Object.keys(STATUS_LABEL) as Exclude<StatusKey, ''>[])
-                .filter((k) => counts[k])
-                .map((k) => ({ key: k, label: STATUS_LABEL[k], zone: STATUS_ZONE[k], count: counts[k]! }))}
-              value={status || null}
-              onSelect={(k) => setStatus((k ?? '') as StatusKey)}
-            />
-            <span className="text-base font-semibold">
-              Sucesso 7d <b className="narrow text-sm text-fg">{week.rate === null ? '—' : `${week.rate}%`}</b> · Mediana{' '}
-              <b className="narrow text-sm text-fg">{formatMs(week.dur)}</b>
-            </span>
-            <div className="flex-1" />
-            <MineToggle active={mineOnly} onChange={setMineOnly} label="Minhas execuções" />
-            <Select className="w-44" aria-label="Branch" value={branch} onChange={(e) => setBranch(e.target.value)}>
-              <option value="">Todas as branches</option>
-              {branches.map((b) => (
-                <option key={b} value={b}>
-                  {b}
-                </option>
-              ))}
-            </Select>
-            <Input className="w-36" aria-label="Solicitante" placeholder="Solicitante" value={requester} onChange={(e) => setRequester(e.target.value)} />
-            <Input className="w-32" aria-label="Tags" placeholder="Tags" value={tags} onChange={(e) => setTags(e.target.value)} />
-            <Input className="w-36" type="date" aria-label="Data inicial" value={from} onChange={(e) => setFrom(e.target.value)} />
-            <Input className="w-36" type="date" aria-label="Data final" value={to} onChange={(e) => setTo(e.target.value)} />
-            <Select className="w-40" aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value as StatusKey)}>
-              <option value="">Qualquer status</option>
-              {(Object.keys(STATUS_LABEL) as Exclude<StatusKey, ''>[]).map((k) => (
-                <option key={k} value={k}>
-                  {STATUS_LABEL[k]}
-                </option>
-              ))}
-            </Select>
+            <ToolbarGroup>
+              <Standings
+                items={(Object.keys(STATUS_LABEL) as Exclude<StatusKey, ''>[])
+                  .filter((k) => counts[k])
+                  .map((k) => ({ key: k, label: STATUS_LABEL[k], zone: STATUS_ZONE[k], count: counts[k]! }))}
+                value={status || null}
+                onSelect={(k) => setStatus((k ?? '') as StatusKey)}
+              />
+              <span className="text-base font-semibold whitespace-nowrap">
+                Sucesso 7d <b className="narrow text-sm text-fg">{week.rate === null ? '—' : `${week.rate}%`}</b> · Mediana{' '}
+                <b className="narrow text-sm text-fg">{formatMs(week.dur)}</b>
+              </span>
+            </ToolbarGroup>
+            <ToolbarSearch aria-label="Solicitante" placeholder="Solicitante" value={requester} onChange={(e) => setRequester(e.target.value)} />
+            <ToolbarGroup end>
+              <MineToggle active={mineOnly} onChange={setMineOnly} label="Minhas execuções" />
+              <Select className="w-44" aria-label="Branch" value={branch} onChange={(e) => setBranch(e.target.value)}>
+                <option value="">Todas as branches</option>
+                {branches.map((b) => (
+                  <option key={b} value={b}>
+                    {b}
+                  </option>
+                ))}
+              </Select>
+              <Input className="w-32" aria-label="Tags" placeholder="Tags" value={tags} onChange={(e) => setTags(e.target.value)} />
+              <Input className="w-36" type="date" aria-label="Data inicial" value={from} onChange={(e) => setFrom(e.target.value)} />
+              <Input className="w-36" type="date" aria-label="Data final" value={to} onChange={(e) => setTo(e.target.value)} />
+              <Select className="w-40" aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value as StatusKey)}>
+                <option value="">Qualquer status</option>
+                {(Object.keys(STATUS_LABEL) as Exclude<StatusKey, ''>[]).map((k) => (
+                  <option key={k} value={k}>
+                    {STATUS_LABEL[k]}
+                  </option>
+                ))}
+              </Select>
+            </ToolbarGroup>
           </Toolbar>
 
           {paged.isLoading && <Loading label="Carregando execuções…" />}

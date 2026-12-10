@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Button, Empty, ErrorBox, Field, Input, Loading, PageHeader, Section, Select, Toolbar } from '@/components/ui'
+import { Button, Empty, ErrorBox, Field, Input, Loading, PageHeader, Section, Select, Toolbar, ToolbarGroup } from '@/components/ui'
 import { CodeEditor } from '@/components/CodeEditor'
 import { ado, adoList, openExternal, seg, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
@@ -207,7 +207,8 @@ export function EditYaml() {
         }
       />
 
-      <Toolbar>
+      <Toolbar variant="command">
+        <ToolbarGroup className="mr-2 gap-3">
         <Field label="Branch">
           <Select className="w-48" value={branch} onChange={(e) => setBranch(e.target.value)} disabled={heads.isLoading}>
             {!branchOptions.includes(branch) && branch && <option value={branch}>{branch}</option>}
@@ -221,16 +222,17 @@ export function EditYaml() {
         <Field label="Caminho do arquivo">
           <Input className="w-64" placeholder={yamlFile} value={path} onChange={(e) => setPath(e.target.value)} />
         </Field>
+        </ToolbarGroup>
         <Button icon={<AdoIcon name="Variable" size={14} />} onClick={() => setVarsOpen(true)}>
           Variáveis
         </Button>
         <Button icon={<AdoIcon name="Blocks" size={14} />} variant={assistantOpen ? 'primary' : 'default'} onClick={() => setAssistantOpen((o) => !o)}>
           {assistantOpen ? 'Ocultar assistente' : 'Mostrar assistente'}
         </Button>
-        <div className="ml-auto flex items-center gap-3">
-          {dirty && <span className="text-[12px] font-semibold text-progress-ink">Alterações não salvas</span>}
+        <ToolbarGroup end className="gap-3">
+          {dirty && <span className="text-[12px] font-semibold whitespace-nowrap text-progress-ink">Alterações não salvas</span>}
           <MoreMenu items={menuItems} title="Mais ações" />
-        </div>
+        </ToolbarGroup>
       </Toolbar>
 
       {note && (

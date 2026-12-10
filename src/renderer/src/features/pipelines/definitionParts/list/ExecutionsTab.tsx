@@ -1,7 +1,7 @@
 // Aba Execuções da lista: todas as execuções do projeto, com filtros do portal e paginação ("Carregar mais").
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Code, Empty, ErrorBox, IdCell, Input, Loading, Select, StateLabel, StatusIcon, Table, TimeAgo, Toolbar, type Column } from '@/components/ui'
+import { Button, Code, Empty, ErrorBox, IdCell, Input, Loading, Select, StateLabel, StatusIcon, Table, TimeAgo, Toolbar, ToolbarGroup, ToolbarSearch, type Column } from '@/components/ui'
 import { isMe, useMe, useScope } from '@/lib/context'
 import { commitMessage, formatMs, pipelinesBase, runDurationMs, runStateLabel, runZone, shortRef } from '../../lib'
 import { useDefinitions } from '../../queries'
@@ -109,43 +109,49 @@ export function ExecutionsTab() {
     }
   ]
 
+  // Sem nenhum filtro aplicado e sem execuções (projeto novo), só o estado vazio: a faixa de filtros some.
+  const hasFilter = !!(state || branch || requestedFor || repositoryId || tag || definitionId)
   return (
     <>
-      <Toolbar>
-        <Select aria-label="Estado" value={state} onChange={(e) => setState(e.target.value)}>
-          {STATE_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </Select>
-        <Input aria-label="Branch" placeholder="Branch (ex.: main)" value={branch} onChange={(e) => setBranch(e.target.value)} className="w-44" />
-        <Input aria-label="Solicitante" placeholder="Solicitante" value={requestedFor} onChange={(e) => setRequestedFor(e.target.value)} className="w-44" />
-        <Select aria-label="Repositório" value={repositoryId} onChange={(e) => setRepositoryId(e.target.value)}>
-          <option value="">Todos os repositórios</option>
-          {(repos.data ?? []).map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.name}
-            </option>
-          ))}
-        </Select>
-        <Select aria-label="Tag" value={tag} onChange={(e) => setTag(e.target.value)}>
-          <option value="">Todas as tags</option>
-          {(tags.data ?? []).map((t) => (
-            <option key={t} value={t}>
-              {t}
-            </option>
-          ))}
-        </Select>
-        <Select aria-label="Pipeline" value={definitionId} onChange={(e) => setDefinitionId(e.target.value)}>
-          <option value="">Todos os pipelines</option>
-          {(defs.data ?? []).map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.name}
-            </option>
-          ))}
-        </Select>
-      </Toolbar>
+      {(hasFilter || builds.length > 0) && (
+        <Toolbar>
+          <ToolbarSearch aria-label="Branch" placeholder="Branch (ex.: main)" value={branch} onChange={(e) => setBranch(e.target.value)} />
+          <ToolbarGroup end>
+            <Input aria-label="Solicitante" placeholder="Solicitante" value={requestedFor} onChange={(e) => setRequestedFor(e.target.value)} className="w-40" />
+            <Select aria-label="Estado" value={state} onChange={(e) => setState(e.target.value)}>
+              {STATE_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </Select>
+            <Select className="max-w-48" aria-label="Repositório" value={repositoryId} onChange={(e) => setRepositoryId(e.target.value)}>
+              <option value="">Todos os repositórios</option>
+              {(repos.data ?? []).map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
+            </Select>
+            <Select className="max-w-40" aria-label="Tag" value={tag} onChange={(e) => setTag(e.target.value)}>
+              <option value="">Todas as tags</option>
+              {(tags.data ?? []).map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </Select>
+            <Select className="max-w-48" aria-label="Pipeline" value={definitionId} onChange={(e) => setDefinitionId(e.target.value)}>
+              <option value="">Todos os pipelines</option>
+              {(defs.data ?? []).map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </Select>
+          </ToolbarGroup>
+        </Toolbar>
+      )}
 
       {q.isLoading && <Loading label="Carregando execuções…" />}
       {q.isError && <ErrorBox error={q.error} onRetry={() => q.refetch()} />}

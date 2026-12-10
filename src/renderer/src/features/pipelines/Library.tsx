@@ -1,14 +1,44 @@
 // Library: grupos de variáveis e secure files, no formato do portal (lista + página do item). Estado na query string (?tab=&group=&file=).
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Button, Input, PageHeader, Tabs, Toolbar } from '@/components/ui'
+import { Button, PageHeader, Tabs, Toolbar, ToolbarSearch } from '@/components/ui'
 import { useScope } from '@/lib/context'
+import { useSecureFiles, useVariableGroups } from './queries'
 import { GroupsList } from './libraryParts/GroupsList'
 import { GroupPage, cloneDraft, type GroupDraft } from './libraryParts/GroupPage'
 import { SecureFilePage, SecureFilesList, UploadSecureFileModal } from './libraryParts/SecureFiles'
 import { AdoIcon } from '@/components/AdoIcon'
 
 type LibTab = 'groups' | 'securefiles'
+
+/** Faixa de filtro da lista: só aparece quando a lista tem itens (lista vazia mostra apenas o estado vazio). */
+function LibrarySearch({ placeholder, value, onChange }: { placeholder: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <Toolbar>
+      <ToolbarSearch placeholder={placeholder} aria-label="Buscar" value={value} onChange={(e) => onChange(e.target.value)} />
+    </Toolbar>
+  )
+}
+
+function GroupsTab({ org, project, search, onSearch, onOpen }: { org: string; project: string; search: string; onSearch: (v: string) => void; onOpen: (id: number) => void }) {
+  const groups = useVariableGroups(org, project)
+  return (
+    <>
+      {(groups.data?.length ?? 0) > 0 && <LibrarySearch placeholder="Buscar grupos de variáveis" value={search} onChange={onSearch} />}
+      <GroupsList org={org} project={project} search={search} onOpen={onOpen} />
+    </>
+  )
+}
+
+function SecureFilesTab({ org, project, search, onSearch, onOpen }: { org: string; project: string; search: string; onSearch: (v: string) => void; onOpen: (id: string) => void }) {
+  const files = useSecureFiles(org, project)
+  return (
+    <>
+      {(files.data?.length ?? 0) > 0 && <LibrarySearch placeholder="Buscar secure files" value={search} onChange={onSearch} />}
+      <SecureFilesList org={org} project={project} search={search} onOpen={onOpen} />
+    </>
+  )
+}
 
 export function Library() {
   const { org, project } = useScope()
@@ -79,13 +109,10 @@ export function Library() {
           ]}
         />
       </PageHeader>
-      <Toolbar>
-        <Input className="w-64" placeholder={tab === 'groups' ? 'Buscar grupos de variáveis' : 'Buscar secure files'} aria-label="Buscar" value={search} onChange={(e) => setSearch(e.target.value)} />
-      </Toolbar>
       {tab === 'groups' ? (
-        <GroupsList org={org} project={project} search={search} onOpen={(id) => go({ group: String(id) })} />
+        <GroupsTab org={org} project={project} search={search} onSearch={setSearch} onOpen={(id) => go({ group: String(id) })} />
       ) : (
-        <SecureFilesList org={org} project={project} search={search} onOpen={(id) => go({ tab: 'securefiles', file: id })} />
+        <SecureFilesTab org={org} project={project} search={search} onSearch={setSearch} onOpen={(id) => go({ tab: 'securefiles', file: id })} />
       )}
       {upload && (
         <UploadSecureFileModal
