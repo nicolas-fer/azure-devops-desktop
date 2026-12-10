@@ -25,7 +25,6 @@ import {
 import { WorkItemForm } from './WorkItemForm'
 import {
   buildTree,
-  colDef,
   createWorkItem,
   DEFAULT_COLUMNS,
   DEFAULT_OPTIONS,
@@ -50,6 +49,7 @@ import { FilterBar } from './backlogParts/FilterBar'
 import { AssignDialog, BranchDialog, ColumnOptionsDialog, DeleteDialog, ParentDialog, PositionDialog } from './backlogParts/dialogs'
 import { NewItemPanel, type Where } from './backlogParts/NewItemPanel'
 import { MappingPanel, PlanningPanel } from './backlogParts/panels'
+import { useBacklogFit } from './backlogParts/fit'
 import { BacklogRow, ForecastRow, GroupRow, HeaderRow, rowTemplate, type DropHint } from './backlogParts/Row'
 
 const EMPTY: WorkItem[] = []
@@ -373,7 +373,7 @@ export function BacklogsPage() {
   const setOpt = (patch: Partial<DisplayOptions>) => setOpts((o) => ({ ...o, ...patch }))
   const loading = levels.isLoading || ids.isLoading || items.isLoading
   const failed = levels.error ?? ids.error ?? items.error
-  const minWidth = 4 + 52 + 36 + cols.reduce((s, k) => s + (Number(/(\d+)px/.exec(colDef(k)?.width ?? '')?.[1]) || 120), 0)
+  const fit = useBacklogFit(cols)
   const levelIterPaths = iterList.map((i) => ({ path: i.path, label: i.name }))
 
   return (
@@ -473,7 +473,7 @@ export function BacklogsPage() {
 
       <DndContext sensors={sensors} onDragMove={onDragMove} onDragEnd={onDragEnd} onDragCancel={() => setHint(null)}>
         <div className="flex min-h-0 flex-1">
-          <div className="min-h-0 min-w-0 flex-1 overflow-auto">
+          <div ref={fit.ref} className="min-h-0 min-w-0 flex-1 overflow-auto">
             {loading ? (
               <Loading label="Carregando backlog…" />
             ) : failed ? (
@@ -483,7 +483,7 @@ export function BacklogsPage() {
             ) : tree.rows.length === 0 ? (
               <Empty title="Backlog vazio">Crie um item com “Novo work item” ou ajuste os filtros.</Empty>
             ) : (
-              <div style={{ minWidth }}>
+              <div style={fit.style}>
                 <HeaderRow cols={cols} allSelected={nodeIds.length > 0 && selected.size === nodeIds.length} onToggleAll={() => setSelected(selected.size === nodeIds.length ? new Set() : new Set(nodeIds))} />
                 {tree.rows.map((r) =>
                   r.kind === 'group' ? (

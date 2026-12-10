@@ -307,15 +307,11 @@ export function WorkItemsPage() {
 
       {/* Barra de filtros */}
       <Toolbar>
-        <ToolbarGroup>
-          {items.isSuccess && standings.length > 0 && (
-            <>
-              <Standings items={standings} value={filters.states.length === 1 ? (filters.states[0] ?? null) : null} onSelect={(k) => patchFilters({ states: k ? [String(k)] : [] })} />
-              <span className="h-5 w-px bg-border" />
-            </>
-          )}
-          <MineToggle active={filters.mineOnly} onChange={(v) => patchFilters({ mineOnly: v })} count={data.filter(isMine).length} />
-        </ToolbarGroup>
+        {/* Contadores direto na Toolbar: ocupam uma linha própria que quebra; o resto fica na linha de baixo */}
+        {items.isSuccess && standings.length > 0 && (
+          <Standings items={standings} value={filters.states.length === 1 ? (filters.states[0] ?? null) : null} onSelect={(k) => patchFilters({ states: k ? [String(k)] : [] })} />
+        )}
+        <MineToggle active={filters.mineOnly} onChange={(v) => patchFilters({ mineOnly: v })} count={data.filter(isMine).length} />
         {/* Busca e dropdowns andam juntos: se não couberem ao lado dos contadores, descem como um bloco só */}
         <div className="flex flex-1 basis-[56rem] items-center gap-2">
           <ToolbarSearch value={filters.text} onChange={(e) => patchFilters({ text: e.target.value })} placeholder="Filtrar por palavra-chave" aria-label="Filtrar por palavra-chave" />

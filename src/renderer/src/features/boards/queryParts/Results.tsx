@@ -314,13 +314,13 @@ export function ResultsView({
     <div className="flex min-h-0 flex-1 flex-col">
       <Toolbar>
         {run.isFetching && <Loading label="Executando…" />}
+        {/* Contadores direto na Toolbar: ocupam uma linha própria que quebra; o resto fica na linha de baixo */}
+        {data && <Standings items={stateCounts} value={stateF} onSelect={(k) => setStateF(k)} />}
         {data && (
-          <ToolbarGroup>
+          <ToolbarGroup wrap>
             <span className="text-[12px] font-semibold text-fg" aria-live="polite">
               {rows.length} {rows.length === 1 ? 'item' : 'itens'}
             </span>
-            <span className="h-5 w-px bg-border" />
-            <Standings items={stateCounts} value={stateF} onSelect={(k) => setStateF(k)} />
             <span className="h-5 w-px bg-border" />
             <button type="button" aria-pressed={mineOnly} onClick={() => setMineOnly((v) => !v)} className={'h-8 rounded-sm px-2 text-[12px] ' + (mineOnly ? 'bg-tint font-semibold text-fg' : 'text-muted hover:bg-fill')}>
               Atribuídos a mim
