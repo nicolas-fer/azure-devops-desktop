@@ -6,13 +6,14 @@ import {
   Empty,
   ErrorBox,
   ExternalButton,
-  Input,
   Loading,
   PageHeader,
   Person,
   Table,
   TimeAgo,
   Toolbar,
+  ToolbarGroup,
+  ToolbarSearch,
   type Column
 } from '@/components/ui'
 import { useScope } from '@/lib/context'
@@ -107,16 +108,14 @@ function TaskGroupsList() {
         }
       />
 
-      <Toolbar>
-        <Input
-          className="w-64"
-          placeholder="Buscar task groups"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <div className="flex-1" />
-        {query.data && <span className="text-[12px] text-muted">{shown.length} exibido(s)</span>}
-      </Toolbar>
+      {query.data && list.length > 0 && (
+        <Toolbar>
+          <ToolbarSearch placeholder="Buscar task groups" aria-label="Buscar task groups" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <ToolbarGroup end>
+            <span className="text-[12px] whitespace-nowrap text-muted">{shown.length} exibido(s)</span>
+          </ToolbarGroup>
+        </Toolbar>
+      )}
 
       {query.isLoading && <Loading label="Carregando task groups…" />}
       {query.isError && <ErrorBox error={query.error} onRetry={() => query.refetch()} />}

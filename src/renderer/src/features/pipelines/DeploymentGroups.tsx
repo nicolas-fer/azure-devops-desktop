@@ -18,6 +18,7 @@ import {
   Tabs,
   Textarea,
   Toolbar,
+  ToolbarSearch,
   ZoneSquare,
   type Column
 } from '@/components/ui'
@@ -210,14 +211,16 @@ function DeploymentGroupsList() {
         />
       </PageHeader>
 
-      <Toolbar>
-        <Input
-          className="w-64"
-          placeholder={tab === 'groups' ? 'Filtrar deployment groups' : 'Filtrar pools'}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </Toolbar>
+      {(tab === 'groups' ? groupsQuery.data && groups.length > 0 : poolsQuery.data && pools.length > 0) && (
+        <Toolbar>
+          <ToolbarSearch
+            placeholder={tab === 'groups' ? 'Filtrar deployment groups' : 'Filtrar pools'}
+            aria-label={tab === 'groups' ? 'Filtrar deployment groups' : 'Filtrar pools'}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </Toolbar>
+      )}
 
       {tab === 'groups' && (
         <>
@@ -241,7 +244,6 @@ function DeploymentGroupsList() {
                 rows={shownGroups}
                 columns={groupCols}
                 rowKey={(r) => r.id}
-                zone={(r) => deploymentGroupStats(r).deployZone}
                 sort={sort}
                 onSortChange={setSort}
                 onRowClick={(r) => navigate(`${base}/deploymentgroups/${r.id}`)}

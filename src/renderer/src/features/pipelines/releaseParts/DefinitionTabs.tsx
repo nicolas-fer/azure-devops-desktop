@@ -54,7 +54,6 @@ export function DefinitionDeployments({ org, project, base, definitionId }: { or
             persistKey="pipelines.releases.deployments"
             rows={q.data}
             rowKey={(d) => d.id}
-            zone={(d) => deployZone(d.deploymentStatus)}
             onRowClick={(d) => d.release && navigate(`${base}/release/${d.release.id}?tab=logs${d.releaseEnvironment ? `&env=${d.releaseEnvironment.id}` : ''}`)}
             columns={columns}
           />

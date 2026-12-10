@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { AdoIcon } from '@/components/AdoIcon'
-import { Badge, Button, Empty, ErrorBox, IconButton, Input, Loading, Person, Select, StateLabel, StatusIcon, Table, Toolbar, formatDate, type Column, type Zone } from '@/components/ui'
+import { Badge, Button, Empty, ErrorBox, IconButton, Loading, Person, Select, StateLabel, StatusIcon, Table, Toolbar, ToolbarGroup, ToolbarSearch, formatDate, type Column, type Zone } from '@/components/ui'
 import { ado, seg } from '@/lib/api'
 import { ConfirmModal } from '../common'
 import { formatMs, runDurationMs } from '../lib'
@@ -50,19 +50,25 @@ export function ResourcesTab({ org, project, env, openAdd }: { org: string; proj
   ]
   return (
     <>
-      <Toolbar className="bg-bg">
-        <span className="text-sm text-muted">{resources.length} recurso(s)</span>
-        <div className="flex-1" />
-        <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setAdding('kubernetes')}>
-          Adicionar recurso
-        </Button>
-      </Toolbar>
       {resources.length === 0 ? (
         <Empty title="Nenhum recurso neste environment" icon={<AdoIcon name="Server" size={24} />}>
           Adicione um recurso Kubernetes ou máquinas virtuais para implantar neste environment.
+          <div className="mt-3">
+            <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setAdding('kubernetes')}>
+              Adicionar recurso
+            </Button>
+          </div>
         </Empty>
       ) : (
-        <Table persistKey="pipelines.environments.resources" rows={resources} columns={cols} rowKey={(r) => r.id} />
+        <>
+          <Toolbar variant="command">
+            <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setAdding('kubernetes')}>
+              Adicionar recurso
+            </Button>
+            <span className="ml-auto text-sm whitespace-nowrap text-muted">{resources.length} recurso(s)</span>
+          </Toolbar>
+          <Table persistKey="pipelines.environments.resources" rows={resources} columns={cols} rowKey={(r) => r.id} />
+        </>
       )}
       {adding && <AddResourceModal org={org} project={project} env={env} initialKind={adding} onClose={() => setAdding(null)} />}
       <ConfirmModal
@@ -95,17 +101,21 @@ export function DeploymentsTab({ org, project, envId }: { org: string; project: 
 
   return (
     <>
-      <Toolbar className="bg-bg">
-        <Input className="w-64" placeholder="Filtrar por pipeline, stage ou responsável" aria-label="Filtrar deployments" value={search} onChange={(e) => setSearch(e.target.value)} />
-        <Select aria-label="Status" value={zone} onChange={(e) => setZone(e.target.value as Zone | '')}>
-          <option value="">Todos os status</option>
-          {ZONE_ORDER.map((z) => (
-            <option key={z} value={z}>
-              {ENV_LABEL[z]}
-            </option>
-          ))}
-        </Select>
-      </Toolbar>
+      {records.data && records.data.length > 0 && (
+        <Toolbar>
+          <ToolbarSearch placeholder="Filtrar por pipeline, stage ou responsável" aria-label="Filtrar deployments" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <ToolbarGroup end>
+            <Select aria-label="Status" value={zone} onChange={(e) => setZone(e.target.value as Zone | '')}>
+              <option value="">Todos os status</option>
+              {ZONE_ORDER.map((z) => (
+                <option key={z} value={z}>
+                  {ENV_LABEL[z]}
+                </option>
+              ))}
+            </Select>
+          </ToolbarGroup>
+        </Toolbar>
+      )}
       {records.isLoading && <Loading label="Carregando implantações…" />}
       {records.isError && <ErrorBox error={records.error} onRetry={() => records.refetch()} />}
       {records.data && records.data.length === 0 && <Empty title="Nenhuma implantação registrada" />}
@@ -143,5 +153,5 @@ export function DeployTable({ records }: { records: EnvDeploymentRecord[] }) {
       render: (r) => (r.owner?.displayName ? <Person identity={{ id: '', displayName: r.owner.displayName }} size={18} /> : <span className="text-muted">—</span>)
     }
   ]
-  return <Table persistKey="pipelines.environments.deployments" rows={records} columns={cols} rowKey={(r) => r.id} zone={recZone} />
+  return <Table persistKey="pipelines.environments.deployments" rows={records} columns={cols} rowKey={(r) => r.id} />
 }

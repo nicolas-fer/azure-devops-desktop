@@ -10,7 +10,6 @@ import {
   ErrorBox,
   ExternalButton,
   IdCell,
-  Input,
   Loading,
   MineToggle,
   PageHeader,
@@ -20,6 +19,8 @@ import {
   Table,
   Tabs,
   Toolbar,
+  ToolbarGroup,
+  ToolbarSearch,
   TimeAgo,
   useResizableColumns,
   type Column,
@@ -322,36 +323,43 @@ export function PipelinesList() {
         />
       </PageHeader>
 
-      {tab !== 'runs' && (
-      <Toolbar>
-        {defs.data && (
-          <Standings
-            items={ZONE_ORDER.filter((z) => counts[z]).map((z) => ({ key: z, label: ZONE_LABEL[z], zone: z, count: counts[z]! }))}
-            value={zone}
-            onSelect={setZone}
-          />
-        )}
-        <div className="flex-1" />
-        <Button variant={favOnly ? 'primary' : 'default'} aria-pressed={favOnly} icon={<AdoIcon name="FavoriteStar" size={14} />} onClick={() => setFavOnly((v) => !v)}>
-          Favoritos
-        </Button>
-        {tab === 'all' && (
-          <Button icon={<AdoIcon name="FabricNewFolder" size={14} />} onClick={() => setFolderOpen(true)}>
-            Nova pasta
-          </Button>
-        )}
-        <MineToggle active={mineOnly} onChange={setMineOnly} label="Minhas execuções" />
-        <div className="relative w-64">
-          <AdoIcon name="Search" size={14} className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-muted" />
-          <Input placeholder="Filtrar pipelines" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-7" />
-        </div>
-      </Toolbar>
+      {tab !== 'runs' && defs.data && all.length > 0 && (
+        <>
+          {tab === 'all' && (
+            <Toolbar variant="command">
+              <Button icon={<AdoIcon name="FabricNewFolder" size={14} />} onClick={() => setFolderOpen(true)}>
+                Nova pasta
+              </Button>
+            </Toolbar>
+          )}
+          <Toolbar>
+            <ToolbarSearch placeholder="Filtrar pipelines" aria-label="Filtrar pipelines" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <ToolbarGroup end>
+              <Standings
+                items={ZONE_ORDER.filter((z) => counts[z]).map((z) => ({ key: z, label: ZONE_LABEL[z], zone: z, count: counts[z]! }))}
+                value={zone}
+                onSelect={setZone}
+              />
+              <Button variant={favOnly ? 'primary' : 'default'} aria-pressed={favOnly} icon={<AdoIcon name="FavoriteStar" size={14} />} onClick={() => setFavOnly((v) => !v)}>
+                Favoritos
+              </Button>
+              <MineToggle active={mineOnly} onChange={setMineOnly} label="Minhas execuções" />
+            </ToolbarGroup>
+          </Toolbar>
+        </>
       )}
+
 
       {tab === 'runs' && <ExecutionsTab />}
       {defs.isLoading && <Loading label="Carregando pipelines…" />}
       {defs.isError && <ErrorBox error={defs.error} onRetry={() => defs.refetch()} />}
-      {defs.data && all.length === 0 && <Empty title="Nenhum pipeline neste projeto" icon={<AdoIcon name="Rocket" size={24} />} />}
+      {defs.data && all.length === 0 && (
+        <Empty title="Nenhum pipeline neste projeto" icon={<AdoIcon name="Rocket" size={24} />}>
+          <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setWizardOpen(true)}>
+            Novo pipeline
+          </Button>
+        </Empty>
+      )}
 
       {defs.data && all.length > 0 && tab === 'recent' &&
         (recent.length === 0 ? (
