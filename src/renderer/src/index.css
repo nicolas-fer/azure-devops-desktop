@@ -651,6 +651,24 @@ input[type='radio'] {
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    /* Reticências no valor: o texto do valor é um item anônimo do select e não aceita text-overflow. O ui.tsx
+       (enhanceSelect) insere <button><selectedcontent></selectedcontent></button> como primeiro filho; o Chromium
+       copia para o selectedcontent o texto da opção selecionada, e ele sim corta com reticências sem cobrir o chevron. */
+    select:not([multiple]) > button {
+      all: unset;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+    }
+    select:not([multiple]) selectedcontent {
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     /* Chevron à direita: glifo ChevronDown da fonte FluentRegular (0xf2a2 em adoIconMap.ts) */
     select:not([multiple])::picker-icon {
       content: '\f2a2';
@@ -751,6 +769,18 @@ input[type='radio'] {
   animation: ado-spin 1.3s cubic-bezier(0.53, 0.21, 0.29, 0.67) infinite;
 }
 
+/* Entrada do SidePanel (animate-[slidein_…] em ui.tsx) */
+@keyframes slidein {
+  from {
+    transform: translateX(16px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
 /* Números alinhados em colunas (IDs, contadores, durações). O nome vem do design anterior. */
 .narrow {
   font-variant-numeric: tabular-nums;
@@ -802,4 +832,5 @@ input[type='radio'] {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
   .ado-spinner { animation-duration: 1.3s !important; }
+  [class*='slidein'] { animation: none !important; }
 }

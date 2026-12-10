@@ -8,7 +8,11 @@ import { ptBR } from 'date-fns/locale'
 import { AdoIcon, type AdoIconName } from './AdoIcon'
 import {
   Component,
+  createContext,
+  useCallback,
+  useContext,
   useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
   type CSSProperties,
@@ -16,6 +20,7 @@ import {
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
+  type Ref,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes
 } from 'react'
@@ -104,16 +109,45 @@ export const Input = ({ className, ...rest }: InputHTMLAttributes<HTMLInputEleme
 export const Textarea = ({ className, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) => (
   <textarea {...rest} className={clsx(fieldCls, widthDefault(className), 'h-auto min-h-20 py-1.5 leading-5', className)} />
 )
+const enhancedSelects = new WeakSet<HTMLSelectElement>()
+
+/**
+ * Callback ref que prepara um <select> nativo para mostrar reticências no valor selecionado: insere, uma única vez por
+ * elemento, <button><selectedcontent></selectedcontent></button> como primeiro filho (o Chromium copia para o
+ * selectedcontent o texto da opção selecionada, e o index.css corta esse texto com text-overflow sem cobrir o chevron).
+ * É feito pela DOM, não por JSX: o React acusa aninhamento inválido de button em select. Não mexe em select multiple
+ * nem onde o select customizável (appearance: base-select) não existe. O componente Select já usa; telas que ainda
+ * usam <select> cru podem passar `ref={enhanceSelect}`.
+ */
+export function enhanceSelect(el: HTMLSelectElement | null) {
+  if (!el || el.multiple || enhancedSelects.has(el)) return
+  if (typeof CSS === 'undefined' || !CSS.supports('appearance', 'base-select')) return
+  enhancedSelects.add(el)
+  const button = document.createElement('button')
+  button.appendChild(document.createElement('selectedcontent'))
+  el.prepend(button)
+}
+
 /**
  * Dropdown do portal (bolt-dropdown): continua um <select> nativo; a aparência (botão de 32px, chevron, lista em
  * callout) vem do select customizável do Chromium, nas regras de `select` e `::picker(select)` do index.css.
  */
-export const Select = ({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) => (
-  // Sem largura total por padrão: em barras de filtro fica do tamanho do conteúdo; dentro de Field estica pela coluna.
-  <select {...rest} className={clsx(!hasWidth(className) && 'w-auto max-w-80 min-w-32', className)}>
-    {children}
-  </select>
-)
+export const Select = ({ className, children, ref, ...rest }: SelectHTMLAttributes<HTMLSelectElement> & { ref?: Ref<HTMLSelectElement> }) => {
+  const setRef = useCallback(
+    (el: HTMLSelectElement | null) => {
+      enhanceSelect(el)
+      if (typeof ref === 'function') ref(el)
+      else if (ref) ref.current = el
+    },
+    [ref]
+  )
+  return (
+    // Sem largura total por padrão: em barras de filtro fica do tamanho do conteúdo; dentro de Field estica pela coluna.
+    <select {...rest} ref={setRef} className={clsx(!hasWidth(className) && 'w-auto max-w-80 min-w-32', className)}>
+      {children}
+    </select>
+  )
+}
 
 export function Field({ label, children, className, hint }: { label: string; children: ReactNode; className?: string; hint?: ReactNode }) {
   return (
@@ -265,26 +299,29 @@ export function PageHeader({
   idPrefix?: ReactNode
 }) {
   return (
-    <div className={clsx('px-6 pt-5', children ? 'pb-0' : 'pb-3')}>
-      {breadcrumb && <div className="mb-1 flex items-center gap-2 text-[12px] text-muted">{breadcrumb}</div>}
-      <div className={clsx('flex min-h-8 gap-3', variant === 'entity' ? 'items-start' : 'items-center')}>
+    <div className={clsx('max-w-full min-w-0 px-6 pt-5', children ? 'pb-0' : 'pb-3')}>
+      {breadcrumb && <div className="mb-1 flex min-w-0 flex-wrap items-center gap-x-2 text-[12px] text-muted">{breadcrumb}</div>}
+      {/* A linha quebra: título e subtítulo mantêm o próprio texto até 50% da linha (só depois disso, reticências) e o
+          bloco de ações desce para uma segunda linha, alinhado à direita, quando não cabe. */}
+      <div className={clsx('flex min-h-8 max-w-full min-w-0 flex-wrap gap-x-3 gap-y-1', variant === 'entity' ? 'items-start' : 'items-center')}>
         {variant === 'entity' ? (
-          <h1 className="min-w-0 text-xl font-semibold tracking-[-0.02em] text-balance">
+          <h1 className="max-w-full min-w-0 flex-[1_1_50%] text-xl font-semibold tracking-[-0.02em] text-balance">
             {idPrefix && <span className="narrow mr-2 font-normal text-muted">{idPrefix}</span>}
             {title}
           </h1>
         ) : (
-          <h1 className="min-w-0 truncate text-xl font-semibold tracking-[-0.02em]">{title}</h1>
+          <h1 className="max-w-[50%] shrink-0 truncate text-xl font-semibold tracking-[-0.02em]">{title}</h1>
         )}
-        {subtitle && <div className="min-w-0 truncate text-sm text-muted">{subtitle}</div>}
-        <div className="flex-1" />
+        {subtitle && <div className="max-w-[50%] shrink-0 truncate text-sm text-muted">{subtitle}</div>}
         {/* Toda ação direta tem 32px e texto de 14px, mesmo que o chamador passe size="sm" */}
         {actions && (
-          <div className="flex shrink-0 items-center gap-2 [&>:is(button,a,select,input)]:h-8 [&>:is(button,a,select,input)]:text-sm">{actions}</div>
+          <div className="ml-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-2 [&>:is(button,a,select,input)]:h-8 [&>:is(button,a,select,input)]:text-sm">
+            {actions}
+          </div>
         )}
       </div>
       {/* As abas têm 8px de respiro lateral: o recuo alinha o texto da primeira com o título */}
-      {children && <div className="mt-2 [&>[role=tablist]]:-mx-2">{children}</div>}
+      {children && <div className="mt-2 min-w-0 [&>[role=tablist]]:-mx-2">{children}</div>}
     </div>
   )
 }
@@ -301,8 +338,24 @@ export function Tabs<K extends string>({
   onChange: (k: K) => void
   className?: string
 }) {
+  const listRef = useRef<HTMLDivElement>(null)
+  // A aba selecionada nunca fica cortada na borda da faixa rolável
+  useEffect(() => {
+    const list = listRef.current
+    const sel = list?.querySelector<HTMLElement>('[role=tab][aria-selected=true]')
+    if (!list || !sel) return
+    const l = list.getBoundingClientRect()
+    const s = sel.getBoundingClientRect()
+    if (s.left < l.left) list.scrollLeft -= l.left - s.left
+    else if (s.right > l.right) list.scrollLeft += s.right - l.right
+  }, [value])
   return (
-    <div role="tablist" className={clsx('flex', className)}>
+    // Quando as abas não cabem, a faixa rola na horizontal sem barra visível (a página não ganha rolagem)
+    <div
+      ref={listRef}
+      role="tablist"
+      className={clsx('flex max-w-full min-w-0 overflow-x-auto overflow-y-hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', className)}
+    >
       {tabs.map((t) => {
         const selected = value === t.key
         return (
@@ -352,17 +405,22 @@ const commandBarButtonCls =
  */
 export function Toolbar({ children, className, variant = 'filter' }: { children: ReactNode; className?: string; variant?: 'filter' | 'command' }) {
   return (
+    // min-w-0 max-w-full: nada dentro da faixa passa da largura dela (o que não cabe quebra de linha ou encolhe).
+    // [:where(&)>*] mantém a especificidade zero: max-w-* que a tela puser num filho continua valendo.
     <div
       className={clsx(
-        'mx-6 my-2 flex flex-wrap items-center gap-y-1',
+        'mx-6 my-2 flex max-w-full min-w-0 flex-wrap items-center gap-y-1 [:where(&)>*]:max-w-full',
         variant === 'command' ? ['gap-x-1', commandBarButtonCls] : ['gap-x-2 rounded-md bg-fill p-2', filterBarFieldCls],
         className
       )}
     >
-      {children}
+      <ToolbarContext.Provider value>{children}</ToolbarContext.Provider>
     </div>
   )
 }
+
+/** Diz aos filhos (Standings) que estão numa Toolbar. */
+const ToolbarContext = createContext(false)
 
 /**
  * Campo de palavra-chave da Toolbar: lupa à esquerda, flex-1 min-w-48, 32px, sem borda (hover neutro, foco com o anel do
@@ -381,9 +439,26 @@ export function ToolbarSearch({ className, type = 'text', ...rest }: InputHTMLAt
   )
 }
 
-/** Grupo de controles da Toolbar que não quebra por dentro (a quebra de linha acontece entre grupos). end empurra o grupo para a direita. */
-export function ToolbarGroup({ children, end, className }: { children: ReactNode; end?: boolean; className?: string }) {
-  return <div className={clsx('flex shrink-0 flex-nowrap items-center gap-2', end && 'ml-auto', className)}>{children}</div>
+/**
+ * Grupo de controles da Toolbar que não quebra por dentro (a quebra de linha acontece entre grupos). end empurra o grupo
+ * para a direita. wrap deixa o grupo encolher e quebrar em várias linhas (flex-wrap, min-w-0); um grupo que contém
+ * Standings já se comporta assim e ocupa a linha inteira.
+ */
+export function ToolbarGroup({ children, end, wrap, className }: { children: ReactNode; end?: boolean; wrap?: boolean; className?: string }) {
+  return (
+    <div
+      className={clsx(
+        'flex items-center gap-2',
+        wrap
+          ? 'max-w-full min-w-0 shrink flex-wrap'
+          : 'shrink-0 flex-nowrap has-[>[data-standings]]:max-w-full has-[>[data-standings]]:min-w-0 has-[>[data-standings]]:shrink has-[>[data-standings]]:basis-full has-[>[data-standings]]:flex-wrap',
+        end && 'ml-auto',
+        className
+      )}
+    >
+      {children}
+    </div>
+  )
 }
 
 /** Card (bolt-card): superfície com raio de 4px e elevação, título em title-xs. Use em painéis e trilhos. */
@@ -455,8 +530,10 @@ export function Standings<K extends string>({
   value?: K | null
   onSelect?: (key: K | null) => void
 }) {
+  // Numa Toolbar ocupa a linha inteira e quebra em várias linhas, em vez de vazar da faixa
+  const inToolbar = useContext(ToolbarContext)
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div data-standings className={clsx('flex flex-wrap items-center gap-1.5', inToolbar && 'w-full max-w-full min-w-0 basis-full')}>
       {items.map((it) => (
         <button
           key={it.key}
@@ -693,9 +770,7 @@ export function SidePanel({
           </IconButton>
         </div>
         <div className="flex-1 overflow-auto">{children}</div>
-      </div>
-      <style>{'@keyframes slidein{from{transform:translateX(16px);opacity:.6}to{transform:none;opacity:1}}'}</style>
-    </div>
+      </div>    </div>
   )
 }
 
@@ -743,32 +818,138 @@ const subscribeColWidths = (l: () => void) => {
   return () => colwListeners.delete(l)
 }
 
+// Larguras são preferência, não mínimo: se a soma passa do contêiner as colunas encolhem na proporção até o mínimo de
+// cada uma (só abaixo disso a tabela rola na horizontal); a sobra vai para a coluna flexível (texto principal).
+const COLW_FLEX_PREF = 240
+const COLW_FLEX_MIN = 120
+
+export interface FitColumn {
+  key: string
+  /** Largura preferida em px (número) ou CSS (ex.: "30%", repassado como está). */
+  width?: number | string
+  /** Coluna que absorve a sobra (padrão: a primeira sem largura numérica, senão a de maior largura). */
+  flex?: boolean
+  /** Largura mínima em px antes de a tabela passar a rolar (padrão: 60% da preferida, no mínimo 48px). */
+  minWidth?: number
+}
+
+/** A coluna que absorve a sobra: a marcada com flex, senão a primeira sem largura numérica, senão a de maior largura. */
+function pickFlexKey(cols: FitColumn[]): string | undefined {
+  return (
+    cols.find((c) => c.flex)?.key ??
+    cols.find((c) => typeof c.width !== 'number')?.key ??
+    cols.reduce<{ key?: string; w: number }>((best, c) => ((c.width as number) > best.w ? { key: c.key, w: c.width as number } : best), { w: -1 }).key
+  )
+}
+
+/**
+ * Ajusta as larguras das colunas ao contêiner. Recebe as colunas, a largura útil do contêiner em px e, em options, as
+ * larguras salvas (têm prioridade sobre as padrão), a coluna flexível e os px de colunas fora de cols (extraPx, ex.: ações).
+ * Devolve o style do <table> (layout fixo, 100% e min-width = soma dos mínimos) e width(key) para o style de cada <th>:
+ * número em px, o valor CSS original (ex.: "30%") ou undefined para a coluna flexível, que fica com o resto da linha.
+ * Use nas tabelas montadas à parte quando não usarem o hook useResizableColumns (que já chama esta função).
+ */
+export function fitColumnWidths(
+  cols: FitColumn[],
+  containerWidth: number,
+  options: { saved?: ColWidths; flexKey?: string; extraPx?: number } = {}
+): { tableStyle: CSSProperties; width: (key: string) => number | string | undefined; minTotal: number } {
+  const saved = options.saved ?? EMPTY_WIDTHS
+  const extraPx = options.extraPx ?? 0
+  const flexKey = options.flexKey ?? pickFlexKey(cols)
+  const avail = Math.max(0, containerWidth - extraPx)
+  const out: Record<string, number | string | undefined> = {}
+  const items: { key: string; pref: number; min: number; flex: boolean }[] = []
+  let reserved = 0 // colunas com largura CSS (%, px como texto): acompanham o contêiner sozinhas
+  for (const c of cols) {
+    const isFlex = c.key === flexKey
+    let pref: number | undefined = saved[c.key] ?? (typeof c.width === 'number' ? c.width : undefined)
+    if (pref === undefined && typeof c.width === 'string') {
+      const m = /^(\d+(?:\.\d+)?)(%|px)$/.exec(c.width.trim())
+      const est = m ? (m[2] === '%' ? (avail * parseFloat(m[1]!)) / 100 : parseFloat(m[1]!)) : undefined
+      if (!isFlex) {
+        out[c.key] = c.width
+        reserved += est ?? 0
+        continue
+      }
+      pref = est
+    }
+    const p = pref ?? COLW_FLEX_PREF
+    const min = isFlex ? Math.min(p, c.minWidth ?? COLW_FLEX_MIN) : Math.min(p, c.minWidth ?? Math.max(COLW_MIN, Math.round(p * 0.6)))
+    items.push({ key: c.key, pref: p, min, flex: isFlex })
+  }
+  const room = avail - reserved
+  const sumPref = items.reduce((s, i) => s + i.pref, 0)
+  const sumMin = items.reduce((s, i) => s + i.min, 0)
+  const t = room >= sumPref ? 1 : sumPref > sumMin ? Math.min(1, Math.max(0, (room - sumMin) / (sumPref - sumMin))) : 0
+  for (const i of items) {
+    // A flexível fica sem width: no layout fixo ela recebe o que sobra da linha (a soma dos pisos nunca passa do contêiner)
+    out[i.key] = i.flex ? undefined : Math.floor(i.min + (i.pref - i.min) * t)
+  }
+  const minTotal = Math.ceil(sumMin + reserved + extraPx)
+  return { tableStyle: { tableLayout: 'fixed', width: '100%', minWidth: minTotal }, width: (key) => out[key], minTotal }
+}
+
+/** Largura útil (sem padding nem barra de rolagem) do elemento. */
+const contentWidth = (el: HTMLElement) => {
+  const cs = getComputedStyle(el)
+  return Math.floor(el.clientWidth - parseFloat(cs.paddingLeft || '0') - parseFloat(cs.paddingRight || '0'))
+}
+
 /**
  * Colunas redimensionáveis com largura persistida por tela (`persistKey`), compartilhada entre abas.
  * Use em tabelas próprias: aplique `tableStyle` no <table>, `width(key)` no style de cada <th>
  * (que precisa de `relative` e `data-col={key}`) e coloque `handle(key)` dentro do <th>.
  * Arrastar a alça ajusta; duplo clique restaura a largura original da coluna.
+ * As larguras (salvas ou padrão) são preferência: a alça também mede o contêiner (o pai do <table>) e, se a soma passa
+ * dele, as colunas encolhem na proporção até o mínimo de cada uma; a sobra vai para a coluna flexível (veja fitColumnWidths).
+ * `fitRef` faz a mesma medição numa tabela sem alça: passe como ref de qualquer elemento dentro do <table>.
  */
-export function useResizableColumns(persistKey: string, cols: { key: string; width?: number | string; flex?: boolean }[], extraPx = 0) {
+export function useResizableColumns(persistKey: string, cols: FitColumn[], extraPx = 0) {
   const widths = useSyncExternalStore(subscribeColWidths, () => readColWidths(persistKey))
   const saved = (k: string): number | string | undefined => widths[k] ?? cols.find((c) => c.key === k)?.width
-  const custom = Object.keys(widths).length > 0
-  // Coluna flexível: a que absorve a sobra quando o contêiner é maior que a soma das larguras. É a marcada com flex,
-  // senão a primeira sem largura padrão, senão a de maior largura padrão (estável durante o arraste).
-  const flexKey =
-    cols.find((c) => c.flex)?.key ??
-    cols.find((c) => typeof c.width !== 'number')?.key ??
-    cols.reduce<{ key?: string; w: number }>((best, c) => ((c.width as number) > best.w ? { key: c.key, w: c.width as number } : best), { w: -1 }).key
-  // Com larguras salvas a coluna flexível fica sem width (auto) e as demais, fixas.
-  const width = (k: string): number | string | undefined => (custom && k === flexKey ? undefined : saved(k))
-  // Largura mínima: a soma das larguras (a flexível conta com a sua), mais as colunas extras fora de cols.
-  const minTotal = cols.reduce((s, c) => {
+  const hasSaved = Object.keys(widths).length > 0
+  // Coluna flexível: a que absorve a sobra quando o contêiner é maior que a soma das larguras (estável durante o arraste).
+  const flexKey = pickFlexKey(cols)
+
+  // Largura útil do contêiner da tabela (o pai do <table>), medida a partir da alça de redimensionar (ou de fitRef) e
+  // acompanhada por ResizeObserver. Sem ela (primeira renderização, sem alça) vale o layout antigo.
+  const [box, setBox] = useState<number | null>(null)
+  const observed = useRef<{ el: HTMLElement; ro: ResizeObserver } | null>(null)
+  const anchor = useRef<Element | null>(null)
+  const fitRef = useCallback((from: Element | null) => {
+    if (from) anchor.current = from
+    const el = (from?.closest('table')?.parentElement ?? null) as HTMLElement | null
+    if (!el || observed.current?.el === el) return
+    observed.current?.ro.disconnect()
+    const apply = (w: number) => setBox((b) => (b !== null && Math.abs(b - w) < 1 ? b : w))
+    const ro = new ResizeObserver(() => apply(contentWidth(el)))
+    ro.observe(el)
+    observed.current = { el, ro }
+    apply(contentWidth(el))
+  }, [])
+  useEffect(() => {
+    // Reata a observação se o efeito foi desfeito e refeito (StrictMode) com a alça ainda na página
+    if (anchor.current?.isConnected) fitRef(anchor.current)
+    return () => {
+      observed.current?.ro.disconnect()
+      observed.current = null
+    }
+  }, [fitRef])
+
+  // Medido o contêiner, as larguras (salvas ou padrão) são só preferência: se a soma passa do contêiner as colunas encolhem
+  // na proporção até o mínimo de cada uma, e a sobra vai para a coluna flexível. Layout fixo com width 100%; a rolagem
+  // horizontal só aparece abaixo da soma dos mínimos. `extraPx` (colunas fora de cols) entra uma única vez, como px fixos.
+  const fit = box !== null && box > 0 ? fitColumnWidths(cols, box, { saved: widths, flexKey, extraPx }) : null
+  // custom: layout fixo ativo (larguras salvas ou ajustadas ao contêiner); as telas usam para [&_td]:overflow-hidden.
+  const custom = fit !== null || hasSaved
+  // Sem medida e com larguras salvas a coluna flexível fica sem width (auto) e as demais, fixas.
+  const width = (k: string): number | string | undefined => (fit ? fit.width(k) : hasSaved && k === flexKey ? undefined : saved(k))
+  const legacyMin = cols.reduce((s, c) => {
     const w = saved(c.key)
     return s + (typeof w === 'number' ? w : COLW_MIN)
   }, extraPx)
-  // Com larguras salvas a tabela passa a layout fixo com width 100% e min-width igual à soma: a sobra vai para a coluna
-  // flexível e a rolagem horizontal só aparece quando o contêiner for menor que a soma.
-  const tableStyle: CSSProperties | undefined = custom ? { tableLayout: 'fixed', width: '100%', minWidth: minTotal } : undefined
+  const tableStyle: CSSProperties | undefined = fit ? fit.tableStyle : hasSaved ? { tableLayout: 'fixed', width: '100%', minWidth: legacyMin } : undefined
 
   const onPointerDown = (k: string) => (e: ReactPointerEvent<HTMLSpanElement>) => {
     e.preventDefault()
@@ -785,7 +966,9 @@ export function useResizableColumns(persistKey: string, cols: { key: string; wid
     })
     writeColWidths(persistKey, current, false)
     const startX = e.clientX
-    const startW = current[k]!
+    // Parte da largura que a coluna mostra agora (pode ser menor que a salva quando a tabela foi ajustada ao contêiner)
+    const startW = Math.round(th.getBoundingClientRect().width)
+    current[k] = startW
     document.body.style.cursor = 'col-resize'
     document.body.style.userSelect = 'none'
     // Ouve na janela inteira: o ponteiro sai da alça (e até da tabela) durante o arraste
@@ -820,6 +1003,7 @@ export function useResizableColumns(persistKey: string, cols: { key: string; wid
       aria-orientation="vertical"
       aria-label="Redimensionar coluna"
       title="Arraste para redimensionar · duplo clique restaura"
+      ref={fitRef}
       onPointerDown={onPointerDown(k)}
       onClick={(e) => e.stopPropagation()}
       onDoubleClick={(e) => {
@@ -830,7 +1014,7 @@ export function useResizableColumns(persistKey: string, cols: { key: string; wid
     />
   )
 
-  return { tableStyle, width, handle, custom }
+  return { tableStyle, width, handle, custom, fitRef }
 }
 
 // ---------------------------------------------------------------- Tabela
@@ -840,16 +1024,47 @@ export interface Column<T> {
   header: ReactNode
   render: (row: T) => ReactNode
   width?: number | string
-  /** Coluna que absorve a sobra de largura quando há larguras salvas (padrão: a primeira sem width, senão a de maior width). */
+  /** Coluna que absorve a sobra de largura (o texto principal; padrão: a primeira sem width numérica, senão a de maior width). */
   flex?: boolean
+  /** Largura mínima em px antes de a tabela rolar na horizontal (padrão: 60% da largura preferida, no mínimo 48px). */
+  minWidth?: number
+  /**
+   * Coluna de seleção (checkbox), de expansão ou de ações: não é "conteúdo real", então a bolinha de estado (zone) vai para
+   * a primeira coluna que não é leading. As chaves select, selection, check, checkbox, expand, expander, toggle e chevron
+   * já contam como leading sem precisar marcar.
+   */
+  leading?: boolean
+  /**
+   * O render da coluna posiciona a bolinha de estado com <RowZone /> (ex.: depois do recuo de árvore, logo antes do texto)
+   * em vez de recebê-la no começo da célula.
+   */
+  zoneSlot?: boolean
   align?: 'left' | 'right' | 'center'
   className?: string
   /** Valor para ordenação ao clicar no cabeçalho. */
   sortValue?: (row: T) => string | number | null | undefined
 }
 
-/** Primeira célula de uma Table com zone: bolinha de estado (se houver) antes do conteúdo. */
-function ZoneCell({ zone, children }: { zone: Zone | null | undefined; children: ReactNode }) {
+const LEADING_KEYS = /^(select|selection|check|checkbox|expand|expander|toggle|chevron)$/i
+const isLeadingColumn = (c: { key: string; leading?: boolean }) => c.leading ?? LEADING_KEYS.test(c.key)
+
+const RowZoneContext = createContext<Zone | null | undefined>(undefined)
+
+/**
+ * Posição da bolinha de estado da linha numa coluna com zoneSlot: use no render, depois do recuo de árvore e logo antes
+ * do texto. Fora de uma célula de Table com zone (ou sem estado na linha) não renderiza nada.
+ */
+export function RowZone() {
+  const zone = useContext(RowZoneContext)
+  return zone ? <ZoneSquare zone={zone} /> : null
+}
+
+/**
+ * Primeira célula de conteúdo real de uma Table com zone (depois das colunas de seleção e expansão): bolinha de estado
+ * (se houver) logo antes do conteúdo. Com slot, quem renderiza a coluna a posiciona com <RowZone />.
+ */
+function ZoneCell({ zone, slot, children }: { zone: Zone | null | undefined; slot?: boolean; children: ReactNode }) {
+  if (slot) return <RowZoneContext.Provider value={zone}>{children}</RowZoneContext.Provider>
   if (!zone) return <>{children}</>
   return (
     <span className="flex min-w-0 items-center gap-2">
@@ -861,7 +1076,10 @@ function ZoneCell({ zone, children }: { zone: Zone | null | undefined; children:
 
 /**
  * Tabela do portal (bolt-table): cabeçalho em body-s semibold secundário, linhas de 40px separadas
- * por uma linha fina, bolinha de estado opcional (zone) dentro da primeira célula, antes do conteúdo, e ordenação por clique.
+ * por uma linha fina, bolinha de estado opcional (zone) na primeira célula de conteúdo real (depois das colunas de
+ * seleção e expansão, logo antes do texto) e ordenação por clique. As larguras das colunas são preferência: se a soma
+ * passa do contêiner elas encolhem na proporção até o mínimo de cada uma (só abaixo disso a tabela rola) e a sobra vai
+ * para a coluna de texto principal (flex).
  */
 export function Table<T>({
   rows,
@@ -880,7 +1098,7 @@ export function Table<T>({
   columns: Column<T>[]
   rowKey: (r: T) => string | number
   onRowClick?: (r: T) => void
-  /** Estado da linha: bolinha na primeira célula, antes do conteúdo; sem bolinha quando devolve undefined ou null. */
+  /** Estado da linha: bolinha na primeira célula de conteúdo (depois de seleção e expansão), antes do texto; sem bolinha quando devolve undefined ou null. */
   zone?: (r: T) => Zone | null | undefined
   mine?: (r: T) => boolean
   sort?: { key: string; dir: 'asc' | 'desc' } | null
@@ -892,6 +1110,8 @@ export function Table<T>({
   persistKey?: string
 }) {
   const resize = useResizableColumns(persistKey ?? `auto:${columns.map((c) => c.key).join('|')}`, columns)
+  // A bolinha de estado vai para a primeira coluna que não é de seleção, expansão ou ações
+  const zoneCol = zone ? Math.max(0, columns.findIndex((c) => !isLeadingColumn(c))) : -1
   let shown = rows
   const sortCol = sort && columns.find((c) => c.key === sort.key)
   if (sortCol?.sortValue) {
@@ -957,7 +1177,13 @@ export function Table<T>({
                     key={c.key}
                     className={clsx('px-3 py-1 align-middle', c.align === 'right' && 'text-right', c.align === 'center' && 'text-center', c.className)}
                   >
-                    {i === 0 && zone ? <ZoneCell zone={zone(r)}>{c.render(r)}</ZoneCell> : c.render(r)}
+                    {i === zoneCol && zone ? (
+                      <ZoneCell zone={zone(r)} slot={c.zoneSlot}>
+                        {c.render(r)}
+                      </ZoneCell>
+                    ) : (
+                      c.render(r)
+                    )}
                   </td>
                 ))}
               </tr>
