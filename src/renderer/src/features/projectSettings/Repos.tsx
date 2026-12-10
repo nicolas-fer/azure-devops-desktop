@@ -183,7 +183,7 @@ function RepoBrowser() {
 function AllRepos({ repos, onOpen }: { repos: GitRepo[]; onOpen: (id: string) => void }) {
   if (!repos.length) return <Empty title="Nenhum repositório neste projeto" />
   return (
-    <ul className="divide-y divide-border rounded-sm border border-border">
+    <ul className="divide-y divide-grid-line">
       {repos.map((r) => (
         <li key={r.id}>
           <button type="button" className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-row-hover" onClick={() => onOpen(r.id)}>

@@ -324,7 +324,7 @@ function CreateTeamModal({
               />
             </div>
             {trimmed.length >= 2 && candidates.length > 0 && (
-              <ul className="max-h-36 divide-y divide-border overflow-auto rounded-sm border border-border">
+              <ul className="max-h-36 divide-y divide-grid-line overflow-auto">
                 {candidates.map((c) => (
                   <li key={c.descriptor} className="flex items-center gap-2 px-2.5 py-1.5 text-sm">
                     <Avatar name={c.displayName} size={18} />

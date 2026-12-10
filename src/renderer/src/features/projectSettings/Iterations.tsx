@@ -1,7 +1,6 @@
 import { AdoIcon } from '@/components/AdoIcon'
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { CalendarPlus, FolderInput } from 'lucide-react'
 import { ado, seg, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
 import {
@@ -198,7 +197,7 @@ function ClassificationTree({ org, project, structure }: { org: string; project:
               render: (r: NodeRow) => (
                 <span className="flex justify-end gap-1">
                   <IconButton title={isIter ? 'Novo filho (sub-iteração)' : 'Novo filho (sub-área)'} onClick={() => setDialog({ kind: 'create', parent: r })}>
-                    {isIter ? <CalendarPlus className="size-3.5" /> : <AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />}
+                    {isIter ? <AdoIcon name="CalendarAdd" size={16} className="size-3.5" /> : <AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />}
                   </IconButton>
                   {!r.isRoot && (
                     <>
@@ -206,7 +205,7 @@ function ClassificationTree({ org, project, structure }: { org: string; project:
                         <AdoIcon name="Edit" size={16} className="size-3.5" />
                       </IconButton>
                       <IconButton title={`Mover ${r.node.name}`} onClick={() => setDialog({ kind: 'move', row: r })}>
-                        <FolderInput className="size-3.5" />
+                        <AdoIcon name="FolderArrowRight" size={16} className="size-3.5" />
                       </IconButton>
                       <IconButton title={`Excluir ${r.node.name}`} onClick={() => setDialog({ kind: 'delete', row: r })}>
                         <AdoIcon name="Delete" size={16} className="size-3.5" />
