@@ -191,6 +191,8 @@ function BranchesView({ repo }: { repo: GitRepo }) {
     {
       key: 'name',
       header: 'Branch',
+      width: 300,
+      minWidth: 180,
       render: (it) => {
         if (it.kind === 'folder') {
           return (
@@ -217,9 +219,12 @@ function BranchesView({ repo }: { repo: GitRepo }) {
     {
       key: 'last',
       header: 'Último commit',
+      // Texto principal: absorve a sobra de largura
+      flex: true,
+      minWidth: 160,
       render: (it) =>
         it.kind === 'leaf' ? (
-          <span className="block max-w-[320px] truncate text-muted" title={it.row.stat?.commit.comment}>
+          <span className="block truncate text-muted" title={it.row.stat?.commit.comment}>
             {firstLine(it.row.stat?.commit.comment) || shortHash(it.row.objectId)}
           </span>
         ) : null
@@ -227,9 +232,11 @@ function BranchesView({ repo }: { repo: GitRepo }) {
     {
       key: 'author',
       header: 'Autor',
+      width: 180,
+      minWidth: 120,
       render: (it) =>
         it.kind === 'leaf' && it.row.stat ? (
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+          <span className="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
             <Avatar name={it.row.stat.commit.author.name} size={18} />
             {it.row.stat.commit.author.name}
           </span>
@@ -238,11 +245,16 @@ function BranchesView({ repo }: { repo: GitRepo }) {
     {
       key: 'date',
       header: 'Atualizada',
+      width: 130,
+      minWidth: 110,
       render: (it) => (it.kind === 'leaf' ? <span className="whitespace-nowrap text-muted"><TimeAgo date={it.row.lastDate} /></span> : null)
     },
     {
       key: 'ahead',
       header: <span title={`Contra ${compareBranch}`}>Atrás | À frente</span>,
+      // O gráfico tem 180px; com o respiro da célula a coluna não encolhe abaixo disso (senão o cabeçalho e a barra cortam)
+      width: 208,
+      minWidth: 208,
       render: (it) => {
         if (it.kind !== 'leaf') return null
         const r = it.row
@@ -258,6 +270,8 @@ function BranchesView({ repo }: { repo: GitRepo }) {
     {
       key: 'pr',
       header: 'PR',
+      width: 80,
+      minWidth: 72,
       render: (it) =>
         it.kind === 'leaf' && it.row.pr ? (
           <button
@@ -306,6 +320,7 @@ function BranchesView({ repo }: { repo: GitRepo }) {
             <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setCreateOpen(true)}>
               Nova branch
             </Button>
+            <Button onClick={() => setDeletedOpen(true)}>Branch excluída…</Button>
             <ExternalButton url={webUrl(org, `${seg(project)}/_git/${seg(repo.name)}/branches`)} />
           </>
         }
@@ -320,27 +335,25 @@ function BranchesView({ repo }: { repo: GitRepo }) {
           ]}
         />
       </PageHeader>
-      <Toolbar variant="command">
-        <Button onClick={() => setDeletedOpen(true)}>Branch excluída…</Button>
-      </Toolbar>
       <Toolbar>
         <ToolbarSearch placeholder="Buscar branch pelo nome" aria-label="Buscar branch pelo nome" value={search} onChange={(e) => setSearch(e.target.value)} />
         <ToolbarGroup>
-          <Standings
-            items={[
-              { key: 'fail', label: 'Build com falha', zone: 'fail', count: counts.fail },
-              { key: 'progress', label: 'Em execução', zone: 'progress', count: counts.progress },
-              { key: 'done', label: 'Build ok', zone: 'done', count: counts.done },
-              { key: 'idle', label: 'Sem build', zone: 'idle', count: counts.idle }
-            ]}
-            value={zoneFilter}
-            onSelect={(k) => setZoneFilter(k)}
-          />
           <span className="text-[12px] whitespace-nowrap text-muted">
             Comparação: <Code>{compareBranch}</Code>
           </span>
           <MineToggle active={mineOnly} onChange={setMineOnly} label="Minhas" count={tabRows.filter((r) => r.mine).length} />
         </ToolbarGroup>
+        {/* Contadores direto na Toolbar: ocupam uma linha própria, que quebra em várias */}
+        <Standings
+          items={[
+            { key: 'fail', label: 'Build com falha', zone: 'fail', count: counts.fail },
+            { key: 'progress', label: 'Em execução', zone: 'progress', count: counts.progress },
+            { key: 'done', label: 'Build ok', zone: 'done', count: counts.done },
+            { key: 'idle', label: 'Sem build', zone: 'idle', count: counts.idle }
+          ]}
+          value={zoneFilter}
+          onSelect={(k) => setZoneFilter(k)}
+        />
       </Toolbar>
       {fav.error && <div className="border-b border-border px-4 py-1 text-[12px] text-fail-ink">Favoritos: {fav.error instanceof Error ? fav.error.message : String(fav.error)}</div>}
       <div className="scroll min-h-0 flex-1 overflow-auto">
