@@ -60,6 +60,7 @@ function TaskGroupsList() {
       key: 'name',
       header: 'Nome',
       width: '30%',
+      flex: true,
       sortValue: (r) => r.name,
       render: (r) => (
         <div className="flex min-w-0 items-center gap-2">

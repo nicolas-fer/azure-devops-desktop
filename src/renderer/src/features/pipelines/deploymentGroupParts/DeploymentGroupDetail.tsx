@@ -171,6 +171,7 @@ export function DeploymentGroupDetail() {
       key: 'name',
       header: 'Nome',
       width: '28%',
+      flex: true,
       sortValue: (r) => r.agent?.name ?? '',
       render: (r) => (
         <div className="min-w-0">

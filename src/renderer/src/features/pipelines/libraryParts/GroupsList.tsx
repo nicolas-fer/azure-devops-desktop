@@ -10,7 +10,7 @@ export function GroupsList({ org, project, search, onOpen }: { org: string; proj
   const shown = (groups.data ?? []).filter((g) => !q || g.name.toLowerCase().includes(q) || (g.description ?? '').toLowerCase().includes(q))
 
   const cols: Column<VariableGroup>[] = [
-    { key: 'name', header: 'Nome', width: '28%', sortValue: (g) => g.name.toLowerCase(), render: (g) => <span className="block truncate font-medium">{g.name}</span> },
+    { key: 'name', header: 'Nome', width: '28%', flex: true, sortValue: (g) => g.name.toLowerCase(), render: (g) => <span className="block truncate font-medium">{g.name}</span> },
     {
       key: 'modified',
       header: 'Data de modificação',

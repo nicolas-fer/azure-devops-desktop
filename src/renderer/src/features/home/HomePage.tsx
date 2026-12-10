@@ -197,10 +197,10 @@ export function HomePage() {
             onAuxClick={(e) => {
               if (e.button === 1 && org) openTab(`/${seg(org)}/_settings`, { background: true })
             }}
-            className="flex h-8 w-full items-center gap-2 rounded-sm px-2.5 text-left text-sm font-medium text-muted hover:bg-row-hover hover:text-fg disabled:text-disabled"
+            className="flex min-h-8 w-full items-center gap-2 rounded-sm px-2.5 py-1 text-left text-sm font-medium text-muted hover:bg-row-hover hover:text-fg disabled:text-disabled"
           >
             <AdoIcon name="Settings" size={16} className="shrink-0" />
-            <span className="truncate">Configurações da organização</span>
+            <span className="min-w-0 leading-tight">Configurações da organização</span>
           </button>
         </div>
       </aside>
