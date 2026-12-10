@@ -1,21 +1,44 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { CalendarPlus, Pencil, Plus, Trash2 } from 'lucide-react'
-import { ado, seg } from '@/lib/api'
+import { CalendarPlus, FolderInput, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ado, seg, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
-import { Button, Empty, ErrorBox, Field, IconButton, Input, Loading, Modal, PageHeader, Section, Table, Tabs } from '@/components/ui'
-import { ConfirmTyped, errMsg } from './shared'
-import { dateInput, flattenNodes, isoFromInput, nodePath, useClassificationTree, type NodeRow, type Structure } from './classification'
-import { TeamSettings } from './TeamSettings'
+import {
+  Button,
+  Empty,
+  ErrorBox,
+  ExternalButton,
+  Field,
+  IconButton,
+  Input,
+  Loading,
+  Modal,
+  PageHeader,
+  Section,
+  Select,
+  Table,
+  Tabs
+} from '@/components/ui'
+import { errMsg } from './shared'
+import {
+  dateInput,
+  flattenNodes,
+  isSameOrDescendant,
+  isoFromInput,
+  nodePath,
+  useClassificationTree,
+  type NodeRow,
+  type Structure
+} from './classification'
 
-type Tab = 'iterations' | 'areas' | 'team'
+type Tab = 'iterations' | 'areas'
 type Dialog =
   | { kind: 'create'; parent: NodeRow }
   | { kind: 'edit'; row: NodeRow }
+  | { kind: 'move'; row: NodeRow }
   | { kind: 'delete'; row: NodeRow }
   | null
 
-/** Iterações e áreas do projeto (árvore de classificação) e configurações do time. */
 export function Iterations() {
   const { org, project } = useScope()
   const [tab, setTab] = useState<Tab>('iterations')
@@ -24,24 +47,20 @@ export function Iterations() {
   return (
     <>
       <PageHeader
-        title="Iterações e áreas"
+        title="Configuração do projeto"
         breadcrumb={<span>Configurações do projeto · {project}</span>}
+        actions={<ExternalButton url={webUrl(org, `${seg(project)}/_settings/work`)} />}
       >
         <Tabs<Tab>
           value={tab}
           onChange={setTab}
           tabs={[
             { key: 'iterations', label: 'Iterações' },
-            { key: 'areas', label: 'Áreas' },
-            { key: 'team', label: 'Configurações do time' }
+            { key: 'areas', label: 'Áreas' }
           ]}
         />
       </PageHeader>
-      {tab === 'team' ? (
-        <TeamSettings org={org} project={project} />
-      ) : (
-        <ClassificationTree org={org} project={project} structure={structure} />
-      )}
+      <ClassificationTree org={org} project={project} structure={structure} />
     </>
   )
 }
@@ -66,7 +85,10 @@ function ClassificationTree({ org, project, structure }: { org: string; project:
 
   const save = useMutation({
     mutationFn: (v: { name: string; start: string; finish: string }) => {
-      const attributes = isIter && (v.start || v.finish) ? { startDate: v.start ? isoFromInput(v.start) : undefined, finishDate: v.finish ? isoFromInput(v.finish) : undefined } : undefined
+      const attributes =
+        isIter && (v.start || v.finish)
+          ? { startDate: v.start ? isoFromInput(v.start) : undefined, finishDate: v.finish ? isoFromInput(v.finish) : undefined }
+          : undefined
       if (dialog?.kind === 'edit') {
         return ado({
           org,
@@ -91,9 +113,29 @@ function ClassificationTree({ org, project, structure }: { org: string; project:
     onError: (e) => setError(errMsg(e))
   })
 
+  const move = useMutation({
+    mutationFn: ({ row, targetParent }: { row: NodeRow; targetParent: NodeRow }) =>
+      ado({
+        org,
+        method: 'POST',
+        path: `${seg(project)}/_apis/wit/classificationnodes/${nodePath(structure, targetParent.chain)}`,
+        body: { id: row.node.id }
+      }),
+    onSuccess: () => {
+      close()
+      invalidate()
+    },
+    onError: (e) => setError(errMsg(e))
+  })
+
   const remove = useMutation({
-    mutationFn: (row: NodeRow) =>
-      ado({ org, method: 'DELETE', path: `${seg(project)}/_apis/wit/classificationnodes/${nodePath(structure, row.chain)}` }),
+    mutationFn: ({ row, reclassifyId }: { row: NodeRow; reclassifyId: number }) =>
+      ado({
+        org,
+        method: 'DELETE',
+        path: `${seg(project)}/_apis/wit/classificationnodes/${nodePath(structure, row.chain)}`,
+        query: { $reclassifyId: reclassifyId }
+      }),
     onSuccess: () => {
       close()
       invalidate()
@@ -151,16 +193,19 @@ function ClassificationTree({ org, project, structure }: { org: string; project:
               key: 'act',
               header: '',
               align: 'right' as const,
-              width: 132,
+              width: 168,
               render: (r: NodeRow) => (
                 <span className="flex justify-end gap-1">
-                  <IconButton title={isIter ? 'Adicionar sub-iteração' : 'Adicionar sub-área'} onClick={() => setDialog({ kind: 'create', parent: r })}>
+                  <IconButton title={isIter ? 'Novo filho (sub-iteração)' : 'Novo filho (sub-área)'} onClick={() => setDialog({ kind: 'create', parent: r })}>
                     {isIter ? <CalendarPlus className="size-3.5" /> : <Plus className="size-3.5" />}
                   </IconButton>
                   {!r.isRoot && (
                     <>
                       <IconButton title={`Editar ${r.node.name}`} onClick={() => setDialog({ kind: 'edit', row: r })}>
                         <Pencil className="size-3.5" />
+                      </IconButton>
+                      <IconButton title={`Mover ${r.node.name}`} onClick={() => setDialog({ kind: 'move', row: r })}>
+                        <FolderInput className="size-3.5" />
                       </IconButton>
                       <IconButton title={`Excluir ${r.node.name}`} onClick={() => setDialog({ kind: 'delete', row: r })}>
                         <Trash2 className="size-3.5" />
@@ -193,25 +238,34 @@ function ClassificationTree({ org, project, structure }: { org: string; project:
           onClose={close}
         />
       )}
+
+      {dialog?.kind === 'move' && (
+        <MoveNodeModal
+          row={dialog.row}
+          rows={rows}
+          isIter={isIter}
+          busy={move.isPending}
+          error={error}
+          onMove={(targetParent) => move.mutate({ row: dialog.row, targetParent })}
+          onClose={close}
+        />
+      )}
+
       {dialog?.kind === 'delete' && (
-        <ConfirmTyped
-          open
-          title={isIter ? 'Excluir iteração' : 'Excluir área'}
-          expected={dialog.row.node.name}
-          confirmLabel="Excluir"
+        <DeleteNodeModal
+          row={dialog.row}
+          rows={rows}
+          isIter={isIter}
           busy={remove.isPending}
           error={error}
-          onConfirm={() => remove.mutate(dialog.row)}
+          onConfirm={(reclassifyId) => remove.mutate({ row: dialog.row, reclassifyId })}
           onClose={close}
-        >
-          <b>{dialog.row.node.name}</b> e os nós abaixo dele serão excluídos. Itens de trabalho vinculados podem impedir a exclusão.
-        </ConfirmTyped>
+        />
       )}
     </div>
   )
 }
 
-/** Criar/renomear nó. Datas só para iterações. */
 function NodeModal({
   mode,
   title,
@@ -277,6 +331,124 @@ function NodeModal({
         )}
         {error && <ErrorBox error={error} className="mx-0 my-0" />}
       </form>
+    </Modal>
+  )
+}
+
+function MoveNodeModal({
+  row,
+  rows,
+  isIter,
+  busy,
+  error,
+  onMove,
+  onClose
+}: {
+  row: NodeRow
+  rows: NodeRow[]
+  isIter: boolean
+  busy: boolean
+  error: string | null
+  onMove: (targetParent: NodeRow) => void
+  onClose: () => void
+}) {
+  const currentParentKey = row.chain.slice(0, -1).join('/')
+  const candidates = rows.filter((r) => !isSameOrDescendant(r.chain, row.chain) && r.chain.join('/') !== currentParentKey)
+  const [targetId, setTargetId] = useState<number>(candidates[0]?.node.id ?? 0)
+  const target = candidates.find((c) => c.node.id === targetId)
+
+  return (
+    <Modal
+      open
+      onClose={() => !busy && onClose()}
+      title={`Mover ${isIter ? 'iteração' : 'área'}`}
+      width={460}
+      footer={
+        <>
+          <Button onClick={onClose} disabled={busy}>
+            Cancelar
+          </Button>
+          <Button variant="primary" loading={busy} disabled={!target} onClick={() => target && onMove(target)}>
+            Mover
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-3 text-sm">
+        <div>
+          Mover <b>{row.node.name}</b> para dentro de:
+        </div>
+        {candidates.length === 0 ? (
+          <div className="text-muted">Não há outro destino disponível nesta árvore.</div>
+        ) : (
+          <Field label="Novo nó pai">
+            <Select value={targetId} onChange={(e) => setTargetId(Number(e.target.value))} className="w-full">
+              {candidates.map((c) => (
+                <option key={c.node.id} value={c.node.id}>
+                  {c.isRoot ? `${c.node.name} (raiz)` : `${'— '.repeat(c.depth)}${c.node.name}`}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
+        {error && <ErrorBox error={error} className="mx-0 my-0" />}
+      </div>
+    </Modal>
+  )
+}
+
+function DeleteNodeModal({
+  row,
+  rows,
+  isIter,
+  busy,
+  error,
+  onConfirm,
+  onClose
+}: {
+  row: NodeRow
+  rows: NodeRow[]
+  isIter: boolean
+  busy: boolean
+  error: string | null
+  onConfirm: (reclassifyId: number) => void
+  onClose: () => void
+}) {
+  const candidates = rows.filter((r) => !isSameOrDescendant(r.chain, row.chain))
+  const [reclassifyId, setReclassifyId] = useState<number>(candidates[0]?.node.id ?? rows[0]?.node.id ?? 0)
+
+  return (
+    <Modal
+      open
+      onClose={() => !busy && onClose()}
+      title={isIter ? 'Excluir iteração' : 'Excluir área'}
+      width={480}
+      footer={
+        <>
+          <Button onClick={onClose} disabled={busy}>
+            Cancelar
+          </Button>
+          <Button variant="danger" loading={busy} disabled={!reclassifyId} onClick={() => onConfirm(reclassifyId)}>
+            Excluir e reatribuir
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-3 text-sm">
+        <div>
+          <b>{row.node.name}</b> e os nós abaixo dele serão excluídos. Escolha para onde reatribuir os work items vinculados:
+        </div>
+        <Field label={isIter ? 'Reatribuir work items para a iteração' : 'Reatribuir work items para a área'}>
+          <Select value={reclassifyId} onChange={(e) => setReclassifyId(Number(e.target.value))} className="w-full">
+            {candidates.map((c) => (
+              <option key={c.node.id} value={c.node.id}>
+                {c.isRoot ? `${c.node.name} (raiz)` : `${'— '.repeat(c.depth)}${c.node.name}`}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        {error && <ErrorBox error={error} className="mx-0 my-0" />}
+      </div>
     </Modal>
   )
 }

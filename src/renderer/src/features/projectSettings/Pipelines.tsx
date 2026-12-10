@@ -1,7 +1,9 @@
-import { useQuery } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ado, seg } from '@/lib/api'
 import { useScope } from '@/lib/context'
-import { Badge, ErrorBox, Loading, PageHeader, Section, StateLabel } from '@/components/ui'
+import { Button, ErrorBox, Input, Loading, PageHeader, Section } from '@/components/ui'
+import { errMsg } from './shared'
 
 interface RetentionRange {
   min: number
@@ -27,29 +29,32 @@ interface GeneralSettings {
   enforceSettableVar?: boolean
   statusBadgesArePrivate?: boolean
   isCommentRequiredForPullRequest?: boolean
+  [key: string]: boolean | undefined
 }
 
-const RETENTION_LABELS: { key: keyof Retention; label: string; unit: string }[] = [
-  { key: 'purgeRuns', label: 'Execuções mantidas', unit: 'dias' },
-  { key: 'purgePullRequestRuns', label: 'Execuções de pull request mantidas', unit: 'dias' },
-  { key: 'purgeArtifacts', label: 'Artefatos mantidos', unit: 'dias' },
-  { key: 'retainRunsPerProtectedBranch', label: 'Execuções retidas por branch protegida', unit: 'execuções' }
+const RETENTION_LABELS: { key: keyof Retention; label: string; unit: string; description: string }[] = [
+  { key: 'purgeArtifacts', label: 'Dias para manter artefatos', unit: 'dias', description: 'Artefatos mais antigos que este prazo são removidos.' },
+  { key: 'purgeRuns', label: 'Dias para manter execuções', unit: 'dias', description: 'Execuções e seus dados são removidos após este prazo.' },
+  { key: 'purgePullRequestRuns', label: 'Dias para manter execuções de pull request', unit: 'dias', description: 'Execuções disparadas por pull request seguem este prazo.' },
+  { key: 'retainRunsPerProtectedBranch', label: 'Execuções recentes por pipeline', unit: 'execuções', description: 'Quantidade de execuções recentes mantidas por branch protegida de cada pipeline.' }
 ]
 
-const GENERAL_LABELS: { key: keyof GeneralSettings; label: string }[] = [
-  { key: 'disableClassicPipelineCreation', label: 'Bloquear criação de pipelines clássicos' },
-  { key: 'enforceJobAuthScope', label: 'Escopo de autorização de job restrito' },
-  { key: 'enforceJobAuthScopeForReleases', label: 'Escopo de autorização de job restrito em releases' },
-  { key: 'forkProtectionEnabled', label: 'Proteção contra forks' },
-  { key: 'buildsEnabledForForks', label: 'Execuções habilitadas para forks' },
-  { key: 'enforceSettableVar', label: 'Exigir variáveis definíveis em runtime' },
-  { key: 'statusBadgesArePrivate', label: 'Badges de status privados' },
-  { key: 'isCommentRequiredForPullRequest', label: 'Comentário obrigatório em pull requests' }
+const GENERAL_LABELS: { key: keyof GeneralSettings; label: string; description: string }[] = [
+  { key: 'disableClassicBuildPipelineCreation', label: 'Desabilitar criação de pipelines de build clássicos', description: 'Impede novos pipelines clássicos de build neste projeto.' },
+  { key: 'disableClassicReleasePipelineCreation', label: 'Desabilitar criação de pipelines de release clássicos', description: 'Impede novos pipelines clássicos de release neste projeto.' },
+  { key: 'disableClassicPipelineCreation', label: 'Desabilitar criação de pipelines clássicos', description: 'Bloqueia a criação de pipelines clássicos em geral.' },
+  { key: 'enforceJobAuthScope', label: 'Limitar o escopo de autorização do job ao projeto atual', description: 'Pipelines que não são de release só acessam recursos deste projeto.' },
+  { key: 'enforceJobAuthScopeForReleases', label: 'Limitar o escopo de autorização do job em releases', description: 'Releases só acessam recursos deste projeto.' },
+  { key: 'forkProtectionEnabled', label: 'Proteger o acesso a repositórios em pipelines YAML', description: 'Restringe o token de pipelines disparados a partir de forks.' },
+  { key: 'buildsEnabledForForks', label: 'Habilitar execuções para forks', description: 'Permite que pull requests de forks enfileirem pipelines.' },
+  { key: 'enforceSettableVar', label: 'Limitar variáveis que podem ser definidas na fila', description: 'Só variáveis marcadas como definíveis em tempo de fila podem ser alteradas.' },
+  { key: 'statusBadgesArePrivate', label: 'Tornar badges de status privados', description: 'O badge de status do pipeline exige autenticação.' },
+  { key: 'isCommentRequiredForPullRequest', label: 'Exigir comentário em pull requests', description: 'Comentários de validação de build em pull requests passam a ser obrigatórios.' }
 ]
 
-/** Retenção de execuções/artefatos e configurações gerais de pipelines (somente leitura). */
 export function Pipelines() {
   const { org, project } = useScope()
+  const qc = useQueryClient()
   const retention = useQuery({
     queryKey: ['ps', org, project, 'retention'],
     queryFn: () => ado<Retention>({ org, path: `${seg(project)}/_apis/build/retention` })
@@ -58,53 +63,90 @@ export function Pipelines() {
     queryKey: ['ps', org, project, 'general-settings'],
     queryFn: () => ado<GeneralSettings>({ org, path: `${seg(project)}/_apis/build/generalsettings` })
   })
+  const [ret, setRet] = useState<Retention | null>(null)
+  const [gen, setGen] = useState<GeneralSettings | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (retention.data) setRet(retention.data)
+  }, [retention.data])
+  useEffect(() => {
+    if (general.data) setGen(general.data)
+  }, [general.data])
+
+  const save = useMutation({
+    mutationFn: async () => {
+      if (ret) await ado({ org, method: 'PUT', path: `${seg(project)}/_apis/build/retention`, body: ret })
+      if (gen) await ado({ org, method: 'PUT', path: `${seg(project)}/_apis/build/generalsettings`, body: gen })
+    },
+    onSuccess: async () => {
+      setError(null)
+      await qc.invalidateQueries({ queryKey: ['ps', org, project, 'retention'] })
+      await qc.invalidateQueries({ queryKey: ['ps', org, project, 'general-settings'] })
+    },
+    onError: (e) => setError(errMsg(e))
+  })
 
   return (
     <>
-      <PageHeader title="Pipelines" subtitle="Retenção e configurações gerais" breadcrumb={<span>Configurações do projeto · {project}</span>} />
-      <div className="grid gap-4 p-6 xl:grid-cols-2">
+      <PageHeader title="Pipelines" subtitle="Retenção e configurações gerais" breadcrumb={<span>Configurações do projeto · {project}</span>}>
+        <Button variant="primary" loading={save.isPending} disabled={!ret && !gen} onClick={() => save.mutate()}>
+          Salvar
+        </Button>
+      </PageHeader>
+      <div className="flex flex-col gap-4 p-6">
+        {error && <ErrorBox error={error} />}
         <Section title="Retenção">
           {retention.isLoading && <Loading />}
           {retention.isError && <ErrorBox error={retention.error} onRetry={() => retention.refetch()} />}
-          {retention.data && (
-            <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 p-3 text-sm">
-              {RETENTION_LABELS.map((r) => {
-                const v = retention.data[r.key]
-                return (
-                  <div key={r.key} className="contents">
-                    <dt className="text-muted">
-                      {r.label}
-                      <span className="text-[12px] text-muted"> · mín. {v?.min} · máx. {v?.max}</span>
-                    </dt>
-                    <dd className="narrow font-semibold">
-                      {v?.value} {r.unit}
-                    </dd>
-                  </div>
-                )
-              })}
-            </dl>
-          )}
-        </Section>
-
-        <Section title="Configurações gerais">
-          {general.isLoading && <Loading />}
-          {general.isError && <ErrorBox error={general.error} onRetry={() => general.refetch()} />}
-          {general.data && (
+          {ret && (
             <ul className="divide-y divide-border">
-              {GENERAL_LABELS.map((g) => {
-                const on = !!general.data[g.key]
+              {RETENTION_LABELS.map((r) => {
+                const v = ret[r.key]
                 return (
-                  <li key={g.key} className="flex items-center gap-3 px-3 py-2 text-sm">
-                    <span className="flex-1">{g.label}</span>
-                    {on ? <StateLabel zone="done">Ativo</StateLabel> : <Badge>Inativo</Badge>}
+                  <li key={r.key} className="flex items-center gap-4 px-3 py-3 text-sm">
+                    <div className="min-w-0 flex-1">
+                      <div className="font-semibold">{r.label}</div>
+                      <div className="text-[12px] text-muted">{r.description} Mínimo {v?.min}, máximo {v?.max}.</div>
+                    </div>
+                    <Input
+                      className="w-28"
+                      type="number"
+                      min={v?.min}
+                      max={v?.max}
+                      value={v?.value ?? ''}
+                      onChange={(e) => setRet({ ...ret, [r.key]: { ...v, value: Number(e.target.value) } })}
+                    />
+                    <span className="w-20 text-muted">{r.unit}</span>
                   </li>
                 )
               })}
             </ul>
           )}
         </Section>
+        <Section title="Configurações gerais">
+          {general.isLoading && <Loading />}
+          {general.isError && <ErrorBox error={general.error} onRetry={() => general.refetch()} />}
+          {gen && (
+            <ul className="divide-y divide-border">
+              {GENERAL_LABELS.map((g) => (
+                <li key={g.key} className="flex items-start gap-3 px-3 py-3 text-sm">
+                  <input
+                    type="checkbox"
+                    className="mt-1"
+                    checked={!!gen[g.key]}
+                    onChange={(e) => setGen({ ...gen, [g.key]: e.target.checked })}
+                  />
+                  <div>
+                    <div className="font-semibold">{g.label}</div>
+                    <div className="text-[12px] text-muted">{g.description}</div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
       </div>
-      <p className="px-6 pb-6 text-[12px] text-muted">Somente leitura. Alterações são feitas no portal do Azure DevOps.</p>
     </>
   )
 }

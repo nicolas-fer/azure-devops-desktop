@@ -1,125 +1,129 @@
-// Página de Artifacts: seletor de feed, pacotes do feed (tabela com faixa de zona) e configurações.
-import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { Search } from 'lucide-react'
-import { Empty, ExternalButton, Input, Loading, PageHeader, QueryView, Select, SidePanel, Standings, Table, Tabs, Toolbar, TimeAgo, Button, ErrorBox, IdCell } from '@/components/ui'
-import { useScope } from '@/lib/context'
-import { seg, webUrl } from '@/lib/api'
+// Página de Artifacts: topo do portal (feed, criar, conectar, upstreams, lixeira, configurações), lista de pacotes e configurações do feed.
+import { useEffect, useMemo, useState } from 'react'
+import { ArrowUpCircle, EyeOff, Search, Trash2 } from 'lucide-react'
+import { Badge, Button, Empty, ErrorBox, IdCell, Input, Loading, Select, Standings, Table, Tabs, TimeAgo, cx } from '@/components/ui'
 import type { Zone } from '@/lib/zones'
-import { PROTOCOL_LABEL, protocolGroup, useFeedViews, useFeeds, usePackages, type Feed, type FeedPackage, type ProtocolGroup } from './api'
-import { PackageDetail } from './PackageDetail'
-import { PROTOCOL_ICON } from './icons'
+import {
+  KNOWN_PROTOCOLS,
+  PROTOCOL_CAPS,
+  PROTOCOL_LABEL,
+  errMsg,
+  protocolGroup,
+  useBulkPackageAction,
+  useFeedViews,
+  usePackageMetrics,
+  usePackages,
+  type Feed,
+  type FeedPackage,
+  type PackageVersion,
+  type ProtocolGroup
+} from './api'
+import { ArtifactsFrame, FeedGate, useArtifactParams, useFeedNav } from './common'
 import { FeedSettings } from './FeedSettings'
+import { PROTOCOL_ICON } from './icons'
 
-/** Lê e grava filtros na URL (?feed=&pkg=&tab=&proto=&view=&q=&estado=). */
-export function useArtifactParams() {
-  const [sp, setSp] = useSearchParams()
-  const set = (patch: Record<string, string | null>) =>
-    setSp(
-      (prev) => {
-        const n = new URLSearchParams(prev)
-        for (const [k, v] of Object.entries(patch)) {
-          if (v) n.set(k, v)
-          else n.delete(k)
-        }
-        return n
-      },
-      { replace: true }
-    )
-  return { sp, set }
-}
+export { useArtifactParams } from './common'
 
 export function ArtifactsPage() {
-  const { org, project } = useScope()
-  const feeds = useFeeds(org, project)
   return (
-    <QueryView query={feeds} empty={(d) => d.length === 0} emptyTitle="Nenhum feed disponível">
-      {(all) => <ArtifactsBody org={org} project={project} feeds={all} />}
-    </QueryView>
+    <FeedGate>
+      {({ org, project, feeds, feed }) => <ArtifactsBody org={org} project={project} feeds={feeds} feed={feed} />}
+    </FeedGate>
   )
 }
 
-function ArtifactsBody({ org, project, feeds }: { org: string; project: string; feeds: Feed[] }) {
+function ArtifactsBody({ org, project, feeds, feed }: { org: string; project: string; feeds: Feed[]; feed: Feed }) {
   const { sp, set } = useArtifactParams()
-  const feed = feeds.find((f) => f.id === sp.get('feed')) ?? feeds[0]!
   const tab = sp.get('tab') === 'config' ? 'config' : 'pacotes'
-  const scopeLabel = feed.scope.kind === 'project' ? `Projeto ${feed.scope.project}` : 'Organização'
-
   return (
     <>
-      <PageHeader
-        title="Artifacts"
-        subtitle={`${feed.name} · ${scopeLabel}`}
-        actions={<ExternalButton url={webUrl(org, `${seg(project)}/_artifacts/feed/${seg(feed.name)}`)} />}
-      >
+    <ArtifactsFrame
+      org={org}
+      project={project}
+      feeds={feeds}
+      feed={feed}
+      tabs={
         <Tabs
           tabs={[
             { key: 'pacotes', label: 'Pacotes' },
             { key: 'config', label: 'Configurações do feed' }
           ]}
           value={tab}
-          onChange={(k) => set({ tab: k === 'config' ? 'config' : null })}
+          onChange={(k) => set({ tab: k === 'config' ? 'config' : null, pkg: null })}
         />
-      </PageHeader>
-
-      <Toolbar>
-        <Select className="w-72" aria-label="Feed" value={feed.id} onChange={(e) => set({ feed: e.target.value, pkg: null })}>
-          {feeds.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.name} — {f.scope.kind === 'project' ? `projeto ${f.scope.project}` : 'organização'}
-            </option>
-          ))}
-        </Select>
-        <span className="text-[12px] text-muted">
-          Upstreams:{' '}
-          {feed.upstreamSources && feed.upstreamSources.length > 0
-            ? feed.upstreamSources.map((u) => `${u.name} (${PROTOCOL_LABEL[protocolGroup(u.protocol)]})`).join(' · ')
-            : 'nenhum'}
-          {feed.upstreamEnabled === false && ' · upstreams desativados'}
-        </span>
-      </Toolbar>
-
-      {tab === 'config' ? <FeedSettings org={org} feed={feed} /> : <PackagesView org={org} feed={feed} />}
+      }
+    />
+    {tab === 'config' ? <FeedSettings org={org} feed={feed} /> : <PackagesView org={org} feed={feed} />}
     </>
   )
 }
 
+const latestOf = (p: FeedPackage): PackageVersion | undefined => p.versions.find((v) => v.isLatest) ?? p.versions[0]
+
+/** Origem da versão: upstream (nome da fonte) ou este feed. */
+export function originOf(v: PackageVersion | undefined): { upstream: boolean; label: string } {
+  const chain = v?.sourceChain ?? []
+  if (chain.length === 0) return { upstream: false, label: 'Este feed' }
+  const last = chain[chain.length - 1]!
+  return { upstream: true, label: last.name ?? last.feedName ?? 'Upstream' }
+}
+
 function PackagesView({ org, feed }: { org: string; feed: Feed }) {
   const { sp, set } = useArtifactParams()
-  const packages = usePackages(org, feed)
-  const all = useMemo(() => packages.data?.pages.flat() ?? [], [packages.data])
-  const [sort, setSort] = useState<{ key: string; dir: 'asc' | 'desc' } | null>({ key: 'nome', dir: 'asc' })
-
+  const nav = useFeedNav()
   const proto = (sp.get('proto') ?? 'todos') as ProtocolGroup | 'todos'
   const view = sp.get('view') ?? ''
   const q = sp.get('q') ?? ''
+  const origem = sp.get('origem') ?? ''
   const estado = sp.get('estado') ?? ''
 
-  const protocolsPresent = useMemo(() => [...new Set(all.map((p) => protocolGroup(p.protocolType)))], [all])
+  // Palavra-chave com atraso curto: vai para o servidor sem uma chamada por tecla.
+  const [text, setText] = useState(q)
+  useEffect(() => setText(q), [q])
+  useEffect(() => {
+    if (text === q) return
+    const t = setTimeout(() => set({ q: text || null }), 350)
+    return () => clearTimeout(t)
+  }, [text]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const packages = usePackages(org, feed, { q, proto })
+  const all = useMemo(() => packages.data?.pages.flat() ?? [], [packages.data])
+  const [sort, setSort] = useState<{ key: string; dir: 'asc' | 'desc' } | null>({ key: 'nome', dir: 'asc' })
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  useEffect(() => setSelected(new Set()), [feed.id])
+
   // Zona por tipo de versão: verde = estável listada, âmbar = última versão é prerelease, cinza = não listado.
   const zoneOf = (p: FeedPackage): Zone => {
     if (!p.versions.some((v) => v.isListed)) return 'idle'
-    const version = (p.versions.find((v) => v.isLatest) ?? p.versions[0])?.version ?? ''
+    const version = latestOf(p)?.version ?? ''
     return version.includes('-') ? 'progress' : 'done'
   }
   const countOf = (z: Zone) => all.filter((p) => zoneOf(p) === z).length
 
   const rows = all.filter((p) => {
-    if (proto !== 'todos' && protocolGroup(p.protocolType) !== proto) return false
     if (view && !p.versions.some((v) => v.views.some((x) => x.name === view))) return false
+    if (origem === 'feed' && originOf(latestOf(p)).upstream) return false
+    if (origem === 'upstream' && !originOf(latestOf(p)).upstream) return false
     if (estado === 'listado' && zoneOf(p) !== 'done') return false
     if (estado === 'pre-release' && zoneOf(p) !== 'progress') return false
     if (estado === 'nao-listado' && zoneOf(p) !== 'idle') return false
-    if (q && !`${p.name} ${p.versions[0]?.packageDescription ?? ''}`.toLowerCase().includes(q.toLowerCase())) return false
+    if (q && !(p.name + ' ' + (latestOf(p)?.packageDescription ?? '')).toLowerCase().includes(q.toLowerCase())) return false
     return true
   })
-
-  const selected = all.find((p) => p.id === sp.get('pkg')) ?? null
-  const latest = (p: FeedPackage) => p.versions.find((v) => v.isLatest) ?? p.versions[0]
+  const metrics = usePackageMetrics(org, feed, useMemo(() => rows.map((p) => p.id), [rows.map((p) => p.id).join(',')])) // eslint-disable-line react-hooks/exhaustive-deps
+  const chosen = rows.filter((p) => selected.has(p.id))
+  const allChecked = rows.length > 0 && rows.every((p) => selected.has(p.id))
+  const toggle = (id: string) =>
+    setSelected((prev) => {
+      const n = new Set(prev)
+      if (n.has(id)) n.delete(id)
+      else n.add(id)
+      return n
+    })
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <Toolbar>
+      <div className="flex flex-wrap items-center gap-3 border-b border-border px-6 py-3">
         <Standings
           items={[
             { key: 'listado', label: 'Listados', zone: 'done', count: countOf('done') },
@@ -130,28 +134,27 @@ function PackagesView({ org, feed }: { org: string; feed: Feed }) {
           onSelect={(k) => set({ estado: k })}
         />
         <div className="flex-1" />
-        <Select className="w-36" aria-label="Tipo de protocolo" value={proto} onChange={(e) => set({ proto: e.target.value === 'todos' ? null : e.target.value })}>
-          <option value="todos">Todos os tipos</option>
-          {(['nuget', 'npm', 'maven', 'pypi', 'upack'] as ProtocolGroup[])
-            .filter((g) => protocolsPresent.includes(g) || proto === g)
-            .map((g) => (
-              <option key={g} value={g}>
-                {PROTOCOL_LABEL[g]}
-              </option>
-            ))}
-        </Select>
-        <ViewSelect org={org} feed={feed} value={view} onChange={(v) => set({ view: v || null })} />
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted" />
-          <Input
-            className="w-56 pl-7"
-            placeholder="Buscar pacote"
-            aria-label="Buscar pacote"
-            value={q}
-            onChange={(e) => set({ q: e.target.value || null })}
-          />
+          <Input className="w-56 pl-7" placeholder="Filtrar por palavra-chave" aria-label="Filtrar por palavra-chave" value={text} onChange={(e) => setText(e.target.value)} />
         </div>
-      </Toolbar>
+        <Select className="w-36" aria-label="Origem" value={origem} onChange={(e) => set({ origem: e.target.value || null })}>
+          <option value="">Todas as origens</option>
+          <option value="feed">Este feed</option>
+          <option value="upstream">Upstream</option>
+        </Select>
+        <Select className="w-36" aria-label="Tipo de pacote" value={proto} onChange={(e) => set({ proto: e.target.value === 'todos' ? null : e.target.value })}>
+          <option value="todos">Todos os tipos</option>
+          {KNOWN_PROTOCOLS.map((g) => (
+            <option key={g} value={g}>
+              {PROTOCOL_LABEL[g]}
+            </option>
+          ))}
+        </Select>
+        <ViewSelect org={org} feed={feed} value={view} onChange={(v) => set({ view: v || null })} />
+      </div>
+
+      {chosen.length > 0 && <BulkBar org={org} feed={feed} chosen={chosen} onDone={() => setSelected(new Set())} />}
 
       {packages.isLoading ? (
         <Loading label="Carregando pacotes…" />
@@ -164,60 +167,100 @@ function PackagesView({ org, feed }: { org: string; feed: Feed }) {
       ) : (
         <div className="min-h-0 flex-1 overflow-auto">
           <Table<FeedPackage>
-            persistKey="artifacts.packages"
+            persistKey="artifacts.packages.v2"
             rows={rows}
             rowKey={(p) => p.id}
             zone={zoneOf}
-            selectedKey={selected?.id ?? null}
-            onRowClick={(p) => set({ pkg: p.id })}
+            selectedKey={null}
+            onRowClick={(p) => nav.go('package/' + p.id)}
             sort={sort}
             onSortChange={setSort}
             columns={[
               {
-                key: 'nome',
-                header: 'Nome',
-                sortValue: (p) => p.name.toLowerCase(),
-                render: (p) => <span className="font-medium">{p.name}</span>
+                key: 'sel',
+                header: (
+                  <input
+                    type="checkbox"
+                    aria-label="Selecionar todos"
+                    checked={allChecked}
+                    onClick={(e) => e.stopPropagation()}
+                    onChange={() => setSelected(allChecked ? new Set() : new Set(rows.map((p) => p.id)))}
+                  />
+                ),
+                width: 36,
+                render: (p) => (
+                  <input
+                    type="checkbox"
+                    aria-label={'Selecionar ' + p.name}
+                    checked={selected.has(p.id)}
+                    onClick={(e) => e.stopPropagation()}
+                    onChange={() => toggle(p.id)}
+                  />
+                )
               },
               {
-                key: 'tipo',
-                header: 'Tipo',
-                width: 120,
-                sortValue: (p) => PROTOCOL_LABEL[protocolGroup(p.protocolType)],
+                key: 'nome',
+                header: 'Pacote',
+                sortValue: (p) => p.name.toLowerCase(),
                 render: (p) => {
                   const g = protocolGroup(p.protocolType)
                   const Icon = PROTOCOL_ICON[g]
+                  const description = latestOf(p)?.packageDescription ?? ''
                   return (
-                    <span className="inline-flex items-center gap-1.5 text-muted">
-                      <Icon className="size-3.5" />
-                      {PROTOCOL_LABEL[g]}
+                    <span className="flex min-w-0 items-center gap-2" title={PROTOCOL_LABEL[g] + (description ? ' — ' + description : '')}>
+                      <Icon className="size-3.5 shrink-0 text-muted" />
+                      <span className="shrink-0 font-medium">{p.name}</span>
+                      {description && <span className="min-w-0 truncate text-muted">{description}</span>}
                     </span>
                   )
                 }
               },
               {
                 key: 'versao',
-                header: 'Última versão',
+                header: 'Versão',
                 width: 150,
-                render: (p) => <IdCell>{latest(p)?.version ?? '—'}</IdCell>
+                render: (p) => <IdCell>{latestOf(p)?.version ?? '—'}</IdCell>
               },
               {
-                key: 'descricao',
-                header: 'Descrição',
+                key: 'views',
+                header: 'Views',
+                width: 170,
                 render: (p) => (
-                  <span className="block max-w-[420px] truncate text-muted">{latest(p)?.packageDescription || p.versions[0]?.packageDescription || ''}</span>
+                  <span className="flex flex-wrap gap-1">
+                    {(latestOf(p)?.views ?? []).map((v) => (
+                      <Badge key={v.id}>@{v.name}</Badge>
+                    ))}
+                  </span>
                 )
+              },
+              {
+                key: 'origem',
+                header: 'Origem',
+                width: 150,
+                sortValue: (p) => originOf(latestOf(p)).label,
+                render: (p) => {
+                  const o = originOf(latestOf(p))
+                  return <span className={cx('block truncate', o.upstream ? 'text-fg' : 'text-muted')}>{o.label}</span>
+                }
               },
               {
                 key: 'data',
                 header: 'Publicado',
-                width: 140,
-                sortValue: (p) => new Date(latest(p)?.publishDate ?? 0).getTime(),
+                width: 130,
+                sortValue: (p) => new Date(latestOf(p)?.publishDate ?? 0).getTime(),
                 render: (p) => (
                   <span className="whitespace-nowrap text-muted">
-                    <TimeAgo date={latest(p)?.publishDate} />
+                    <TimeAgo date={latestOf(p)?.publishDate} />
                   </span>
                 )
+              },
+              {
+                key: 'downloads',
+                header: 'Downloads',
+                width: 110,
+                align: 'right',
+                sortValue: (p) => metrics.data?.get(p.id)?.downloadCount ?? 0,
+                render: (p) => <span className="narrow text-muted">{metrics.data?.get(p.id)?.downloadCount?.toLocaleString('pt-BR') ?? '—'}</span>
               }
             ]}
           />
@@ -230,26 +273,85 @@ function PackagesView({ org, feed }: { org: string; feed: Feed }) {
           )}
         </div>
       )}
-
-      <SidePanel
-        open={!!selected}
-        onClose={() => set({ pkg: null })}
-        title={selected ? `${selected.name}` : ''}
-        width={820}
-      >
-        {selected && <PackageDetail org={org} feed={feed} pkg={selected} />}
-      </SidePanel>
     </div>
   )
 }
 
-/** Filtro de visão (@Local, @Prerelease, @Release) carregado das views do feed. */
+/** Barra de ações da seleção múltipla: Promover, Deslistar e Excluir (todas as versões dos pacotes marcados). */
+function BulkBar({ org, feed, chosen, onDone }: { org: string; feed: Feed; chosen: FeedPackage[]; onDone: () => void }) {
+  const views = useFeedViews(org, feed)
+  const bulk = useBulkPackageAction(org, feed)
+  const [target, setTarget] = useState('')
+  const [msg, setMsg] = useState<string | null>(null)
+  const canList = chosen.filter((p) => PROTOCOL_CAPS[protocolGroup(p.protocolType)].list === 'listar')
+  const canPromote = chosen.filter((p) => PROTOCOL_CAPS[protocolGroup(p.protocolType)].promote)
+  const canDelete = chosen.filter((p) => PROTOCOL_CAPS[protocolGroup(p.protocolType)].delete)
+
+  const run = (packages: FeedPackage[], action: Parameters<typeof bulk.mutate>[0]['action'], confirm: string) => {
+    if (!window.confirm(confirm)) return
+    setMsg(null)
+    bulk.mutate(
+      { packages, action },
+      {
+        onSuccess: (r) => {
+          setMsg(r.errors.length ? r.done + ' versões ok; ' + r.errors.length + ' falhas: ' + r.errors.slice(0, 3).join(' | ') : r.done + ' versões atualizadas.')
+          if (r.errors.length === 0) onDone()
+        },
+        onError: (e) => setMsg(errMsg(e))
+      }
+    )
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 border-b border-border bg-surface-2 px-6 py-2">
+      <span className="text-sm font-medium">{chosen.length} selecionado(s)</span>
+      <Select className="w-40" aria-label="View de destino" value={target} onChange={(e) => setTarget(e.target.value)} disabled={bulk.isPending}>
+        <option value="">Promover para…</option>
+        {(views.data ?? []).map((v) => (
+          <option key={v.id} value={v.name}>
+            @{v.name}
+          </option>
+        ))}
+      </Select>
+      <Button
+        size="sm"
+        icon={<ArrowUpCircle className="size-3.5" />}
+        disabled={!target || canPromote.length === 0 || bulk.isPending}
+        onClick={() => run(canPromote, { kind: 'promote', view: target }, 'Promover todas as versões de ' + canPromote.length + ' pacote(s) para @' + target + '?')}
+      >
+        Promover
+      </Button>
+      <Button
+        size="sm"
+        icon={<EyeOff className="size-3.5" />}
+        disabled={canList.length === 0 || bulk.isPending}
+        title={canList.length === 0 ? 'Deslistar só vale para NuGet e Universal' : undefined}
+        onClick={() => run(canList, { kind: 'list', listed: false }, 'Deslistar todas as versões de ' + canList.length + ' pacote(s)?')}
+      >
+        Deslistar
+      </Button>
+      <Button
+        size="sm"
+        variant="danger"
+        icon={<Trash2 className="size-3.5" />}
+        disabled={canDelete.length === 0 || bulk.isPending}
+        loading={bulk.isPending}
+        onClick={() => run(canDelete, { kind: 'delete' }, 'Excluir todas as versões de ' + canDelete.length + ' pacote(s)? Elas vão para a lixeira do feed.')}
+      >
+        Excluir
+      </Button>
+      {msg && <span className="text-[12px] break-words text-muted">{msg}</span>}
+    </div>
+  )
+}
+
+/** Filtro de view (@Local, @Prerelease, @Release) carregado das views do feed. */
 function ViewSelect({ org, feed, value, onChange }: { org: string; feed: Feed; value: string; onChange: (v: string) => void }) {
   const views = useFeedViews(org, feed)
-  if (views.isError) return <span className="text-[12px] text-fail-ink">Visões indisponíveis</span>
+  if (views.isError) return <span className="text-[12px] text-fail-ink">Views indisponíveis</span>
   return (
-    <Select className="w-36" aria-label="Visão" value={value} disabled={views.isLoading} onChange={(e) => onChange(e.target.value)}>
-      <option value="">Todas as visões</option>
+    <Select className="w-36" aria-label="View" value={value} disabled={views.isLoading} onChange={(e) => onChange(e.target.value)}>
+      <option value="">Todas as views</option>
       {(views.data ?? []).map((v) => (
         <option key={v.id} value={v.name}>
           @{v.name}

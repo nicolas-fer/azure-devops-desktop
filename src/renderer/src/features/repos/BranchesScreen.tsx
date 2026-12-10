@@ -1,11 +1,12 @@
-// Tela Branches: abas Minhas/Todas/Obsoletas; ahead/behind da default, PR associado, faixa de build
-// (statuses do último commit), ações: nova branch, excluir, bloquear, comparar, criar PR e favoritar (local).
+// Tela Branches: abas Minhas/Todas/Obsoletas, árvore por pastas, selos Padrão e Comparação, barra atrás | à frente
+// contra a branch de comparação, favoritos no servidor, busca por nome e de branch excluída, menu "…" com todas as ações.
 import { useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useQueries, useQuery } from '@tanstack/react-query'
-import { GitPullRequest as PrIcon, Lock, Unlock, Star, Trash2, GitCompare, Plus } from 'lucide-react'
+import { ChevronDown, ChevronRight, Folder, GitPullRequest as PrIcon, Lock, Plus, Search } from 'lucide-react'
 import {
   Avatar,
+  Badge,
   Button,
   Code,
   Empty,
@@ -49,9 +50,11 @@ import {
   type GitStatus,
   changePath
 } from './repoApi'
+import { AheadBehindBar, BranchMenu, DeletedBranchDialog, FavStar, SetDefaultDialog, useBranchFavorites, useCompareBranch } from './historyParts/BranchParts'
+import { NewBranchDialog } from './historyParts/common'
+import { flattenTree, type TreeItem } from './historyParts/tree'
 
 const OBSOLETE_DAYS = 90
-const FAV_KEY = 'devops-desktop:repos:favBranches'
 
 type Tab = 'minhas' | 'todas' | 'obsoletas'
 
@@ -69,14 +72,6 @@ interface BranchRow {
   stale: boolean
 }
 
-function readFavs(): string[] {
-  try {
-    return JSON.parse(localStorage.getItem(FAV_KEY) ?? '[]') as string[]
-  } catch {
-    return []
-  }
-}
-
 export function BranchesScreen() {
   return <RepoGate>{(repo) => <BranchesView repo={repo} />}</RepoGate>
 }
@@ -89,16 +84,28 @@ function BranchesView({ repo }: { repo: GitRepo }) {
   const [tab, setTab] = useState<Tab>('todas')
   const [zoneFilter, setZoneFilter] = useState<Zone | null>(null)
   const [mineOnly, setMineOnly] = useState(false)
-  const [favs, setFavs] = useState<string[]>(readFavs)
+  const [search, setSearch] = useState('')
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
   const [createOpen, setCreateOpen] = useState(false)
+  const [deletedOpen, setDeletedOpen] = useState(false)
+  const [newFrom, setNewFrom] = useState<string | null>(null)
+  const [defaultTarget, setDefaultTarget] = useState<string | null>(null)
   const [compareOpen, setCompareOpen] = useState(false)
   const [compareSel, setCompareSel] = useState('')
   const [target, setTarget] = useState<{ kind: 'delete' | 'lock'; row: BranchRow } | null>(null)
   const defaultBranch = (repo.defaultBranch ?? 'refs/heads/main').replace(/^refs\/heads\//, '')
+  const [compareBranch, setCompareBranch] = useCompareBranch(org, project, repo, defaultBranch)
+  const fav = useBranchFavorites(org, project, repo, me.data?.id)
 
   const refs = useRefs(org, project, repo.name, 'heads')
-  const stats = useAdoList<GitBranchStat>(org, project, ['branch-stats', repo.name], {
-    path: `${repoPath(project, repo.name)}/stats/branches`
+  const stats = useQuery({
+    queryKey: repoKey(org, project, 'branch-stats', repo.name, compareBranch),
+    queryFn: () =>
+      adoList<GitBranchStat>({
+        org,
+        path: `${repoPath(project, repo.name)}/stats/branches`,
+        query: { 'baseVersionDescriptor.version': compareBranch, 'baseVersionDescriptor.versionType': 'branch' }
+      })
   })
   const prs = useAdoList<GitPullRequest>(org, project, ['branch-prs', repo.name], {
     path: `${repoPath(project, repo.name)}/pullrequests`,
@@ -148,132 +155,132 @@ function BranchesView({ repo }: { repo: GitRepo }) {
     }
   })
 
+  const q = search.trim().toLowerCase()
   const tabRows = rows.filter((r) => (tab === 'minhas' ? r.mine : tab === 'obsoletas' ? r.stale : true))
-  const shown = tabRows.filter((r) => (!zoneFilter || r.zone === zoneFilter) && (!mineOnly || r.mine))
+  const shown = tabRows.filter((r) => (!zoneFilter || r.zone === zoneFilter) && (!mineOnly || r.mine) && (!q || r.name.toLowerCase().includes(q)))
   const counts = {
     fail: tabRows.filter((r) => r.zone === 'fail').length,
     progress: tabRows.filter((r) => r.zone === 'progress').length,
     done: tabRows.filter((r) => r.zone === 'done').length,
     idle: tabRows.filter((r) => r.zone === 'idle').length
   }
+  // Com busca a lista é plana; sem busca, árvore por pastas (trecho antes da barra).
+  const items: TreeItem<BranchRow>[] = q
+    ? shown.map((r) => ({ kind: 'leaf' as const, depth: 0, label: r.name, row: r }))
+    : flattenTree(shown, (r) => r.name, collapsed)
+  const toggleFolder = (path: string) =>
+    setCollapsed((s) => {
+      const n = new Set(s)
+      if (n.has(path)) n.delete(path)
+      else n.add(path)
+      return n
+    })
 
-  const toggleFav = (name: string) => {
-    const next = favs.includes(name) ? favs.filter((f) => f !== name) : [...favs, name]
-    setFavs(next)
-    try {
-      localStorage.setItem(FAV_KEY, JSON.stringify(next))
-    } catch {
-      /* sem localStorage */
-    }
-  }
-
-  const columns: Column<BranchRow>[] = [
+  const columns: Column<TreeItem<BranchRow>>[] = [
     {
       key: 'name',
       header: 'Branch',
-      sortValue: (r) => r.name,
-      render: (r) => (
-        <span className="inline-flex min-w-0 items-center gap-2">
-          <button type="button" className="shrink-0 text-muted hover:text-fg" title="Favorita (local)" onClick={(e) => { e.stopPropagation(); toggleFav(r.name) }}>
-            <Star className={`size-3.5 ${favs.includes(r.name) ? 'fill-current text-fg' : ''}`} />
-          </button>
-          <Code>{r.name}</Code>
-          {r.isDefault && <span className="text-[11px] text-muted">padrão</span>}
-          {r.locked && <Lock className="size-3 text-muted" aria-label="Bloqueada" />}
-        </span>
-      )
+      render: (it) => {
+        if (it.kind === 'folder') {
+          return (
+            <span className="inline-flex min-w-0 items-center gap-1.5 font-semibold" style={{ paddingLeft: it.depth * 16 }}>
+              {it.closed ? <ChevronRight className="size-3.5 text-muted" /> : <ChevronDown className="size-3.5 text-muted" />}
+              <Folder className="size-3.5 text-muted" />
+              {it.name}
+              <span className="text-[11px] font-normal text-muted">{it.count}</span>
+            </span>
+          )
+        }
+        const r = it.row
+        return (
+          <span className="inline-flex min-w-0 items-center gap-2" style={{ paddingLeft: it.depth * 16 + (q ? 0 : 18) }}>
+            <FavStar on={fav.favs.has(r.name)} onClick={() => fav.toggle(r.name)} />
+            <Code>{it.label}</Code>
+            {r.isDefault && <Badge>Padrão</Badge>}
+            {r.name === compareBranch && <Badge>Comparação</Badge>}
+            {r.locked && <Lock className="size-3 text-muted" aria-label="Bloqueada" />}
+          </span>
+        )
+      }
     },
     {
       key: 'last',
       header: 'Último commit',
-      sortValue: (r) => r.lastDate ?? '',
-      render: (r) => (
-        <span className="block max-w-[320px] truncate text-muted" title={r.stat?.commit.comment}>
-          {firstLine(r.stat?.commit.comment) || shortHash(r.objectId)}
-        </span>
-      )
+      render: (it) =>
+        it.kind === 'leaf' ? (
+          <span className="block max-w-[320px] truncate text-muted" title={it.row.stat?.commit.comment}>
+            {firstLine(it.row.stat?.commit.comment) || shortHash(it.row.objectId)}
+          </span>
+        ) : null
     },
     {
       key: 'author',
       header: 'Autor',
-      sortValue: (r) => r.stat?.commit.author.name ?? '',
-      render: (r) =>
-        r.stat ? (
+      render: (it) =>
+        it.kind === 'leaf' && it.row.stat ? (
           <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <Avatar name={r.stat.commit.author.name} size={18} />
-            {r.stat.commit.author.name}
+            <Avatar name={it.row.stat.commit.author.name} size={18} />
+            {it.row.stat.commit.author.name}
           </span>
         ) : null
     },
     {
       key: 'date',
       header: 'Atualizada',
-      sortValue: (r) => r.lastDate ?? '',
-      render: (r) => <span className="narrow whitespace-nowrap text-muted"><TimeAgo date={r.lastDate} /></span>
+      render: (it) => (it.kind === 'leaf' ? <span className="narrow whitespace-nowrap text-muted"><TimeAgo date={it.row.lastDate} /></span> : null)
     },
     {
       key: 'ahead',
-      header: 'Ahead / behind',
-      align: 'right',
-      sortValue: (r) => (r.stat?.aheadCount ?? 0) + (r.stat?.behindCount ?? 0),
-      render: (r) =>
-        r.isDefault ? (
+      header: <span title={`Contra ${compareBranch}`}>Atrás | À frente</span>,
+      render: (it) => {
+        if (it.kind !== 'leaf') return null
+        const r = it.row
+        return r.name === compareBranch ? (
           <span className="text-muted">—</span>
         ) : r.stat ? (
-          <span className="narrow whitespace-nowrap">
-            <span className="text-done-ink">+{r.stat.aheadCount}</span> <span className="text-fail-ink">−{r.stat.behindCount}</span>
-          </span>
+          <AheadBehindBar behind={r.stat.behindCount} ahead={r.stat.aheadCount} />
         ) : (
           <span className="text-muted">…</span>
         )
+      }
     },
     {
       key: 'pr',
       header: 'PR',
-      render: (r) =>
-        r.pr ? (
+      render: (it) =>
+        it.kind === 'leaf' && it.row.pr ? (
           <button
             type="button"
             className="narrow inline-flex items-center gap-1 font-semibold hover:underline"
-            onClick={() => navigate(`${base}/pullrequest/${seg(repo.name)}/${r.pr!.pullRequestId}`)}
+            onClick={(e) => { e.stopPropagation(); navigate(`${base}/pullrequest/${seg(repo.name)}/${it.row.pr!.pullRequestId}`) }}
           >
-            <PrIcon className="size-3.5" />!{r.pr.pullRequestId}
+            <PrIcon className="size-3.5" />!{it.row.pr.pullRequestId}
           </button>
-        ) : (
+        ) : it.kind === 'leaf' ? (
           <span className="text-muted">—</span>
-        )
+        ) : null
     },
     {
       key: 'actions',
       header: '',
+      width: 48,
       align: 'right',
-      render: (r) => (
-        <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={<GitCompare className="size-3.5" />}
-            disabled={r.isDefault}
-            onClick={() => { setCompareOpen(true); setCompareSel(r.name) }}
-          >
-            Comparar
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            disabled={r.isDefault}
-            onClick={() => navigate(`${base}/pullrequest/${seg(repo.name)}/new?source=${encodeURIComponent(r.name)}`)}
-          >
-            Criar PR
-          </Button>
-          <Button size="sm" variant="ghost" icon={r.locked ? <Unlock className="size-3.5" /> : <Lock className="size-3.5" />} onClick={() => setTarget({ kind: 'lock', row: r })}>
-            {r.locked ? 'Desbloquear' : 'Bloquear'}
-          </Button>
-          <Button size="sm" variant="ghost" icon={<Trash2 className="size-3.5" />} disabled={r.isDefault} onClick={() => setTarget({ kind: 'delete', row: r })}>
-            Excluir
-          </Button>
-        </div>
-      )
+      render: (it) =>
+        it.kind === 'leaf' ? (
+          <BranchMenu
+            org={org}
+            project={project}
+            repo={repo}
+            row={it.row}
+            isCompare={it.row.name === compareBranch}
+            onNewBranch={() => setNewFrom(it.row.name)}
+            onDelete={() => setTarget({ kind: 'delete', row: it.row })}
+            onLock={() => setTarget({ kind: 'lock', row: it.row })}
+            onCompare={() => { setCompareOpen(true); setCompareSel(it.row.name) }}
+            onSetCompare={() => setCompareBranch(it.row.name)}
+            onSetDefault={() => setDefaultTarget(it.row.name)}
+          />
+        ) : null
     }
   ]
 
@@ -303,6 +310,13 @@ function BranchesView({ repo }: { repo: GitRepo }) {
         />
       </PageHeader>
       <Toolbar className="py-2">
+        <div className="relative">
+          <Search className="pointer-events-none absolute top-1.5 left-2 size-3.5 text-muted" />
+          <Input className="h-7 w-64 pl-7" placeholder="Buscar branch pelo nome" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+        <Button size="sm" variant="ghost" onClick={() => setDeletedOpen(true)}>
+          Branch excluída…
+        </Button>
         <Standings
           items={[
             { key: 'fail', label: 'Build com falha', zone: 'fail', count: counts.fail },
@@ -314,8 +328,12 @@ function BranchesView({ repo }: { repo: GitRepo }) {
           onSelect={(k) => setZoneFilter(k)}
         />
         <div className="flex-1" />
+        <span className="text-[12px] text-muted">
+          Comparação: <Code>{compareBranch}</Code>
+        </span>
         <MineToggle active={mineOnly} onChange={setMineOnly} label="Minhas" count={tabRows.filter((r) => r.mine).length} />
       </Toolbar>
+      {fav.error && <div className="border-b border-border px-4 py-1 text-[12px] text-fail-ink">Favoritos: {fav.error instanceof Error ? fav.error.message : String(fav.error)}</div>}
       <div className="scroll min-h-0 flex-1 overflow-auto">
         {refs.isLoading || stats.isLoading ? (
           <Loading label="Carregando branches…" />
@@ -326,25 +344,22 @@ function BranchesView({ repo }: { repo: GitRepo }) {
         ) : shown.length === 0 ? (
           <Empty title="Nenhuma branch nesta lista" />
         ) : (
-          <Table<BranchRow>
-            rows={shown}
+          <Table<TreeItem<BranchRow>>
+            rows={items}
             columns={columns}
-            rowKey={(r) => r.name}
-            zone={(r) => r.zone}
-            mine={(r) => r.mine}
+            rowKey={(it) => (it.kind === 'folder' ? `d:${it.path}` : it.row.name)}
+            onRowClick={(it) => it.kind === 'folder' && toggleFolder(it.path)}
+            zone={(it) => (it.kind === 'leaf' ? it.row.zone : 'idle')}
+            mine={(it) => it.kind === 'leaf' && it.row.mine}
+            persistKey="repos.branches"
             className="h-full"
           />
         )}
       </div>
-      <CreateBranchModal
-        open={createOpen}
-        onClose={() => setCreateOpen(false)}
-        org={org}
-        project={project}
-        repo={repo.name}
-        branches={headsList}
-        defaultBranch={defaultBranch}
-      />
+      <CreateBranchModal open={createOpen} onClose={() => setCreateOpen(false)} org={org} project={project} repo={repo.name} branches={headsList} defaultBranch={defaultBranch} />
+      <NewBranchDialog open={newFrom !== null} onClose={() => setNewFrom(null)} org={org} project={project} repo={repo.name} from={newFrom ?? undefined} />
+      <SetDefaultDialog org={org} project={project} repo={repo} branch={defaultTarget} onClose={() => setDefaultTarget(null)} />
+      <DeletedBranchDialog open={deletedOpen} onClose={() => setDeletedOpen(false)} org={org} project={project} repo={repo.name} />
       <CompareModal
         open={compareOpen}
         onClose={() => setCompareOpen(false)}
@@ -352,17 +367,11 @@ function BranchesView({ repo }: { repo: GitRepo }) {
         project={project}
         repo={repo.name}
         branches={headsList.map((r) => shortRef(r.name))}
-        base={defaultBranch}
+        base={compareBranch}
         target={compareSel}
         onTarget={setCompareSel}
       />
-      <BranchActionModal
-        target={target}
-        onClose={() => setTarget(null)}
-        org={org}
-        project={project}
-        repo={repo.name}
-      />
+      <BranchActionModal target={target} onClose={() => setTarget(null)} org={org} project={project} repo={repo.name} />
     </div>
   )
 }

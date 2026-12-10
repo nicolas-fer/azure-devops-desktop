@@ -7,6 +7,8 @@ import { BoardPage } from './BoardPage'
 import { BacklogsPage } from './BacklogsPage'
 import { SprintsPage } from './SprintsPage'
 import { QueriesPage } from './QueriesPage'
+import { DeliveryPlansPage } from './DeliveryPlansPage'
+import { AnalyticsViewsPage } from './AnalyticsViewsPage'
 
 function BoardsRoutes() {
   return (
@@ -17,6 +19,8 @@ function BoardsRoutes() {
       <Route path="backlogs" element={<BacklogsPage />} />
       <Route path="sprints" element={<SprintsPage />} />
       <Route path="queries" element={<QueriesPage />} />
+      <Route path="plans/*" element={<DeliveryPlansPage />} />
+      <Route path="analytics/*" element={<AnalyticsViewsPage />} />
       <Route path="*" element={<Navigate to="workitems" replace />} />
     </Routes>
   )
@@ -33,7 +37,9 @@ export const boardsFeature: FeatureModule = {
     { label: 'Quadros', path: 'board' },
     { label: 'Backlogs', path: 'backlogs' },
     { label: 'Sprints', path: 'sprints' },
-    { label: 'Queries', path: 'queries' }
+    { label: 'Queries', path: 'queries' },
+    { label: 'Delivery Plans', path: 'plans' },
+    { label: 'Analytics views', path: 'analytics' }
   ],
   Routes: BoardsRoutes
 }

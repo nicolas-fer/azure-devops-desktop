@@ -14,7 +14,7 @@ export interface FeatureModule {
   scope: 'project' | 'org'
   path: string
   /** Subitens da barra lateral (caminhos relativos a path). O primeiro é o padrão. */
-  nav: { label: string; path: string }[]
+  nav: { label: string; path: string; /** Cabeçalho de grupo exibido na barra lateral antes do primeiro item do grupo. */ group?: string }[]
   Routes: ComponentType
   /** Se false, não aparece na barra lateral (ex.: busca). */
   showInSidebar?: boolean

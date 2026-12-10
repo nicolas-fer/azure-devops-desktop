@@ -1,12 +1,30 @@
-// Tela Tags: tags anotadas e leves com commit, data e autor; criar (anotada ou leve) e excluir.
+// Tela Tags: colunas Tag, Commit, Tagger e Data de criação; busca, árvore por pastas, mensagem da tag anotada
+// e menu "…" (nova branch, ver arquivos, ver histórico, baixar zip, excluir); criar tag (anotada ou leve).
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useQueries } from '@tanstack/react-query'
-import { Trash2, Plus } from 'lucide-react'
-import { Button, Code, Empty, ErrorBox, ExternalButton, Field, Input, Loading, Modal, PageHeader, Select, Table, TimeAgo, Badge, type Column } from '@/components/ui'
-import { ado, seg, webUrl } from '@/lib/api'
+import { ChevronDown, ChevronRight, Download, Folder, FolderOpen, GitBranchPlus, History, Plus, Search, Trash2 } from 'lucide-react'
+import { Badge, Button, Code, Empty, ErrorBox, ExternalButton, Field, Input, Loading, Modal, PageHeader, Select, Table, TimeAgo, Toolbar, type Column } from '@/components/ui'
+import { ado, adoRaw, saveBase64, seg, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
 import { RepoGate, RepoSwitcher, useRefs } from './repoParts'
-import { ZERO, firstLine, refName, repoKey, repoPath, shortHash, shortRef, updateRefs, useRepoMutation, type GitCommit, type GitRef, type GitRepo } from './repoApi'
+import {
+  ZERO,
+  firstLine,
+  refName,
+  repoKey,
+  repoPath,
+  shortHash,
+  shortRef,
+  updateRefs,
+  useRepoMutation,
+  type GitAnnotatedTag,
+  type GitCommit,
+  type GitRef,
+  type GitRepo
+} from './repoApi'
+import { ActionMenu, NewBranchDialog, errMsg, useFilesLink, useHistoryLink } from './historyParts/common'
+import { flattenTree, type TreeItem } from './historyParts/tree'
 
 interface TagRow {
   name: string
@@ -14,6 +32,8 @@ interface TagRow {
   commitId: string
   annotated: boolean
   commit?: GitCommit
+  detail?: GitAnnotatedTag
+  creator?: string
 }
 
 export function TagsScreen() {
@@ -25,8 +45,12 @@ function TagsView({ repo }: { repo: GitRepo }) {
   const tags = useRefs(org, project, repo.name, 'tags')
   const [createOpen, setCreateOpen] = useState(false)
   const [delTarget, setDelTarget] = useState<TagRow | null>(null)
+  const [branchFrom, setBranchFrom] = useState<string | null>(null)
+  const [search, setSearch] = useState('')
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
+  const [zipErr, setZipErr] = useState<string | null>(null)
 
-  const list = tags.data ?? []
+  const list = useMemo(() => tags.data ?? [], [tags.data])
   const commitQueries = useQueries({
     queries: list.slice(0, 100).map((t) => {
       const commitId = t.peeledObjectId ?? t.objectId
@@ -37,65 +61,135 @@ function TagsView({ repo }: { repo: GitRepo }) {
       }
     })
   })
+  // Tags anotadas: tagger, data e mensagem vêm do objeto da tag.
+  const detailQueries = useQueries({
+    queries: list.slice(0, 100).map((t) => ({
+      queryKey: repoKey(org, project, 'tag-detail', repo.name, t.objectId),
+      enabled: !!t.peeledObjectId,
+      queryFn: () => ado<GitAnnotatedTag>({ org, path: `${repoPath(project, repo.name)}/annotatedtags/${t.objectId}` }),
+      staleTime: 60_000
+    }))
+  })
 
   const rows: TagRow[] = useMemo(
     () =>
-      list.map((t, i) => ({
+      list.map((t: GitRef, i) => ({
         name: shortRef(t.name),
         objectId: t.objectId,
         commitId: t.peeledObjectId ?? t.objectId,
         annotated: !!t.peeledObjectId,
-        commit: commitQueries[i]?.data
+        commit: commitQueries[i]?.data,
+        detail: detailQueries[i]?.data,
+        creator: t.creator?.displayName
       })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [list, commitQueries.map((q) => q.dataUpdatedAt).join()]
+    [list, commitQueries.map((q) => q.dataUpdatedAt).join(), detailQueries.map((q) => q.dataUpdatedAt).join()]
   )
 
-  const columns: Column<TagRow>[] = [
-    { key: 'name', header: 'Tag', sortValue: (r) => r.name, render: (r) => <Code>{r.name}</Code> },
+  const q = search.trim().toLowerCase()
+  const shown = rows.filter((r) => !q || r.name.toLowerCase().includes(q))
+  const items: TreeItem<TagRow>[] = q
+    ? shown.map((r) => ({ kind: 'leaf' as const, depth: 0, label: r.name, row: r }))
+    : flattenTree(shown, (r) => r.name, collapsed)
+  const toggleFolder = (path: string) =>
+    setCollapsed((s) => {
+      const n = new Set(s)
+      if (n.has(path)) n.delete(path)
+      else n.add(path)
+      return n
+    })
+
+  const downloadZip = async (r: TagRow) => {
+    setZipErr(null)
+    try {
+      const res = await adoRaw<string>({
+        org,
+        path: `${repoPath(project, repo.name)}/items`,
+        query: { path: '/', download: true, $format: 'zip', 'versionDescriptor.version': r.name, 'versionDescriptor.versionType': 'tag' },
+        headers: { Accept: 'application/zip' },
+        responseType: 'base64'
+      })
+      saveBase64(res.data, `${repo.name}-${r.name.replace(/\//g, '-')}.zip`, 'application/zip')
+    } catch (e) {
+      setZipErr(`Não foi possível baixar o zip da tag ${r.name}: ${errMsg(e)}`)
+    }
+  }
+
+  const columns: Column<TreeItem<TagRow>>[] = [
     {
-      key: 'type',
-      header: 'Tipo',
-      render: (r) => (r.annotated ? <Badge>anotada</Badge> : <Badge>leve</Badge>)
+      key: 'name',
+      header: 'Tag',
+      render: (it) => {
+        if (it.kind === 'folder') {
+          return (
+            <span className="inline-flex items-center gap-1.5 font-semibold" style={{ paddingLeft: it.depth * 16 }}>
+              {it.closed ? <ChevronRight className="size-3.5 text-muted" /> : <ChevronDown className="size-3.5 text-muted" />}
+              <Folder className="size-3.5 text-muted" />
+              {it.name}
+              <span className="text-[11px] font-normal text-muted">{it.count}</span>
+            </span>
+          )
+        }
+        const r = it.row
+        return (
+          <div className="min-w-0" style={{ paddingLeft: it.depth * 16 + (q ? 0 : 18) }}>
+            <span className="inline-flex items-center gap-2">
+              <Code>{it.label}</Code>
+              {r.annotated && <Badge>anotada</Badge>}
+            </span>
+            {r.detail?.message && (
+              <div className="max-w-[420px] truncate text-[12px] text-muted" title={r.detail.message}>
+                {firstLine(r.detail.message)}
+              </div>
+            )}
+          </div>
+        )
+      }
     },
     {
       key: 'commit',
       header: 'Commit',
-      render: (r) => (
-        <span className="inline-flex items-center gap-2">
-          <Code>{shortHash(r.commitId)}</Code>
-          <span className="max-w-[360px] truncate text-muted">{firstLine(r.commit?.comment)}</span>
-        </span>
-      )
+      render: (it) =>
+        it.kind === 'leaf' ? (
+          <span className="inline-flex items-center gap-2">
+            <Code>{shortHash(it.row.commitId)}</Code>
+            <span className="max-w-[360px] truncate text-muted">{firstLine(it.row.commit?.comment)}</span>
+          </span>
+        ) : null
     },
     {
-      key: 'author',
-      header: 'Autor',
-      render: (r) => <span className="text-muted">{r.commit?.author.name ?? ''}</span>
+      key: 'tagger',
+      header: 'Tagger',
+      render: (it) =>
+        it.kind === 'leaf' ? (
+          <span className="text-muted">{it.row.detail?.taggedBy?.name ?? it.row.creator ?? it.row.commit?.committer.name ?? ''}</span>
+        ) : null
     },
     {
       key: 'date',
-      header: 'Data',
-      sortValue: (r) => r.commit?.committer.date ?? '',
-      render: (r) => <span className="narrow whitespace-nowrap text-muted"><TimeAgo date={r.commit?.committer.date} /></span>
+      header: 'Data de criação',
+      render: (it) =>
+        it.kind === 'leaf' ? (
+          <span className="narrow whitespace-nowrap text-muted">
+            <TimeAgo date={it.row.detail?.taggedBy?.date ?? it.row.commit?.committer.date} />
+          </span>
+        ) : null
     },
     {
       key: 'actions',
       header: '',
+      width: 48,
       align: 'right',
-      render: (r) => (
-        <Button
-          size="sm"
-          variant="ghost"
-          icon={<Trash2 className="size-3.5" />}
-          onClick={(e) => {
-            e.stopPropagation()
-            setDelTarget(r)
-          }}
-        >
-          Excluir
-        </Button>
-      )
+      render: (it) =>
+        it.kind === 'leaf' ? (
+          <TagMenu
+            repo={repo}
+            row={it.row}
+            onBranch={() => setBranchFrom(it.row.commitId)}
+            onZip={() => void downloadZip(it.row)}
+            onDelete={() => setDelTarget(it.row)}
+          />
+        ) : null
     }
   ]
 
@@ -114,20 +208,53 @@ function TagsView({ repo }: { repo: GitRepo }) {
           </>
         }
       />
+      <Toolbar className="py-2">
+        <div className="relative">
+          <Search className="pointer-events-none absolute top-1.5 left-2 size-3.5 text-muted" />
+          <Input className="h-7 w-64 pl-7" placeholder="Buscar tag pelo nome" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+        {zipErr && <span className="text-[12px] text-fail-ink">{zipErr}</span>}
+      </Toolbar>
       <div className="scroll min-h-0 flex-1 overflow-auto">
         {tags.isLoading ? (
           <Loading label="Carregando tags…" />
         ) : tags.isError ? (
           <ErrorBox error={tags.error} onRetry={() => tags.refetch()} />
-        ) : rows.length === 0 ? (
-          <Empty title="Nenhuma tag neste repositório" />
+        ) : shown.length === 0 ? (
+          <Empty title={rows.length === 0 ? 'Nenhuma tag neste repositório' : 'Nenhuma tag corresponde à busca'} />
         ) : (
-          <Table<TagRow> rows={rows} columns={columns} rowKey={(r) => r.name} />
+          <Table<TreeItem<TagRow>>
+            rows={items}
+            columns={columns}
+            rowKey={(it) => (it.kind === 'folder' ? `d:${it.path}` : it.row.name)}
+            onRowClick={(it) => it.kind === 'folder' && toggleFolder(it.path)}
+            persistKey="repos.tags"
+          />
         )}
       </div>
       <CreateTagModal open={createOpen} onClose={() => setCreateOpen(false)} org={org} project={project} repo={repo.name} />
       <DeleteTagModal target={delTarget} onClose={() => setDelTarget(null)} org={org} project={project} repo={repo.name} />
+      <NewBranchDialog open={branchFrom !== null} onClose={() => setBranchFrom(null)} org={org} project={project} repo={repo.name} sha={branchFrom ?? undefined} />
     </div>
+  )
+}
+
+function TagMenu({ repo, row, onBranch, onZip, onDelete }: { repo: GitRepo; row: TagRow; onBranch: () => void; onZip: () => void; onDelete: () => void }) {
+  const navigate = useNavigate()
+  const files = useFilesLink(repo.name)
+  const history = useHistoryLink(repo.name)
+  const v = { type: 'tag' as const, name: row.name }
+  return (
+    <ActionMenu
+      title="Mais ações da tag"
+      items={[
+        { key: 'branch', label: 'Nova branch', icon: <GitBranchPlus className="size-3.5" />, onClick: onBranch },
+        { key: 'files', label: 'Ver arquivos', icon: <FolderOpen className="size-3.5" />, onClick: () => navigate(files(v)) },
+        { key: 'hist', label: 'Ver histórico', icon: <History className="size-3.5" />, onClick: () => navigate(history(v)) },
+        { key: 'zip', label: 'Baixar como zip', icon: <Download className="size-3.5" />, onClick: onZip },
+        { key: 'del', label: 'Excluir', icon: <Trash2 className="size-3.5" />, danger: true, divider: true, onClick: onDelete }
+      ]}
+    />
   )
 }
 

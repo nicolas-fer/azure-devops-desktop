@@ -1,13 +1,14 @@
 // Peças compartilhadas pelas telas de Repos: resolução do repositório pela URL, troca de repositório,
 // seletor de branch/tag (versão) e diálogo de clone.
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Check, Copy, GitBranch } from 'lucide-react'
-import { Button, Empty, ErrorBox, Loading, Modal, Select, Field, Input, cx } from '@/components/ui'
+import { Check, ChevronDown, Copy, Download, GitBranch, GitCommit as GitCommitIcon, Plus, Search, Settings, Tag } from 'lucide-react'
+import { Button, Empty, ErrorBox, Loading, Modal, Tabs, Field, Input, cx } from '@/components/ui'
 import { useScope } from '@/lib/context'
-import { seg } from '@/lib/api'
+import { openExternal, seg, webUrl } from '@/lib/api'
+import { Popover } from './fileParts/menu'
+import { ImportRepoDialog, NewBranchDialog, NewRepoDialog } from './fileParts/repoDialogs'
 import {
-  refName,
   useAdoList,
   useRepos,
   parseVersion,
@@ -75,29 +76,74 @@ export function RepoGate({ children }: { children: (repo: GitRepo) => ReactNode 
   return <>{children(repo)}</>
 }
 
-/** Seletor de repositório do cabeçalho. Troca mantém a tela atual (screen) e zera a sub-rota. */
+/** Seletor de repositório do cabeçalho: busca e, no rodapé, Novo repositório, Importar e Gerenciar. Troca mantém a tela atual (screen) e zera a sub-rota. */
 export function RepoSwitcher({ screen, repo }: { screen: string; repo: GitRepo }) {
   const { org, project } = useScope()
   const navigate = useNavigate()
   const repos = useRepos(org, project)
   const base = useReposBase()
+  const ref = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  const [term, setTerm] = useState('')
+  const [dlg, setDlg] = useState<'new' | 'import' | null>(null)
   if (!repos.data) return null
+  const go = (name: string) => navigate(`${base}/${screen}/${seg(name)}`)
+  const list = repos.data.filter((r) => r.name.toLowerCase().includes(term.trim().toLowerCase()))
+  const footer = 'flex h-8 w-full items-center gap-2 px-3 text-left text-[13px] hover:bg-surface-2'
   return (
-    <label className="flex items-center gap-2 text-[12px] text-muted">
-      <GitBranch className="size-3.5" />
-      <Select
+    <>
+      <button
+        ref={ref}
+        type="button"
         aria-label="Repositório"
-        className="h-6 w-56 text-[12px]"
-        value={repo.name}
-        onChange={(e) => navigate(`${base}/${screen}/${seg(e.target.value)}`)}
+        className="flex h-6 w-56 items-center gap-2 rounded-sm border border-border bg-surface px-2 text-[12px] hover:bg-surface-2"
+        onClick={() => {
+          setTerm('')
+          setOpen((o) => !o)
+        }}
       >
-        {repos.data.map((r) => (
-          <option key={r.id} value={r.name}>
-            {r.name}
-          </option>
-        ))}
-      </Select>
-    </label>
+        <GitBranch className="size-3.5 shrink-0 text-muted" />
+        <span className="flex-1 truncate text-left">{repo.name}</span>
+        <ChevronDown className="size-3.5 shrink-0 text-muted" />
+      </button>
+      <Popover anchor={ref} open={open} onClose={() => setOpen(false)} width={288}>
+        <div className="relative border-b border-border p-2">
+          <Search className="pointer-events-none absolute left-4 top-4 size-3.5 text-muted" />
+          <Input autoFocus className="pl-7" placeholder="Buscar repositório" value={term} onChange={(e) => setTerm(e.target.value)} />
+        </div>
+        <ul className="scroll max-h-64 overflow-auto py-1">
+          {list.length === 0 && <li className="px-3 py-2 text-[12px] text-muted">Nenhum repositório encontrado.</li>}
+          {list.map((r) => (
+            <li key={r.id}>
+              <button
+                type="button"
+                className={cx('flex h-8 w-full items-center gap-2 px-3 text-left text-[13px] hover:bg-surface-2', r.name === repo.name && 'font-semibold')}
+                onClick={() => {
+                  setOpen(false)
+                  if (r.name !== repo.name) go(r.name)
+                }}
+              >
+                <span className="w-4 shrink-0">{r.name === repo.name && <Check className="size-3.5" />}</span>
+                <span className="truncate">{r.name}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="border-t border-border py-1">
+          <button type="button" className={footer} onClick={() => { setOpen(false); setDlg('new') }}>
+            <Plus className="size-3.5 text-muted" /> Novo repositório
+          </button>
+          <button type="button" className={footer} onClick={() => { setOpen(false); setDlg('import') }}>
+            <Download className="size-3.5 text-muted" /> Importar repositório
+          </button>
+          <button type="button" className={footer} onClick={() => { setOpen(false); openExternal(webUrl(org, `${seg(project)}/_settings/repositories`)) }}>
+            <Settings className="size-3.5 text-muted" /> Gerenciar repositórios
+          </button>
+        </div>
+      </Popover>
+      <NewRepoDialog open={dlg === 'new'} onClose={() => setDlg(null)} org={org} project={project} projectId={repo.project.id} onCreated={go} />
+      <ImportRepoDialog open={dlg === 'import'} onClose={() => setDlg(null)} org={org} project={project} projectId={repo.project.id} onDone={go} />
+    </>
   )
 }
 
@@ -122,7 +168,7 @@ export function useRefs(org: string, project: string, repo: string, kind: 'heads
   })
 }
 
-/** Seletor de branch ou tag. Dispara onChange com a versão escolhida. */
+/** Seletor de branch ou tag, com busca, abas Branches/Tags e a opção Nova branch. */
 export function VersionSelect({
   org,
   project,
@@ -140,37 +186,86 @@ export function VersionSelect({
 }) {
   const heads = useRefs(org, project, repo, 'heads')
   const tags = useRefs(org, project, repo, 'tags')
-  const current = versionToStr(value)
-  const hasHead = heads.data?.some((r) => r.name === refName(value.name)) ?? false
-  const hasTag = tags.data?.some((r) => r.name === refName(value.name, 'tag')) ?? false
+  const ref = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  const [term, setTerm] = useState('')
+  const [tab, setTab] = useState<'branches' | 'tags'>(value.type === 'tag' ? 'tags' : 'branches')
+  const [newOpen, setNewOpen] = useState(false)
+  const names = (list: GitRef[] | undefined) => (list ?? []).map((r) => r.name.replace(/^refs\/(heads|tags)\//, ''))
+  const branchNames = names(heads.data)
+  const shown = (tab === 'branches' ? branchNames : names(tags.data)).filter((n) => n.toLowerCase().includes(term.trim().toLowerCase()))
+  const Icon = value.type === 'tag' ? Tag : value.type === 'commit' ? GitCommitIcon : GitBranch
+  const label = value.type === 'commit' ? value.name.slice(0, 8) : value.name
+  const pick = (v: Version) => {
+    setOpen(false)
+    onChange(v)
+  }
   return (
-    <Select
-      aria-label="Branch ou tag"
-      className={cx('h-7 w-64 font-mono text-[12px]', className)}
-      value={current}
-      onChange={(e) => {
-        const i = e.target.value.indexOf(':')
-        onChange({ type: e.target.value.slice(0, i) as Version['type'], name: e.target.value.slice(i + 1) })
-      }}
-    >
-      {!hasHead && !hasTag && <option value={current}>{value.name}</option>}
-      <optgroup label="Branches">
-        {heads.data?.map((r) => (
-          <option key={r.name} value={`branch:${r.name.replace(/^refs\/heads\//, '')}`}>
-            {r.name.replace(/^refs\/heads\//, '')}
-          </option>
-        ))}
-      </optgroup>
-      {tags.data && tags.data.length > 0 && (
-        <optgroup label="Tags">
-          {tags.data.map((r) => (
-            <option key={r.name} value={`tag:${r.name.replace(/^refs\/tags\//, '')}`}>
-              {r.name.replace(/^refs\/tags\//, '')}
-            </option>
-          ))}
-        </optgroup>
-      )}
-    </Select>
+    <>
+      <button
+        ref={ref}
+        type="button"
+        aria-label="Branch ou tag"
+        className={cx('flex h-7 w-64 items-center gap-2 rounded-sm border border-border bg-surface px-2 font-mono text-[12px] hover:bg-surface-2', className)}
+        onClick={() => {
+          setTerm('')
+          setTab(value.type === 'tag' ? 'tags' : 'branches')
+          setOpen((o) => !o)
+        }}
+      >
+        <Icon className="size-3.5 shrink-0 text-muted" />
+        <span className="flex-1 truncate text-left">{label}</span>
+        <ChevronDown className="size-3.5 shrink-0 text-muted" />
+      </button>
+      <Popover anchor={ref} open={open} onClose={() => setOpen(false)} width={320}>
+        <div className="relative border-b border-border p-2">
+          <Search className="pointer-events-none absolute left-4 top-4 size-3.5 text-muted" />
+          <Input autoFocus className="pl-7" placeholder={tab === 'branches' ? 'Buscar branch' : 'Buscar tag'} value={term} onChange={(e) => setTerm(e.target.value)} />
+        </div>
+        <Tabs
+          className="px-2"
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { key: 'branches', label: 'Branches' },
+            { key: 'tags', label: 'Tags' }
+          ]}
+        />
+        <ul className="scroll max-h-64 overflow-auto py-1">
+          {(tab === 'branches' ? heads : tags).isLoading && <li className="px-3 py-2 text-[12px] text-muted">Carregando…</li>}
+          {shown.length === 0 && !(tab === 'branches' ? heads : tags).isLoading && <li className="px-3 py-2 text-[12px] text-muted">Nada encontrado.</li>}
+          {shown.map((n) => {
+            const type: Version['type'] = tab === 'branches' ? 'branch' : 'tag'
+            const current = value.type === type && value.name === n
+            return (
+              <li key={n}>
+                <button
+                  type="button"
+                  className={cx('flex h-8 w-full items-center gap-2 px-3 text-left font-mono text-[12px] hover:bg-surface-2', current && 'font-semibold')}
+                  onClick={() => pick({ type, name: n })}
+                >
+                  <span className="w-4 shrink-0">{current && <Check className="size-3.5" />}</span>
+                  <span className="truncate">{n}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+        <div className="border-t border-border py-1">
+          <button
+            type="button"
+            className="flex h-8 w-full items-center gap-2 px-3 text-left text-[13px] hover:bg-surface-2"
+            onClick={() => {
+              setOpen(false)
+              setNewOpen(true)
+            }}
+          >
+            <Plus className="size-3.5 text-muted" /> Nova branch
+          </button>
+        </div>
+      </Popover>
+      <NewBranchDialog open={newOpen} onClose={() => setNewOpen(false)} org={org} project={project} repo={repo} branches={branchNames} from={value} onCreated={(n) => onChange({ type: 'branch', name: n })} />
+    </>
   )
 }
 

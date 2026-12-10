@@ -1,10 +1,11 @@
 // Lista de pipelines: abas Recentes/Todos (pastas), faixa de zona do último run, ações Executar/Editar YAML/Abrir.
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { ChevronDown, ChevronRight, FolderOpen, GitBranch, Pencil, Play, Rocket, Search } from 'lucide-react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { ChevronDown, ChevronRight, FolderInput, FolderOpen, FolderPlus, GitBranch, Pencil, Play, Plus, Rocket, Search, ShieldCheck, Star, Trash2 } from 'lucide-react'
 import {
   Button,
   Code,
+  cx,
   Empty,
   ErrorBox,
   ExternalButton,
@@ -25,13 +26,20 @@ import {
   type Zone
 } from '@/components/ui'
 import { isMe, useMe, useScope } from '@/lib/context'
-import { webUrl } from '@/lib/api'
+import { openExternal, webUrl } from '@/lib/api'
 import { useDefinitions } from './queries'
 import { folderLabel, formatMs, pipelinesBase, runDurationMs, runStateLabel, runZone, shortRef } from './lib'
 import { RunPipelineModal } from './RunPipelineModal'
 import type { BuildDefinition } from './types'
+import { ExecutionsTab } from './definitionParts/list/ExecutionsTab'
+import { NewPipelineWizard } from './definitionParts/list/NewPipelineWizard'
+import { DeleteDefinitionModal, NewFolderModal, RenameMoveModal } from './definitionParts/list/PipelineDialogs'
+import { RowMenu } from './definitionParts/list/RowMenu'
+import { useFavorites } from './definitionParts/list/useFavorites'
 
-type Tab = 'recent' | 'all'
+type Tab = 'recent' | 'all' | 'runs'
+
+const TABS: Tab[] = ['recent', 'all', 'runs']
 
 const ZONE_ORDER: Zone[] = ['done', 'fail', 'progress', 'new', 'idle']
 const ZONE_LABEL: Record<Zone, string> = { done: 'Sucesso', fail: 'Falhou', progress: 'Em execução', review: 'Em revisão', new: 'Na fila', idle: 'Cancelado' }
@@ -68,7 +76,23 @@ export function PipelinesList() {
   const navigate = useNavigate()
   const me = useMe(org)
   const defs = useDefinitions(org, project)
-  const [tab, setTab] = useState<Tab>('recent')
+  const [params, setParams] = useSearchParams()
+  const tab: Tab = TABS.includes(params.get('tab') as Tab) ? (params.get('tab') as Tab) : 'recent'
+  const setTab = (t: Tab) =>
+    setParams(
+      (p) => {
+        const n = new URLSearchParams(p)
+        n.set('tab', t)
+        return n
+      },
+      { replace: true }
+    )
+  const [favOnly, setFavOnly] = useState(false)
+  const favs = useFavorites(org, project)
+  const [folderOpen, setFolderOpen] = useState(false)
+  const [wizardOpen, setWizardOpen] = useState(false)
+  const [renameDef, setRenameDef] = useState<BuildDefinition | null>(null)
+  const [deleteDef, setDeleteDef] = useState<BuildDefinition | null>(null)
   const [zone, setZone] = useState<Zone | null>(null)
   const [mineOnly, setMineOnly] = useState(false)
   const [search, setSearch] = useState('')
@@ -85,17 +109,21 @@ export function PipelinesList() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
     return all.filter(
-      (d) => (!zone || (d.latestBuild && defZone(d) === zone)) && (!q || d.name.toLowerCase().includes(q)) && (!mineOnly || isMineDef(me.data, d))
+      (d) => (!zone || (d.latestBuild && defZone(d) === zone)) && (!q || d.name.toLowerCase().includes(q)) && (!mineOnly || isMineDef(me.data, d)) &&
+        (!favOnly || favs.ids.has(d.id))
     )
-  }, [all, zone, search, mineOnly, me.data])
+  }, [all, zone, search, mineOnly, me.data, favOnly, favs.ids])
 
   const recent = useMemo(
     () =>
       filtered
         .filter((d) => d.latestBuild)
-        .sort((a, b) => (b.latestBuild!.queueTime ?? '').localeCompare(a.latestBuild!.queueTime ?? ''))
+        .sort(
+          (a, b) =>
+            Number(favs.ids.has(b.id)) - Number(favs.ids.has(a.id)) || (b.latestBuild!.queueTime ?? '').localeCompare(a.latestBuild!.queueTime ?? '')
+        )
         .slice(0, 15),
-    [filtered]
+    [filtered, favs.ids]
   )
 
   const tree = useMemo(() => {
@@ -119,12 +147,12 @@ export function PipelinesList() {
     }
     const sortFolder = (f: Folder) => {
       f.children.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
-      f.defs.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
+      f.defs.sort((a, b) => Number(favs.ids.has(b.id)) - Number(favs.ids.has(a.id)) || a.name.localeCompare(b.name, 'pt-BR'))
       f.children.forEach(sortFolder)
     }
     sortFolder(root)
     return root
-  }, [filtered])
+  }, [filtered, favs.ids])
 
   /** Linhas da árvore: pastas primeiro, depois os pipelines de cada pasta. */
   const rows = useMemo(() => {
@@ -165,6 +193,19 @@ export function PipelinesList() {
       header: 'Pipeline',
       render: (d) => (
         <div className="min-w-0 truncate" style={{ paddingLeft: tab === 'all' ? pathDepth(d.path) * 16 : 0 }}>
+          <button
+            type="button"
+            aria-pressed={favs.ids.has(d.id)}
+            aria-label={favs.ids.has(d.id) ? 'Remover dos favoritos' : 'Favoritar'}
+            title={favs.ids.has(d.id) ? 'Remover dos favoritos' : 'Favoritar'}
+            onClick={(e) => {
+              e.stopPropagation()
+              favs.toggle(d.id)
+            }}
+            className="mr-1.5 inline-flex align-middle text-muted hover:text-fg"
+          >
+            <Star className={cx('size-3.5', favs.ids.has(d.id) && 'fill-current text-fg')} />
+          </button>
           <span className="font-medium">{d.name}</span>
           {tab === 'recent' && folderLabel(d.path) && <span className="text-[12px] text-muted"> · {folderLabel(d.path)}</span>}
         </div>
@@ -197,8 +238,7 @@ export function PipelinesList() {
     },
     {
       key: 'duration',
-      header: 'Duração',
-      width: 90,
+      header: 'Duração',      width: 90,
       align: 'right',
       render: (d) => <span className="narrow font-medium">{d.latestBuild ? formatMs(runDurationMs(d.latestBuild)) : ''}</span>
     },
@@ -211,7 +251,7 @@ export function PipelinesList() {
     {
       key: 'actions',
       header: '',
-      width: 200,
+      width: 240,
       align: 'right',
       render: (d) => (
         <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
@@ -231,6 +271,24 @@ export function PipelinesList() {
           <Button size="sm" variant="ghost" onClick={() => open(d)} className={REVEAL}>
             Abrir
           </Button>
+          <RowMenu
+            label="Mais ações"
+            className={REVEAL}
+            items={[
+              { key: 'edit', label: 'Editar', icon: <Pencil className="size-3.5" />, onSelect: () => edit(d) },
+              { key: 'run', label: 'Executar pipeline', icon: <Play className="size-3.5" />, onSelect: () => setExecDef(d) },
+              { key: 'move', label: 'Renomear ou mover', icon: <FolderInput className="size-3.5" />, onSelect: () => setRenameDef(d) },
+              { key: 'delete', label: 'Excluir', icon: <Trash2 className="size-3.5" />, danger: true, separated: true, onSelect: () => setDeleteDef(d) },
+              {
+                // Permissões do pipeline não têm REST pública estável: abre a página de segurança no portal.
+                key: 'security',
+                label: 'Gerenciar segurança no portal',
+                icon: <ShieldCheck className="size-3.5" />,
+                separated: true,
+                onSelect: () => openExternal(webUrl(org, `${encodeURIComponent(project)}/_build?definitionId=${d.id}&_a=security`))
+              }
+            ]}
+          />
         </div>
       )
     }
@@ -243,18 +301,27 @@ export function PipelinesList() {
       <PageHeader
         title="Pipelines"
         subtitle={defs.data ? `${all.length} ${all.length === 1 ? 'pipeline' : 'pipelines'}` : undefined}
-        actions={<ExternalButton url={webUrl(org, `${encodeURIComponent(project)}/_build`)} />}
+        actions={
+          <>
+            <Button variant="primary" size="sm" icon={<Plus className="size-3.5" />} onClick={() => setWizardOpen(true)}>
+              Novo pipeline
+            </Button>
+            <ExternalButton url={webUrl(org, `${encodeURIComponent(project)}/_build`)} />
+          </>
+        }
       >
         <Tabs
           tabs={[
             { key: 'recent', label: 'Recentes', count: recent.length },
-            { key: 'all', label: 'Todos', count: all.length }
+            { key: 'all', label: 'Todos', count: all.length },
+            { key: 'runs', label: 'Execuções' }
           ]}
           value={tab}
           onChange={setTab}
         />
       </PageHeader>
 
+      {tab !== 'runs' && (
       <Toolbar className="bg-bg">
         {defs.data && (
           <Standings
@@ -264,13 +331,23 @@ export function PipelinesList() {
           />
         )}
         <div className="flex-1" />
+        <Button variant={favOnly ? 'primary' : 'default'} size="sm" aria-pressed={favOnly} icon={<Star className="size-3.5" />} onClick={() => setFavOnly((v) => !v)}>
+          Favoritos
+        </Button>
+        {tab === 'all' && (
+          <Button size="sm" icon={<FolderPlus className="size-3.5" />} onClick={() => setFolderOpen(true)}>
+            Nova pasta
+          </Button>
+        )}
         <MineToggle active={mineOnly} onChange={setMineOnly} label="Minhas execuções" />
         <div className="relative w-64">
           <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted" />
           <Input placeholder="Filtrar pipelines" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-7" />
         </div>
       </Toolbar>
+      )}
 
+      {tab === 'runs' && <ExecutionsTab />}
       {defs.isLoading && <Loading label="Carregando pipelines…" />}
       {defs.isError && <ErrorBox error={defs.error} onRetry={() => defs.refetch()} />}
       {defs.data && all.length === 0 && <Empty title="Nenhum pipeline neste projeto" icon={<Rocket className="size-6" />} />}
@@ -298,6 +375,11 @@ export function PipelinesList() {
         ) : (
           <TreeTable rows={rows} columns={columns} onToggle={toggle} onOpen={open} mine={(d) => isMineDef(me.data, d)} />
         ))}
+
+      <NewFolderModal open={folderOpen} onClose={() => setFolderOpen(false)} onCreated={() => setFolderOpen(false)} />
+      <RenameMoveModal def={renameDef} onClose={() => setRenameDef(null)} />
+      <DeleteDefinitionModal def={deleteDef} onClose={() => setDeleteDef(null)} onDeleted={() => setDeleteDef(null)} />
+      {wizardOpen && <NewPipelineWizard open onClose={() => setWizardOpen(false)} />}
 
       {execDef && (
         <RunPipelineModal

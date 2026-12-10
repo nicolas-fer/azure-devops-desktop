@@ -1,14 +1,16 @@
-// Tela Pushes: lista de pushes com quem, quando, branches atualizadas e commits incluídos (expansível).
-import { useState } from 'react'
+// Tela Pushes: "pessoa enviou N commits para a branch", hashes antigo e novo, data, force push e commits expansíveis.
+// Filtros: branch, enviado por e período.
+import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight } from 'lucide-react'
-import { Avatar, Button, Code, Empty, ErrorBox, ExternalButton, Input, Loading, PageHeader, TimeAgo, Toolbar, cx, formatDate, useResizableColumns } from '@/components/ui'
-import { ado, adoList, seg, webUrl } from '@/lib/api'
-import { useScope } from '@/lib/context'
+import { Button, Empty, ErrorBox, ExternalButton, Field, Input, Loading, PageHeader, Select, Toolbar, cx, useResizableColumns } from '@/components/ui'
+import { adoList, seg, webUrl, type IdentityRef } from '@/lib/api'
+import { useMe, useScope } from '@/lib/context'
 import { RepoGate, RepoSwitcher } from './repoParts'
-import { firstLine, repoKey, repoPath, shortHash, shortRef, type GitCommit, type GitPush, type GitRepo } from './repoApi'
+import { repoKey, repoPath, type GitPush, type GitRepo } from './repoApi'
+import { PushRow } from './historyParts/PushRow'
 
 const PAGE = 30
+const EMPTY = { branch: '', pusher: '', from: '', to: '' }
 
 export function PushesScreen() {
   return <RepoGate>{(repo) => <PushesView repo={repo} />}</RepoGate>
@@ -16,11 +18,16 @@ export function PushesScreen() {
 
 function PushesView({ repo }: { repo: GitRepo }) {
   const { org, project } = useScope()
-  const rz = useResizableColumns('repos.pushes', [{ key: 'id', width: 80 }, { key: 'who' }, { key: 'when' }, { key: 'branches' }], 32)
+  const me = useMe(org)
+  const rz = useResizableColumns('repos.pushes', [{ key: 'id', width: 80 }, { key: 'who' }, { key: 'hashes', width: 220 }, { key: 'when', width: 140 }], 32)
   const [branch, setBranch] = useState('')
-  const [applied, setApplied] = useState('')
+  const [pusher, setPusher] = useState('')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const [applied, setApplied] = useState(EMPTY)
   const [page, setPage] = useState(0)
   const [open, setOpen] = useState<number | null>(null)
+  const [known, setKnown] = useState<Record<string, IdentityRef>>({})
 
   const pushes = useQuery({
     queryKey: repoKey(org, project, 'pushes', repo.name, applied, page),
@@ -30,12 +37,31 @@ function PushesView({ repo }: { repo: GitRepo }) {
         path: `${repoPath(project, repo.name)}/pushes`,
         query: {
           'searchCriteria.includeRefUpdates': true,
-          'searchCriteria.refName': applied ? `refs/heads/${applied}` : undefined,
+          'searchCriteria.refName': applied.branch ? `refs/heads/${applied.branch}` : undefined,
+          'searchCriteria.pusherId': applied.pusher || undefined,
+          'searchCriteria.fromDate': applied.from ? new Date(applied.from + 'T00:00:00').toISOString() : undefined,
+          'searchCriteria.toDate': applied.to ? new Date(applied.to + 'T23:59:59').toISOString() : undefined,
           $top: PAGE,
           $skip: page * PAGE
         }
       })
   })
+
+  // Quem já apareceu nas listas vira opção do filtro "Enviado por".
+  useEffect(() => {
+    if (!pushes.data?.length) return
+    setKnown((k) => {
+      const next = { ...k }
+      for (const p of pushes.data) next[p.pushedBy.id] = p.pushedBy
+      return next
+    })
+  }, [pushes.data])
+
+  const apply = () => {
+    setPage(0)
+    setApplied({ branch: branch.trim(), pusher, from, to })
+  }
+  const people = Object.values(known).sort((a, b) => a.displayName.localeCompare(b.displayName))
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -51,19 +77,47 @@ function PushesView({ repo }: { repo: GitRepo }) {
       />
       <Toolbar className="py-2">
         <Input
-          className="h-7 w-64 font-mono text-[12px]"
+          className="h-7 w-56 font-mono text-[12px]"
           placeholder="Branch (ex.: develop)"
           value={branch}
           onChange={(e) => setBranch(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              setPage(0)
-              setApplied(branch.trim())
-            }
-          }}
+          onKeyDown={(e) => e.key === 'Enter' && apply()}
         />
-        <Button size="sm" variant="primary" onClick={() => { setPage(0); setApplied(branch.trim()) }}>
+        <Field label="Enviado por" className="flex-row items-center gap-2">
+          <Select className="h-7 w-52" value={pusher} onChange={(e) => setPusher(e.target.value)}>
+            <option value="">Todos</option>
+            {me.data && <option value={me.data.id}>Eu ({me.data.displayName})</option>}
+            {people
+              .filter((p) => p.id !== me.data?.id)
+              .map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.displayName}
+                </option>
+              ))}
+          </Select>
+        </Field>
+        <Field label="De" className="flex-row items-center gap-2">
+          <Input type="date" className="h-7 w-36" value={from} onChange={(e) => setFrom(e.target.value)} />
+        </Field>
+        <Field label="Até" className="flex-row items-center gap-2">
+          <Input type="date" className="h-7 w-36" value={to} onChange={(e) => setTo(e.target.value)} />
+        </Field>
+        <Button size="sm" variant="primary" onClick={apply}>
           Filtrar
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            setBranch('')
+            setPusher('')
+            setFrom('')
+            setTo('')
+            setPage(0)
+            setApplied(EMPTY)
+          }}
+        >
+          Limpar
         </Button>
       </Toolbar>
       <div className="scroll min-h-0 flex-1 overflow-auto bg-surface">
@@ -79,9 +133,9 @@ function PushesView({ repo }: { repo: GitRepo }) {
               <tr className="border-b-2 border-rule-strong">
                 <th className="w-8" />
                 <th data-col="id" style={{ width: rz.width('id') }} className="colhead relative h-8 overflow-visible w-20 px-3 text-right">ID{rz.handle('id')}</th>
-                <th data-col="who" style={{ width: rz.width('who') }} className="colhead relative h-8 overflow-visible px-3 text-left">Quem{rz.handle('who')}</th>
+                <th data-col="who" style={{ width: rz.width('who') }} className="colhead relative h-8 overflow-visible px-3 text-left">Push{rz.handle('who')}</th>
+                <th data-col="hashes" style={{ width: rz.width('hashes') }} className="colhead relative h-8 overflow-visible px-3 text-left">Hash antigo → novo{rz.handle('hashes')}</th>
                 <th data-col="when" style={{ width: rz.width('when') }} className="colhead relative h-8 overflow-visible px-3 text-left">Quando{rz.handle('when')}</th>
-                <th data-col="branches" style={{ width: rz.width('branches') }} className="colhead relative h-8 overflow-visible px-3 text-left">Branches atualizadas{rz.handle('branches')}</th>
               </tr>
             </thead>
             <tbody>
@@ -110,76 +164,5 @@ function PushesView({ repo }: { repo: GitRepo }) {
         </Button>
       </div>
     </div>
-  )
-}
-
-function PushRow({
-  org,
-  project,
-  repo,
-  push,
-  expanded,
-  onToggle
-}: {
-  org: string
-  project: string
-  repo: string
-  push: GitPush
-  expanded: boolean
-  onToggle: () => void
-}) {
-  return (
-    <>
-      <tr className="h-8 cursor-pointer border-b border-border hover:bg-surface-2" onClick={onToggle}>
-        <td className="pl-2 text-muted">{expanded ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}</td>
-        <td className="narrow px-3 text-right font-semibold">#{push.pushId}</td>
-        <td className="px-3">
-          <span className="inline-flex items-center gap-1.5">
-            <Avatar identity={push.pushedBy} size={20} />
-            {push.pushedBy.displayName}
-          </span>
-        </td>
-        <td className="narrow px-3 whitespace-nowrap text-muted" title={formatDate(push.date)}>
-          <TimeAgo date={push.date} />
-        </td>
-        <td className="px-3">
-          <div className="flex flex-wrap gap-1">
-            {push.refUpdates.map((r) => (
-              <Code key={r.name}>{shortRef(r.name)}</Code>
-            ))}
-          </div>
-        </td>
-      </tr>
-      {expanded && (
-        <tr className="border-b border-border bg-surface-2">
-          <td />
-          <td colSpan={4} className="px-3 py-2">
-            <PushCommits org={org} project={project} repo={repo} pushId={push.pushId} />
-          </td>
-        </tr>
-      )}
-    </>
-  )
-}
-
-function PushCommits({ org, project, repo, pushId }: { org: string; project: string; repo: string; pushId: number }) {
-  const detail = useQuery({
-    queryKey: repoKey(org, project, 'push', repo, pushId),
-    queryFn: () => ado<GitPush>({ org, path: `${repoPath(project, repo)}/pushes/${pushId}`, query: { includeCommits: 50 } })
-  })
-  if (detail.isLoading) return <Loading label="Carregando commits do push…" />
-  if (detail.isError) return <ErrorBox error={detail.error} onRetry={() => detail.refetch()} />
-  const commits: GitCommit[] = detail.data?.commits ?? []
-  if (commits.length === 0) return <div className="text-muted">Nenhum commit neste push.</div>
-  return (
-    <ul className={cx('flex flex-col gap-1')}>
-      {commits.map((c) => (
-        <li key={c.commitId} className="flex items-center gap-3">
-          <Code>{shortHash(c.commitId)}</Code>
-          <span className="flex-1 truncate">{firstLine(c.comment)}</span>
-          <span className="text-[12px] text-muted">{c.author.name}</span>
-        </li>
-      ))}
-    </ul>
   )
 }

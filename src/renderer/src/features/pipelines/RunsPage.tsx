@@ -10,6 +10,7 @@ import {
   ErrorBox,
   ExternalButton,
   IdCell,
+  Input,
   Loading,
   MineToggle,
   PageHeader,
@@ -26,7 +27,11 @@ import {
 } from '@/components/ui'
 import { useScope, isMe, useMe } from '@/lib/context'
 import { useInView } from './common'
-import { useBuildsPaged, useBuildsWindow, useDefinition, useTimeline } from './queries'
+import { useBuildsWindow, useDefinition, useTimeline } from './queries'
+import { AnalyticsCards } from './definitionParts/runs/AnalyticsCards'
+import { DefinitionMenu } from './definitionParts/runs/DefinitionMenu'
+import { RunRowMenu } from './definitionParts/runs/RunRowMenu'
+import { useRunsFiltered, useRunsWindowDays } from './definitionParts/runs/hooks'
 import { RunPipelineModal } from './RunPipelineModal'
 import {
   commitMessage,
@@ -47,7 +52,7 @@ import {
 } from './lib'
 import type { Build, TimelineRecord } from './types'
 
-type MainTab = 'runs' | 'branches' | 'analytics'
+type MainTab = 'runs' | 'branches' | 'analytics' | 'portal'
 type StatusKey = '' | 'succeeded' | 'failed' | 'inProgress' | 'canceled'
 
 const STATUS_LABEL: Record<Exclude<StatusKey, ''>, string> = {
@@ -75,10 +80,24 @@ export function RunsPage() {
   const [branch, setBranch] = useState('')
   const [mineOnly, setMineOnly] = useState(false)
   const [execOpen, setExecOpen] = useState(false)
+  const [requester, setRequester] = useState('')
+  const [tags, setTags] = useState('')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const [period, setPeriod] = useState(14)
 
   const requestedFor = mineOnly && me.data ? me.data.uniqueName || me.data.displayName : undefined
   const serverStatus = status === 'inProgress' ? { statusFilter: 'inProgress' } : status ? { resultFilter: status } : {}
-  const paged = useBuildsPaged(org, project, { definitionId: id, branch: branch || undefined, requestedFor, ...serverStatus })
+  const paged = useRunsFiltered(org, project, {
+    definitionId: id,
+    branch: branch || undefined,
+    requestedFor: requester.trim() || requestedFor,
+    tags: tags.trim() || undefined,
+    minTime: from ? new Date(`${from}T00:00:00`).toISOString() : undefined,
+    maxTime: to ? new Date(`${to}T23:59:59`).toISOString() : undefined,
+    ...serverStatus
+  })
+  const winP = useRunsWindowDays(org, project, id, period)
   const win = useBuildsWindow(org, project, id)
   const runs = paged.data?.pages.flatMap((p) => p.items) ?? []
   const winRuns = win.data ?? []
@@ -158,6 +177,17 @@ export function RunsPage() {
           <TimeAgo date={b.queueTime} />
         </span>
       )
+    },
+    {
+      key: 'actions',
+      header: '',
+      width: 44,
+      align: 'right',
+      render: (b) => (
+        <span onClick={(e) => e.stopPropagation()}>
+          <RunRowMenu org={org} project={project} build={b} />
+        </span>
+      )
     }
   ]
 
@@ -184,13 +214,14 @@ export function RunsPage() {
           <>
             {yamlPipeline && (
               <Button icon={<Pencil className="size-3.5" />} onClick={() => navigate(`${base}/edit/${id}`)}>
-                Editar YAML
+                Editar
               </Button>
             )}
             <Button variant="primary" icon={<Play className="size-3.5" />} disabled={!def.data} onClick={() => setExecOpen(true)}>
               Executar pipeline
             </Button>
             <ExternalButton url={definitionWebUrl(org, project, id)} />
+            {def.data && <DefinitionMenu org={org} project={project} def={def.data} />}
           </>
         }
       >
@@ -198,7 +229,8 @@ export function RunsPage() {
           tabs={[
             { key: 'runs', label: 'Execuções' },
             { key: 'branches', label: 'Branches', count: branches.length },
-            { key: 'analytics', label: 'Análise' }
+            { key: 'analytics', label: 'Análise' },
+            { key: 'portal', label: 'Analytics' }
           ]}
           value={tab}
           onChange={setTab}
@@ -232,6 +264,10 @@ export function RunsPage() {
                 </option>
               ))}
             </Select>
+            <Input className="w-36" aria-label="Solicitante" placeholder="Solicitante" value={requester} onChange={(e) => setRequester(e.target.value)} />
+            <Input className="w-32" aria-label="Tags" placeholder="Tags" value={tags} onChange={(e) => setTags(e.target.value)} />
+            <Input className="w-36" type="date" aria-label="Data inicial" value={from} onChange={(e) => setFrom(e.target.value)} />
+            <Input className="w-36" type="date" aria-label="Data final" value={to} onChange={(e) => setTo(e.target.value)} />
             <Select className="w-40" aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value as StatusKey)}>
               <option value="">Qualquer status</option>
               {(Object.keys(STATUS_LABEL) as Exclude<StatusKey, ''>[]).map((k) => (
@@ -246,7 +282,7 @@ export function RunsPage() {
           {paged.isError && <ErrorBox error={paged.error} onRetry={() => paged.refetch()} />}
           {paged.data && runs.length === 0 && (
             <Empty title="Nenhuma execução encontrada">
-              {status || branch || mineOnly ? 'Ajuste os filtros para ver outras execuções.' : 'Este pipeline ainda não foi executado.'}
+              {status || branch || mineOnly || requester || tags || from || to ? 'Ajuste os filtros para ver outras execuções.' : 'Este pipeline ainda não foi executado.'}
             </Empty>
           )}
           {paged.data && runs.length > 0 && (
@@ -278,8 +314,19 @@ export function RunsPage() {
       )}
 
       {def.data && tab === 'analytics' && (
-        <AnalyticsTab runs={winRuns} loading={win.isLoading} error={win.error} onRetry={() => win.refetch()} />
+        <>
+          <div className="flex justify-end px-6 pt-4">
+            <Select className="w-36" aria-label="Período" value={period} onChange={(e) => setPeriod(Number(e.target.value))}>
+              <option value={7}>Últimos 7 dias</option>
+              <option value={14}>Últimos 14 dias</option>
+              <option value={30}>Últimos 30 dias</option>
+            </Select>
+          </div>
+          <AnalyticsTab span={period} runs={winP.data ?? []} loading={winP.isLoading} error={winP.error} onRetry={() => winP.refetch()} />
+        </>
       )}
+
+      {def.data && tab === 'portal' && <AnalyticsCards org={org} project={project} definitionId={id} />}
 
       {execOpen && def.data && (
         <RunPipelineModal
@@ -395,12 +442,24 @@ function BranchesTab({
 }
 
 /** Análise: taxa de sucesso e duração mediana por dia nos últimos 14 dias, em barras de zona. */
-function AnalyticsTab({ runs, loading, error, onRetry }: { runs: Build[]; loading: boolean; error: unknown; onRetry: () => void }) {
+function AnalyticsTab({
+  span,
+  runs,
+  loading,
+  error,
+  onRetry
+}: {
+  span: number
+  runs: Build[]
+  loading: boolean
+  error: unknown
+  onRetry: () => void
+}) {
   const days = useMemo(() => {
     const out: { key: string; label: string; rate: number | null; dur: number | null; total: number }[] = []
     const now = new Date()
     now.setHours(0, 0, 0, 0)
-    for (let i = 13; i >= 0; i--) {
+    for (let i = span - 1; i >= 0; i--) {
       const d = new Date(now.getTime() - i * DAY)
       const key = dayKey(d)
       const dayRuns = runs.filter((b) => b.queueTime && dayKey(new Date(b.queueTime)) === key)
@@ -415,11 +474,11 @@ function AnalyticsTab({ runs, loading, error, onRetry }: { runs: Build[]; loadin
       })
     }
     return out
-  }, [runs])
+  }, [runs, span])
 
   if (loading) return <Loading label="Carregando análise…" />
   if (error) return <ErrorBox error={error} onRetry={onRetry} />
-  if (runs.length === 0) return <Empty title="Sem execuções nos últimos 14 dias" />
+  if (runs.length === 0) return <Empty title={`Sem execuções nos últimos ${span} dias`} />
 
   const maxDur = Math.max(1, ...days.map((d) => d.dur ?? 0))
   const zoneForRate = (r: number): Zone => (r >= 80 ? 'done' : r >= 50 ? 'progress' : 'fail')
@@ -429,7 +488,7 @@ function AnalyticsTab({ runs, loading, error, onRetry }: { runs: Build[]; loadin
       <section>
         <div className="mb-2 flex items-baseline gap-3">
           <span className="colhead">Taxa de sucesso por dia</span>
-          <span className="text-[12px] text-muted">últimos 14 dias · verde ≥ 80% · âmbar ≥ 50% · vermelho abaixo</span>
+          <span className="text-[12px] text-muted">{`últimos ${span} dias · verde ≥ 80% · âmbar ≥ 50% · vermelho abaixo`}</span>
         </div>
         <div className="flex h-36 items-end gap-2 border-b-2 border-rule-strong pb-1">
           {days.map((d) => (
