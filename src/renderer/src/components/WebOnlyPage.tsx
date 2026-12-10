@@ -1,4 +1,4 @@
-import { ExternalLink } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { openExternal } from '@/lib/api'
 import { Button, Empty, PageHeader } from '@/components/ui'
 
@@ -10,7 +10,7 @@ export function WebOnlyPage({ title, description, url }: { title: string; descri
       <Empty title="Esta página não tem API pública">
         <p>{description}</p>
         <div className="mt-4 flex justify-center">
-          <Button variant="primary" icon={<ExternalLink className="size-3.5" />} onClick={() => void openExternal(url)}>
+          <Button variant="primary" icon={<AdoIcon name="NavigateExternalInline" size={14} />} onClick={() => void openExternal(url)}>
             Abrir no navegador
           </Button>
         </div>

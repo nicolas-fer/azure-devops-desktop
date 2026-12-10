@@ -1,12 +1,6 @@
 @import 'tailwindcss';
 
-/*
- * Design system do Azure DevOps (pacote azure-devops-ui 2.283.0, MIT).
- * As variáveis --palette-*, --text-*, --nav-* etc. têm os mesmos nomes e valores do portal:
- * o tema claro vem de azure-devops-ui/buildScripts/cssDefaults.json e o escuro do tema "Dark"
- * (ms.vss-web.vsts-theme-dark) que o portal serve. Os tokens do Tailwind (@theme) só apontam
- * para elas, então as classes das telas não mudam quando o tema muda. Ver DESIGN.md.
- */
+/* Tokens do azure-devops-ui (2.283.0, MIT), com os nomes originais do portal; o @theme só aponta para eles. */
 
 @font-face {
   font-family: 'FluentRegular';
@@ -459,7 +453,6 @@
   --color-focus: var(--focus-border-color);
   --color-focus-halo: var(--focus-pulse-max-color);
   --color-tint: rgba(var(--palette-primary-tint-30), 1);
-  --color-tint-hover: rgba(var(--palette-primary-tint-20), 1);
 
   /* Preenchimentos neutros (botão padrão, pill, barra de filtro) */
   --color-fill: var(--palette-black-alpha-6);
@@ -479,13 +472,9 @@
 
   --color-done-ink: var(--status-success-foreground);
   --color-progress-ink: var(--communication-foreground);
-  --color-review-ink: var(--status-warning-text);
   --color-fail-ink: var(--status-error-text);
   --color-new-ink: var(--communication-foreground);
 
-  --color-success: var(--component-status-success);
-  --color-success-bg: var(--status-success-background);
-  --color-warning: var(--component-status-warning);
   --color-warning-bg: var(--status-warning-background);
   --color-danger: var(--palette-error);
   --color-danger-hover: var(--palette-error-6);

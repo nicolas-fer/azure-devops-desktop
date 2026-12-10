@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Button, Field, Input, SidePanel } from '@/components/ui'
 import { typeIcon, type WorkItem } from '../lib'
+import { AdoIcon } from '@/components/AdoIcon'
 
 export type Where = 'top' | 'end' | 'selection' | 'child'
 
@@ -54,7 +55,6 @@ export function NewItemPanel({
           <div className="grid grid-cols-2 gap-1.5">
             {types.map((t) => {
               const ico = typeIcon(t)
-              const Icon = ico.icon
               const on = chosen === t
               return (
                 <button
@@ -64,7 +64,7 @@ export function NewItemPanel({
                   onClick={() => setType(t)}
                   className={`flex h-8 items-center gap-2 rounded-sm px-2 text-left text-sm ${on ? 'bg-tint font-semibold' : 'bg-fill hover:bg-fill-hover'}`}
                 >
-                  <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
+                  <AdoIcon name={ico.icon} size={14} className="shrink-0" style={{ color: ico.color }} />
                   <span className="truncate">{t}</span>
                 </button>
               )

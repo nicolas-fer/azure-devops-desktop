@@ -5,6 +5,7 @@ import { ado, seg } from '@/lib/api'
 import { Button, ErrorBox, Empty, Loading, Modal, TimeAgo, IdCell } from '@/components/ui'
 import { typeIcon, wiKey } from '../lib'
 import { runBulk } from './ActionModals'
+import { AdoIcon } from '@/components/AdoIcon'
 
 interface Deleted {
   id: number
@@ -107,7 +108,6 @@ export function RecycleBinModal({ org, project, open, onClose }: { org: string; 
           <tbody>
             {rows.map((r) => {
               const ico = typeIcon(r.type)
-              const Icon = ico.icon
               return (
                 <tr key={r.id} className="h-8 cursor-pointer border-b border-grid-line hover:bg-row-hover" onClick={() => toggle(r.id)}>
                   <td className="px-2">
@@ -118,7 +118,7 @@ export function RecycleBinModal({ org, project, open, onClose }: { org: string; 
                   </td>
                   <td className="px-2">
                     <span className="flex min-w-0 items-center gap-2">
-                      <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
+                      <AdoIcon name={ico.icon} size={14} className="shrink-0" style={{ color: ico.color }} />
                       <span className="truncate">{r.name}</span>
                     </span>
                   </td>

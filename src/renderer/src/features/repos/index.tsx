@@ -1,7 +1,6 @@
 // Feature Repos (Git): arquivos, commits, pushes, branches, tags e pull requests.
 // Rotas relativas a /:org/:project/repos. Sem :repo na URL, o repositório é resolvido pelo RepoGate.
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { GitBranch } from 'lucide-react'
 import type { FeatureModule } from '../types'
 import { FilesScreen } from './FilesScreen'
 import { CommitsScreen } from './CommitsScreen'
@@ -37,7 +36,7 @@ function ReposRoutes() {
 export const reposFeature: FeatureModule = {
   id: 'repos',
   label: 'Repos',
-  icon: GitBranch,
+  icon: 'Branch',
   scope: 'project',
   path: 'repos',
   nav: [

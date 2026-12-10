@@ -22,7 +22,6 @@ function SortableRow({ row, selected, checked, zone, onToggle, onOpen, children 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: row.w.id, disabled: !row.top })
   const f = row.w.fields
   const ico = typeIcon(f['System.WorkItemType'])
-  const Icon = ico.icon
   return (
     <tr
       ref={setNodeRef}
@@ -45,7 +44,7 @@ function SortableRow({ row, selected, checked, zone, onToggle, onOpen, children 
       </td>
       <td className="min-w-0 px-3">
         <span className="flex items-center gap-2" style={{ paddingLeft: row.depth * 20 }}>
-          <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
+          <AdoIcon name={ico.icon} size={14} className="shrink-0" style={{ color: ico.color }} />
           <IdCell className="text-[12px]">#{row.w.id}</IdCell>
           <span className="truncate">{f['System.Title']}</span>
           {isBlocked(f) && <StateLabel zone="fail">Bloqueado</StateLabel>}

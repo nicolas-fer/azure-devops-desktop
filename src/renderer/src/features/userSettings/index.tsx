@@ -1,5 +1,4 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { UserCog } from 'lucide-react'
 import type { FeatureModule } from '../types'
 import { useScope } from '@/lib/context'
 import { webUrl } from '@/lib/api'
@@ -29,7 +28,7 @@ const nav = [
 export const userSettingsFeature: FeatureModule = {
   id: 'userSettings',
   label: 'Configurações do usuário',
-  icon: UserCog,
+  icon: 'PersonSettings',
   scope: 'org',
   path: '_usersettings',
   nav,

@@ -75,10 +75,9 @@ export function AddExistingLinkDialog({ org, project, wi, onClose, onChanged }: 
           {found.data?.length === 0 && <div className="px-2 py-1 text-[12px] text-muted">Nenhum item encontrado</div>}
           {(found.data ?? []).map((w) => {
             const ico = typeIcon(w.fields['System.WorkItemType'])
-            const Icon = ico.icon
             return (
               <button key={w.id} type="button" onClick={() => setPicked(w.id)} className={'flex items-center gap-2 px-2 py-1 text-left hover:bg-row-hover ' + (picked === w.id ? 'bg-row-selected font-semibold' : '')}>
-                <Icon className="size-3.5" style={{ color: ico.color }} />
+                <AdoIcon name={ico.icon} size={14} style={{ color: ico.color }} />
                 <span className="narrow">#{w.id}</span>
                 <span className="min-w-0 flex-1 truncate">{w.fields['System.Title']}</span>
                 <span className="text-[12px] text-muted">{w.fields['System.State']}</span>
@@ -209,13 +208,12 @@ export function RelatedWorkGroup({ org, project, wi, onOpen, onChanged }: { org:
                 const wid = isWorkItemLink(r) ? wiIdFromUrl(r.url) : null
                 const item = wid ? linked.data?.get(wid) : undefined
                 const ico = typeIcon(item?.fields['System.WorkItemType'])
-                const Icon = ico.icon
                 const state: string | undefined = item?.fields['System.State']
                 return (
                   <li key={index + r.url} className="flex items-center gap-2 py-1.5">
                     {wid ? (
                       <>
-                        <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
+                        <AdoIcon name={ico.icon} size={14} className="shrink-0" style={{ color: ico.color }} />
                         <button type="button" onClick={() => onOpen?.(wid)} className="narrow shrink-0 text-link hover:underline">
                           #{wid}
                         </button>

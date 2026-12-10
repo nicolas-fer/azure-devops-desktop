@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import type { LucideIcon } from 'lucide-react'
+import type { AdoIconName } from '@/components/AdoIcon'
 
 /**
  * Contrato de um módulo de feature.
@@ -10,7 +10,7 @@ import type { LucideIcon } from 'lucide-react'
 export interface FeatureModule {
   id: string
   label: string
-  icon: LucideIcon
+  icon: AdoIconName
   scope: 'project' | 'org'
   path: string
   /** Subitens da barra lateral (caminhos relativos a path). O primeiro é o padrão. */
