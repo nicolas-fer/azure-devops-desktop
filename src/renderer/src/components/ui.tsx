@@ -9,6 +9,7 @@ import { AdoIcon, type AdoIconName } from './AdoIcon'
 import {
   Component,
   useEffect,
+  useState,
   useSyncExternalStore,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
@@ -56,6 +57,7 @@ export function Button({
     <button
       {...rest}
       type={type}
+      data-variant={variant}
       disabled={disabled || loading}
       className={clsx(
         'inline-flex shrink-0 items-center justify-center gap-2 rounded-sm border border-transparent font-semibold whitespace-nowrap transition-[background-color] duration-75 disabled:text-disabled',
@@ -102,9 +104,13 @@ export const Input = ({ className, ...rest }: InputHTMLAttributes<HTMLInputEleme
 export const Textarea = ({ className, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) => (
   <textarea {...rest} className={clsx(fieldCls, widthDefault(className), 'h-auto min-h-20 py-1.5 leading-5', className)} />
 )
+/**
+ * Dropdown do portal (bolt-dropdown): continua um <select> nativo; a aparência (botão de 32px, chevron, lista em
+ * callout) vem do select customizável do Chromium, nas regras de `select` e `::picker(select)` do index.css.
+ */
 export const Select = ({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) => (
   // Sem largura total por padrão: em barras de filtro fica do tamanho do conteúdo; dentro de Field estica pela coluna.
-  <select {...rest} className={clsx(fieldCls, !hasWidth(className) && 'w-auto max-w-80 min-w-32', 'pr-6', className)}>
+  <select {...rest} className={clsx(!hasWidth(className) && 'w-auto max-w-80 min-w-32', className)}>
     {children}
   </select>
 )
@@ -332,12 +338,52 @@ const filterBarFieldCls =
  */
 export const filterTriggerCls = 'h-8 px-2 rounded-sm border-0 bg-transparent text-sm text-fg hover:bg-fill'
 
+// Barra de comandos do portal: o Button de variante default (data-variant="default") fica sutil, sem fundo, com hover neutro.
+// O primário (azul), o perigo e o ghost não são afetados.
+const commandBarButtonCls =
+  '[&_button[data-variant=default]]:bg-transparent [&_button[data-variant=default]]:hover:bg-fill ' +
+  '[&_button[data-variant=default]]:active:bg-fill-active [&_button[data-variant=default]]:disabled:bg-transparent'
+
 /**
- * Barra de filtros (vss-FilterBar): caixa de 4px de raio com preenchimento neutro, logo abaixo do cabeçalho.
- * Input de texto e select aninhados ficam transparentes (sem borda), com hover neutro, e voltam à borda azul no foco.
+ * Barra do topo da lista, logo abaixo do cabeçalho. Duas variantes:
+ * - "filter" (padrão): barra de filtros (vss-FilterBar), caixa de 4px de raio com preenchimento neutro. Input de texto
+ *   e select aninhados ficam transparentes (sem borda), com hover neutro, e voltam à borda azul no foco.
+ * - "command": barra de comandos do portal, sem faixa nem padding de faixa; Button default dentro dela é sutil.
  */
-export function Toolbar({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={clsx('mx-6 my-2 flex flex-wrap items-center gap-2 rounded-md bg-fill p-2', filterBarFieldCls, className)}>{children}</div>
+export function Toolbar({ children, className, variant = 'filter' }: { children: ReactNode; className?: string; variant?: 'filter' | 'command' }) {
+  return (
+    <div
+      className={clsx(
+        'mx-6 my-2 flex flex-wrap items-center gap-y-1',
+        variant === 'command' ? ['gap-x-1', commandBarButtonCls] : ['gap-x-2 rounded-md bg-fill p-2', filterBarFieldCls],
+        className
+      )}
+    >
+      {children}
+    </div>
+  )
+}
+
+/**
+ * Campo de palavra-chave da Toolbar: lupa à esquerda, flex-1 min-w-48, 32px, sem borda (hover neutro, foco com o anel do
+ * campo). As props de input vão para o <input>; className vai para o contêiner (use para a largura).
+ */
+export function ToolbarSearch({ className, type = 'text', ...rest }: InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <label className={clsx('relative flex h-8 min-w-48 flex-1 items-center', className)}>
+      <AdoIcon name="Search" size={16} className="pointer-events-none absolute left-2 text-muted" />
+      <input
+        {...rest}
+        type={type}
+        className="h-8 w-full rounded-sm border border-transparent bg-transparent pr-2 pl-8 text-sm text-fg outline-none placeholder:text-muted hover:bg-fill focus:border-accent focus:shadow-[0_0_0_3px_var(--color-focus-halo),0_0_0_1px_var(--color-focus)]"
+      />
+    </label>
+  )
+}
+
+/** Grupo de controles da Toolbar que não quebra por dentro (a quebra de linha acontece entre grupos). end empurra o grupo para a direita. */
+export function ToolbarGroup({ children, end, className }: { children: ReactNode; end?: boolean; className?: string }) {
+  return <div className={clsx('flex shrink-0 flex-nowrap items-center gap-2', end && 'ml-auto', className)}>{children}</div>
 }
 
 /** Card (bolt-card): superfície com raio de 4px e elevação, título em title-xs. Use em painéis e trilhos. */
@@ -474,8 +520,12 @@ export const Code = ({ children, className }: { children: ReactNode; className?:
 
 const avatarPalette = ['#3E7C6B', '#8A5A2B', '#4B5FA8', '#9C3D5A', '#5B7A2E', '#2D6E8A', '#6B6B3A', '#A0522D']
 
-/** Avatar com iniciais (as imagens do ADO exigem auth). */
-export function Avatar({ identity, name, size = 22 }: { identity?: IdentityRef | null; name?: string; size?: number }) {
+/**
+ * Avatar com iniciais (as imagens do ADO exigem auth). Com imageUrl mostra a foto; se ela falhar ao carregar,
+ * volta para as iniciais.
+ */
+export function Avatar({ identity, name, size = 22, imageUrl }: { identity?: IdentityRef | null; name?: string; size?: number; imageUrl?: string | null }) {
+  const [imgFailed, setImgFailed] = useState(false)
   const n = identity?.displayName ?? name ?? '?'
   const initials = n
     .replace(/[<[(].*$/, '')
@@ -486,6 +536,20 @@ export function Avatar({ identity, name, size = 22 }: { identity?: IdentityRef |
     .join('')
   let h = 0
   for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0
+  if (imageUrl && !imgFailed) {
+    return (
+      <img
+        src={imageUrl}
+        alt=""
+        title={n}
+        width={size}
+        height={size}
+        style={{ width: size, height: size }}
+        className="shrink-0 rounded-full object-cover"
+        onError={() => setImgFailed(true)}
+      />
+    )
+  }
   return (
     <span
       title={n}
@@ -493,6 +557,19 @@ export function Avatar({ identity, name, size = 22 }: { identity?: IdentityRef |
       className="inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white"
     >
       {initials || '?'}
+    </span>
+  )
+}
+
+/** Pessoa do portal (persona): avatar redondo + nome em uma linha (reticências) + linha secundária opcional. */
+export function Persona({ name, secondary, size = 24, imageUrl }: { name: string; secondary?: ReactNode; size?: number; imageUrl?: string | null }) {
+  return (
+    <span className="inline-flex max-w-full min-w-0 items-center gap-2">
+      <Avatar name={name} size={size} imageUrl={imageUrl} />
+      <span className="flex min-w-0 flex-col">
+        <span className="truncate">{name}</span>
+        {secondary && <span className="truncate text-[12px] leading-4 text-muted">{secondary}</span>}
+      </span>
     </span>
   )
 }
@@ -672,15 +749,26 @@ const subscribeColWidths = (l: () => void) => {
  * (que precisa de `relative` e `data-col={key}`) e coloque `handle(key)` dentro do <th>.
  * Arrastar a alça ajusta; duplo clique restaura a largura original da coluna.
  */
-export function useResizableColumns(persistKey: string, cols: { key: string; width?: number | string }[], extraPx = 0) {
+export function useResizableColumns(persistKey: string, cols: { key: string; width?: number | string; flex?: boolean }[], extraPx = 0) {
   const widths = useSyncExternalStore(subscribeColWidths, () => readColWidths(persistKey))
-  const width = (k: string): number | string | undefined => widths[k] ?? cols.find((c) => c.key === k)?.width
+  const saved = (k: string): number | string | undefined => widths[k] ?? cols.find((c) => c.key === k)?.width
   const custom = Object.keys(widths).length > 0
-  const allPx = cols.every((c) => typeof width(c.key) === 'number')
-  const total = allPx ? cols.reduce((s, c) => s + (width(c.key) as number), extraPx) : undefined
-  // Com larguras salvas a tabela passa a layout fixo: colunas sem largura (as flexíveis) dividem o que sobra;
-  // se todas forem fixas, a tabela tem exatamente a soma (como numa planilha) e rola na horizontal se precisar.
-  const tableStyle: CSSProperties | undefined = custom ? { tableLayout: 'fixed', width: total ?? '100%' } : undefined
+  // Coluna flexível: a que absorve a sobra quando o contêiner é maior que a soma das larguras. É a marcada com flex,
+  // senão a primeira sem largura padrão, senão a de maior largura padrão (estável durante o arraste).
+  const flexKey =
+    cols.find((c) => c.flex)?.key ??
+    cols.find((c) => typeof c.width !== 'number')?.key ??
+    cols.reduce<{ key?: string; w: number }>((best, c) => ((c.width as number) > best.w ? { key: c.key, w: c.width as number } : best), { w: -1 }).key
+  // Com larguras salvas a coluna flexível fica sem width (auto) e as demais, fixas.
+  const width = (k: string): number | string | undefined => (custom && k === flexKey ? undefined : saved(k))
+  // Largura mínima: a soma das larguras (a flexível conta com a sua), mais as colunas extras fora de cols.
+  const minTotal = cols.reduce((s, c) => {
+    const w = saved(c.key)
+    return s + (typeof w === 'number' ? w : COLW_MIN)
+  }, extraPx)
+  // Com larguras salvas a tabela passa a layout fixo com width 100% e min-width igual à soma: a sobra vai para a coluna
+  // flexível e a rolagem horizontal só aparece quando o contêiner for menor que a soma.
+  const tableStyle: CSSProperties | undefined = custom ? { tableLayout: 'fixed', width: '100%', minWidth: minTotal } : undefined
 
   const onPointerDown = (k: string) => (e: ReactPointerEvent<HTMLSpanElement>) => {
     e.preventDefault()
@@ -692,7 +780,8 @@ export function useResizableColumns(persistKey: string, cols: { key: string; wid
     th.parentElement?.querySelectorAll<HTMLTableCellElement>('th[data-col]').forEach((cell) => {
       const key = cell.dataset.col!
       const def = cols.find((c) => c.key === key)?.width
-      if (current[key] === undefined && (def !== undefined || key === k)) current[key] = Math.round(cell.getBoundingClientRect().width)
+      // A coluna flexível não congela (continua absorvendo a sobra), a não ser que seja a que está sendo arrastada
+      if (current[key] === undefined && (key === k || (def !== undefined && key !== flexKey))) current[key] = Math.round(cell.getBoundingClientRect().width)
     })
     writeColWidths(persistKey, current, false)
     const startX = e.clientX
@@ -751,15 +840,28 @@ export interface Column<T> {
   header: ReactNode
   render: (row: T) => ReactNode
   width?: number | string
+  /** Coluna que absorve a sobra de largura quando há larguras salvas (padrão: a primeira sem width, senão a de maior width). */
+  flex?: boolean
   align?: 'left' | 'right' | 'center'
   className?: string
   /** Valor para ordenação ao clicar no cabeçalho. */
   sortValue?: (row: T) => string | number | null | undefined
 }
 
+/** Primeira célula de uma Table com zone: bolinha de estado (se houver) antes do conteúdo. */
+function ZoneCell({ zone, children }: { zone: Zone | null | undefined; children: ReactNode }) {
+  if (!zone) return <>{children}</>
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <ZoneSquare zone={zone} />
+      <span className="min-w-0 flex-1">{children}</span>
+    </span>
+  )
+}
+
 /**
  * Tabela do portal (bolt-table): cabeçalho em body-s semibold secundário, linhas de 40px separadas
- * por uma linha fina, bolinha de estado opcional na esquerda (zone) e ordenação por clique.
+ * por uma linha fina, bolinha de estado opcional (zone) dentro da primeira célula, antes do conteúdo, e ordenação por clique.
  */
 export function Table<T>({
   rows,
@@ -778,7 +880,8 @@ export function Table<T>({
   columns: Column<T>[]
   rowKey: (r: T) => string | number
   onRowClick?: (r: T) => void
-  zone?: (r: T) => Zone
+  /** Estado da linha: bolinha na primeira célula, antes do conteúdo; sem bolinha quando devolve undefined ou null. */
+  zone?: (r: T) => Zone | null | undefined
   mine?: (r: T) => boolean
   sort?: { key: string; dir: 'asc' | 'desc' } | null
   onSortChange?: (s: { key: string; dir: 'asc' | 'desc' }) => void
@@ -788,7 +891,7 @@ export function Table<T>({
   /** Chave da tela para salvar as larguras das colunas (ex.: "pipelines.runs"). Sem ela, deriva das colunas. */
   persistKey?: string
 }) {
-  const resize = useResizableColumns(persistKey ?? `auto:${columns.map((c) => c.key).join('|')}`, columns, zone ? 20 : 0)
+  const resize = useResizableColumns(persistKey ?? `auto:${columns.map((c) => c.key).join('|')}`, columns)
   let shown = rows
   const sortCol = sort && columns.find((c) => c.key === sort.key)
   if (sortCol?.sortValue) {
@@ -800,13 +903,11 @@ export function Table<T>({
       return sort!.dir === 'asc' ? r : -r
     })
   }
-  const hasZone = !!zone
   return (
     <div className={clsx('overflow-auto bg-surface', className)}>
       <table className={clsx('w-full border-collapse text-sm', resize.custom && '[&_td]:overflow-hidden')} style={resize.tableStyle}>
         <thead className="sticky top-0 z-[1] bg-surface">
           <tr className="border-b border-grid-line">
-            {hasZone && <th className="w-5 p-0" style={resize.custom ? { width: 20 } : undefined} />}
             {columns.map((c) => {
               const active = sort?.key === c.key
               return (
@@ -851,17 +952,12 @@ export function Table<T>({
                   rowClassName?.(r)
                 )}
               >
-                {hasZone && (
-                  <td className="w-5 py-0 pr-0 pl-3">
-                    <ZoneSquare zone={zone!(r)} />
-                  </td>
-                )}
-                {columns.map((c) => (
+                {columns.map((c, i) => (
                   <td
                     key={c.key}
                     className={clsx('px-3 py-1 align-middle', c.align === 'right' && 'text-right', c.align === 'center' && 'text-center', c.className)}
                   >
-                    {c.render(r)}
+                    {i === 0 && zone ? <ZoneCell zone={zone(r)}>{c.render(r)}</ZoneCell> : c.render(r)}
                   </td>
                 ))}
               </tr>
