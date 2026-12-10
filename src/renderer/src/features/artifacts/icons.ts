@@ -1,5 +1,5 @@
-// Ícone lucide por grupo de protocolo (usado na tabela e no detalhe do pacote).
-import { Archive, Box, Coffee, FileCode, Hexagon, Package, type LucideIcon } from 'lucide-react'
+// Ícone lucide por grupo de protocolo (usado na tabela, no detalhe e na lixeira).
+import { Archive, Box, Boxes, Coffee, FileCode, Hexagon, Package, type LucideIcon } from 'lucide-react'
 import type { ProtocolGroup } from './api'
 
 export const PROTOCOL_ICON: Record<ProtocolGroup, LucideIcon> = {
@@ -8,5 +8,6 @@ export const PROTOCOL_ICON: Record<ProtocolGroup, LucideIcon> = {
   maven: Coffee,
   pypi: FileCode,
   upack: Archive,
+  cargo: Boxes,
   other: Package
 }
