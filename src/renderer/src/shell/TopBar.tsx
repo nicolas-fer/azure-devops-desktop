@@ -8,7 +8,7 @@ import { useAccounts, useCurrentUser, useProjects } from '@/lib/context'
 import { userSettings } from '@/features/registry'
 import { useTabActive, useTabs } from '@/tabs/context'
 import { useTabHistory } from '@/tabs/history'
-import { Crumbs } from './Breadcrumb'
+import { Crumbs, useCrumbFit } from './Breadcrumb'
 import { HeaderMenu, MenuItem, MenuLabel, MenuSeparator } from './Menu'
 import { Picker } from './Picker'
 import { ShortcutsDialog } from './ShortcutsDialog'
@@ -71,6 +71,7 @@ export function TopBar({ org }: { org: string }) {
   const [help, setHelp] = useState(false)
   const [about, setAbout] = useState(false)
   const history = useTabHistory()
+  const { headerRef, fit } = useCrumbFit(org, inProject ? project : undefined)
 
   // Recarrega os dados (todas as consultas em uso) sem recarregar a janela: abas, rolagem e filtros ficam
   const refresh = async () => {
@@ -147,7 +148,7 @@ export function TopBar({ org }: { org: string }) {
     'flex h-12 shrink-0 items-center justify-center text-muted transition-[background-color] duration-75 hover:bg-fill hover:text-fg disabled:cursor-default disabled:text-disabled disabled:hover:bg-transparent'
 
   return (
-    <header className="relative z-10 flex h-12 shrink-0 items-center bg-header text-muted shadow-[0_1px_0_var(--border-subtle-color)]">
+    <header ref={headerRef} className="relative z-10 flex h-12 shrink-0 items-center bg-header text-muted shadow-[0_1px_0_var(--border-subtle-color)]">
       <button title="Voltar (Alt+←)" aria-label="Voltar" onClick={history.back} disabled={!history.canBack} className={cx(barBtn, 'w-9')}>
         <AdoIcon name="Back" />
       </button>
@@ -161,12 +162,14 @@ export function TopBar({ org }: { org: string }) {
         <AppMark />
         DevOps Desktop
       </button>
-      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center">
+      <nav aria-label="Breadcrumb" data-crumb-flex style={fit ? { minWidth: fit.nav } : undefined} className="flex min-w-0 items-center">
         <span aria-hidden className="px-0.5 text-disabled">
           /
         </span>
         <Picker
           title="Trocar de organização"
+          className="min-w-0 shrink-[100]"
+          style={fit ? { minWidth: fit.org } : undefined}
           value={org}
           options={(accounts.data ?? []).map((a) => a.accountName)}
           onChange={(o) => navigate('/' + o + '/_home')}
@@ -180,6 +183,8 @@ export function TopBar({ org }: { org: string }) {
             </span>
             <Picker
               title="Trocar de projeto"
+              className="min-w-0 shrink"
+              style={fit ? { minWidth: fit.project } : undefined}
               value={project!}
               options={(projects.data ?? []).map((p) => p.name).sort((a, b) => a.localeCompare(b))}
               onChange={(p) => navigate('/' + org + '/' + encodeURIComponent(p) + '/boards')}
@@ -188,9 +193,9 @@ export function TopBar({ org }: { org: string }) {
             />
           </>
         )}
-        <Crumbs />
+        <Crumbs fit={fit} org={org} project={inProject ? project : undefined} />
       </nav>
-      <div className="min-w-4 flex-1" />
+      <div data-crumb-flex className="min-w-4 flex-1" />
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -199,7 +204,8 @@ export function TopBar({ org }: { org: string }) {
           if (inProject) q.set('project', project!)
           navigate('/' + org + '/_search?' + q)
         }}
-        className="relative mr-2 w-[200px] shrink transition-[width] duration-300 ease-[cubic-bezier(0.1,0.9,0.2,1)] focus-within:w-[300px]"
+        data-crumb-flex
+        className="relative mr-2 w-[200px] min-w-[140px] shrink-[1000] transition-[width] duration-300 ease-[cubic-bezier(0.1,0.9,0.2,1)] focus-within:w-[300px]"
       >
         <AdoIcon name="Search" size={14} className="pointer-events-none absolute top-[9px] left-2.5 text-muted" />
         <input

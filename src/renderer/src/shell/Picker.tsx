@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { AdoIcon } from '@/components/AdoIcon'
 import { cx } from '@/components/ui'
 
@@ -9,7 +9,9 @@ export function Picker({
   onChange,
   onOpenNew,
   footer,
-  title
+  title,
+  className,
+  style
 }: {
   value: string
   options: string[]
@@ -18,6 +20,9 @@ export function Picker({
   onOpenNew?: (v: string) => void
   footer?: { label: string; onClick: () => void }
   title?: string
+  /** Classes e estilo do invólucro (o cabeçalho usa para encolher o seletor com reticências). */
+  className?: string
+  style?: CSSProperties
 }) {
   const [open, setOpen] = useState(false)
   const [filter, setFilter] = useState('')
@@ -32,9 +37,9 @@ export function Picker({
   }, [open])
 
   return (
-    <div className="relative">
+    <div className={cx('relative', className)} style={style}>
       <button
-        title={title}
+        title={title ? title + ': ' + current : undefined}
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => {
@@ -42,11 +47,12 @@ export function Picker({
           setOpen((o) => !o)
         }}
         className={cx(
-          'flex items-center gap-1.5 rounded-sm px-2 py-1 text-sm whitespace-nowrap transition-[background-color] duration-75 hover:bg-fill hover:text-fg',
+          'flex max-w-full items-center gap-1.5 rounded-sm px-2 py-1 text-sm whitespace-nowrap transition-[background-color] duration-75 hover:bg-fill hover:text-fg',
           open && 'bg-fill text-fg'
         )}
       >
-        {current} <AdoIcon name="ChevronDown" size={10} />
+        <span className="min-w-0 truncate">{current}</span>
+        <AdoIcon name="ChevronDown" size={10} className="shrink-0" />
       </button>
       {open && (
         <>
