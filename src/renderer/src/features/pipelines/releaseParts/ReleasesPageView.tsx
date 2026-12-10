@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Copy, Download, Pencil, Rocket, Shield, Trash2 } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, Empty, ErrorBox, Field, Input, Modal, PageHeader, Tabs } from '@/components/ui'
 import { ado, openExternal, saveBase64 } from '@/lib/api'
 import { useScope } from '@/lib/context'
@@ -111,20 +111,20 @@ export function ReleasesPageView() {
             breadcrumb={<span>Releases{current && folderLabel(current.path) ? ` / ${folderLabel(current.path)}` : ''}</span>}
             actions={
               <>
-                <Button icon={<Pencil className="size-3.5" />} disabled={!current} onClick={() => setParams({ editar: editing ? null : '1' })}>
+                <Button icon={<AdoIcon name="Edit" size={14} />} disabled={!current} onClick={() => setParams({ editar: editing ? null : '1' })}>
                   Editar
                 </Button>
-                <Button variant="primary" icon={<Rocket className="size-3.5" />} disabled={!current} onClick={() => setCreateOpen(true)}>
+                <Button variant="primary" icon={<AdoIcon name="Rocket" size={14} />} disabled={!current} onClick={() => setCreateOpen(true)}>
                   Criar release
                 </Button>
                 <Menu
                   title="Mais ações da definição"
                   items={[
-                    { key: 'edit', label: 'Editar pipeline', icon: <Pencil className="size-3.5" />, disabled: !current, onClick: () => setParams({ editar: '1' }) },
-                    { key: 'clone', label: 'Clonar', icon: <Copy className="size-3.5" />, disabled: !current, onClick: () => { setCloneName(`${current?.name ?? ''} - cópia`); setCloneOpen(true) } },
-                    { key: 'export', label: 'Exportar', icon: <Download className="size-3.5" />, disabled: !current, onClick: () => exp.mutate() },
-                    { key: 'delete', label: 'Excluir', icon: <Trash2 className="size-3.5" />, danger: true, disabled: !current, divider: true, onClick: () => setDelOpen(true) },
-                    { key: 'security', label: 'Segurança (abre no portal)', icon: <Shield className="size-3.5" />, disabled: !current, divider: true, onClick: () => openExternal(portalDefinition(org, project, id)) }
+                    { key: 'edit', label: 'Editar pipeline', icon: <AdoIcon name="Edit" size={14} />, disabled: !current, onClick: () => setParams({ editar: '1' }) },
+                    { key: 'clone', label: 'Clonar', icon: <AdoIcon name="Copy" size={14} />, disabled: !current, onClick: () => { setCloneName(`${current?.name ?? ''} - cópia`); setCloneOpen(true) } },
+                    { key: 'export', label: 'Exportar', icon: <AdoIcon name="Download" size={14} />, disabled: !current, onClick: () => exp.mutate() },
+                    { key: 'delete', label: 'Excluir', icon: <AdoIcon name="Delete" size={14} />, danger: true, disabled: !current, divider: true, onClick: () => setDelOpen(true) },
+                    { key: 'security', label: 'Segurança (abre no portal)', icon: <AdoIcon name="Shield" size={14} />, disabled: !current, divider: true, onClick: () => openExternal(portalDefinition(org, project, id)) }
                   ]}
                 />
               </>

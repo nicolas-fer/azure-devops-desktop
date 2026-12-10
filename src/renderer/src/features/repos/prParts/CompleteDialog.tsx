@@ -108,7 +108,7 @@ export function CompleteDialog({
           <Textarea className="min-h-24" value={message} onChange={(e) => setMessage(e.target.value)} />
         </Field>
         {!auto && policyBlock && (
-          <div className="flex flex-col gap-2 rounded-sm border border-border p-2.5">
+          <div className="flex flex-col gap-2 rounded-md bg-surface-2 p-2.5">
             <div className="text-[12px] text-progress-ink">{policyBlock}</div>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={bypass} onChange={(e) => setBypass(e.target.checked)} className="accent-[var(--color-accent)]" />

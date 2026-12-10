@@ -1,6 +1,6 @@
 // Abas Variáveis, Histórico, Deployments, Commits e Work items da release.
 import { useMemo } from 'react'
-import { ExternalLink } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, Empty, ErrorBox, Loading, Person, Section, StateLabel, Table, TimeAgo, formatDate, formatDuration, type Column } from '@/components/ui'
 import { openExternal } from '@/lib/api'
 import { workItemZone } from '@/lib/zones'
@@ -95,7 +95,7 @@ function NoBuild({ org, project, rel }: { org: string; project: string; rel: RRe
     <Empty title="Esta release não tem artefato de build">
       A API pública só expõe commits e work items por artefatos do tipo Build.
       <div className="mt-3">
-        <Button size="sm" icon={<ExternalLink className="size-3.5" />} onClick={() => openExternal(portalRelease(org, project, rel.id))}>Abrir no portal</Button>
+        <Button size="sm" icon={<AdoIcon name="NavigateExternalInline" size={14} />} onClick={() => openExternal(portalRelease(org, project, rel.id))}>Abrir no portal</Button>
       </div>
     </Empty>
   )

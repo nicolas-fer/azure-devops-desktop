@@ -1,6 +1,7 @@
+import { AdoIcon } from '@/components/AdoIcon'
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { CalendarPlus, FolderInput, Pencil, Plus, Trash2 } from 'lucide-react'
+import { CalendarPlus, FolderInput } from 'lucide-react'
 import { ado, seg, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
 import {
@@ -155,7 +156,7 @@ function ClassificationTree({ org, project, structure }: { org: string; project:
           {rows.length - 1} {isIter ? (rows.length - 1 === 1 ? 'iteração' : 'iterações') : rows.length - 1 === 1 ? 'área' : 'áreas'}
         </span>
         <div className="flex-1" />
-        <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setDialog({ kind: 'create', parent: rows[0] })}>
+        <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />} onClick={() => setDialog({ kind: 'create', parent: rows[0] })}>
           {isIter ? 'Nova iteração' : 'Nova área'}
         </Button>
       </div>
@@ -170,7 +171,7 @@ function ClassificationTree({ org, project, structure }: { org: string; project:
               header: 'Nome',
               render: (r) => (
                 <span className="flex items-center gap-2" style={{ paddingLeft: r.depth * 16 }}>
-                  <span className={r.isRoot ? 'font-bold' : r.depth === 1 ? 'font-semibold' : ''}>{r.node.name}</span>
+                  <span className={r.isRoot ? 'font-semibold' : r.depth === 1 ? 'font-semibold' : ''}>{r.node.name}</span>
                   {r.isRoot && <span className="text-[12px] text-muted">raiz</span>}
                 </span>
               )
@@ -197,18 +198,18 @@ function ClassificationTree({ org, project, structure }: { org: string; project:
               render: (r: NodeRow) => (
                 <span className="flex justify-end gap-1">
                   <IconButton title={isIter ? 'Novo filho (sub-iteração)' : 'Novo filho (sub-área)'} onClick={() => setDialog({ kind: 'create', parent: r })}>
-                    {isIter ? <CalendarPlus className="size-3.5" /> : <Plus className="size-3.5" />}
+                    {isIter ? <CalendarPlus className="size-3.5" /> : <AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />}
                   </IconButton>
                   {!r.isRoot && (
                     <>
                       <IconButton title={`Editar ${r.node.name}`} onClick={() => setDialog({ kind: 'edit', row: r })}>
-                        <Pencil className="size-3.5" />
+                        <AdoIcon name="Edit" size={16} className="size-3.5" />
                       </IconButton>
                       <IconButton title={`Mover ${r.node.name}`} onClick={() => setDialog({ kind: 'move', row: r })}>
                         <FolderInput className="size-3.5" />
                       </IconButton>
                       <IconButton title={`Excluir ${r.node.name}`} onClick={() => setDialog({ kind: 'delete', row: r })}>
-                        <Trash2 className="size-3.5" />
+                        <AdoIcon name="Delete" size={16} className="size-3.5" />
                       </IconButton>
                     </>
                   )}

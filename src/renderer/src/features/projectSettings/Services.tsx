@@ -1,7 +1,7 @@
+import { AdoIcon } from '@/components/AdoIcon'
 import { useMemo, useState } from 'react'
 import { Link, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Trash2 } from 'lucide-react'
 import { ado, seg, webUrl } from '@/lib/api'
 import { isMe, useMe, useScope } from '@/lib/context'
 import { Button, Empty, ErrorBox, ExternalButton, Field, IconButton, Input, Loading, MineToggle, Modal, PageHeader, Person, Section, Select, StateLabel, Table, Tabs, Standings, type Zone } from '@/components/ui'
@@ -91,7 +91,7 @@ function ServiceList() {
         subtitle={endpoints.data ? `${endpoints.data.length} ${endpoints.data.length === 1 ? 'conexão' : 'conexões'}` : undefined}
         breadcrumb={<span>Configurações do projeto · {project}</span>}
       >
-        <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setOpen(true)}>
+        <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />} onClick={() => setOpen(true)}>
           Nova conexão de serviço
         </Button>
       </PageHeader>

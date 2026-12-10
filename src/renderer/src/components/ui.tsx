@@ -1,10 +1,11 @@
-// Componentes de UI compartilhados — design system "Tabela do Brasileirão".
-// Use SEMPRE estes componentes nas features. Regras: grade de 4px, escala 11/13/15/20/28,
-// faixa de zona de 4px em toda linha/card que tem estado, roxo só para "é meu".
+// Componentes de UI compartilhados, no padrão do Azure DevOps (pacote azure-devops-ui).
+// Use SEMPRE estes componentes nas features. Medidas do portal: controles de 32px, raio de 2px
+// (4px em cards e menus, 6px em diálogos), corpo de 14px, azul de comunicação só para a ação
+// primária e para o que está selecionado. Tokens em index.css; regras em DESIGN.md.
 import { clsx } from 'clsx'
 import { formatDistanceToNow, format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { Loader2, AlertTriangle, X, ExternalLink, ChevronDown, ChevronUp, Inbox } from 'lucide-react'
+import { AdoIcon } from './AdoIcon'
 import {
   Component,
   useEffect,
@@ -21,7 +22,7 @@ import type { UseQueryResult } from '@tanstack/react-query'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { openExternal, type IdentityRef } from '@/lib/api'
-import { zoneBg, zoneInk, type Zone } from '@/lib/zones'
+import { zoneBg, type Zone } from '@/lib/zones'
 import { useTabActive } from '@/tabs/context'
 
 export { clsx as cx }
@@ -30,6 +31,16 @@ export type { Zone }
 // ---------------------------------------------------------------- Botões e campos
 
 type Variant = 'primary' | 'default' | 'ghost' | 'danger' | 'success'
+const buttonVariant: Record<Variant, string> = {
+  primary: 'bg-accent text-accent-fg hover:bg-accent-hover active:bg-accent-active disabled:bg-fill',
+  // O portal não tem botão verde: aprovar e concluir são ações primárias
+  success: 'bg-accent text-accent-fg hover:bg-accent-hover active:bg-accent-active disabled:bg-fill',
+  default: 'bg-fill text-fg hover:bg-fill-hover active:bg-fill-active disabled:bg-fill',
+  ghost: 'bg-transparent text-fg hover:bg-fill active:bg-fill-active disabled:bg-transparent',
+  danger: 'bg-danger text-white hover:bg-danger-hover active:bg-danger-hover disabled:bg-fill'
+}
+
+/** Botão do portal (bolt-button): 32px, semibold, raio de 2px. "ghost" é o subtle do portal. */
 export function Button({
   variant = 'default',
   size = 'md',
@@ -47,17 +58,13 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       className={clsx(
-        'inline-flex items-center gap-1.5 rounded-sm border font-medium whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50',
-        size === 'sm' ? 'h-6 px-2 text-[12px]' : 'h-7 px-3 text-sm',
-        variant === 'primary' && 'border-accent bg-accent text-accent-fg hover:bg-shell-active',
-        variant === 'success' && 'border-zone-done bg-zone-done text-white hover:brightness-95',
-        variant === 'default' && 'border-border bg-surface hover:bg-surface-2',
-        variant === 'ghost' && 'border-transparent bg-transparent hover:bg-surface-2',
-        variant === 'danger' && 'border-zone-fail bg-zone-fail text-white hover:brightness-95',
+        'inline-flex shrink-0 items-center justify-center gap-2 rounded-sm border border-transparent font-semibold whitespace-nowrap transition-[background-color] duration-75 disabled:text-disabled',
+        size === 'sm' ? 'h-7 px-2 text-[12px]' : 'h-8 px-3 text-sm',
+        buttonVariant[variant],
         className
       )}
     >
-      {loading ? <Loader2 className="size-3.5 animate-spin" /> : icon}
+      {loading ? <span className="ado-spinner size-3.5" /> : icon}
       {children}
     </button>
   )
@@ -71,15 +78,19 @@ export function IconButton({ title, children, className, ...rest }: ButtonHTMLAt
       title={title}
       aria-label={title}
       {...rest}
-      className={clsx('inline-flex size-7 items-center justify-center rounded-sm text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-50', className)}
+      className={clsx(
+        'inline-flex size-8 shrink-0 items-center justify-center rounded-sm text-fg transition-[background-color] duration-75 hover:bg-fill active:bg-fill-active disabled:text-disabled disabled:hover:bg-transparent',
+        className
+      )}
     >
       {children}
     </button>
   )
 }
 
+// Campo de texto do portal (bolt-textfield): borda na cor do texto secundário, foco com halo azul
 const fieldCls =
-  'h-7 rounded-sm border border-border bg-surface px-2 text-sm text-fg outline-none placeholder:text-muted focus:border-focus focus:ring-2 focus:ring-focus/40'
+  'h-8 rounded-sm border border-field-border bg-field px-[11px] text-sm text-fg outline-none placeholder:text-muted focus:border-accent focus:shadow-[0_0_0_3px_var(--color-focus-halo),0_0_0_1px_var(--color-focus)] disabled:border-transparent disabled:bg-surface-2 disabled:text-disabled'
 
 /** Largura total por padrão, salvo quando className já define uma largura (w-…). */
 const hasWidth = (className?: string) => /(^|\s)(w-|flex-1)/.test(className ?? '')
@@ -100,8 +111,8 @@ export const Select = ({ className, children, ...rest }: SelectHTMLAttributes<HT
 
 export function Field({ label, children, className, hint }: { label: string; children: ReactNode; className?: string; hint?: ReactNode }) {
   return (
-    <label className={clsx('flex flex-col gap-1', className)}>
-      <span className="colhead">{label}</span>
+    <label className={clsx('flex flex-col gap-1.5', className)}>
+      <span className="text-sm font-semibold">{label}</span>
       {children}
       {hint && <span className="text-[12px] text-muted">{hint}</span>}
     </label>
@@ -110,11 +121,12 @@ export function Field({ label, children, className, hint }: { label: string; chi
 
 // ---------------------------------------------------------------- Estados de carregamento
 
-export const Spinner = ({ className }: { className?: string }) => <Loader2 className={clsx('size-4 animate-spin text-muted', className)} />
+/** Spinner do portal (bolt-spinner): anel fino com o arco azul. O tamanho vem de className (size-…). */
+export const Spinner = ({ className }: { className?: string }) => <span role="status" aria-label="Carregando" className={clsx('ado-spinner size-4', className)} />
 
 export function Loading({ label = 'Carregando…' }: { label?: string }) {
   return (
-    <div className="flex items-center gap-2 px-6 py-6 text-muted">
+    <div className="flex items-center gap-2.5 px-6 py-6 text-muted">
       <Spinner /> {label}
     </div>
   )
@@ -145,21 +157,17 @@ export function ErrorBox({
   const msg = error instanceof Error ? error.message : String(error)
   const { title, hint } = copy ?? errorCopy(error)
   return (
-    <div role="alert" className={clsx('mx-6 my-4 flex flex-wrap items-start gap-x-3 gap-y-2 rounded-sm border border-zone-fail/40 bg-surface px-3 py-2', className)}>
-      <AlertTriangle className="mt-0.5 size-4 shrink-0 text-fail-ink" />
+    <div role="alert" className={clsx('mx-6 my-4 flex flex-wrap items-start gap-x-3 gap-y-2 rounded-md bg-danger-bg px-4 py-3', className)}>
+      <AdoIcon name="ErrorBadge" className="mt-0.5 text-zone-fail" />
       <div className="min-w-[12rem] flex-1">
-        <div className="font-medium">{title}</div>
-        <div className="text-[12px] break-words text-muted">{hint}</div>
+        <div className="font-semibold">{title}</div>
+        <div className="break-words text-muted">{hint}</div>
         <details className="mt-1 text-[12px] text-muted">
           <summary className="cursor-pointer select-none">Detalhes técnicos</summary>
           <div className="mt-1 font-mono break-words">{msg}</div>
         </details>
       </div>
-      {onRetry && (
-        <Button size="sm" onClick={onRetry}>
-          Tentar de novo
-        </Button>
-      )}
+      {onRetry && <Button onClick={onRetry}>Tentar de novo</Button>}
     </div>
   )
 }
@@ -195,12 +203,13 @@ export class ScreenBoundary extends Component<{ children: ReactNode; resetKey?: 
   }
 }
 
+/** Estado vazio (ZeroData do portal): texto principal em destaque e a explicação logo abaixo. */
 export function Empty({ title, children, icon }: { title: string; children?: ReactNode; icon?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 px-6 py-12 text-center text-muted">
-      {icon ?? <Inbox className="size-6" />}
-      <div className="text-base font-medium text-fg">{title}</div>
-      {children && <div className="max-w-md">{children}</div>}
+    <div className="flex flex-col items-center justify-center gap-3 px-6 py-12 text-center text-muted">
+      {icon}
+      <div className="text-lg font-semibold text-fg">{title}</div>
+      {children && <div className="max-w-[520px]">{children}</div>}
     </div>
   )
 }
@@ -227,8 +236,8 @@ export function QueryView<T>({
 // ---------------------------------------------------------------- Estrutura de página
 
 /**
- * Cabeçalho padrão: trilha (breadcrumb) opcional, título em Archivo Narrow 28px,
- * ações à direita e abas (children) logo abaixo.
+ * Cabeçalho da página (bolt-header): trilha opcional, título em title-m (21px semibold),
+ * ações à direita e abas (children) logo abaixo. Fica direto sobre o fundo da página, sem faixa nem régua.
  */
 export function PageHeader({
   title,
@@ -244,33 +253,34 @@ export function PageHeader({
   breadcrumb?: ReactNode
   actions?: ReactNode
   children?: ReactNode
-  /** "page": título de seção (Narrow 28px). "entity": título longo de um item (20px, quebra linha). */
+  /** "page": título de seção. "entity": título longo de um item (quebra linha). */
   variant?: 'page' | 'entity'
-  /** Prefixo de ID em Narrow esmaecido (ex.: "!1287", "#4821") para variant="entity". */
+  /** Prefixo de ID esmaecido (ex.: "!1287", "#4821") para variant="entity". */
   idPrefix?: ReactNode
 }) {
   return (
-    <div className={clsx('border-b border-border bg-surface px-6 pt-4', children ? 'pb-0' : 'pb-4')}>
-      {breadcrumb && <div className="mb-0.5 flex items-center gap-2 text-[12px] text-muted">{breadcrumb}</div>}
-      <div className={clsx('flex gap-3', variant === 'entity' ? 'items-start' : 'items-center')}>
+    <div className={clsx('px-6 pt-5', children ? 'pb-0' : 'pb-3')}>
+      {breadcrumb && <div className="mb-1 flex items-center gap-2 text-[12px] text-muted">{breadcrumb}</div>}
+      <div className={clsx('flex min-h-8 gap-3', variant === 'entity' ? 'items-start' : 'items-center')}>
         {variant === 'entity' ? (
-          <h1 className="min-w-0 text-xl font-semibold text-balance">
-            {idPrefix && <span className="narrow mr-2 font-bold text-muted">{idPrefix}</span>}
+          <h1 className="min-w-0 text-xl font-semibold tracking-[-0.02em] text-balance">
+            {idPrefix && <span className="narrow mr-2 font-normal text-muted">{idPrefix}</span>}
             {title}
           </h1>
         ) : (
-          <h1 className="narrow min-w-0 truncate text-2xl font-bold">{title}</h1>
+          <h1 className="min-w-0 truncate text-xl font-semibold tracking-[-0.02em]">{title}</h1>
         )}
         {subtitle && <div className="min-w-0 truncate text-sm text-muted">{subtitle}</div>}
         <div className="flex-1" />
         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
       </div>
-      {children && <div className="mt-2">{children}</div>}
+      {/* As abas têm 8px de respiro lateral: o recuo alinha o texto da primeira com o título */}
+      {children && <div className="mt-2 [&>[role=tablist]]:-mx-2">{children}</div>}
     </div>
   )
 }
 
-/** Abas (controladas). Ativa com sublinhado escuro de 2px. */
+/** Abas (bolt-tabbar, controladas): 40px, a ativa em semibold com sublinhado azul de 2px. */
 export function Tabs<K extends string>({
   tabs,
   value,
@@ -283,37 +293,39 @@ export function Tabs<K extends string>({
   className?: string
 }) {
   return (
-    <div role="tablist" className={clsx('flex gap-5', className)}>
-      {tabs.map((t) => (
-        <button
-          key={t.key}
-          role="tab"
-          aria-selected={value === t.key}
-          onClick={() => onChange(t.key)}
-          className={clsx(
-            '-mb-px border-b-2 py-2 text-sm font-medium transition-colors',
-            value === t.key ? 'border-rule-strong text-fg' : 'border-transparent text-muted hover:text-fg'
-          )}
-        >
-          {t.label}
-          {t.count !== undefined && <span className="narrow ml-1 font-semibold">{t.count}</span>}
-        </button>
-      ))}
+    <div role="tablist" className={clsx('flex', className)}>
+      {tabs.map((t) => {
+        const selected = value === t.key
+        return (
+          <button key={t.key} role="tab" aria-selected={selected} onClick={() => onChange(t.key)} className="h-10 shrink-0 px-2 text-sm text-fg">
+            <span className={clsx('flex h-full items-center border-b-2 pt-0.5', selected ? 'border-accent' : 'border-transparent')}>
+              {/* A cópia invisível em semibold reserva a largura: a aba não "pula" ao ser selecionada */}
+              <span className="grid">
+                <span className={clsx('col-start-1 row-start-1', selected && 'font-semibold')}>{t.label}</span>
+                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">
+                  {t.label}
+                </span>
+              </span>
+              {t.count !== undefined && <span className="narrow ml-1.5 rounded-full bg-fill px-2 text-[12px] leading-5 font-semibold">{t.count}</span>}
+            </span>
+          </button>
+        )
+      })}
     </div>
   )
 }
 
-/** Barra de filtros/linha de classificação logo abaixo do cabeçalho. */
+/** Barra de filtros (vss-FilterBar): caixa de 4px de raio com preenchimento neutro, logo abaixo do cabeçalho. */
 export function Toolbar({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={clsx('flex flex-wrap items-center gap-3 border-b border-border px-6 py-3', className)}>{children}</div>
+  return <div className={clsx('mx-6 my-2 flex flex-wrap items-center gap-2 rounded-md bg-fill p-2', className)}>{children}</div>
 }
 
-/** Seção com título no estilo cabeçalho de tabela (régua de 2px). Use em painéis/rails. */
+/** Card (bolt-card): superfície com raio de 4px e elevação, título em title-xs. Use em painéis e trilhos. */
 export function Section({ title, actions, children, className }: { title: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={clsx('rounded-sm border border-border bg-surface', className)}>
-      <div className="flex min-h-8 items-center gap-2 border-b-2 border-rule-strong px-3 py-1">
-        <span className="colhead flex-1">{title}</span>
+    <section className={clsx('rounded-md bg-surface shadow-sm', className)}>
+      <div className="flex min-h-10 items-center gap-2 px-3 pt-1">
+        <span className="min-w-0 flex-1 truncate text-base font-semibold">{title}</span>
         {actions}
       </div>
       {children}
@@ -321,33 +333,22 @@ export function Section({ title, actions, children, className }: { title: ReactN
   )
 }
 
-// ---------------------------------------------------------------- Gesto assinatura: zonas
+// ---------------------------------------------------------------- Estados
 
-/** Faixa vertical de 4px colada à borda esquerda (estado) + 2px roxa opcional (é meu). */
-export function ZoneStripe({ zone, mine }: { zone: Zone; mine?: boolean }) {
-  return (
-    <span className="flex shrink-0 self-stretch" aria-hidden>
-      <span className={clsx('w-1', zoneBg[zone])} />
-      {mine && <span className="w-0.5 bg-zone-mine" />}
-    </span>
-  )
+/** Barra de 3px na borda esquerda de um card, na cor do estado (como os cards do quadro do portal). */
+export function ZoneStripe({ zone }: { zone: Zone; mine?: boolean }) {
+  return <span aria-hidden className={clsx('w-[3px] shrink-0 self-stretch', zoneBg[zone])} />
 }
 
-/** Quadradinho de zona de 8px. */
+/** Bolinha de estado de 8px (o indicador de estado dos work items no portal). */
 export const ZoneSquare = ({ zone, className }: { zone: Zone | 'mine'; className?: string }) => (
-  <span aria-hidden className={clsx('inline-block size-2 shrink-0', zone === 'mine' ? 'bg-zone-mine' : zoneBg[zone], className)} />
+  <span aria-hidden className={clsx('inline-block size-2 shrink-0 rounded-full', zone === 'mine' ? 'bg-zone-mine' : zoneBg[zone], className)} />
 )
 
-/** Rótulo de estado: quadradinho + texto condensado em caixa-alta. Substitui pílulas coloridas. */
+/** Rótulo de estado: bolinha colorida + texto na cor normal, como a coluna State do portal. */
 export function StateLabel({ zone, children, icon, className }: { zone: Zone; children: ReactNode; icon?: ReactNode; className?: string }) {
   return (
-    <span
-      className={clsx(
-        'narrow inline-flex items-center gap-1.5 text-2xs font-semibold tracking-[0.04em] whitespace-nowrap uppercase',
-        zoneInk[zone],
-        className
-      )}
-    >
+    <span className={clsx('inline-flex items-center gap-1.5 text-[12px] whitespace-nowrap text-fg', className)}>
       {icon ?? <ZoneSquare zone={zone} />}
       {children}
     </span>
@@ -355,8 +356,8 @@ export function StateLabel({ zone, children, icon, className }: { zone: Zone; ch
 }
 
 /**
- * Linha de classificação: contadores por zona no formato do cabeçalho da tabela.
- * Clicar num contador chama onSelect(key); o ativo fica sublinhado.
+ * Contadores por estado em pills (bolt-pill). Clicar num contador chama onSelect(key);
+ * o ativo fica com o preenchimento azul claro de seleção.
  */
 export function Standings<K extends string>({
   items,
@@ -368,30 +369,28 @@ export function Standings<K extends string>({
   onSelect?: (key: K | null) => void
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-      {items.map((it, i) => (
-        <span key={it.key} className="flex items-center gap-4">
-          {i > 0 && <span className="text-border">·</span>}
-          <button
-            type="button"
-            onClick={() => onSelect?.(value === it.key ? null : it.key)}
-            className={clsx(
-              'narrow inline-flex items-center gap-1.5 border-b-2 text-[12px] font-semibold tracking-[0.04em] whitespace-nowrap uppercase',
-              value === it.key ? 'border-rule-strong' : 'border-transparent',
-              it.zone === 'fail' && it.count > 0 ? 'text-fail-ink' : 'text-fg'
-            )}
-          >
-            <ZoneSquare zone={it.zone} />
-            {it.label}
-            <b className="text-base font-bold">{it.count}</b>
-          </button>
-        </span>
+    <div className="flex flex-wrap items-center gap-1.5">
+      {items.map((it) => (
+        <button
+          key={it.key}
+          type="button"
+          aria-pressed={value === it.key}
+          onClick={() => onSelect?.(value === it.key ? null : it.key)}
+          className={clsx(
+            'inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[12px] whitespace-nowrap transition-[background-color] duration-75',
+            value === it.key ? 'bg-tint font-semibold' : 'bg-fill hover:bg-fill-hover'
+          )}
+        >
+          <ZoneSquare zone={it.zone} />
+          {it.label}
+          <b className="narrow font-semibold">{it.count}</b>
+        </button>
       ))}
     </div>
   )
 }
 
-/** Filtro "é meu" — o único lugar, além da faixa de 2px, onde o roxo aparece. */
+/** Filtro "atribuídos a mim": pill que liga e desliga, com o preenchimento azul claro quando ativo. */
 export function MineToggle({ active, onChange, label = 'Atribuídos a mim', count }: { active: boolean; onChange: (v: boolean) => void; label?: string; count?: number }) {
   return (
     <button
@@ -399,24 +398,24 @@ export function MineToggle({ active, onChange, label = 'Atribuídos a mim', coun
       aria-pressed={active}
       onClick={() => onChange(!active)}
       className={clsx(
-        'inline-flex h-6 items-center gap-1.5 rounded-sm border px-2 text-[12px] font-semibold whitespace-nowrap',
-        active ? 'border-mine-line bg-mine-bg text-mine-ink' : 'border-border bg-surface text-muted hover:text-fg'
+        'inline-flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-[12px] whitespace-nowrap transition-[background-color] duration-75',
+        active ? 'border-transparent bg-tint font-semibold' : 'border-rule-strong hover:bg-fill'
       )}
     >
-      <ZoneSquare zone="mine" />
+      <AdoIcon name="Contact" size={12} />
       {label}
-      {count !== undefined && <span className="narrow">· {count}</span>}
+      {count !== undefined && <span className="narrow font-semibold">{count}</span>}
     </button>
   )
 }
 
-/** Badge neutro (tags de work item, labels). Estados usam StateLabel, não Badge. */
+/** Pill neutra (tags de work item, labels). Estados usam StateLabel, não Badge. */
 export function Badge({ children, tone = 'default', className }: { children: ReactNode; tone?: 'default' | 'danger'; className?: string }) {
   return (
     <span
       className={clsx(
-        'inline-flex h-[18px] items-center rounded-sm border px-1.5 text-2xs whitespace-nowrap',
-        tone === 'danger' ? 'border-zone-fail/40 text-fail-ink' : 'border-border text-muted',
+        'inline-flex h-5 items-center rounded-full px-2 text-[12px] whitespace-nowrap',
+        tone === 'danger' ? 'bg-danger-bg text-fail-ink' : 'bg-fill text-fg',
         className
       )}
     >
@@ -427,7 +426,7 @@ export function Badge({ children, tone = 'default', className }: { children: Rea
 
 /** Trecho de código inline (branch, caminho, hash). */
 export const Code = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <span className={clsx('rounded-sm border border-border bg-surface-2 px-1.5 font-mono text-[12px] whitespace-nowrap', className)}>{children}</span>
+  <span className={clsx('rounded-sm bg-fill px-1.5 font-mono text-[12px] whitespace-nowrap', className)}>{children}</span>
 )
 
 // ---------------------------------------------------------------- Pessoas e datas
@@ -515,21 +514,22 @@ export function Modal({
   }, [open, onClose, tabActive])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay" onMouseDown={onClose}>
       <div
         role="dialog"
+        aria-modal="true"
         style={{ width }}
-        className="flex max-h-[90vh] max-w-[95vw] flex-col rounded-sm border border-border bg-surface shadow-[0_8px_24px_rgba(0,0,0,0.18)]"
+        className="flex max-h-[90vh] max-w-[95vw] flex-col overflow-hidden rounded-lg bg-surface shadow-xl"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b-2 border-rule-strong px-4 py-2">
-          <div className="narrow text-xl font-bold">{title}</div>
+        <div className="flex items-start justify-between gap-4 pt-4 pr-3 pb-3 pl-5">
+          <div className="min-w-0 pt-0.5 text-xl font-semibold tracking-[-0.02em]">{title}</div>
           <IconButton title="Fechar" onClick={onClose}>
-            <X className="size-4" />
+            <AdoIcon name="Cancel" />
           </IconButton>
         </div>
-        <div className="flex-1 overflow-auto p-4">{children}</div>
-        {footer && <div className="flex justify-end gap-2 border-t border-border px-4 py-3">{footer}</div>}
+        <div className="flex-1 overflow-auto px-5 pb-5">{children}</div>
+        {footer && <div className="flex justify-end gap-2 px-5 py-4">{footer}</div>}
       </div>
     </div>
   )
@@ -561,17 +561,17 @@ export function SidePanel({
   }, [open, onClose, tabActive])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-40 flex justify-end bg-black/25" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-40 flex justify-end bg-overlay" onMouseDown={onClose}>
       <div
         style={{ width }}
-        className="flex h-full max-w-[95vw] animate-[slidein_160ms_ease-out] flex-col border-l border-border bg-surface shadow-[0_8px_24px_rgba(0,0,0,0.18)]"
+        className="flex h-full max-w-[95vw] animate-[slidein_160ms_cubic-bezier(0.215,0.61,0.355,1)] flex-col bg-surface shadow-xl"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-2 border-b border-border px-4 py-2">
-          <div className="min-w-0 flex-1 truncate font-semibold">{title}</div>
+        <div className="flex items-center gap-2 py-3 pr-3 pl-5">
+          <div className="min-w-0 flex-1 truncate text-lg font-semibold">{title}</div>
           {actions}
           <IconButton title="Fechar" onClick={onClose}>
-            <X className="size-4" />
+            <AdoIcon name="Cancel" />
           </IconButton>
         </div>
         <div className="flex-1 overflow-auto">{children}</div>
@@ -703,7 +703,7 @@ export function useResizableColumns(persistKey: string, cols: { key: string; wid
   return { tableStyle, width, handle, custom }
 }
 
-// ---------------------------------------------------------------- Tabela de classificação
+// ---------------------------------------------------------------- Tabela
 
 export interface Column<T> {
   key: string
@@ -717,8 +717,8 @@ export interface Column<T> {
 }
 
 /**
- * Tabela padrão: cabeçalho condensado com régua de 2px, linhas de 32px com régua de 1px,
- * faixa de zona opcional na esquerda (zone/mine) e ordenação por clique.
+ * Tabela do portal (bolt-table): cabeçalho em body-s semibold secundário, linhas de 40px separadas
+ * por uma linha fina, bolinha de estado opcional na esquerda (zone) e ordenação por clique.
  */
 export function Table<T>({
   rows,
@@ -726,7 +726,6 @@ export function Table<T>({
   rowKey,
   onRowClick,
   zone,
-  mine,
   sort,
   onSortChange,
   selectedKey,
@@ -748,7 +747,7 @@ export function Table<T>({
   /** Chave da tela para salvar as larguras das colunas (ex.: "pipelines.runs"). Sem ela, deriva das colunas. */
   persistKey?: string
 }) {
-  const resize = useResizableColumns(persistKey ?? `auto:${columns.map((c) => c.key).join('|')}`, columns, zone ? 6 : 0)
+  const resize = useResizableColumns(persistKey ?? `auto:${columns.map((c) => c.key).join('|')}`, columns, zone ? 20 : 0)
   let shown = rows
   const sortCol = sort && columns.find((c) => c.key === sort.key)
   if (sortCol?.sortValue) {
@@ -765,8 +764,8 @@ export function Table<T>({
     <div className={clsx('overflow-auto bg-surface', className)}>
       <table className={clsx('w-full border-collapse text-sm', resize.custom && '[&_td]:overflow-hidden')} style={resize.tableStyle}>
         <thead className="sticky top-0 z-[1] bg-surface">
-          <tr className="border-b-2 border-rule-strong">
-            {hasZone && <th className="w-1.5 p-0" style={resize.custom ? { width: 6 } : undefined} />}
+          <tr className="border-b border-grid-line">
+            {hasZone && <th className="w-5 p-0" style={resize.custom ? { width: 20 } : undefined} />}
             {columns.map((c) => {
               const active = sort?.key === c.key
               return (
@@ -775,18 +774,18 @@ export function Table<T>({
                   data-col={c.key}
                   style={{ width: resize.width(c.key) }}
                   className={clsx(
-                    'colhead relative h-8 overflow-visible px-3 font-semibold',
+                    'colhead relative h-10 overflow-visible px-3',
                     c.align === 'right' ? 'text-right' : c.align === 'center' ? 'text-center' : 'text-left'
                   )}
                 >
                   {c.sortValue && onSortChange ? (
                     <button
                       type="button"
-                      className={clsx('inline-flex items-center gap-1 uppercase hover:text-fg', active && 'text-fg')}
+                      className={clsx('-mx-1.5 inline-flex items-center gap-1 rounded-sm px-1.5 py-1 font-semibold hover:bg-row-hover hover:text-fg', active && 'text-fg')}
                       onClick={() => onSortChange({ key: c.key, dir: active && sort!.dir === 'asc' ? 'desc' : 'asc' })}
                     >
                       {c.header}
-                      {active && (sort!.dir === 'asc' ? <ChevronUp className="size-3" /> : <ChevronDown className="size-3" />)}
+                      {active && <AdoIcon name={sort!.dir === 'asc' ? 'SortUp' : 'SortDown'} size={12} />}
                     </button>
                   ) : (
                     c.header
@@ -805,17 +804,15 @@ export function Table<T>({
                 key={k}
                 onClick={onRowClick ? () => onRowClick(r) : undefined}
                 className={clsx(
-                  'h-8 border-b border-border transition-colors duration-100',
-                  onRowClick && 'cursor-pointer hover:bg-surface-2',
-                  selectedKey === k && 'bg-surface-2',
+                  'h-10 border-b border-grid-line transition-colors duration-75',
+                  onRowClick && 'cursor-pointer',
+                  selectedKey === k ? 'bg-row-selected' : onRowClick && 'hover:bg-row-hover',
                   rowClassName?.(r)
                 )}
               >
                 {hasZone && (
-                  <td className="w-1.5 p-0">
-                    <span className="flex h-8">
-                      <ZoneStripe zone={zone!(r)} mine={mine?.(r)} />
-                    </span>
+                  <td className="w-5 py-0 pr-0 pl-3">
+                    <ZoneSquare zone={zone!(r)} />
                   </td>
                 )}
                 {columns.map((c) => (
@@ -835,9 +832,9 @@ export function Table<T>({
   )
 }
 
-/** Célula de "posição": ID em Archivo Narrow semibold alinhado à direita (#1234, !1287). */
+/** Célula de ID (#1234, !1287): números alinhados, em cor secundária como no portal. */
 export const IdCell = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <span className={clsx('narrow font-semibold whitespace-nowrap', className)}>{children}</span>
+  <span className={clsx('narrow whitespace-nowrap text-muted', className)}>{children}</span>
 )
 
 // ---------------------------------------------------------------- Conteúdo rico
@@ -897,7 +894,7 @@ export function Html({ html, className }: { html?: string | null; className?: st
 
 export function ExternalButton({ url, label = 'Abrir no navegador' }: { url: string; label?: string }) {
   return (
-    <Button variant="ghost" size="sm" icon={<ExternalLink className="size-3.5" />} onClick={() => openExternal(url)}>
+    <Button variant="ghost" size="sm" icon={<AdoIcon name="NavigateExternalInline" size={14} />} onClick={() => openExternal(url)}>
       {label}
     </Button>
   )

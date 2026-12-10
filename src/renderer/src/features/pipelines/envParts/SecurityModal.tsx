@@ -1,7 +1,7 @@
 // Segurança por papéis (_apis/securityroles) de environment, grupo de variáveis ou secure file.
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Trash2 } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, ErrorBox, IconButton, Loading, Modal, Select } from '@/components/ui'
 import { ado, adoList, seg } from '@/lib/api'
 import { useProject } from '@/lib/context'
@@ -83,7 +83,7 @@ export function SecurityModal({ org, project, resourceType, resourceId, title, o
         {list.isError && <ErrorBox className="mx-0" error={list.error} onRetry={() => list.refetch()} />}
         {list.data && list.data.length === 0 && <div className="text-muted">Nenhum papel atribuído.</div>}
         {list.data && list.data.length > 0 && (
-          <ul className="divide-y divide-border border border-border">
+          <ul className="divide-y divide-border rounded-md bg-surface-2">
             {list.data.map((a) => (
               <li key={a.identity.id} className="flex items-center gap-2 px-3 py-1.5">
                 <div className="min-w-0 flex-1">
@@ -98,7 +98,7 @@ export function SecurityModal({ org, project, resourceType, resourceId, title, o
                   ))}
                 </Select>
                 <IconButton title="Remover papel" disabled={remove.isPending || a.access === 'inherited'} onClick={() => remove.mutate(a.identity.id)}>
-                  <Trash2 className="size-3.5" />
+                  <AdoIcon name="Delete" size={14} />
                 </IconButton>
               </li>
             ))}

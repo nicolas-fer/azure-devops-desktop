@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
-import { Layers, Upload } from 'lucide-react'
+import { Layers } from 'lucide-react'
 import {
   Badge,
   Button,
@@ -22,6 +22,7 @@ import { ImportTaskGroupModal } from './taskGroupParts/ImportTaskGroupModal'
 import { taskGroupsWebUrl, useTaskGroups } from './taskGroupParts/queries'
 import { TaskGroupDetail } from './taskGroupParts/TaskGroupDetail'
 import type { TaskGroup } from './taskGroupParts/types'
+import { AdoIcon } from '@/components/AdoIcon'
 
 export function TaskGroups() {
   return (
@@ -99,7 +100,7 @@ function TaskGroupsList() {
         subtitle={query.data ? `${list.length} task group(s)` : undefined}
         actions={
           <>
-            <Button size="sm" icon={<Upload className="size-3.5" />} onClick={() => setImporting(true)}>
+            <Button size="sm" icon={<AdoIcon name="Upload" size={14} />} onClick={() => setImporting(true)}>
               Importar
             </Button>
             <ExternalButton url={taskGroupsWebUrl(org, project)} label="Segurança" />
@@ -123,7 +124,7 @@ function TaskGroupsList() {
       {query.data && list.length === 0 && (
         <Empty title="Nenhum task group neste projeto" icon={<Layers className="size-6" />}>
           <div className="mt-2">
-            <Button size="sm" icon={<Upload className="size-3.5" />} onClick={() => setImporting(true)}>
+            <Button size="sm" icon={<AdoIcon name="Upload" size={14} />} onClick={() => setImporting(true)}>
               Importar JSON
             </Button>
           </div>

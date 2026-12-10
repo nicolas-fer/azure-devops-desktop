@@ -1,13 +1,14 @@
 // Aprovações e checks: faixa de espera com "Revisar" e a lista dos checks do stage.
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { Check, Hourglass, X } from 'lucide-react'
+import { Hourglass } from 'lucide-react'
 import { Button, ErrorBox, Field, Input, Modal, StateLabel, ZoneSquare } from '@/components/ui'
 import { ado, seg } from '@/lib/api'
 import { useScope } from '@/lib/context'
 import { recordStateLabel, recordZone } from '../lib'
 import type { PipelineApproval, TimelineRecord } from '../types'
 import { recordDuration, type RunTree } from './util'
+import { AdoIcon } from '@/components/AdoIcon'
 
 function checkLabel(r: TimelineRecord) {
   const map: Record<string, string> = {
@@ -59,10 +60,10 @@ export function ReviewModal({
           <Button onClick={onClose} disabled={decide.isPending}>
             Fechar
           </Button>
-          <Button variant="danger" icon={<X className="size-3.5" />} loading={decide.isPending && decide.variables === 'rejected'} disabled={decide.isPending} onClick={() => decide.mutate('rejected')}>
+          <Button variant="danger" icon={<AdoIcon name="Cancel" size={14} />} loading={decide.isPending && decide.variables === 'rejected'} disabled={decide.isPending} onClick={() => decide.mutate('rejected')}>
             Rejeitar
           </Button>
-          <Button variant="success" icon={<Check className="size-3.5" />} loading={decide.isPending && decide.variables === 'approved'} disabled={decide.isPending} onClick={() => decide.mutate('approved')}>
+          <Button variant="success" icon={<AdoIcon name="Completed" size={14} />} loading={decide.isPending && decide.variables === 'approved'} disabled={decide.isPending} onClick={() => decide.mutate('approved')}>
             Aprovar
           </Button>
         </>
@@ -113,7 +114,7 @@ export function WaitingStrip({ tree, approvals, onDone }: { tree: RunTree; appro
               )}
             </div>
             {checks.length > 0 && (
-              <ul className="mt-2 flex flex-col gap-1 border-t border-border pt-2 text-[13px]">
+              <ul className="mt-2 flex flex-col gap-1 border-t border-border pt-2 text-sm">
                 {checks.map((c) => (
                   <li key={c.id} className="flex items-center gap-2">
                     <ZoneSquare zone={recordZone(c)} />

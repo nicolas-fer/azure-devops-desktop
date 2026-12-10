@@ -1,7 +1,8 @@
+import { History } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 // Arquivo aberto: abas Conteúdo, Histórico, Comparar e Blame; edição com diff, pré-visualização e commit.
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Copy, Download, History, Link2, Pencil } from 'lucide-react'
 import { Button, Code, Empty, ErrorBox, Loading, Markdown, Tabs, Toolbar, cx } from '@/components/ui'
 import { CodeEditor, DiffViewer } from '@/components/CodeEditor'
 import { ado, saveBase64, seg, webUrl } from '@/lib/api'
@@ -26,7 +27,7 @@ function Segment<K extends string>({ value, onChange, options }: { value: K; onC
         <button
           key={o.key}
           type="button"
-          className={cx('h-7 px-2 text-[12px]', o.key === value ? 'bg-accent text-accent-fg' : 'bg-surface hover:bg-surface-2')}
+          className={cx('h-7 px-2 text-[12px]', o.key === value ? 'bg-tint font-semibold' : 'bg-surface hover:bg-fill')}
           onClick={() => onChange(o.key)}
         >
           {o.label}
@@ -197,8 +198,7 @@ export function FilePane({
     }
     if (mode === 'preview') {
       if (isMd)
-        return (
-          <div className="scroll h-full overflow-auto p-4">
+        return (          <div className="scroll h-full overflow-auto p-4">
             <Markdown>{text}</Markdown>
           </div>
         )
@@ -237,14 +237,14 @@ export function FilePane({
         <>
           <Toolbar className="py-2">
             <Code>{item.path}</Code>
-            <Button size="sm" variant="ghost" icon={<Copy className="size-3.5" />} onClick={() => void copyText(item.path).then(() => flash('path'))}>
+            <Button size="sm" variant="ghost" icon={<AdoIcon name="Copy" className="size-3.5" />} onClick={() => void copyText(item.path).then(() => flash('path'))}>
               {copied === 'path' ? 'Copiado' : 'Copiar caminho'}
             </Button>
             <span className="text-[12px] text-muted">
               {formatBytes(item.size)} · {shortHash(item.objectId)}
             </span>
             {line && (
-              <Button size="sm" variant="ghost" icon={<Link2 className="size-3.5" />} onClick={() => void copyText(portalLink(line.from, line.to)).then(() => flash('line'))}>
+              <Button size="sm" variant="ghost" icon={<AdoIcon name="Link" className="size-3.5" />} onClick={() => void copyText(portalLink(line.from, line.to)).then(() => flash('line'))}>
                 {copied === 'line' ? 'Copiado' : 'Copiar link da linha ' + line.from + (line.to > line.from ? '–' + line.to : '')}
               </Button>
             )}
@@ -262,7 +262,7 @@ export function FilePane({
             {!isBinary && !editing && data && (
               <Button
                 size="sm"
-                icon={<Pencil className="size-3.5" />}
+                icon={<AdoIcon name="Edit" className="size-3.5" />}
                 onClick={() => {
                   setDraft(text)
                   setEditTab('conteudo')
@@ -283,7 +283,7 @@ export function FilePane({
               </>
             )}
             {!editing && (
-              <Button size="sm" variant="ghost" icon={<Download className="size-3.5" />} onClick={download} disabled={!data}>
+              <Button size="sm" variant="ghost" icon={<AdoIcon name="Download" className="size-3.5" />} onClick={download} disabled={!data}>
                 Baixar
               </Button>
             )}

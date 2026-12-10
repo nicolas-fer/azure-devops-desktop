@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { MoreHorizontal } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { IconButton } from '@/components/ui'
 
 export function RowMenu({ label, items }: { label: string; items: { key: string; label: string; danger?: boolean; disabled?: boolean; onSelect: () => void }[] }) {
@@ -16,16 +16,16 @@ export function RowMenu({ label, items }: { label: string; items: { key: string;
   return (
     <div className="relative" ref={ref} onClick={(e) => e.stopPropagation()}>
       <IconButton title={label} onClick={() => setOpen((v) => !v)}>
-        <MoreHorizontal className="size-4" />
+        <AdoIcon name="More" size={16} />
       </IconButton>
       {open && (
-        <div className="absolute right-0 z-30 mt-1 min-w-56 rounded-sm border border-border bg-surface py-1 shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
+        <div className="absolute right-0 z-30 mt-1 min-w-56 rounded-md bg-surface py-1 shadow-callout">
           {items.map((item) => (
             <button
               key={item.key}
               type="button"
               disabled={item.disabled}
-              className={`block w-full px-3 py-1.5 text-left text-sm hover:bg-surface-2 disabled:opacity-40 ${item.danger ? 'text-fail-ink' : ''}`}
+              className={`block w-full px-3 py-1.5 text-left text-sm hover:bg-fill disabled:opacity-40 ${item.danger ? 'text-fail-ink' : ''}`}
               onClick={() => {
                 setOpen(false)
                 item.onSelect()

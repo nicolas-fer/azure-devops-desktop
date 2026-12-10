@@ -1,6 +1,7 @@
+import { File as FileIcon, FileMinus, FilePen, FilePlus } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 // Árvore dos arquivos alterados de um commit, com filtro por texto e pastas recolhíveis.
 import { useMemo, useState } from 'react'
-import { ChevronDown, ChevronRight, File as FileIcon, FileMinus, FilePen, FilePlus, Folder } from 'lucide-react'
 import { Input, cx } from '@/components/ui'
 import { changePath, type GitChange } from '../repoApi'
 
@@ -59,10 +60,10 @@ export function ChangesTree({ changes, selected, onSelect }: { changes: GitChang
                 type="button"
                 onClick={() => toggle(d.path)}
                 style={{ paddingLeft: 8 + depth * 14 }}
-                className="flex h-7 w-full items-center gap-1.5 pr-3 text-left hover:bg-surface-2"
+                className="flex h-7 w-full items-center gap-1.5 pr-3 text-left hover:bg-row-hover"
               >
-                {closed ? <ChevronRight className="size-3.5 text-muted" /> : <ChevronDown className="size-3.5 text-muted" />}
-                <Folder className="size-3.5 text-muted" />
+                {closed ? <AdoIcon name="ChevronRight" className="size-3.5 text-muted" /> : <AdoIcon name="ChevronDown" className="size-3.5 text-muted" />}
+                <AdoIcon name="Folder" className="size-3.5 text-muted" />
                 <span className="truncate font-mono text-[12px]">{d.name}</span>
               </button>
               {!closed && <ul>{renderNode(d, depth + 1)}</ul>}
@@ -77,11 +78,11 @@ export function ChangesTree({ changes, selected, onSelect }: { changes: GitChang
               type="button"
               onClick={() => onSelect(c)}
               style={{ paddingLeft: 8 + depth * 14 + 18 }}
-              className={cx('flex h-7 w-full items-center gap-1.5 pr-3 text-left hover:bg-surface-2', selected === changePath(c) && 'bg-surface-2')}
+              className={cx('flex h-7 w-full items-center gap-1.5 pr-3 text-left hover:bg-row-hover', selected === changePath(c) && 'bg-row-selected')}
             >
               <ChangeIcon type={c.changeType} />
               <span className="flex-1 truncate font-mono text-[12px]">{changePath(c).split('/').pop()}</span>
-              <span className="text-[11px] text-muted">{c.changeType}</span>
+              <span className="text-[12px] text-muted">{c.changeType}</span>
             </button>
           </li>
         ))}

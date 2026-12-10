@@ -1,7 +1,7 @@
 // Seletor de branch com busca (filtra ao digitar; Enter escolhe o primeiro resultado).
 import { useState } from 'react'
-import { ChevronDown, GitBranch } from 'lucide-react'
 import { Field, Input, cx } from '@/components/ui'
+import { AdoIcon } from '@/components/AdoIcon'
 
 export function BranchCombo({
   label,
@@ -27,7 +27,7 @@ export function BranchCombo({
   return (
     <Field label={label} className="relative min-w-0 flex-1">
       <div className="relative">
-        <GitBranch className="pointer-events-none absolute top-2 left-2 size-3.5 text-muted" />
+        <AdoIcon name="OpenSource" size={14} className="pointer-events-none absolute top-2 left-2 text-muted" />
         <Input
           className="pr-7 pl-7 font-mono"
           role="combobox"
@@ -49,10 +49,10 @@ export function BranchCombo({
             if (e.key === 'Escape') setOpen(false)
           }}
         />
-        <ChevronDown className="pointer-events-none absolute top-2 right-2 size-3.5 text-muted" />
+        <AdoIcon name="ChevronDown" size={14} className="pointer-events-none absolute top-2 right-2 text-muted" />
       </div>
       {open && (
-        <div role="listbox" className="absolute top-full z-30 mt-1 max-h-64 w-full overflow-auto rounded-sm border border-border bg-surface p-1 shadow-md">
+        <div role="listbox" className="absolute top-full z-30 mt-1 max-h-64 w-full overflow-auto rounded-md bg-surface p-1 shadow-callout">
           {list.length === 0 && <div className="px-2 py-1 text-[12px] text-muted">Nenhuma branch encontrada</div>}
           {list.map((o) => (
             <button
@@ -64,7 +64,7 @@ export function BranchCombo({
                 e.preventDefault()
                 pick(o)
               }}
-              className={cx('block w-full truncate rounded-sm px-2 py-1 text-left font-mono text-[12px] hover:bg-surface-2', o === value && 'bg-surface-2 font-semibold')}
+              className={cx('block w-full truncate rounded-sm px-2 py-1 text-left font-mono text-[12px] hover:bg-fill', o === value && 'bg-row-selected font-semibold')}
             >
               {o}
             </button>

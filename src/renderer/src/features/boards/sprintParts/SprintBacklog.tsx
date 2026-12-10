@@ -4,7 +4,8 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { DndContext, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { GripVertical, Plus } from 'lucide-react'
+import { GripVertical } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import type { Zone } from '@/lib/zones'
 import { Button, Empty, ErrorBox, IdCell, Person, StateLabel } from '@/components/ui'
 import { asIdentity, isBlocked, patchWorkItem, typeIcon, wiKey, type TeamIteration, type WorkItem } from '../lib'
@@ -182,7 +183,7 @@ export function SprintBacklog({
         mineCount={items.filter(mine).length}
         extra={
           <>
-            <Button size="sm" variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setNewOpen(true)}>
+            <Button size="sm" variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setNewOpen(true)}>
               Novo work item
             </Button>
             <Button size="sm" variant={planning ? 'primary' : 'default'} onClick={() => setPlanning((p) => !p)}>
@@ -203,7 +204,7 @@ export function SprintBacklog({
               <SortableContext items={topIds} strategy={verticalListSortingStrategy}>
                 <table className="w-full border-collapse text-sm">
                   <thead>
-                    <tr className="border-b-2 border-rule-strong colhead">
+                    <tr className="border-b border-border colhead">
                       <th className="h-8 px-2 text-left">Ordem</th>
                       <th className="h-8 px-3 text-left">Título</th>
                       <th className="h-8 px-3 text-left">Estado</th>
@@ -225,7 +226,7 @@ export function SprintBacklog({
         </div>
         {planning && (
           <aside className="flex w-72 shrink-0 flex-col gap-2 overflow-auto border-l border-border bg-surface p-3" aria-label="Planejamento">
-            <h3 className="colhead border-b-2 border-rule-strong pb-1">Planejamento</h3>
+            <h3 className="text-base font-semibold border-b border-border pb-1">Planejamento</h3>
             <p className="text-[12px] text-muted">
               {picked.size === 0 ? 'Marque itens na lista para movê-los a outro sprint.' : `${picked.size} ${picked.size === 1 ? 'item selecionado' : 'itens selecionados'}. Escolha o sprint de destino:`}
             </p>

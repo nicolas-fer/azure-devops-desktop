@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Columns3, Copy, FileDown, Link2, Pencil, Play, RotateCcw, Save, SaveAll, Star, Trash2 } from 'lucide-react'
+import { ArrowLeft, Columns3, Copy, Play, Save, SaveAll } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { ado, openExternal, seg, webUrl } from '@/lib/api'
 import { CodeEditor } from '@/components/CodeEditor'
 import { Button, ErrorBox, ExternalButton, Field, Input, Modal, PageHeader, Select, Tabs, Toolbar } from '@/components/ui'
@@ -149,14 +150,14 @@ export function QueryView({ org, project, initial, tree, isFav, onToggleFav, onB
         actions={
           <>
             {node && (
-              <Button size="sm" icon={<Star className="size-3.5" fill={isFav(node.id) ? 'currentColor' : 'none'} />} onClick={() => onToggleFav(node.id)}>
+              <Button size="sm" icon={<AdoIcon name={isFav(node.id) ? 'FavoriteStarFill' : 'FavoriteStar'} size={14} />} onClick={() => onToggleFav(node.id)}>
                 {isFav(node.id) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
               </Button>
             )}
-            <Button size="sm" icon={<Pencil className="size-3.5" />} disabled={!node} onClick={() => (setDialogName(node?.name ?? ''), setDialog('rename'))}>
+            <Button size="sm" icon={<AdoIcon name="Edit" size={14} />} disabled={!node} onClick={() => (setDialogName(node?.name ?? ''), setDialog('rename'))}>
               Renomear
             </Button>
-            <Button size="sm" variant="danger" icon={<Trash2 className="size-3.5" />} disabled={!node} loading={remove.isPending} onClick={() => window.confirm('Excluir a query "' + node?.name + '"?') && remove.mutate()}>
+            <Button size="sm" variant="danger" icon={<AdoIcon name="Delete" size={14} />} disabled={!node} loading={remove.isPending} onClick={() => window.confirm('Excluir a query "' + node?.name + '"?') && remove.mutate()}>
               Excluir
             </Button>
             <ExternalButton url={queryUrl} />
@@ -164,25 +165,25 @@ export function QueryView({ org, project, initial, tree, isFav, onToggleFav, onB
         }
       />
       <Toolbar>
-        <Button size="sm" variant="primary" icon={<Play className="size-3.5" />} disabled={!wiql.trim()} onClick={execute}>
+        <Button size="sm" variant="primary" icon={<AdoIcon name="Play" size={14} />} disabled={!wiql.trim()} onClick={execute}>
           Executar query
         </Button>
-        <Button size="sm" icon={<Save className="size-3.5" />} loading={save.isPending} disabled={node ? !dirty : !wiql.trim()} onClick={() => (node ? save.mutate() : openSaveAs())}>
+        <Button size="sm" icon={<AdoIcon name="Save" size={14} />} loading={save.isPending} disabled={node ? !dirty : !wiql.trim()} onClick={() => (node ? save.mutate() : openSaveAs())}>
           Salvar
         </Button>
         <Button size="sm" icon={<SaveAll className="size-3.5" />} disabled={!wiql.trim()} onClick={openSaveAs}>
           Salvar como
         </Button>
-        <Button size="sm" icon={<RotateCcw className="size-3.5" />} disabled={!dirty} onClick={revert}>
+        <Button size="sm" icon={<AdoIcon name="Undo" size={14} />} disabled={!dirty} onClick={revert}>
           Reverter
         </Button>
         <Button size="sm" icon={<Columns3 className="size-3.5" />} disabled={!colsDef} title={colsDef ? undefined : 'Disponível quando o WIQL puder ser lido pelo editor visual'} onClick={() => setDialog('columns')}>
           Opções de coluna
         </Button>
-        <Button size="sm" icon={<FileDown className="size-3.5" />} disabled={!run.data || ran === null} onClick={() => exportRef.current?.()}>
+        <Button size="sm" icon={<AdoIcon name="Download" size={14} />} disabled={!run.data || ran === null} onClick={() => exportRef.current?.()}>
           Exportar para CSV
         </Button>
-        <Button size="sm" icon={copied ? <Copy className="size-3.5" /> : <Link2 className="size-3.5" />} onClick={copyUrl}>
+        <Button size="sm" icon={copied ? <AdoIcon name="Copy" size={14} /> : <AdoIcon name="Link" size={14} />} onClick={copyUrl}>
           {copied ? 'URL copiada' : 'Copiar URL da query'}
         </Button>
         <Button size="sm" variant="ghost" onClick={() => openExternal(queryUrl)}>

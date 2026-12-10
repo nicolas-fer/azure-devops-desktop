@@ -1,7 +1,8 @@
+import { File, FileImage, Folder, FolderOpen } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 // Árvore de pastas do lado esquerdo, com menu "…" por item.
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight, File, FileImage, Folder, FolderOpen } from 'lucide-react'
 import { cx } from '@/components/ui'
 import { adoList } from '@/lib/api'
 import { repoKey, repoPath, versionQuery, versionToStr, type GitItem, type Version } from '../repoApi'
@@ -54,7 +55,7 @@ export function TreeNode({
   return (
     <div>
       <div
-        className={cx('group flex h-7 cursor-pointer items-center gap-1 pr-1 text-[13px] hover:bg-surface-2', isSelected && 'bg-surface-2 font-semibold')}
+        className={cx('group flex h-7 cursor-pointer items-center gap-1 pr-1 text-sm hover:bg-row-hover', isSelected && 'bg-row-selected font-semibold')}
         style={{ paddingLeft: 8 + depth * 12 }}
         onClick={() => {
           if (item.isFolder) setOpen((o) => !o)
@@ -63,7 +64,7 @@ export function TreeNode({
         title={item.path}
       >
         {item.isFolder ? (
-          open ? <ChevronDown className="size-3.5 shrink-0 text-muted" /> : <ChevronRight className="size-3.5 shrink-0 text-muted" />
+          open ? <AdoIcon name="ChevronDown" className="size-3.5 shrink-0 text-muted" /> : <AdoIcon name="ChevronRight" className="size-3.5 shrink-0 text-muted" />
         ) : (
           <span className="w-3.5 shrink-0" />
         )}

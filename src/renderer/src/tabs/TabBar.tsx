@@ -1,7 +1,6 @@
 import { useEffect, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { Plus, X } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { cx } from '@/components/ui'
-import appIcon from './app-icon.svg'
 import { MAX_TABS, useTabState, useTabs } from './context'
 import { tabTitle } from './title'
 
@@ -46,9 +45,8 @@ export function TabBar() {
   return (
     <div
       style={{ ...DRAG, paddingRight: controlsWidth }}
-      className="flex h-9 shrink-0 items-end gap-2 bg-tabstrip pl-2 text-shell-fg select-none"
+      className="flex h-9 shrink-0 items-end gap-1 bg-tabstrip pl-2 text-muted select-none"
     >
-      <img src={appIcon} alt="" draggable={false} className="mb-2 size-4 shrink-0 self-center" />
       <div role="tablist" data-tabstrip className="flex min-w-0 shrink items-end gap-px overflow-hidden">
         {tabs.map((t) => {
           const active = t.id === activeId
@@ -73,11 +71,10 @@ export function TabBar() {
                 closeTab(t.id)
               }}
               className={cx(
-                'group relative flex h-8 w-[220px] min-w-[80px] shrink cursor-pointer items-center gap-1 rounded-t-[3px] pr-1 pl-3 text-[12.5px] transition-colors',
-                active ? 'bg-shell font-semibold text-white' : 'bg-tabstrip text-shell-muted hover:bg-shell-hover hover:text-shell-fg'
+                'group relative flex h-8 w-[220px] min-w-[80px] shrink cursor-pointer items-center gap-1 rounded-t-md pr-1 pl-3 text-[12px] transition-[background-color] duration-75',
+                active ? 'bg-header font-semibold text-fg' : 'hover:bg-fill hover:text-fg'
               )}
             >
-              {active && <span className="absolute inset-x-0 top-0 h-0.5 bg-shell-accent" />}
               <span className="min-w-0 flex-1 truncate">{title}</span>
               <button
                 type="button"
@@ -89,11 +86,11 @@ export function TabBar() {
                   closeTab(t.id)
                 }}
                 className={cx(
-                  'flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-sm hover:bg-shell-line hover:text-white',
+                  'flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-sm hover:bg-fill-hover hover:text-fg',
                   active ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus:opacity-100'
                 )}
               >
-                <X className="size-3.5" />
+                <AdoIcon name="Cancel" size={10} />
               </button>
             </div>
           )
@@ -105,12 +102,12 @@ export function TabBar() {
         aria-label="Nova aba"
         style={NO_DRAG}
         onClick={() => openTab()}
-        className="mb-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-sm text-shell-muted hover:bg-shell-hover hover:text-white"
+        className="mb-0.5 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-sm hover:bg-fill hover:text-fg"
       >
-        <Plus className="size-4" />
+        <AdoIcon name="CalculatorAddition" size={12} />
       </button>
       {notice && (
-        <span role="status" style={NO_DRAG} className="mb-2 shrink-0 text-2xs whitespace-nowrap text-shell-accent">
+        <span role="status" style={NO_DRAG} className="mb-2 shrink-0 text-[12px] whitespace-nowrap text-link">
           {notice}
         </span>
       )}

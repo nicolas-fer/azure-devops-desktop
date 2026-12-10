@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, CheckCircle2, Circle, GitBranch, GitPullRequest as PrIcon, Network, Search, Tag as TagIcon, XCircle } from 'lucide-react'
+import { Network } from 'lucide-react'
 import {
   Avatar,
   Button,
@@ -23,6 +23,7 @@ import {
 } from '@/components/ui'
 import { adoList, seg, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
+import { AdoIcon } from '@/components/AdoIcon'
 import { RepoGate, RepoSwitcher, VersionSelect, useReposBase, useVersion } from './repoParts'
 import { firstLine, repoKey, repoPath, shortHash, versionQuery, versionToStr, type GitCommit, type GitRepo, type Version } from './repoApi'
 import { GraphCell, buildGraph, graphWidth } from './historyParts/CommitGraph'
@@ -39,9 +40,9 @@ type HistoryMode = 'fullHistory' | 'simplifiedHistory' | 'firstParent'
 const EMPTY = { author: '', itemPath: '', from: '', to: '' }
 
 function BuildIcon({ state }: { state?: BuildState }) {
-  if (state === 'done') return <CheckCircle2 className="size-3.5 shrink-0 text-done-ink" aria-label="Build com sucesso" />
-  if (state === 'fail') return <XCircle className="size-3.5 shrink-0 text-fail-ink" aria-label="Build com falha" />
-  if (state === 'progress') return <Circle className="size-3.5 shrink-0 text-progress-ink" aria-label="Build em andamento" />
+  if (state === 'done') return <AdoIcon name="StatusCircleCheckmark" size={14} className="shrink-0 text-done-ink" title="Build com sucesso" />
+  if (state === 'fail') return <AdoIcon name="StatusCircleErrorX" size={14} className="shrink-0 text-fail-ink" title="Build com falha" />
+  if (state === 'progress') return <AdoIcon name="StatusCircleRing" size={14} className="shrink-0 text-progress-ink" title="Build em andamento" />
   return null
 }
 
@@ -177,7 +178,7 @@ function CommitsView({ repo }: { repo: GitRepo }) {
               onChange={(e) => { setIdText(e.target.value); setIdErr(null) }}
               onKeyDown={(e) => e.key === 'Enter' && void searchId()}
             />
-            <Button size="sm" icon={<Search className="size-3.5" />} loading={searching} onClick={() => void searchId()}>
+            <Button size="sm" icon={<AdoIcon name="Search" size={14} />} loading={searching} onClick={() => void searchId()}>
               Buscar
             </Button>
           </div>
@@ -223,7 +224,7 @@ function CommitsView({ repo }: { repo: GitRepo }) {
             ) : (
               <table className={cx('w-full border-collapse text-sm', rz.custom && '[&_td]:overflow-hidden')} style={rz.tableStyle}>
                 <thead className="sticky top-0 z-[1] bg-surface">
-                  <tr className="border-b-2 border-rule-strong">
+                  <tr className="border-b border-border">
                     {showGraph && th('graph', 'Grafo', 'px-0 text-left')}
                     {th('hash', 'Hash')}
                     {th('message', 'Mensagem')}
@@ -241,7 +242,7 @@ function CommitsView({ repo }: { repo: GitRepo }) {
                       <tr
                         key={c.commitId}
                         onClick={() => select(c.commitId)}
-                        className={cx('h-8 cursor-pointer border-b border-border hover:bg-surface-2', selected === c.commitId && 'bg-surface-2')}
+                        className={cx('h-8 cursor-pointer border-b border-grid-line hover:bg-row-hover', selected === c.commitId && 'bg-row-selected')}
                       >
                         {showGraph && (
                           <td className="p-0 pl-1">
@@ -255,20 +256,20 @@ function CommitsView({ repo }: { repo: GitRepo }) {
                           <div className="flex min-w-0 items-center gap-2">
                             <span className="truncate" title={c.comment}>{firstLine(c.comment)}</span>
                             {bs.slice(0, 3).map((b) => (
-                              <span key={b.kind + b.name} className="inline-flex shrink-0 items-center gap-1 rounded-sm border border-border px-1 text-[11px] text-muted">
-                                {b.kind === 'tag' ? <TagIcon className="size-3" /> : <GitBranch className="size-3" />}
+                              <span key={b.kind + b.name} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-fill px-2 text-[12px] text-muted">
+                                {b.kind === 'tag' ? <AdoIcon name="Tag" size={12} /> : <AdoIcon name="OpenSource" size={12} />}
                                 {b.name}
                               </span>
                             ))}
-                            {bs.length > 3 && <span className="shrink-0 text-[11px] text-muted">+{bs.length - 3}</span>}
+                            {bs.length > 3 && <span className="shrink-0 text-[12px] text-muted">+{bs.length - 3}</span>}
                             {pr && (
                               <button
                                 type="button"
-                                className="narrow inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold hover:underline"
+                                className="narrow inline-flex shrink-0 items-center gap-1 text-[12px] text-link hover:text-link-hover hover:underline"
                                 title={pr.title}
                                 onClick={(e) => { e.stopPropagation(); navigate(`${base}/pullrequest/${seg(repo.name)}/${pr.pullRequestId}`) }}
                               >
-                                <PrIcon className="size-3.5" />!{pr.pullRequestId}
+                                <AdoIcon name="BranchPullRequest" size={14} />!{pr.pullRequestId}
                               </button>
                             )}
                             <BuildIcon state={builds[c.commitId]} />
@@ -280,7 +281,7 @@ function CommitsView({ repo }: { repo: GitRepo }) {
                             <span className="truncate">{c.author.name}</span>
                           </span>
                         </td>
-                        <td className="narrow px-3 whitespace-nowrap text-muted">
+                        <td className="px-3 whitespace-nowrap text-muted">
                           <TimeAgo date={c.author.date} />
                         </td>
                         <td className="narrow px-3 text-right whitespace-nowrap text-[12px]">
@@ -300,11 +301,11 @@ function CommitsView({ repo }: { repo: GitRepo }) {
           </div>
           <div className="flex items-center justify-end gap-2 border-t border-border bg-surface px-4 py-2">
             <span className="narrow text-[12px] text-muted">Página {page + 1}</span>
-            <Button size="sm" variant="ghost" icon={<ChevronLeft className="size-3.5" />} disabled={page === 0 || commits.isFetching} onClick={() => setPage((p) => p - 1)}>
+            <Button size="sm" variant="ghost" icon={<AdoIcon name="ChevronLeft" size={14} />} disabled={page === 0 || commits.isFetching} onClick={() => setPage((p) => p - 1)}>
               Anterior
             </Button>
             <Button size="sm" variant="ghost" disabled={!commits.data || commits.data.length < PAGE || commits.isFetching} onClick={() => setPage((p) => p + 1)}>
-              Próxima <ChevronRight className="size-3.5" />
+              Próxima <AdoIcon name="ChevronRight" size={14} />
             </Button>
           </div>
         </div>

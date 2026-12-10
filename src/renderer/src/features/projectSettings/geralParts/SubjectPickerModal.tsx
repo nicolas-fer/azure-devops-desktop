@@ -1,6 +1,6 @@
+import { AdoIcon } from '@/components/AdoIcon'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Plus, Search } from 'lucide-react'
 import { Avatar, Badge, Button, ErrorBox, Input, Loading, Modal } from '@/components/ui'
 import { searchGraphSubjects, type GraphSubject } from './graphHelpers'
 
@@ -50,7 +50,7 @@ export function SubjectPickerModal({
     >
       <div className="flex flex-col gap-3">
         <div className="relative">
-          <Search className="pointer-events-none absolute top-1.5 left-2.5 size-4 text-muted" />
+          <AdoIcon name="Search" size={16} className="pointer-events-none absolute top-1.5 left-2.5 size-4 text-muted" />
           <Input
             autoFocus
             value={term}
@@ -81,7 +81,7 @@ export function SubjectPickerModal({
                 <Button
                   size="sm"
                   variant="primary"
-                  icon={<Plus className="size-3.5" />}
+                  icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />}
                   loading={busy}
                   onClick={() => onSelect(s)}
                 >

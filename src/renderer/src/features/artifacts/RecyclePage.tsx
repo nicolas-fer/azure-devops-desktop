@@ -1,6 +1,6 @@
 // Lixeira do feed: versões excluídas, com Restaurar e Excluir permanentemente.
 import { useState } from 'react'
-import { ArrowLeft, RotateCcw, Trash2 } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, ErrorBox, Empty, IdCell, Loading, Table, TimeAgo, formatDate } from '@/components/ui'
 import { PROTOCOL_LABEL, errMsg, protocolGroup, useRecycleAction, useRecycleBin, type Feed, type RecycledRow } from './api'
 import { ArtifactsFrame, FeedGate, useFeedNav } from './common'
@@ -54,17 +54,17 @@ function RecycleBody({ org, project, feeds, feed }: { org: string; project: stri
         feed={feed}
         subtitle={'Lixeira · ' + feed.name}
         breadcrumb={
-          <Button variant="ghost" size="sm" icon={<ArrowLeft className="size-3.5" />} onClick={() => nav.go('')}>
+          <Button variant="ghost" size="sm" icon={<AdoIcon name="Back" size={14} />} onClick={() => nav.go('')}>
             Voltar aos pacotes
           </Button>
         }
       />
       <div className="flex flex-wrap items-center gap-2 border-b border-border px-6 py-2">
         <span className="text-sm font-medium">{chosen.length > 0 ? chosen.length + ' selecionado(s)' : rows.length + ' versão(ões) excluída(s)'}</span>
-        <Button size="sm" icon={<RotateCcw className="size-3.5" />} disabled={chosen.length === 0 || act.isPending} onClick={() => run(chosen, 'restore')}>
+        <Button size="sm" icon={<AdoIcon name="Undo" size={14} />} disabled={chosen.length === 0 || act.isPending} onClick={() => run(chosen, 'restore')}>
           Restaurar
         </Button>
-        <Button size="sm" variant="danger" icon={<Trash2 className="size-3.5" />} disabled={chosen.length === 0 || act.isPending} loading={act.isPending} onClick={() => run(chosen, 'purge')}>
+        <Button size="sm" variant="danger" icon={<AdoIcon name="Delete" size={14} />} disabled={chosen.length === 0 || act.isPending} loading={act.isPending} onClick={() => run(chosen, 'purge')}>
           Excluir permanentemente
         </Button>
         {msg && <span className="text-[12px] break-words text-muted">{msg}</span>}
@@ -129,10 +129,10 @@ function RecycleBody({ org, project, feeds, feed }: { org: string; project: stri
                 align: 'right',
                 render: (r) => (
                   <span className="flex justify-end gap-1">
-                    <Button size="sm" variant="ghost" icon={<RotateCcw className="size-3.5" />} disabled={act.isPending} onClick={() => run([r], 'restore')}>
+                    <Button size="sm" variant="ghost" icon={<AdoIcon name="Undo" size={14} />} disabled={act.isPending} onClick={() => run([r], 'restore')}>
                       Restaurar
                     </Button>
-                    <Button size="sm" variant="danger" icon={<Trash2 className="size-3.5" />} disabled={act.isPending} onClick={() => run([r], 'purge')}>
+                    <Button size="sm" variant="danger" icon={<AdoIcon name="Delete" size={14} />} disabled={act.isPending} onClick={() => run([r], 'purge')}>
                       Excluir permanentemente
                     </Button>
                   </span>

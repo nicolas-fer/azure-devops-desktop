@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Check, CheckCheck, Circle, Clock, GitCommitHorizontal, GitMerge, MessageSquare, Pencil, UserPlus, X, type LucideIcon } from 'lucide-react'
+import { Check, CheckCheck, Circle, Clock, GitCommitHorizontal, GitMerge, MessageSquare, UserPlus, X, type LucideIcon } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import {
   Avatar,
   Badge,
@@ -195,7 +196,7 @@ function OverviewTab({
         title="Descrição"
         actions={
           !editing && (
-            <Button size="sm" variant="ghost" icon={<Pencil className="size-3.5" />} onClick={() => { setDesc(pr.description ?? ''); setEditing(true) }}>
+            <Button size="sm" variant="ghost" icon={<AdoIcon name="Edit" size={14} />} onClick={() => { setDesc(pr.description ?? ''); setEditing(true) }}>
               Editar
             </Button>
           )
@@ -302,7 +303,7 @@ function FilesTab({
         <label className="flex items-center gap-2 text-[12px] text-muted">
           Versão
           <select
-            className="h-7 rounded-sm border border-border bg-surface px-2 text-sm"
+            className="h-7 rounded-sm border border-field-border bg-field px-2 text-sm"
             value={!cmp && iter?.id === list[list.length - 1]?.id ? 'all' : cmp && iter && cmp.id === iter.id - 1 ? 'u' + iter.id : !cmp && iter ? 'u' + iter.id : 'custom'}
             onChange={(e) => {
               const v = e.target.value
@@ -330,7 +331,7 @@ function FilesTab({
         </label>
         <label className="flex items-center gap-2 text-[12px] text-muted">
           Comparar com
-          <select className="h-7 rounded-sm border border-border bg-surface px-2 text-sm" value={cmp?.id ?? ''} onChange={(e) => setParam('cmp', e.target.value || null)}>
+          <select className="h-7 rounded-sm border border-field-border bg-field px-2 text-sm" value={cmp?.id ?? ''} onChange={(e) => setParam('cmp', e.target.value || null)}>
             <option value="">Base do PR</option>
             {list.filter((i) => i.id !== iter?.id).map((i) => (
               <option key={i.id} value={i.id}>
@@ -408,7 +409,7 @@ function FilesTab({
           {selected && showComments && (
             <div className="scroll max-h-[45%] overflow-auto border-t border-border bg-surface p-3">
               <div className="mb-2 flex items-center gap-2">
-                <span className="colhead flex-1">Comentários no arquivo</span>
+                <span className="flex-1 text-base font-semibold">Comentários no arquivo</span>
                 {!commenting && (
                   <Button size="sm" onClick={() => setCommenting(true)}>
                     Comentar
@@ -550,7 +551,7 @@ function CommitsTab({ commits }: { commits: { data?: { commitId: string; comment
             <Code>{shortHash(c.commitId)}</Code>
             <span className="min-w-0 flex-1 truncate">{c.comment.split('\n')[0]}</span>
             <span className="text-[12px] text-muted">{c.author.name}</span>
-            <span className="narrow whitespace-nowrap text-[12px] text-muted"><TimeAgo date={c.author.date} /></span>
+            <span className="whitespace-nowrap text-[12px] text-muted"><TimeAgo date={c.author.date} /></span>
           </li>
         ))}
       </ul>

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Download } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { AdoError, ado, adoRaw, openExternal, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
 import { Button, Empty, ErrorBox, ExternalButton, Input, Loading, PageHeader, Section, Table, Tabs, formatDate } from '@/components/ui'
@@ -204,10 +204,10 @@ export function OrgAuditing() {
             <Button onClick={applyPeriod}>Aplicar período</Button>
             <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar" className="w-56" aria-label="Buscar na auditoria" />
             <div className="flex-1" />
-            <Button icon={<Download className="size-3.5" />} loading={exporting} onClick={() => exportFile('csv')}>
+            <Button icon={<AdoIcon name="Download" size={14} />} loading={exporting} onClick={() => exportFile('csv')}>
               Exportar CSV
             </Button>
-            <Button icon={<Download className="size-3.5" />} loading={exporting} onClick={() => exportFile('json')}>
+            <Button icon={<AdoIcon name="Download" size={14} />} loading={exporting} onClick={() => exportFile('json')}>
               Exportar JSON
             </Button>
           </div>

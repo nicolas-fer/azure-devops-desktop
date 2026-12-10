@@ -1,7 +1,7 @@
 // Environments: lista com a última implantação por zona e detalhe com abas (Recursos, Deployments, Aprovações e checks, Permissões de pipeline).
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Plus, Server, ShieldCheck, KeyRound } from 'lucide-react'
+import { Server, KeyRound } from 'lucide-react'
 import { Button, Empty, ErrorBox, Input, Loading, PageHeader, StateLabel, Standings, Table, Tabs, TimeAgo, Toolbar, type Column, type Zone } from '@/components/ui'
 import { useScope } from '@/lib/context'
 import { pipelinesBase } from './lib'
@@ -12,6 +12,7 @@ import { EnvMenu, NewEnvironmentModal } from './envParts/EnvModals'
 import { DeploymentsTab, ResourcesTab } from './envParts/EnvTabs'
 import { PipelinePermissions } from './envParts/PipelinePermissions'
 import { ENV_LABEL, ZONE_ORDER, recZone } from './envParts/labels'
+import { AdoIcon } from '@/components/AdoIcon'
 
 export function EnvironmentsList() {
   const { org, project } = useScope()
@@ -107,7 +108,7 @@ export function EnvironmentsList() {
         title="Environments"
         subtitle={envs.data ? `${list.length} environment(s)` : undefined}
         actions={
-          <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setCreating(true)}>
+          <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setCreating(true)}>
             Novo environment
           </Button>
         }
@@ -199,7 +200,7 @@ export function EnvironmentDetail() {
               env={e}
               onDeleted={() => navigate(`${base}/environments`)}
               extra={[
-                { label: 'Aprovações e checks', icon: <ShieldCheck className="size-3.5" />, onClick: () => setTab('checks') },
+                { label: 'Aprovações e checks', icon: <AdoIcon name="Permissions" size={14} />, onClick: () => setTab('checks') },
                 { label: 'Permissões de pipeline', icon: <KeyRound className="size-3.5" />, onClick: () => setTab('permissions') }
               ]}
             />

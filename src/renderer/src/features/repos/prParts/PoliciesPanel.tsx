@@ -1,7 +1,7 @@
+import { AdoIcon } from '@/components/AdoIcon'
 // Painel "Políticas e checks": validação de build (link para a execução e Reenfileirar), revisores mínimos,
 // comentários resolvidos, work items vinculados e status checks externos, cada um com seu detalhe.
 import { useState } from 'react'
-import { ExternalLink, RotateCw } from 'lucide-react'
 import { Button, ErrorBox, Loading, Section, ZoneStripe } from '@/components/ui'
 import { ado, openExternal, seg, webUrl } from '@/lib/api'
 import { useRepoMutation, type GitPullRequest, type PrPolicyEvaluation } from '../repoApi'
@@ -49,12 +49,12 @@ function PolicyRow({ org, project, pr, p }: { org: string; project: string; pr: 
         {(buildId || canRequeue) && (
           <div className="mt-1 flex gap-1.5">
             {buildId && (
-              <Button size="sm" variant="ghost" icon={<ExternalLink className="size-3.5" />} onClick={() => openExternal(webUrl(org, `${seg(project)}/_build/results?buildId=${buildId}`))}>
+              <Button size="sm" variant="ghost" icon={<AdoIcon name="NavigateExternalInline" className="size-3.5" />} onClick={() => openExternal(webUrl(org, `${seg(project)}/_build/results?buildId=${buildId}`))}>
                 Ver execução
               </Button>
             )}
             {canRequeue && (
-              <Button size="sm" variant="ghost" icon={<RotateCw className="size-3.5" />} loading={requeue.isPending} onClick={() => requeue.mutate(undefined, { onError: (e) => setErr(errMsg(e)) })}>
+              <Button size="sm" variant="ghost" icon={<AdoIcon name="Refresh" className="size-3.5" />} loading={requeue.isPending} onClick={() => requeue.mutate(undefined, { onError: (e) => setErr(errMsg(e)) })}>
                 Reenfileirar
               </Button>
             )}
@@ -83,7 +83,7 @@ export function ChecksSection({ org, project, pr }: { org: string; project: stri
   const total = evaluations.length + stats.length
   const hasData = !!policies.data && !!statuses.data
   return (
-    <Section title="Políticas e checks" actions={hasData ? <span className="narrow font-bold">{done}/{total}</span> : undefined}>
+    <Section title="Políticas e checks" actions={hasData ? <span className="narrow font-semibold">{done}/{total}</span> : undefined}>
       {(policies.isLoading || statuses.isLoading) && <Loading label="Carregando checks…" />}
       {statuses.isError && <ErrorBox className="!mx-2 !my-2" error={statuses.error} onRetry={() => statuses.refetch()} />}
       {hasData && total === 0 && <div className="px-3 py-2 text-[12px] text-muted">Nenhuma política ou check para este PR.</div>}
@@ -97,7 +97,7 @@ export function ChecksSection({ org, project, pr }: { org: string; project: stri
             <div className="truncate font-medium">{s.context?.name ?? 'Status'}</div>
             <div className="truncate text-[12px] text-muted">{s.description ?? s.state}</div>
             {(s as { targetUrl?: string }).targetUrl && (
-              <Button size="sm" variant="ghost" icon={<ExternalLink className="size-3.5" />} onClick={() => openExternal((s as { targetUrl?: string }).targetUrl!)}>
+              <Button size="sm" variant="ghost" icon={<AdoIcon name="NavigateExternalInline" className="size-3.5" />} onClick={() => openExternal((s as { targetUrl?: string }).targetUrl!)}>
                 Ver detalhes
               </Button>
             )}

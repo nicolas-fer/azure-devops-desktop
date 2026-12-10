@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Check, Copy, Save, Trash2 } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import {
   Badge,
   Button,
@@ -173,7 +173,7 @@ export function DeploymentGroupDetail() {
       render: (r) => (
         <div className="min-w-0">
           <div className="truncate font-medium">{r.agent?.name ?? `Target #${r.id}`}</div>
-          {r.agent?.osDescription && <div className="truncate text-[11px] text-muted">{r.agent.osDescription}</div>}
+          {r.agent?.osDescription && <div className="truncate text-[12px] text-muted">{r.agent.osDescription}</div>}
         </div>
       )
     },
@@ -244,7 +244,7 @@ export function DeploymentGroupDetail() {
           <>
             <ExternalButton url={deploymentGroupsWebUrl(org, project, dg.id)} label="Compartilhar" />
             <ExternalButton url={deploymentGroupsWebUrl(org, project, dg.id)} label="Segurança" />
-            <Button variant="danger" size="sm" icon={<Trash2 className="size-3.5" />} onClick={() => setConfirmDelete(true)}>
+            <Button variant="danger" size="sm" icon={<AdoIcon name="Delete" size={14} />} onClick={() => setConfirmDelete(true)}>
               Excluir
             </Button>
           </>
@@ -268,7 +268,7 @@ export function DeploymentGroupDetail() {
               <Button
                 variant="primary"
                 size="sm"
-                icon={<Save className="size-3.5" />}
+                icon={<AdoIcon name="Save" size={14} />}
                 disabled={!dirty || !name.trim()}
                 loading={saveMut.isPending}
                 onClick={() => saveMut.mutate()}
@@ -296,7 +296,7 @@ export function DeploymentGroupDetail() {
           <Section
             title="Registrar um target"
             actions={
-              <Button size="sm" icon={copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />} onClick={copyScript}>
+              <Button size="sm" icon={copied ? <AdoIcon name="Completed" size={14} /> : <AdoIcon name="Copy" size={14} />} onClick={copyScript}>
                 {copied ? 'Copiado' : 'Copiar script'}
               </Button>
             }
@@ -314,7 +314,7 @@ export function DeploymentGroupDetail() {
                   Usar um personal access token no script para autenticação
                 </label>
               </div>
-              <pre className="overflow-auto rounded-sm border border-border bg-bg p-3 font-mono text-[12px] leading-5 whitespace-pre-wrap">
+              <pre className="overflow-auto rounded-md bg-surface-2 p-3 font-mono text-[12px] leading-5 whitespace-pre-wrap">
                 {script}
               </pre>
             </div>

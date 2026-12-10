@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type MouseEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, Search as SearchIcon } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import {
   Badge,
   Code,
@@ -133,7 +133,7 @@ export function MyPullRequestsTab({ org }: { org: string }) {
       render: (p) => (
         <span className="inline-flex max-w-full items-center gap-1 text-[12px]">
           <Code className="max-w-[96px] truncate">{shortRef(p.sourceRefName)}</Code>
-          <ArrowRight className="size-3 shrink-0 text-muted" />
+          <AdoIcon name="Forward" size={12} className="shrink-0 text-muted" />
           <Code className="max-w-[96px] truncate">{shortRef(p.targetRefName)}</Code>
         </span>
       )
@@ -183,7 +183,7 @@ export function MyPullRequestsTab({ org }: { org: string }) {
           ))}
         </div>
         <div className="relative w-60">
-          <SearchIcon className="absolute top-1.5 left-2 size-4 text-muted" />
+          <AdoIcon name="Search" size={16} className="absolute top-1.5 left-2 text-muted" />
           <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Filtrar pull requests" aria-label="Filtrar pull requests" className="pl-8" />
         </div>
         <Select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} aria-label="Filtrar por projeto">

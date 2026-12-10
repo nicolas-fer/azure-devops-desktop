@@ -1,7 +1,7 @@
 // Aba Pipeline da release: artefatos e stages com estado, aprovações pré/pós-implantação, gates e ações no stage.
 import { useMemo, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { Check, ChevronRight, FileText, Play, RotateCcw, Square, X } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, Field, StateLabel, Textarea, ZoneSquare, TimeAgo, cx } from '@/components/ui'
 import { ado } from '@/lib/api'
 import { ConfirmModal, InlineNote } from '../common'
@@ -111,12 +111,12 @@ export function DetailPipeline({
       {note && <InlineNote kind={note.kind}>{note.text}</InlineNote>}
       <div className="flex items-stretch gap-3 overflow-auto pb-2">
         <div className="flex w-56 shrink-0 flex-col gap-2">
-          <div className="colhead border-b-2 border-rule-strong pb-1">Artefatos</div>
+          <div className="text-base font-semibold border-b border-border pb-1">Artefatos</div>
           {(rel.artifacts ?? []).length === 0 && <div className="text-[12px] text-muted">Sem artefatos.</div>}
           {(rel.artifacts ?? []).map((a) => {
             const i = artifactInfo(a)
             return (
-              <div key={a.alias} className="border border-border bg-surface px-3 py-2 text-sm">
+              <div key={a.alias} className="rounded-md bg-surface shadow-sm px-3 py-2 text-sm">
                 <div className="truncate font-semibold" title={a.alias}>{a.alias}</div>
                 <div className="truncate text-[12px] text-muted">{a.type}{i.source ? ` · ${i.source}` : ''}</div>
                 {i.version && <div className="truncate text-[12px]" title={i.version}>{i.version}</div>}
@@ -127,9 +127,9 @@ export function DetailPipeline({
         </div>
         {columns.map((col, ci) => (
           <div key={ci} className="flex shrink-0 items-stretch gap-3">
-            <ChevronRight className="mt-8 size-4 shrink-0 self-start text-muted" aria-hidden />
+            <AdoIcon name="ChevronRight" className="mt-8 shrink-0 self-start text-muted" aria-hidden />
             <div className="flex w-72 flex-col gap-3">
-              <div className="colhead border-b-2 border-rule-strong pb-1">Stage{col.length > 1 ? 's' : ''}</div>
+              <div className="text-base font-semibold border-b border-border pb-1">Stage{col.length > 1 ? 's' : ''}</div>
               {col.map((e) => {
                 const st = stageState(e)
                 const step = lastStep(e)
@@ -139,7 +139,7 @@ export function DetailPipeline({
                 const pre = (e.preDeployApprovals ?? []).filter((a) => !a.isAutomated || a.status !== 'approved')
                 const post = (e.postDeployApprovals ?? []).filter((a) => !a.isAutomated || a.status !== 'approved')
                 return (
-                  <div key={e.id} className={cx('flex border border-border bg-surface')}>
+                  <div key={e.id} className={cx('flex rounded-md bg-surface shadow-sm')}>
                     <span className={cx('w-1 shrink-0', zoneBgFor(st.zone))} />
                     <div className="flex min-w-0 flex-1 flex-col gap-2 p-3">
                       <div className="flex items-center gap-2">
@@ -155,41 +155,41 @@ export function DetailPipeline({
                       )}
                       {pre.length > 0 && (
                         <div className="flex flex-col gap-1 border-t border-border pt-2">
-                          <div className="colhead">Pré-implantação</div>
+                          <div className="text-[12px] font-semibold text-muted">Pré-implantação</div>
                           {pre.map((a) => <ApprovalLine key={a.id} a={a} />)}
                           <GateLine g={e.preDeploymentGates} label="Gates" />
                         </div>
                       )}
                       {pre.length === 0 && e.preDeploymentGates?.status && e.preDeploymentGates.status !== 'none' && (
                         <div className="flex flex-col gap-1 border-t border-border pt-2">
-                          <div className="colhead">Pré-implantação</div>
+                          <div className="text-[12px] font-semibold text-muted">Pré-implantação</div>
                           <GateLine g={e.preDeploymentGates} label="Gates" />
                         </div>
                       )}
                       {post.length > 0 && (
                         <div className="flex flex-col gap-1 border-t border-border pt-2">
-                          <div className="colhead">Pós-implantação</div>
+                          <div className="text-[12px] font-semibold text-muted">Pós-implantação</div>
                           {post.map((a) => <ApprovalLine key={a.id} a={a} />)}
                           <GateLine g={e.postDeploymentGates} label="Gates" />
                         </div>
                       )}
                       {pend.map(({ a }) => (
                         <div key={a.id} className="flex gap-2">
-                          <Button size="sm" variant="success" icon={<Check className="size-3.5" />} onClick={() => { setComment(''); setPending({ kind: 'approve', env: e, approval: a }) }}>Aprovar</Button>
-                          <Button size="sm" variant="danger" icon={<X className="size-3.5" />} onClick={() => { setComment(''); setPending({ kind: 'reject', env: e, approval: a }) }}>Rejeitar</Button>
+                          <Button size="sm" variant="success" icon={<AdoIcon name="Completed" size={14} />} onClick={() => { setComment(''); setPending({ kind: 'approve', env: e, approval: a }) }}>Aprovar</Button>
+                          <Button size="sm" variant="danger" icon={<AdoIcon name="Cancel" size={14} />} onClick={() => { setComment(''); setPending({ kind: 'reject', env: e, approval: a }) }}>Rejeitar</Button>
                         </div>
                       ))}
                       <div className="flex flex-wrap gap-2 border-t border-border pt-2">
                         {e.status === 'notStarted' && pend.length === 0 && (
-                          <Button size="sm" variant="primary" icon={<Play className="size-3.5" />} onClick={() => { setComment(''); setPending({ kind: 'deploy', env: e }) }}>Implantar</Button>
+                          <Button size="sm" variant="primary" icon={<AdoIcon name="Play" size={14} />} onClick={() => { setComment(''); setPending({ kind: 'deploy', env: e }) }}>Implantar</Button>
                         )}
                         {finished && (
-                          <Button size="sm" icon={<RotateCcw className="size-3.5" />} onClick={() => { setComment(''); setPending({ kind: 'redeploy', env: e }) }}>Reimplantar</Button>
+                          <Button size="sm" icon={<AdoIcon name="Refresh" size={14} />} onClick={() => { setComment(''); setPending({ kind: 'redeploy', env: e }) }}>Reimplantar</Button>
                         )}
                         {running && (
-                          <Button size="sm" variant="danger" icon={<Square className="size-3.5" />} onClick={() => { setComment(''); setPending({ kind: 'cancel', env: e }) }}>Cancelar</Button>
+                          <Button size="sm" variant="danger" icon={<AdoIcon name="Stop" size={14} />} onClick={() => { setComment(''); setPending({ kind: 'cancel', env: e }) }}>Cancelar</Button>
                         )}
-                        <Button size="sm" variant="ghost" icon={<FileText className="size-3.5" />} onClick={() => openLogs(e.id)}>Logs</Button>
+                        <Button size="sm" variant="ghost" icon={<AdoIcon name="TextDocument" size={14} />} onClick={() => openLogs(e.id)}>Logs</Button>
                       </div>
                     </div>
                   </div>

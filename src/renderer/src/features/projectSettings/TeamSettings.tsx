@@ -1,6 +1,6 @@
+import { AdoIcon } from '@/components/AdoIcon'
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Save, Star, Trash2 } from 'lucide-react'
 import { ado, seg, type Team } from '@/lib/api'
 import { useTeams } from '@/lib/context'
 import { Badge, Button, Code, Empty, ErrorBox, Field, IconButton, Loading, Section, Select, Table } from '@/components/ui'
@@ -210,7 +210,7 @@ function TeamGeneralForm({
 
       {save.isError && <ErrorBox error={save.error} className="mx-0 my-0" />}
       <div className="flex items-center gap-3">
-        <Button variant="primary" icon={<Save className="size-3.5" />} loading={save.isPending} onClick={() => save.mutate()}>
+        <Button variant="primary" icon={<AdoIcon name="Save" size={16} className="size-3.5" />} loading={save.isPending} onClick={() => save.mutate()}>
           Salvar alterações
         </Button>
         {saved && <span className="text-sm text-done-ink">Configurações salvas.</span>}
@@ -346,7 +346,7 @@ export function TeamIterations({ org, project, team }: { org: string; project: s
               </option>
             ))}
           </Select>
-          <Button icon={<Plus className="size-3.5" />} disabled={!pick} loading={add.isPending} onClick={() => add.mutate(pick)}>
+          <Button icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />} disabled={!pick} loading={add.isPending} onClick={() => add.mutate(pick)}>
             Adicionar
           </Button>
           {tree.isError && <ErrorBox error={tree.error} className="mx-0 my-0 w-full" />}
@@ -382,7 +382,7 @@ export function TeamIterations({ org, project, team }: { org: string; project: s
                   width: 48,
                   render: (i) => (
                     <IconButton title={`Remover ${i.name} do time`} onClick={() => remove.mutate(i.id)} disabled={remove.isPending}>
-                      <Trash2 className="size-3.5" />
+                      <AdoIcon name="Delete" size={16} className="size-3.5" />
                     </IconButton>
                   )
                 }
@@ -441,7 +441,7 @@ export function TeamAreas({ org, project, team }: { org: string; project: string
           ))}
         </Select>
         <Button
-          icon={<Plus className="size-3.5" />}
+          icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />}
           disabled={!pick}
           loading={save.isPending}
           onClick={() => save.mutate({ defaultValue: data.defaultValue, values: [...data.values, { value: pick, includeChildren: false }] })}
@@ -502,7 +502,7 @@ export function TeamAreas({ org, project, team }: { org: string; project: string
                     disabled={v.value === data.defaultValue || save.isPending}
                     onClick={() => save.mutate({ defaultValue: v.value, values: data.values })}
                   >
-                    <Star className="size-3.5" />
+                    <AdoIcon name="FavoriteStar" size={16} className="size-3.5" />
                   </IconButton>
                   <IconButton
                     title="Remover do time"
@@ -513,7 +513,7 @@ export function TeamAreas({ org, project, team }: { org: string; project: string
                       save.mutate({ defaultValue, values })
                     }}
                   >
-                    <Trash2 className="size-3.5" />
+                    <AdoIcon name="Delete" size={16} className="size-3.5" />
                   </IconButton>
                 </span>
               )

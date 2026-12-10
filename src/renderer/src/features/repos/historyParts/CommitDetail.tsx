@@ -1,8 +1,9 @@
+import { Circle, FolderSearch } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 // Detalhe do commit: mensagem, autor e committer, pais, pull request, estado do build, árvore dos arquivos alterados e diff.
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
-import { CheckCircle2, Circle, FolderSearch, GitPullRequest as PrIcon, XCircle } from 'lucide-react'
 import { Avatar, Button, Code, ErrorBox, ExternalButton, Loading, Section, formatDate, cx } from '@/components/ui'
 import { DiffViewer } from '@/components/CodeEditor'
 import { ado, adoList, seg, webUrl } from '@/lib/api'
@@ -14,8 +15,8 @@ import { fileText, useFilesLink } from './common'
 import { usePrsByCommit } from './commitData'
 
 function StatusIcon({ state }: { state: string }) {
-  if (state === 'succeeded') return <CheckCircle2 className="size-3.5 text-done-ink" />
-  if (state === 'failure' || state === 'error') return <XCircle className="size-3.5 text-fail-ink" />
+  if (state === 'succeeded') return <AdoIcon name="StatusCircleCheckmark" className="size-3.5 text-done-ink" />
+  if (state === 'failure' || state === 'error') return <AdoIcon name="StatusCircleErrorX" className="size-3.5 text-fail-ink" />
   return <Circle className="size-3.5 text-progress-ink" />
 }
 
@@ -64,8 +65,8 @@ export function CommitDetail({
     <aside
       className={cx('flex shrink-0 flex-col overflow-hidden border-l border-border bg-surface', sideBySide ? 'w-[960px] max-w-[75%]' : 'w-[560px] max-w-[60%]')}
     >
-      <div className="flex items-center gap-2 border-b-2 border-rule-strong px-4 py-2">
-        <span className="colhead flex-1">Commit</span>
+      <div className="flex items-center gap-2 border-b border-border px-4 py-2">
+        <span className="text-base font-semibold flex-1">Commit</span>
         <Button size="sm" variant="ghost" icon={<FolderSearch className="size-3.5" />} onClick={() => navigate(filesLink(commitVersion(sha)))}>
           Procurar arquivos
         </Button>
@@ -121,10 +122,10 @@ export function CommitDetail({
                   <li key={p.pullRequestId} className="flex items-center gap-2 border-b border-border px-3 py-1.5 last:border-b-0">
                     <button
                       type="button"
-                      className="narrow inline-flex items-center gap-1 font-semibold hover:underline"
+                      className="narrow inline-flex items-center gap-1 text-link hover:text-link-hover hover:underline"
                       onClick={() => navigate(`${base}/pullrequest/${seg(repo.name)}/${p.pullRequestId}`)}
                     >
-                      <PrIcon className="size-3.5" />!{p.pullRequestId}
+                      <AdoIcon name="BranchPullRequest" className="size-3.5" />!{p.pullRequestId}
                     </button>
                     <span className="flex-1 truncate">{p.title}</span>
                     <span className="text-[12px] text-muted">{PR_STATUS[p.status] ?? p.status}</span>

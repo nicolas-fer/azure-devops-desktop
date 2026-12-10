@@ -1,6 +1,6 @@
+import { AdoIcon } from '@/components/AdoIcon'
 // Barra extra da aba Arquivos: contador de vistos, filtro por tipo de alteração, mostrar/ocultar
 // comentários, navegação entre comentários e recolher o arquivo.
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Eye, EyeOff, MessageSquare } from 'lucide-react'
 import { Button, Select } from '@/components/ui'
 
 export type ChangeFilter = 'all' | 'add' | 'edit' | 'delete' | 'rename'
@@ -55,20 +55,20 @@ export function FilesControls({
         </Select>
       </label>
       <div className="flex-1" />
-      <Button size="sm" variant="ghost" icon={<ChevronLeft className="size-3.5" />} disabled={commentCount === 0} title="Comentário anterior" onClick={onPrev}>
+      <Button size="sm" variant="ghost" icon={<AdoIcon name="ChevronLeft" className="size-3.5" />} disabled={commentCount === 0} title="Comentário anterior" onClick={onPrev}>
         Anterior
       </Button>
       <span className="inline-flex items-center gap-1">
-        <MessageSquare className="size-3.5" />
+        <AdoIcon name="Comment" className="size-3.5" />
         {commentCount}
       </span>
       <Button size="sm" variant="ghost" disabled={commentCount === 0} title="Próximo comentário" onClick={onNext}>
-        Próximo <ChevronRight className="size-3.5" />
+        Próximo <AdoIcon name="ChevronRight" className="size-3.5" />
       </Button>
-      <Button size="sm" variant="ghost" icon={showComments ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />} onClick={onToggleComments}>
+      <Button size="sm" variant="ghost" icon={showComments ? <AdoIcon name="EyeHide" className="size-3.5" /> : <AdoIcon name="EyeShow" className="size-3.5" />} onClick={onToggleComments}>
         {showComments ? 'Ocultar comentários' : 'Mostrar comentários'}
       </Button>
-      <Button size="sm" variant="ghost" icon={collapsed ? <ChevronDown className="size-3.5" /> : <ChevronUp className="size-3.5" />} onClick={onToggleCollapsed}>
+      <Button size="sm" variant="ghost" icon={collapsed ? <AdoIcon name="ChevronDown" className="size-3.5" /> : <AdoIcon name="ChevronUp" className="size-3.5" />} onClick={onToggleCollapsed}>
         {collapsed ? 'Expandir arquivo' : 'Recolher arquivo'}
       </Button>
     </div>

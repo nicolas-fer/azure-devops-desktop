@@ -2,8 +2,9 @@
 // compactadas, como no ADO), filtro por trecho do caminho, navegação por ↑/↓/Enter e um painel
 // redimensionável cuja largura fica salva em localStorage.
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
-import { ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, File, Folder, FolderOpen, Search } from 'lucide-react'
+import { ChevronsDownUp, ChevronsUpDown } from 'lucide-react'
 import { IconButton, Input, cx } from '@/components/ui'
+import { AdoIcon } from '@/components/AdoIcon'
 
 export interface PrFileItem {
   path: string
@@ -122,7 +123,7 @@ const changeLetter = (type: string) => (type.includes('add') ? 'A' : type.includ
 export function ChangeTag({ type }: { type: string }) {
   const letter = changeLetter(type)
   const cls = letter === 'A' ? 'text-done-ink' : letter === 'D' ? 'text-fail-ink' : letter === 'R' ? 'text-new-ink' : 'text-progress-ink'
-  return <span className={cx('narrow w-4 shrink-0 text-center text-[12px] font-bold', cls)}>{letter}</span>
+  return <span className={cx('narrow w-4 shrink-0 text-center text-[12px] font-semibold', cls)}>{letter}</span>
 }
 
 // ---------------------------------------------------------------- Painel
@@ -240,12 +241,12 @@ export function PrFilesPane({
               title={n.key}
               style={{ paddingLeft: 8 + depth * 12 }}
               onClick={() => toggle(n.key)}
-              className="flex h-7 cursor-pointer items-center gap-1.5 pr-3 text-[12px] hover:bg-surface-2"
+              className="flex h-7 cursor-pointer items-center gap-1.5 pr-3 text-[12px] hover:bg-row-hover"
             >
-              {open ? <ChevronDown className="size-3.5 shrink-0 text-muted" /> : <ChevronRight className="size-3.5 shrink-0 text-muted" />}
-              {open ? <FolderOpen className="size-3.5 shrink-0 text-muted" /> : <Folder className="size-3.5 shrink-0 text-muted" />}
+              {open ? <AdoIcon name="ChevronDown" size={14} className="shrink-0 text-muted" /> : <AdoIcon name="ChevronRight" size={14} className="shrink-0 text-muted" />}
+              {open ? <AdoIcon name="FabricFolderFill" size={14} className="shrink-0 text-muted" /> : <AdoIcon name="FabricFolder" size={14} className="shrink-0 text-muted" />}
               <span className="min-w-0 flex-1 truncate font-medium">{n.name}</span>
-              <span className="narrow shrink-0 text-[11px] font-semibold text-muted">{n.count}</span>
+              <span className="narrow shrink-0 text-[12px] text-muted">{n.count}</span>
             </div>
             {open && <div role="group">{renderNodes(n.children, depth + 1)}</div>}
           </div>
@@ -262,8 +263,8 @@ export function PrFilesPane({
           style={{ paddingLeft: 8 + depth * 12 + 14 }}
           onClick={() => onSelect(n.path)}
           className={cx(
-            'flex h-7 cursor-pointer items-center gap-1.5 border-l-2 pr-3 text-[12px] hover:bg-surface-2',
-            selected ? 'border-rule-strong bg-surface-2 font-semibold' : 'border-transparent'
+            'flex h-7 cursor-pointer items-center gap-1.5 border-l-[3px] pr-3 text-[12px] hover:bg-row-hover',
+            selected ? 'border-accent bg-row-selected font-semibold' : 'border-transparent'
           )}
         >
           {onToggleViewed ? (
@@ -277,7 +278,7 @@ export function PrFilesPane({
               className="size-3.5 shrink-0 accent-[var(--color-accent)]"
             />
           ) : (
-            <File className="size-3.5 shrink-0 text-muted" />
+            <AdoIcon name="TextDocument" size={14} className="shrink-0 text-muted" />
           )}
           <span className={cx('min-w-0 flex-1 truncate', viewed?.has(n.path) && 'text-muted')}>{n.name}</span>
           <ChangeTag type={n.changeType} />
@@ -290,7 +291,7 @@ export function PrFilesPane({
       <aside style={{ width: w }} className="flex min-h-0 shrink-0 flex-col bg-surface">
         <div className="flex items-center gap-1 border-b border-border px-2 py-2">
           <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted" />
+            <AdoIcon name="Search" size={14} className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-muted" />
             <Input className="pl-7" type="search" placeholder="Filtrar arquivos…" aria-label="Filtrar arquivos" value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
           <IconButton title="Expandir tudo" className="size-6" onClick={expandAll}>

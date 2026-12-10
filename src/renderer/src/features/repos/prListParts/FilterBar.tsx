@@ -1,6 +1,6 @@
 // Barra de filtros da lista: palavra-chave, Criado por, Atribuído a, Branch de destino, Tags e Rascunho.
-import { Search } from 'lucide-react'
 import { Button, Input, Select, Toolbar } from '@/components/ui'
+import { AdoIcon } from '@/components/AdoIcon'
 import type { IdentityRef } from '@/lib/api'
 import { EMPTY_FILTERS, hasFilters, type DraftFilter, type PrFilters } from './prTypes'
 
@@ -8,13 +8,13 @@ import { EMPTY_FILTERS, hasFilters, type DraftFilter, type PrFilters } from './p
 function TagsMenu({ options, value, onChange }: { options: string[]; value: string[]; onChange: (v: string[]) => void }) {
   return (
     <details className="relative">
-      <summary className="inline-flex h-7 cursor-pointer list-none items-center gap-1 rounded-sm border border-border bg-surface px-2 text-sm hover:bg-surface-2">
+      <summary className="inline-flex h-7 cursor-pointer list-none items-center gap-1 rounded-sm bg-fill px-2 text-sm hover:bg-fill-hover">
         Tags{value.length > 0 && <span className="narrow font-semibold">({value.length})</span>}
       </summary>
-      <div className="absolute z-20 mt-1 max-h-64 min-w-44 overflow-auto rounded-sm border border-border bg-surface p-1 shadow-md">
+      <div className="absolute z-20 mt-1 max-h-64 min-w-44 overflow-auto rounded-md bg-surface p-1 shadow-callout">
         {options.length === 0 && <div className="px-2 py-1 text-[12px] text-muted">Nenhuma tag nas pull requests carregadas</div>}
         {options.map((t) => (
-          <label key={t} className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1 text-sm hover:bg-surface-2">
+          <label key={t} className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1 text-sm hover:bg-fill">
             <input type="checkbox" checked={value.includes(t)} onChange={(e) => onChange(e.target.checked ? [...value, t] : value.filter((x) => x !== t))} />
             {t}
           </label>
@@ -45,7 +45,7 @@ export function FilterBar({
   return (
     <Toolbar className="gap-2">
       <div className="relative w-56">
-        <Search className="pointer-events-none absolute top-2 left-2 size-3.5 text-muted" />
+        <AdoIcon name="Search" size={14} className="pointer-events-none absolute top-2 left-2 text-muted" />
         <Input className="pl-7" placeholder="Filtrar por palavra-chave" aria-label="Palavra-chave" value={filters.keyword} onChange={(e) => set({ keyword: e.target.value })} />
       </div>
       <Select aria-label="Criado por" value={filters.createdBy} onChange={(e) => set({ createdBy: e.target.value })}>

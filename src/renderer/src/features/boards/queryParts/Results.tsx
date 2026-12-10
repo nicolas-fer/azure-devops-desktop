@@ -1,6 +1,7 @@
 import { useMemo, useState, type MutableRefObject } from 'react'
 import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight, PanelBottom, PanelRight, PanelRightClose, Trash2, UserRound, Flag, CalendarRange, X } from 'lucide-react'
+import { ChevronDown, ChevronRight, PanelBottom, PanelRight, PanelRightClose, UserRound, Flag, CalendarRange } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { ado, seg } from '@/lib/api'
 import { isMe, useMe } from '@/lib/context'
 import { Badge, Button, Empty, ErrorBox, IdCell, Input, Loading, Modal, Person, Select, SidePanel, Standings, StateLabel, Table, Toolbar, formatDate, type Column } from '@/components/ui'
@@ -257,9 +258,9 @@ export function ResultsView({
   })
 
   const header = (key: string, label: string) => (
-    <button type="button" className="inline-flex items-center gap-1 uppercase hover:text-fg" onClick={() => toggleSort(key)}>
+    <button type="button" className="inline-flex items-center gap-1 hover:text-fg" onClick={() => toggleSort(key)}>
       {label}
-      {sort?.key === key && (sort.dir === 'asc' ? <ChevronDown className="size-3 rotate-180" /> : <ChevronDown className="size-3" />)}
+      {sort?.key === key && (sort.dir === 'asc' ? <AdoIcon name="ChevronDown" className="size-3 rotate-180" /> : <AdoIcon name="ChevronDown" className="size-3" />)}
     </button>
   )
   const allSelected = rows.length > 0 && rows.every((r) => sel.has(r.wi.id))
@@ -287,7 +288,7 @@ export function ResultsView({
                 setCollapsed((p) => (p.has(r.key) ? new Set([...p].filter((x) => x !== r.key)) : new Set([...p, r.key])))
               }}
             >
-              {collapsed.has(r.key) ? <ChevronRight className="size-3.5" /> : <ChevronDown className="size-3.5" />}
+              {collapsed.has(r.key) ? <AdoIcon name="ChevronRight" size={14} /> : <AdoIcon name="ChevronDown" size={14} />}
             </button>
           ) : (
             hier && <span className="inline-block w-3.5" />
@@ -321,7 +322,7 @@ export function ResultsView({
             <span className="h-5 w-px bg-border" />
             <Standings items={stateCounts} value={stateF} onSelect={(k) => setStateF(k)} />
             <span className="h-5 w-px bg-border" />
-            <button type="button" aria-pressed={mineOnly} onClick={() => setMineOnly((v) => !v)} className={'h-6 rounded-sm border px-2 text-[12px] font-semibold ' + (mineOnly ? 'border-mine-line bg-mine-bg text-mine-ink' : 'border-border text-muted')}>
+            <button type="button" aria-pressed={mineOnly} onClick={() => setMineOnly((v) => !v)} className={'h-7 rounded-sm border px-2 text-[12px] font-semibold ' + (mineOnly ? 'border-transparent bg-tint text-fg' : 'border-border text-muted')}>
               Atribuídos a mim
             </button>
             {data.queryType !== 'flat' && <span className="text-[12px] text-muted">{data.queryType === 'tree' ? 'Árvore de work items' : 'Work items e links diretos'}</span>}
@@ -345,10 +346,10 @@ export function ResultsView({
           <Button size="sm" icon={<CalendarRange className="size-3.5" />} onClick={() => (setBatchVal(iterations.data?.[0] ?? ''), setBatchErr(null), setBatch('iteration'))}>
             Mover para iteração
           </Button>
-          <Button size="sm" variant="danger" icon={<Trash2 className="size-3.5" />} loading={doDelete.isPending} onClick={() => window.confirm('Excluir ' + sel.size + ' work item(s)? Eles vão para a lixeira da organização.') && doDelete.mutate()}>
+          <Button size="sm" variant="danger" icon={<AdoIcon name="Delete" size={14} />} loading={doDelete.isPending} onClick={() => window.confirm('Excluir ' + sel.size + ' work item(s)? Eles vão para a lixeira da organização.') && doDelete.mutate()}>
             Excluir
           </Button>
-          <Button size="sm" variant="ghost" icon={<X className="size-3.5" />} onClick={() => setSel(new Set())}>
+          <Button size="sm" variant="ghost" icon={<AdoIcon name="Cancel" size={14} />} onClick={() => setSel(new Set())}>
             Limpar seleção
           </Button>
         </div>

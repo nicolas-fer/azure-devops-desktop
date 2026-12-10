@@ -1,7 +1,6 @@
 // Execuções de um pipeline (rota list/:definitionId): abas Execuções, Branches e Análise, no layout da tabela de classificação.
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { GitBranch, Pencil, Play } from 'lucide-react'
 import {
   Avatar,
   Button,
@@ -51,6 +50,7 @@ import {
   zoneBgFor
 } from './lib'
 import type { Build, TimelineRecord } from './types'
+import { AdoIcon } from '@/components/AdoIcon'
 
 type MainTab = 'runs' | 'branches' | 'analytics' | 'portal'
 type StatusKey = '' | 'succeeded' | 'failed' | 'inProgress' | 'canceled'
@@ -148,7 +148,7 @@ export function RunsPage() {
       width: 156,
       render: (b) => (
         <Code className="block max-w-full truncate">
-          <GitBranch className="mr-1 inline size-3" />
+          <AdoIcon name="OpenSource" size={12} className="mr-1 inline" />
           {shortRef(b.sourceBranch) || '—'}
         </Code>
       )
@@ -213,11 +213,11 @@ export function RunsPage() {
         actions={
           <>
             {yamlPipeline && (
-              <Button icon={<Pencil className="size-3.5" />} onClick={() => navigate(`${base}/edit/${id}`)}>
+              <Button icon={<AdoIcon name="Edit" size={14} />} onClick={() => navigate(`${base}/edit/${id}`)}>
                 Editar
               </Button>
             )}
-            <Button variant="primary" icon={<Play className="size-3.5" />} disabled={!def.data} onClick={() => setExecOpen(true)}>
+            <Button variant="primary" icon={<AdoIcon name="Play" size={14} />} disabled={!def.data} onClick={() => setExecOpen(true)}>
               Executar pipeline
             </Button>
             <ExternalButton url={definitionWebUrl(org, project, id)} />
@@ -250,9 +250,9 @@ export function RunsPage() {
               value={status || null}
               onSelect={(k) => setStatus((k ?? '') as StatusKey)}
             />
-            <span className="colhead">
-              Sucesso 7d <b className="narrow text-[13px] text-fg">{week.rate === null ? '—' : `${week.rate}%`}</b> · Mediana{' '}
-              <b className="narrow text-[13px] text-fg">{formatMs(week.dur)}</b>
+            <span className="text-base font-semibold">
+              Sucesso 7d <b className="narrow text-sm text-fg">{week.rate === null ? '—' : `${week.rate}%`}</b> · Mediana{' '}
+              <b className="narrow text-sm text-fg">{formatMs(week.dur)}</b>
             </span>
             <div className="flex-1" />
             <MineToggle active={mineOnly} onChange={setMineOnly} label="Minhas execuções" />
@@ -366,7 +366,7 @@ function StageBars({ build }: { build: Build }) {
             <span
               key={s.id}
               title={`${s.name}: ${recordStateLabel(s)}`}
-              className={cx('inline-block h-2 w-7', zoneBgFor(z), s.state === 'pending' && 'bg-transparent border border-rule')}
+              className={cx('inline-block h-2 w-7', zoneBgFor(z), s.state === 'pending' && 'bg-transparent border border-border')}
             />
           )
         })
@@ -413,7 +413,7 @@ function BranchesTab({
       zone={([, b]) => runZone(b)}
       onRowClick={([k]) => onPick(k)}
       columns={[
-        { key: 'branch', header: 'Branch', width: '40%', render: ([k]) => <Code><GitBranch className="mr-1 inline size-3" />{k}</Code> },
+        { key: 'branch', header: 'Branch', width: '40%', render: ([k]) => <Code><AdoIcon name="OpenSource" size={12} className="mr-1 inline" />{k}</Code> },
         { key: 'run', header: 'Último run', width: 130, render: ([, b]) => <IdCell>#{b.buildNumber}</IdCell> },
         { key: 'status', header: 'Status', width: 130, render: ([, b]) => <StateLabel zone={runZone(b)}>{runStateLabel(b)}</StateLabel> },
         { key: 'when', header: 'Quando', width: 120, render: ([, b]) => <span className="text-[12px] text-muted"><TimeAgo date={b.queueTime} /></span> },
@@ -487,10 +487,10 @@ function AnalyticsTab({
     <div className="grid gap-6 p-6">
       <section>
         <div className="mb-2 flex items-baseline gap-3">
-          <span className="colhead">Taxa de sucesso por dia</span>
+          <span className="text-base font-semibold">Taxa de sucesso por dia</span>
           <span className="text-[12px] text-muted">{`últimos ${span} dias · verde ≥ 80% · âmbar ≥ 50% · vermelho abaixo`}</span>
         </div>
-        <div className="flex h-36 items-end gap-2 border-b-2 border-rule-strong pb-1">
+        <div className="flex h-36 items-end gap-2 border-b border-border pb-1">
           {days.map((d) => (
             <div key={d.key} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1">
               <span className="narrow text-center text-[12px] font-semibold">{d.rate === null ? '—' : `${d.rate}%`}</span>
@@ -504,7 +504,7 @@ function AnalyticsTab({
         </div>
         <div className="flex gap-2">
           {days.map((d) => (
-            <span key={d.key} className="narrow flex-1 text-center text-[11px] text-muted">
+            <span key={d.key} className="narrow flex-1 text-center text-[12px] text-muted">
               {d.label}
             </span>
           ))}
@@ -513,10 +513,10 @@ function AnalyticsTab({
 
       <section>
         <div className="mb-2 flex items-baseline gap-3">
-          <span className="colhead">Duração mediana por dia</span>
+          <span className="text-base font-semibold">Duração mediana por dia</span>
           <span className="text-[12px] text-muted">só execuções concluídas</span>
         </div>
-        <div className="flex h-36 items-end gap-2 border-b-2 border-rule-strong pb-1">
+        <div className="flex h-36 items-end gap-2 border-b border-border pb-1">
           {days.map((d) => (
             <div key={d.key} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1">
               <span className="narrow text-center text-[12px] font-semibold">{d.dur === null ? '—' : formatMs(d.dur)}</span>
@@ -530,7 +530,7 @@ function AnalyticsTab({
         </div>
         <div className="flex gap-2">
           {days.map((d) => (
-            <span key={d.key} className="narrow flex-1 text-center text-[11px] text-muted">
+            <span key={d.key} className="narrow flex-1 text-center text-[12px] text-muted">
               {d.label}
             </span>
           ))}

@@ -1,7 +1,7 @@
 // Detalhe da release com as abas do portal: Pipeline, Variáveis, Histórico, Logs, Deployments, Commits e Work items.
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { ExternalLink } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, Empty, ErrorBox, Loading, PageHeader, StateLabel, Tabs, TimeAgo, formatDate, type Zone } from '@/components/ui'
 import { openExternal } from '@/lib/api'
 import { useScope } from '@/lib/context'
@@ -80,13 +80,13 @@ export function ReleaseDetailPage() {
         actions={
           <>
             <StateLabel zone={o.zone}>{o.label}</StateLabel>
-            <Button variant="ghost" size="sm" icon={<ExternalLink className="size-3.5" />} onClick={() => openExternal(portalRelease(org, project, id))}>
+            <Button variant="ghost" size="sm" icon={<AdoIcon name="NavigateExternalInline" size={14} />} onClick={() => openExternal(portalRelease(org, project, id))}>
               Abrir no navegador
             </Button>
           </>
         }
       >
-        <div className="mb-1 text-[13px] text-muted">
+        <div className="mb-1 text-sm text-muted">
           Criada <TimeAgo date={r.createdOn} /> · {formatDate(r.createdOn, 'dd/MM/yyyy HH:mm')}
           {r.createdBy && <> · por {r.createdBy.displayName}</>}
           {r.description && <> · {r.description}</>}

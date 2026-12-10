@@ -1,7 +1,8 @@
 // Cartões do quadro: campos por tipo (cardsettings), cores (cardrulesettings), checklist de filhos e menu "…".
 import { useState, type ReactNode } from 'react'
 import { useDraggable, useDroppable } from '@dnd-kit/core'
-import { ChevronDown, ChevronRight, MoreHorizontal, Plus } from 'lucide-react'
+import { ChevronDown, ChevronRight } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Badge, IdCell, Person, StateLabel, ZoneStripe, type Zone } from '@/components/ui'
 import { asIdentity, isBlocked, typeIcon, type TeamIteration, type WorkItem } from '../lib'
 import { Popover, menuItemCls } from './Popover'
@@ -41,7 +42,7 @@ function Sub({ label, children }: { label: string; children: (close: () => void)
   return (
     <div>
       <button type="button" className={menuItemCls} onClick={() => setOpen((v) => !v)}>
-        {open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+        {open ? <AdoIcon name="ChevronDown" size={14} /> : <AdoIcon name="ChevronRight" size={14} />}
         {label}
       </button>
       {open && <div className="max-h-48 overflow-auto border-y border-border bg-surface-2/50 pl-3">{children(() => setOpen(false))}</div>}
@@ -80,7 +81,7 @@ function CardMenu({
           }}
           className="inline-flex size-6 items-center justify-center rounded-sm text-muted hover:bg-surface-2 hover:text-fg"
         >
-          <MoreHorizontal className="size-4" />
+          <AdoIcon name="More" className="size-4" />
         </button>
       )}
     >
@@ -254,7 +255,7 @@ export function BoardCard({
       <div className="min-w-0 flex-1 p-2">
         <div className="mb-1 flex items-center gap-1.5">
           <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
-          {display.id && has('System.Id') && <IdCell className="text-[13px]">#{w.id}</IdCell>}
+          {display.id && has('System.Id') && <IdCell className="text-sm">#{w.id}</IdCell>}
           <span className="flex-1" />
           {isBlocked(f) && <StateLabel zone="fail">Bloqueado</StateLabel>}
           {done && col?.isSplit && <StateLabel zone="done">Concluído</StateLabel>}
@@ -295,7 +296,7 @@ export function BoardCard({
             className="mb-2 h-7 w-full rounded-sm border border-focus bg-surface px-2 text-sm text-fg outline-none"
           />
         ) : (
-          <div className="mb-2 line-clamp-3 leading-[18px] font-medium">{f['System.Title']}</div>
+          <div className="mb-2 line-clamp-3 leading-[18px]">{f['System.Title']}</div>
         )}
         {display.fields && extra.length > 0 && (
           <div className="mb-2 flex flex-col gap-0.5 text-[12px] text-muted">
@@ -331,7 +332,7 @@ export function BoardCard({
               onPointerDown={(e) => e.stopPropagation()}
               className="narrow inline-flex items-center gap-0.5 rounded-sm border border-border px-1 text-[12px] font-semibold hover:bg-surface-2"
             >
-              {open ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
+              {open ? <AdoIcon name="ChevronDown" className="size-3" /> : <AdoIcon name="ChevronRight" className="size-3" />}
               {doneCount}/{subtasks.length}
             </button>
           )}
@@ -373,7 +374,7 @@ export function BoardCard({
                 }}
                 placeholder="Título da tarefa"
                 aria-label="Título da nova tarefa"
-                className="h-6 w-full rounded-sm border border-border bg-surface px-2 text-[12px] text-fg outline-none focus:border-focus"
+                className="h-7 w-full rounded-sm border border-border bg-surface px-2 text-[12px] text-fg outline-none focus:border-focus"
               />
             )}
           </div>
@@ -388,7 +389,7 @@ export function BoardCard({
             }}
             onPointerDown={(e) => e.stopPropagation()}
           >
-            <Plus className="size-3" /> Adicionar tarefa
+            <AdoIcon name="CalculatorAddition" className="size-3" /> Adicionar tarefa
           </button>
         )}
       </div>
@@ -400,7 +401,7 @@ export function CompactRow({ w, zone, mine, onOpen }: { w: WorkItem; zone: Zone;
   return (
     <button type="button" onClick={() => onOpen(w.id)} className="flex h-8 items-center gap-2 border-b border-border text-left text-muted hover:bg-surface-2">
       <ZoneStripe zone={zone} mine={mine} />
-      <span className="narrow w-12 shrink-0 text-right font-semibold">#{w.id}</span>
+      <span className="narrow w-12 shrink-0 text-right text-muted">#{w.id}</span>
       <span className="truncate pr-2 text-[12px]">{w.fields['System.Title']}</span>
     </button>
   )

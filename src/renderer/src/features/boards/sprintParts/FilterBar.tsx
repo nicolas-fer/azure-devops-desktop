@@ -1,6 +1,7 @@
 // Barra de filtros do portal: palavra-chave, Tipos, Atribuído a, Estados, Tags e Área.
 import { useMemo } from 'react'
 import { ChevronDown, Search } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, Input, MineToggle, Toolbar } from '@/components/ui'
 import type { WorkItem } from '../lib'
 import { NONE, personOf, tagsOf } from './common'
@@ -43,7 +44,7 @@ function MultiFilter({ label, options, value, onChange }: { label: string; optio
   return (
     <Popover
       trigger={({ toggle }) => (
-        <Button size="sm" variant={value.length ? 'primary' : 'default'} onClick={toggle} icon={<ChevronDown className="size-3.5" />}>
+        <Button size="sm" variant={value.length ? 'primary' : 'default'} onClick={toggle} icon={<AdoIcon name="ChevronDown" size={14} />}>
           {label}
           {value.length > 0 && <span className="narrow ml-1">({value.length})</span>}
         </Button>
@@ -104,7 +105,7 @@ export function FilterBar({
   return (
     <Toolbar>
       <div className="relative">
-        <Search className="pointer-events-none absolute top-1.5 left-2 size-4 text-muted" />
+        <AdoIcon name="Search" className="pointer-events-none absolute top-1.5 left-2 size-4 text-muted" />
         <Input value={value.text} onChange={(e) => set({ text: e.target.value })} placeholder="Filtrar por palavra-chave ou #ID" className="w-56 pl-8" aria-label="Filtrar por palavra-chave" />
       </div>
       <MultiFilter label="Tipos" options={opts.types} value={value.types} onChange={(v) => set({ types: v })} />

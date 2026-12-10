@@ -42,7 +42,7 @@ export function BoardSettingsDialog({ open, onClose, ctx, reorder, onReorderChan
         <nav className="flex w-48 shrink-0 flex-col gap-3 border-r border-border pr-3" aria-label="Seções">
           {GROUPS.map((g) => (
             <div key={g.title}>
-              <div className="colhead mb-1">{g.title}</div>
+              <div className="text-base font-semibold mb-1">{g.title}</div>
               {g.items.map(([k, label]) => (
                 <button
                   key={k}

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { ado, adoList, seg, type Project } from '@/lib/api'
 import { useProjects, useScope } from '@/lib/context'
 import { Badge, Button, Empty, ErrorBox, Field, Input, Loading, Modal, PageHeader, Section, Table, Tabs, TimeAgo } from '@/components/ui'
@@ -61,7 +61,7 @@ export function OrgProjects() {
         subtitle={source.data ? `${shown.length} ${shown.length === 1 ? 'projeto' : 'projetos'}` : undefined}
         actions={
           tab === 'active' ? (
-            <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setCreating(true)}>
+            <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setCreating(true)}>
               Novo projeto
             </Button>
           ) : undefined

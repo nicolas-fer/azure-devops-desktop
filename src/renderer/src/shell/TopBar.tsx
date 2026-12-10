@@ -1,20 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  Building2,
-  CircleHelp,
-  Info,
-  Keyboard,
-  Puzzle,
-  RefreshCw,
-  Search as SearchIcon,
-  ShoppingBag,
-  UserCog
-} from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Avatar, Button, Modal, cx } from '@/components/ui'
 import { openExternal, webUrl } from '@/lib/api'
 import { useAccounts, useProfile, useProjects } from '@/lib/context'
@@ -31,6 +18,16 @@ import { readLast } from './storage'
 const MARKETPLACE_URL = 'https://marketplace.visualstudio.com/azuredevops'
 const DOCS_URL = 'https://learn.microsoft.com/pt-br/azure/devops/'
 const REPO_URL = 'https://github.com/nicolas-fer/azure-devops-desktop'
+
+/** Símbolo da marca nas duas versões do kit: "cor" no tema claro e "negativo" no escuro (cores em index.css). */
+function AppMark() {
+  return (
+    <svg viewBox="10 8 48 48" aria-hidden className="size-5 shrink-0">
+      <path d="M10 8H20V56H10Z" fill="var(--brand-mark-stem)" />
+      <path d="M24 8H34A24 24 0 0 1 34 56H24V46H34A14 14 0 0 0 34 18H24Z" fill="var(--brand-mark-bowl)" />
+    </svg>
+  )
+}
 
 function AboutDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
@@ -51,7 +48,7 @@ function AboutDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
       <div className="flex flex-col gap-2 text-sm">
         <p>Cliente desktop do Azure DevOps com autenticação via PAT.</p>
         <p className="text-muted">
-          As telas seguem o portal web (dev.azure.com) com o visual do app. O que o portal faz sem API pública abre no navegador.
+          As telas e o visual seguem o portal web (dev.azure.com). O que o portal faz sem API pública abre no navegador.
         </p>
       </div>
     </Modal>
@@ -145,35 +142,29 @@ export function TopBar({ org }: { org: string }) {
   })
 
   const settingsBase = '/' + org + '/' + userSettings.path
-  const iconCls = 'size-4'
+  // Item do cabeçalho: coluna de 48px (36px para voltar/avançar), como a barra de comandos do portal
+  const barBtn =
+    'flex h-12 shrink-0 items-center justify-center text-muted transition-[background-color] duration-75 hover:bg-fill hover:text-fg disabled:cursor-default disabled:text-disabled disabled:hover:bg-transparent'
 
   return (
-    <header className="flex h-11 shrink-0 items-center gap-1.5 border-b border-[#0a2f36] bg-shell pr-3 pl-2 text-shell-fg">
-      <div className="flex items-center">
-        <button
-          title="Voltar (Alt+←)"
-          aria-label="Voltar"
-          onClick={history.back}
-          disabled={!history.canBack}
-          className="rounded-sm p-1.5 hover:bg-shell-hover disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent"
-        >
-          <ArrowLeft className="size-4" />
-        </button>
-        <button
-          title="Avançar (Alt+→)"
-          aria-label="Avançar"
-          onClick={history.forward}
-          disabled={!history.canForward}
-          className="rounded-sm p-1.5 hover:bg-shell-hover disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent"
-        >
-          <ArrowRight className="size-4" />
-        </button>
-      </div>
-      <button onClick={() => navigate('/' + org + '/_home')} className="narrow mr-1 ml-1 shrink-0 text-base font-bold text-white">
+    <header className="relative z-10 flex h-12 shrink-0 items-center bg-header text-muted shadow-[0_1px_0_var(--border-subtle-color)]">
+      <button title="Voltar (Alt+←)" aria-label="Voltar" onClick={history.back} disabled={!history.canBack} className={cx(barBtn, 'w-9')}>
+        <AdoIcon name="Back" />
+      </button>
+      <button title="Avançar (Alt+→)" aria-label="Avançar" onClick={history.forward} disabled={!history.canForward} className={cx(barBtn, 'w-9')}>
+        <AdoIcon name="Forward" />
+      </button>
+      <button
+        onClick={() => navigate('/' + org + '/_home')}
+        className="mr-1 flex h-12 shrink-0 items-center gap-2 px-2 text-base font-semibold text-fg transition-[background-color] duration-75 hover:bg-fill"
+      >
+        <AppMark />
         DevOps Desktop
       </button>
-      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-0.5">
-        <span className="text-shell-muted">/</span>
+      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center">
+        <span aria-hidden className="px-0.5 text-disabled">
+          /
+        </span>
         <Picker
           title="Trocar de organização"
           value={org}
@@ -184,9 +175,10 @@ export function TopBar({ org }: { org: string }) {
         />
         {inProject && (
           <>
-            <span className="text-shell-muted">/</span>
+            <span aria-hidden className="px-0.5 text-disabled">
+              /
+            </span>
             <Picker
-              strong
               title="Trocar de projeto"
               value={project!}
               options={(projects.data ?? []).map((p) => p.name).sort((a, b) => a.localeCompare(b))}
@@ -198,7 +190,7 @@ export function TopBar({ org }: { org: string }) {
         )}
         <Crumbs />
       </nav>
-      <div className="flex-1" />
+      <div className="min-w-4 flex-1" />
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -207,63 +199,54 @@ export function TopBar({ org }: { org: string }) {
           if (inProject) q.set('project', project!)
           navigate('/' + org + '/_search?' + q)
         }}
-        className="relative w-[360px] shrink"
+        className="relative mr-2 w-[200px] shrink transition-[width] duration-300 ease-[cubic-bezier(0.1,0.9,0.2,1)] focus-within:w-[300px]"
       >
-        <SearchIcon className="absolute top-1.5 left-2 size-4 text-shell-muted" />
+        <AdoIcon name="Search" size={14} className="pointer-events-none absolute top-[9px] left-2.5 text-muted" />
         <input
           ref={searchRef}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Buscar código e work items…"
+          placeholder="Pesquisar"
+          title="Buscar código e work items (Ctrl+K)"
           aria-label="Buscar código e work items"
-          className="h-7 w-full rounded-sm border border-shell-line bg-[#0a3038] pr-16 pl-8 text-sm text-white outline-none placeholder:text-shell-muted focus:border-shell-accent"
+          className="h-8 w-full rounded-sm border border-[color:rgba(var(--palette-neutral-60),1)] bg-transparent pr-2 pl-8 text-sm text-fg outline-none placeholder:text-muted focus:border-accent focus:bg-field"
         />
-        <span className="narrow absolute top-1.5 right-2 rounded-sm border border-shell-line px-1 text-2xs leading-4 text-shell-muted">
-          Ctrl K
-        </span>
       </form>
-      <div className="flex-1" />
 
-      <HeaderMenu title="Marketplace" icon={<ShoppingBag className={iconCls} />} width={248}>
+      <HeaderMenu title="Marketplace" icon={<AdoIcon name="Shop" />} width={248}>
         {() => (
           <>
-            <MenuItem icon={<ShoppingBag className={iconCls} />} external onSelect={() => void openExternal(MARKETPLACE_URL)}>
+            <MenuItem icon={<AdoIcon name="Shop" />} external onSelect={() => void openExternal(MARKETPLACE_URL)}>
               Procurar no marketplace
             </MenuItem>
-            <MenuItem icon={<Puzzle className={iconCls} />} onSelect={() => navigate('/' + org + '/_settings/extensions')}>
+            <MenuItem icon={<AdoIcon name="Puzzle" />} onSelect={() => navigate('/' + org + '/_settings/extensions')}>
               Gerenciar extensões
             </MenuItem>
           </>
         )}
       </HeaderMenu>
 
-      <HeaderMenu title="Ajuda" icon={<CircleHelp className={iconCls} />} width={248}>
+      <HeaderMenu title="Ajuda" icon={<AdoIcon name="Help" />} width={248}>
         {() => (
           <>
-            <MenuItem icon={<BookOpen className={iconCls} />} external onSelect={() => void openExternal(DOCS_URL)}>
+            <MenuItem icon={<AdoIcon name="ReadingMode" />} external onSelect={() => void openExternal(DOCS_URL)}>
               Documentação
             </MenuItem>
-            <MenuItem icon={<Keyboard className={iconCls} />} hint="?" onSelect={() => setHelp(true)}>
+            <MenuItem icon={<AdoIcon name="KeyboardClassic" />} hint="?" onSelect={() => setHelp(true)}>
               Atalhos de teclado
             </MenuItem>
-            <MenuItem icon={<Info className={iconCls} />} onSelect={() => setAbout(true)}>
+            <MenuItem icon={<AdoIcon name="Info" />} onSelect={() => setAbout(true)}>
               Sobre o app
             </MenuItem>
           </>
         )}
       </HeaderMenu>
 
-      <button
-        title="Recarregar dados (F5)"
-        aria-label="Recarregar dados"
-        onClick={() => void refresh()}
-        disabled={refreshing}
-        className="rounded-sm p-1.5 hover:bg-shell-hover disabled:cursor-progress"
-      >
-        <RefreshCw className={cx('size-4', refreshing && 'animate-spin')} />
+      <button title="Recarregar dados (F5)" aria-label="Recarregar dados" onClick={() => void refresh()} disabled={refreshing} className={cx(barBtn, 'w-12')}>
+        <AdoIcon name="Refresh" className={cx(refreshing && 'animate-spin')} />
       </button>
 
-      <HeaderMenu title="Configurações do usuário" icon={<UserCog className={iconCls} />} width={264}>
+      <HeaderMenu title="Configurações do usuário" icon={<AdoIcon name="PlayerSettings" />} width={264}>
         {() => (
           <>
             <MenuLabel>Configurações do usuário</MenuLabel>
@@ -279,21 +262,21 @@ export function TopBar({ org }: { org: string }) {
       <HeaderMenu
         title="Conta"
         width={288}
-        icon={profile.data ? <Avatar name={profile.data.displayName} size={26} /> : <span className="block size-[26px] rounded-full bg-shell-line" />}
+        icon={profile.data ? <Avatar name={profile.data.displayName} size={28} /> : <span className="block size-7 rounded-full bg-fill-active" />}
       >
         {() => (
           <>
-            <div className="flex items-center gap-3 border-b border-border px-3 py-2">
-              <Avatar name={profile.data?.displayName} size={32} />
+            <div className="flex items-center gap-3 px-2 pt-1 pb-3">
+              <Avatar name={profile.data?.displayName} size={40} />
               <div className="min-w-0">
                 <div className="truncate text-sm font-semibold">{profile.data?.displayName ?? 'Carregando…'}</div>
-                <div className="truncate text-2xs text-muted">{profile.data?.emailAddress ?? ''}</div>
+                <div className="truncate text-[12px] text-muted">{profile.data?.emailAddress ?? ''}</div>
               </div>
             </div>
-            <MenuItem icon={<UserCog className={iconCls} />} onSelect={() => navigate(settingsBase + '/profile')}>
+            <MenuItem icon={<AdoIcon name="PlayerSettings" />} onSelect={() => navigate(settingsBase + '/profile')}>
               Perfil e configurações do usuário
             </MenuItem>
-            <MenuItem icon={<Building2 className={iconCls} />} external onSelect={() => void openExternal(webUrl(org))}>
+            <MenuItem icon={<AdoIcon name="Org" />} external onSelect={() => void openExternal(webUrl(org))}>
               Abrir a organização no portal
             </MenuItem>
             <MenuSeparator />
@@ -303,7 +286,7 @@ export function TopBar({ org }: { org: string }) {
                 {a.accountName}
               </MenuItem>
             ))}
-            {!accounts.data?.length && <div className="px-3 py-2 text-sm text-muted">{accounts.isLoading ? 'Carregando…' : 'Nenhuma organização listada'}</div>}
+            {!accounts.data?.length && <div className="px-2 py-2 text-sm text-muted">{accounts.isLoading ? 'Carregando…' : 'Nenhuma organização listada'}</div>}
           </>
         )}
       </HeaderMenu>

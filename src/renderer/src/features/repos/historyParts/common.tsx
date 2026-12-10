@@ -1,7 +1,7 @@
+import { AdoIcon } from '@/components/AdoIcon'
 // Peças comuns de Commits, Pushes, Branches e Tags: menu "…", leitura de arquivo por versão e diálogos de escrita.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { MoreHorizontal } from 'lucide-react'
 import { Button, Code, Field, IconButton, Input, Modal, Select, cx } from '@/components/ui'
 import { ado, seg } from '@/lib/api'
 import { useRefs, useReposBase } from '../repoParts'
@@ -103,14 +103,14 @@ export function ActionMenu({ items, title = 'Mais ações', className }: { items
   return (
     <span ref={btn} className={cx('inline-flex', className)} onClick={(e) => e.stopPropagation()}>
       <IconButton title={title} onClick={() => (pos ? setPos(null) : open())} aria-haspopup="menu" aria-expanded={!!pos}>
-        <MoreHorizontal className="size-4" />
+        <AdoIcon name="More" className="size-4" />
       </IconButton>
       {pos && (
         <div
           ref={menu}
           role="menu"
           style={{ left: pos.x, top: pos.y, width: MENU_W }}
-          className="fixed z-[60] max-h-[80vh] overflow-auto rounded-sm border border-border bg-surface py-1 shadow-[0_8px_24px_rgba(0,0,0,0.18)]"
+          className="fixed z-[60] max-h-[80vh] overflow-auto rounded-md bg-surface py-1 shadow-callout"
         >
           {items.map((it) => (
             <div key={it.key}>
@@ -124,7 +124,7 @@ export function ActionMenu({ items, title = 'Mais ações', className }: { items
                   it.onClick()
                 }}
                 className={cx(
-                  'flex h-7 w-full items-center gap-2 px-3 text-left text-sm hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50',
+                  'flex h-7 w-full items-center gap-2 px-3 text-left text-sm hover:bg-fill disabled:cursor-not-allowed disabled:opacity-50',
                   it.danger && 'text-fail-ink'
                 )}
               >
@@ -197,9 +197,7 @@ export function NewBranchDialog({
           >
             Criar branch
           </Button>
-        </>
-      }
-    >
+        </>      }    >
       <div className="flex flex-col gap-3">
         <Field label="Nome">
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="feature/minha-branch" autoFocus />
@@ -397,8 +395,7 @@ export function RefOperationDialog({
               Abrir pull request
             </Button>
           </>
-        ) : (
-          <>
+        ) : (          <>
             <Button onClick={onClose}>Cancelar</Button>
             <Button
               variant="primary"

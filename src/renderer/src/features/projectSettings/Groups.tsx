@@ -1,7 +1,7 @@
+import { AdoIcon } from '@/components/AdoIcon'
 import { useMemo, useState } from 'react'
 import { Route, Routes, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Search } from 'lucide-react'
 import { ado, seg, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
 import { Avatar, Badge, Button, Empty, ErrorBox, ExternalButton, Input, Loading, PageHeader, Section, Table, Tabs } from '@/components/ui'
@@ -77,7 +77,7 @@ function GroupsHome() {
             {tab === 'groups' && descriptor.data && (
               <Button
                 variant="primary"
-                icon={<Plus className="size-3.5" />}
+                icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />}
                 onClick={() => {
                   setCreateError(null)
                   setCreateOpen(true)
@@ -100,7 +100,7 @@ function GroupsHome() {
       </PageHeader>
       <div className="flex flex-col gap-4 p-6">
         <div className="relative max-w-sm">
-          <Search className="pointer-events-none absolute top-1.5 left-2.5 size-4 text-muted" />
+          <AdoIcon name="Search" size={16} className="pointer-events-none absolute top-1.5 left-2.5 size-4 text-muted" />
           <Input
             value={filter}
             onChange={(e) => setFilter(e.target.value)}

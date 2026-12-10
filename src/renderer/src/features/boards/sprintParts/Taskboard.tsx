@@ -3,7 +3,8 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { DndContext, PointerSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
-import { ChevronDown, ChevronRight, MoreHorizontal, PanelRight, Plus, Settings2 } from 'lucide-react'
+import { ChevronDown, ChevronRight, PanelRight, Settings2 } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { ado, seg } from '@/lib/api'
 import type { Zone } from '@/lib/zones'
 import { Button, Empty, ErrorBox, IconButton, IdCell, Input, Person, Select, ZoneSquare, ZoneStripe } from '@/components/ui'
@@ -73,7 +74,7 @@ function CardMenu({ w, iterations, current, onOpen, onMoveIteration, onDelete }:
           }}
           className="size-5"
         >
-          <MoreHorizontal className="size-3.5" />
+          <AdoIcon name="More" size={14} />
         </IconButton>
       )}
     >
@@ -169,7 +170,7 @@ function TaskCard({
       tabIndex={0}
       onClick={() => onOpen(w.id)}
       style={{ transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined, opacity: isDragging ? 0.5 : 1 }}
-      className="relative flex cursor-pointer overflow-hidden rounded-sm border border-border bg-surface hover:border-[#b9bfb8] active:cursor-grabbing"
+      className="relative flex cursor-pointer overflow-hidden rounded-md bg-surface shadow-sm hover:bg-row-hover active:cursor-grabbing"
     >
       <ZoneStripe zone={zone} mine={mine} />
       <div className="min-w-0 flex-1 p-2">
@@ -407,7 +408,7 @@ export function Taskboard({
             >
               {() => (
                 <>
-                  <div className="colhead px-3 py-1">Colunas</div>
+                  <div className="text-sm font-semibold px-3 py-1">Colunas</div>
                   {states.map((s) => (
                     <label key={s.name} className="flex h-8 cursor-pointer items-center gap-2 px-3 hover:bg-surface-2">
                       <input type="checkbox" checked={!hiddenCols.includes(s.name)} onChange={(e) => setHiddenCols(e.target.checked ? hiddenCols.filter((c) => c !== s.name) : [...hiddenCols, s.name])} />
@@ -442,13 +443,13 @@ export function Taskboard({
             <DndContext sensors={sensors} onDragEnd={onDragEnd}>
               {/* Colunas de estado dividem a largura disponível; abaixo do mínimo a área rola na horizontal */}
               <div className="flex flex-col" style={{ minWidth: 240 + cols.length * (220 + 12) }}>
-                <div className="sticky top-0 z-20 flex gap-3 border-b-2 border-rule-strong bg-bg pt-4 pb-1">
+                <div className="sticky top-0 z-20 flex gap-3 border-b border-border bg-bg pt-4 pb-1">
                   <div className="w-[240px] shrink-0 colhead">{groupBy === 'pessoas' ? 'Pessoa' : 'Item'}</div>
                   {cols.map((s) => (
                     <div key={s.name} className="flex min-w-[220px] basis-0 items-center gap-2 colhead" style={{ flexGrow: grow[s.name] }}>
                       <ZoneSquare zone={stateZone(s.name)} />
                       <span>{s.name}</span>
-                      <span className="narrow text-[13px] font-bold text-fg">{lanes.reduce((n, l) => n + shown(l).filter((t) => t.fields['System.State'] === s.name).length, 0)}</span>
+                      <span className="narrow text-sm font-semibold text-fg">{lanes.reduce((n, l) => n + shown(l).filter((t) => t.fields['System.State'] === s.name).length, 0)}</span>
                     </div>
                   ))}
                 </div>
@@ -463,7 +464,7 @@ export function Taskboard({
                       <div className="w-[240px] shrink-0">
                         <div className="flex items-start gap-1">
                           <button type="button" aria-label={open ? 'Recolher linha' : 'Expandir linha'} aria-expanded={open} onClick={() => toggle(l.key)} className="mt-0.5 shrink-0 rounded-sm hover:bg-surface-2">
-                            {open ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
+                            {open ? <AdoIcon name="ChevronDown" className="size-4" /> : <AdoIcon name="ChevronRight" className="size-4" />}
                           </button>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5">
@@ -483,7 +484,7 @@ export function Taskboard({
                           </div>
                           {l.parent && (
                             <IconButton title="Nova tarefa filha" className="size-6" onClick={() => { setAdding(l.key); setNewTitle('') }}>
-                              <Plus className="size-4" />
+                              <AdoIcon name="CalculatorAddition" className="size-4" />
                             </IconButton>
                           )}
                         </div>

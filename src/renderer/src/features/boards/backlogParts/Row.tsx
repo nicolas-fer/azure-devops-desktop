@@ -1,7 +1,8 @@
 // Linha do backlog e linhas auxiliares (grupo "Itens sem pai" e linha de previsão).
 import type { MouseEvent as ReactMouseEvent } from 'react'
 import { useDraggable, useDroppable } from '@dnd-kit/core'
-import { ChevronDown, ChevronRight, GripVertical, MoreHorizontal } from 'lucide-react'
+import { ChevronDown, ChevronRight, GripVertical } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { IconButton, IdCell, Person, Select, StateLabel, ZoneStripe, cx, formatDate, type Zone } from '@/components/ui'
 import { asIdentity, isBlocked, typeIcon, type TeamIteration } from '../lib'
 import { assignedLabel, colDef, tagsOf, type BNode } from './model'
@@ -12,7 +13,7 @@ export type DropHint = { id: number; mode: 'before' | 'into' } | null
 
 export function HeaderRow({ cols, allSelected, onToggleAll }: { cols: string[]; allSelected: boolean; onToggleAll: () => void }) {
   return (
-    <div style={{ gridTemplateColumns: rowTemplate(cols) }} className="sticky top-0 z-[1] grid h-8 items-center border-b-2 border-rule-strong bg-surface colhead">
+    <div style={{ gridTemplateColumns: rowTemplate(cols) }} className="sticky top-0 z-[1] grid h-8 items-center border-b border-border bg-surface colhead">
       <span />
       <span className="flex justify-end pr-2">
         <input type="checkbox" aria-label="Selecionar todos" checked={allSelected} onChange={onToggleAll} />
@@ -36,7 +37,7 @@ export function GroupRow({ label, count, open, cols, onToggle }: { label: string
       <span />
       <span />
       <button type="button" onClick={onToggle} className="col-span-full flex items-center gap-1.5 px-3 text-left font-semibold" style={{ gridColumn: '3 / -1' }}>
-        {open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+        {open ? <AdoIcon name="ChevronDown" size={14} /> : <AdoIcon name="ChevronRight" size={14} />}
         {label}
         <span className="narrow text-[12px] text-muted">{count}</span>
       </button>
@@ -46,11 +47,11 @@ export function GroupRow({ label, count, open, cols, onToggle }: { label: string
 
 export function ForecastRow({ label, dates, pts, velocity, cols }: { label: string; dates: string; pts: number; velocity: number; cols: string[] }) {
   return (
-    <div style={{ gridTemplateColumns: rowTemplate(cols) }} className="grid h-7 items-center border-y border-dashed border-rule-strong bg-surface-2">
+    <div style={{ gridTemplateColumns: rowTemplate(cols) }} className="grid h-7 items-center border-y border-dashed border-border bg-surface-2">
       <span />
       <span />
       <span className="flex items-center gap-3 px-3 text-[12px] font-semibold" style={{ gridColumn: '3 / -1' }}>
-        <span className="narrow tracking-[0.04em] uppercase">Previsão · {label}</span>
+        <span>Previsão · {label}</span>
         {dates && <span className="font-normal text-muted">{dates}</span>}
         <span className="narrow font-normal text-muted">
           {pts} / {velocity} pts
@@ -100,7 +101,7 @@ export function BacklogRow({ node, zone, mine, cols, selected, canDrag, hint, it
       case 'order':
         return <span className="narrow px-3 text-right text-muted">{node.order ?? ''}</span>
       case 'id':
-        return <IdCell className="px-3 text-right text-[13px]">#{w.id}</IdCell>
+        return <IdCell className="px-3 text-right text-sm">#{w.id}</IdCell>
       case 'type':
         return <span className="truncate px-3 text-[12px] text-muted">{f['System.WorkItemType']}</span>
       case 'title':
@@ -108,7 +109,7 @@ export function BacklogRow({ node, zone, mine, cols, selected, canDrag, hint, it
           <div className="flex min-w-0 items-center gap-1.5 px-3" style={{ paddingLeft: 12 + node.depth * 20 }}>
             {node.kids > 0 ? (
               <button type="button" aria-label={node.open ? 'Recolher' : 'Expandir'} onClick={(e) => (e.stopPropagation(), onToggle())} className="text-muted hover:text-fg">
-                {node.open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+                {node.open ? <AdoIcon name="ChevronDown" size={14} /> : <AdoIcon name="ChevronRight" size={14} />}
               </button>
             ) : (
               <span className="w-3.5 shrink-0" />
@@ -137,7 +138,7 @@ export function BacklogRow({ node, zone, mine, cols, selected, canDrag, hint, it
               value={iterPath}
               onChange={(e) => e.target.value !== iterPath && onMoveIteration(e.target.value)}
               onClick={(e) => e.stopPropagation()}
-              className="h-6 w-full text-[12px]"
+              className="h-7 w-full text-[12px]"
               aria-label={`Mover #${w.id} para iteração`}
               title={iterName}
             >
@@ -187,7 +188,7 @@ export function BacklogRow({ node, zone, mine, cols, selected, canDrag, hint, it
       }}
       className={cx(
         'grid h-8 items-center border-b border-border transition-colors duration-100 hover:bg-surface-2',
-        selected && 'bg-surface-2 shadow-[inset_0_0_0_1px_var(--color-focus)]',
+        selected && 'bg-row-selected',
         mark === 'into' && 'bg-surface-2 shadow-[inset_0_0_0_2px_var(--color-focus)]',
         mark === 'before' && 'shadow-[inset_0_2px_0_var(--color-focus)]',
         muted && 'bg-surface-2/50'
@@ -224,7 +225,7 @@ export function BacklogRow({ node, zone, mine, cols, selected, canDrag, hint, it
           onMenu(r.left, r.bottom)
         }}
       >
-        <MoreHorizontal className="size-4" />
+        <AdoIcon name="More" className="size-4" />
       </IconButton>
     </div>
   )

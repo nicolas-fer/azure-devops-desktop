@@ -1,12 +1,12 @@
 // Diálogos do menu "…": retenções da execução e YAML completo.
 import { useQuery } from '@tanstack/react-query'
-import { Download } from 'lucide-react'
 import { Button, Code, ErrorBox, Loading, Modal } from '@/components/ui'
 import { ado, adoList, seg } from '@/lib/api'
 import { formatDate } from '@/components/ui'
 import type { Build } from '../types'
 import { copyText, downloadText } from './util'
 import { useState } from 'react'
+import { AdoIcon } from '@/components/AdoIcon'
 
 interface Lease {
   leaseId: number
@@ -36,13 +36,13 @@ export function RetentionsModal({ open, onClose, org, project, build }: { open: 
         {leases.isError && <ErrorBox className="mx-0" error={leases.error} onRetry={() => leases.refetch()} />}
         {leases.data && leases.data.length === 0 && <div className="text-muted">Nenhuma retenção (lease) registrada.</div>}
         {leases.data && leases.data.length > 0 && (
-          <table className="w-full text-[13px]">
+          <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-[12px] text-muted">
-                <th className="py-1 font-medium">Dono</th>
-                <th className="py-1 font-medium">Criada em</th>
-                <th className="py-1 font-medium">Válida até</th>
-                <th className="py-1 font-medium">Protege o pipeline</th>
+                <th className="colhead py-1">Dono</th>
+                <th className="colhead py-1">Criada em</th>
+                <th className="colhead py-1">Válida até</th>
+                <th className="colhead py-1">Protege o pipeline</th>
               </tr>
             </thead>
             <tbody>
@@ -102,7 +102,7 @@ export function YamlModal({ open, onClose, org, project, build }: { open: boolea
           >
             {copied ? 'Copiado' : 'Copiar'}
           </Button>
-          <Button icon={<Download className="size-3.5" />} disabled={!yaml.data} onClick={() => downloadText(`${build.definition?.name ?? 'pipeline'}-${build.buildNumber}.yml`, yaml.data ?? '', 'text/yaml')}>
+          <Button icon={<AdoIcon name="Download" size={14} />} disabled={!yaml.data} onClick={() => downloadText(`${build.definition?.name ?? 'pipeline'}-${build.buildNumber}.yml`, yaml.data ?? '', 'text/yaml')}>
             Baixar
           </Button>
           <Button onClick={onClose}>Fechar</Button>

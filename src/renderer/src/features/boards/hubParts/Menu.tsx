@@ -1,6 +1,6 @@
 // Menu flutuante (botão de comandos, "…" da linha e botão direito).
 import { useLayoutEffect, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, cx } from '@/components/ui'
 
 export interface MenuItem {
@@ -51,7 +51,7 @@ export function FloatingMenu({ x, y, items, onClose, ignoreRef }: { x: number; y
       ref={ref}
       role="menu"
       style={{ left: pos.left, top: pos.top }}
-      className="fixed z-[60] min-w-[220px] rounded-sm border border-border bg-surface py-1 shadow-[0_8px_24px_rgba(0,0,0,0.18)]"
+      className="fixed z-[60] min-w-[220px] rounded-md bg-surface py-1 shadow-callout"
       onContextMenu={(e) => e.preventDefault()}
     >
       {items.map((it) =>
@@ -68,7 +68,7 @@ export function FloatingMenu({ x, y, items, onClose, ignoreRef }: { x: number; y
               it.onClick?.()
             }}
             className={cx(
-              'flex h-8 w-full items-center gap-2 px-3 text-left text-sm hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50',
+              'flex h-8 w-full items-center gap-2 px-3 text-left text-sm hover:bg-fill disabled:cursor-not-allowed disabled:text-disabled',
               it.danger && 'text-fail-ink'
             )}
           >
@@ -112,7 +112,7 @@ export function MenuButton({
         }}
       >
         {label}
-        <ChevronDown className="size-3.5" />
+        <AdoIcon name="ChevronDown" className="size-3.5" />
       </Button>
       {pt && <FloatingMenu x={pt.x} y={pt.y} items={items} ignoreRef={wrap} onClose={() => setPt(null)} />}
     </span>

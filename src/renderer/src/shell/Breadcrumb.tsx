@@ -64,7 +64,9 @@ export function Crumbs() {
     <>
       {items.map((c, i) => (
         <Fragment key={c.to + i}>
-          <span className="text-shell-muted">/</span>
+          <span aria-hidden className="text-disabled">
+            /
+          </span>
           <button
             title={c.label}
             onClick={(e) => ((e.ctrlKey || e.metaKey) ? openTab(c.to, { background: true }) : navigate(c.to))}
@@ -74,8 +76,8 @@ export function Crumbs() {
               openTab(c.to, { background: true })
             }}
             className={
-              'max-w-[200px] truncate rounded-sm px-1.5 py-1 text-sm hover:bg-shell-hover ' +
-              (i === items.length - 1 ? 'font-semibold text-white' : 'font-medium')
+              'max-w-[200px] truncate rounded-sm px-2 py-1 text-sm transition-[background-color] duration-75 hover:bg-fill hover:text-fg ' +
+              (i === items.length - 1 ? 'text-fg' : '')
             }
           >
             {c.label}

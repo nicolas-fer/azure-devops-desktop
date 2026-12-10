@@ -30,7 +30,7 @@ export function PlanningPanel({ iterations, items, loading }: { iterations: Team
   const sorted = [...iterations].sort((a, b) => String(a.attributes?.startDate ?? '').localeCompare(String(b.attributes?.startDate ?? '')))
   return (
     <aside className="flex w-80 shrink-0 flex-col overflow-auto border-l border-border bg-surface" aria-label="Planejamento">
-      <div className="colhead border-b-2 border-rule-strong px-3 py-2">Planejamento</div>
+      <div className="text-base font-semibold border-b border-border px-3 py-2">Planejamento</div>
       <div className="border-b border-border px-3 py-2 text-[12px] text-muted">Arraste um item para um sprint para mudar a iteração dele.</div>
       {loading ? <Loading label="Carregando sprints…" /> : sorted.length === 0 ? <Empty title="Nenhum sprint">O time não tem iterações selecionadas.</Empty> : sorted.map((it) => <SprintDrop key={it.id} it={it} items={items} />)}
     </aside>
@@ -44,7 +44,7 @@ function ParentDrop({ w, count }: { w: WorkItem; count: number }) {
   return (
     <div ref={setNodeRef} className={cx('flex items-center gap-2 border-b border-border px-3 py-2 text-sm', isOver && 'bg-surface-2 shadow-[inset_0_0_0_2px_var(--color-focus)]')}>
       <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
-      <span className="narrow font-semibold text-muted">#{w.id}</span>
+      <span className="narrow text-muted">#{w.id}</span>
       <span className="min-w-0 flex-1 truncate" title={w.fields['System.Title']}>
         {w.fields['System.Title']}
       </span>
@@ -63,7 +63,7 @@ export function MappingPanel({ parents, children, hasLevelAbove, loading }: { pa
   const list = parents.filter((p) => `${p.id} ${p.fields['System.Title']}`.toLowerCase().includes(q.toLowerCase()))
   return (
     <aside className="flex w-80 shrink-0 flex-col overflow-auto border-l border-border bg-surface" aria-label="Mapeamento">
-      <div className="colhead border-b-2 border-rule-strong px-3 py-2">Mapeamento</div>
+      <div className="text-base font-semibold border-b border-border px-3 py-2">Mapeamento</div>
       <div className="border-b border-border px-3 py-2 text-[12px] text-muted">Arraste um item para um pai do nível acima para mudar o pai dele.</div>
       {!hasLevelAbove ? (
         <Empty title="Nível mais alto">Não há nível acima para mapear.</Empty>

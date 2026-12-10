@@ -1,6 +1,7 @@
+import { AdoIcon } from '@/components/AdoIcon'
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Pencil, Plus, Power, Trash2 } from 'lucide-react'
+import { Power } from 'lucide-react'
 import { ado, seg, webUrl } from '@/lib/api'
 import { isMe, useMe, useScope } from '@/lib/context'
 import {
@@ -130,7 +131,7 @@ export function Notifications() {
             {projectId && (
               <Button
                 variant="primary"
-                icon={<Plus className="size-3.5" />}
+                icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />}
                 onClick={() => {
                   setEditing(null)
                   setWizardOpen(true)
@@ -222,7 +223,7 @@ export function Notifications() {
                                 setWizardOpen(true)
                               }}
                             >
-                              <Pencil className="size-3.5" />
+                              <AdoIcon name="Edit" size={16} className="size-3.5" />
                             </IconButton>
                             <IconButton
                               title="Excluir assinatura"
@@ -231,7 +232,7 @@ export function Notifications() {
                                 setDeleting(s)
                               }}
                             >
-                              <Trash2 className="size-3.5" />
+                              <AdoIcon name="Delete" size={16} className="size-3.5" />
                             </IconButton>
                           </span>
                         )

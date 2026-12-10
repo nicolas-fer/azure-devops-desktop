@@ -1,7 +1,7 @@
 // Work items para vincular à PR: busca por ID ou título.
 import { useEffect, useState } from 'react'
-import { X } from 'lucide-react'
 import { Input, Spinner } from '@/components/ui'
+import { AdoIcon } from '@/components/AdoIcon'
 import { useWorkItemSearch } from './prCreateQueries'
 
 export interface PickedWorkItem {
@@ -32,7 +32,7 @@ export function WorkItemPicker({ org, project, value, onChange }: { org: string;
           onChange={(e) => setText(e.target.value)}
         />
         {open && (
-          <div className="absolute top-full z-30 mt-1 max-h-72 w-full overflow-auto rounded-sm border border-border bg-surface p-1 shadow-md">
+          <div className="absolute top-full z-30 mt-1 max-h-72 w-full overflow-auto rounded-md bg-surface p-1 shadow-callout">
             {q.isFetching && (
               <div className="flex items-center gap-2 px-2 py-1 text-[12px] text-muted">
                 <Spinner /> Buscando…
@@ -49,9 +49,9 @@ export function WorkItemPicker({ org, project, value, onChange }: { org: string;
                   onChange([...value, { id: String(w.id), title: String(w.fields['System.Title'] ?? ''), type: String(w.fields['System.WorkItemType'] ?? '') }])
                   setText('')
                 }}
-                className="flex w-full items-center gap-2 rounded-sm px-2 py-1 text-left hover:bg-surface-2"
+                className="flex w-full items-center gap-2 rounded-sm px-2 py-1 text-left hover:bg-fill"
               >
-                <span className="narrow w-14 shrink-0 font-bold text-muted">#{w.id}</span>
+                <span className="narrow w-14 shrink-0 text-muted">#{w.id}</span>
                 <span className="min-w-0 flex-1 truncate text-sm">{String(w.fields['System.Title'] ?? '')}</span>
                 <span className="shrink-0 text-[12px] text-muted">{String(w.fields['System.State'] ?? '')}</span>
               </button>
@@ -63,10 +63,10 @@ export function WorkItemPicker({ org, project, value, onChange }: { org: string;
         <ul className="flex flex-col gap-1">
           {value.map((w) => (
             <li key={w.id} className="flex items-center gap-2 rounded-sm border border-border px-2 py-1">
-              <span className="narrow font-bold text-muted">#{w.id}</span>
+              <span className="narrow text-muted">#{w.id}</span>
               <span className="min-w-0 flex-1 truncate text-sm">{w.title}</span>
               <button type="button" aria-label={`Remover #${w.id}`} title="Remover" className="text-muted hover:text-fg" onClick={() => onChange(value.filter((v) => v.id !== w.id))}>
-                <X className="size-3.5" />
+                <AdoIcon name="Cancel" size={14} />
               </button>
             </li>
           ))}

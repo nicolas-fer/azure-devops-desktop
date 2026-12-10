@@ -47,7 +47,7 @@ export function NewItemPanel({
       >
         {parent && (
           <div className="text-[12px] text-muted">
-            Filho de <span className="narrow font-semibold">#{parent.id}</span> {parent.fields['System.Title']}
+            Filho de <span className="narrow">#{parent.id}</span> {parent.fields['System.Title']}
           </div>
         )}
         <Field label="Tipo">
@@ -62,7 +62,7 @@ export function NewItemPanel({
                   type="button"
                   aria-pressed={on}
                   onClick={() => setType(t)}
-                  className={`flex h-8 items-center gap-2 rounded-sm border px-2 text-left text-sm ${on ? 'border-rule-strong bg-surface-2 font-semibold' : 'border-border bg-surface hover:bg-surface-2'}`}
+                  className={`flex h-8 items-center gap-2 rounded-sm border px-2 text-left text-sm ${on ? 'border-accent bg-surface-2 font-semibold' : 'border-border bg-surface hover:bg-surface-2'}`}
                 >
                   <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
                   <span className="truncate">{t}</span>

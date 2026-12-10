@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronLeft, ChevronRight, ExternalLink, FileCode2, Package, Search as SearchIcon, X } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { ado, seg, webUrl, type IdentityRef } from '@/lib/api'
 import { useOrg, useProjects } from '@/lib/context'
 import {
@@ -198,7 +198,6 @@ export function SearchPage() {
   const lastPage = Math.max(0, Math.ceil(total / PAGE) - 1)
   const safeIdx = results.length > 0 ? Math.min(selectedIdx, results.length - 1) : -1
   const currentResult = safeIdx >= 0 ? results[safeIdx] : undefined
-
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const t = draft.trim()
@@ -255,7 +254,7 @@ export function SearchPage() {
       <PageHeader title="Busca" subtitle={text ? `“${text}”${project ? ` em ${project}` : ''}` : undefined}>
         <form onSubmit={submit} className="relative flex min-w-0 flex-wrap items-center gap-2 pb-3">
           <div ref={searchBoxRef} className="relative w-[520px] min-w-0 max-w-full">
-            <SearchIcon className="absolute top-1.5 left-2 size-4 text-muted" />
+            <AdoIcon name="Search" size={16} className="absolute top-1.5 left-2 text-muted" />
             <Input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
@@ -271,17 +270,17 @@ export function SearchPage() {
             {showHelp && (
               <div
                 onMouseDown={(e) => e.preventDefault()}
-                className="absolute top-full left-0 z-30 mt-1 w-full rounded-sm border border-border bg-surface p-3 shadow-[0_8px_24px_rgba(0,0,0,0.16)]"
+                className="absolute top-full left-0 z-30 mt-1 w-full rounded-md bg-surface p-3 shadow-callout"
               >
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="colhead">Operadores de busca</span>
+                  <span className="text-sm font-semibold">Operadores de busca</span>
                   <button type="button" onClick={() => setShowHelp(false)} className="text-muted hover:text-fg" aria-label="Fechar ajuda">
-                    <X className="size-3.5" />
+                    <AdoIcon name="Cancel" size={14} />
                   </button>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-muted">Código</div>
+                    <div className="mb-1 text-[12px] font-semibold text-muted">Código</div>
                     <div className="flex flex-col gap-1">
                       {CODE_OPERATORS.map((item) => (
                         <button
@@ -297,7 +296,7 @@ export function SearchPage() {
                     </div>
                   </div>
                   <div>
-                    <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-muted">Work items</div>
+                    <div className="mb-1 text-[12px] font-semibold text-muted">Work items</div>
                     <div className="flex flex-col gap-1">
                       {WI_OPERATORS.map((item) => (
                         <button
@@ -347,7 +346,7 @@ export function SearchPage() {
       </PageHeader>
 
       {!text ? (
-        <Empty title="Digite um termo para buscar" icon={<SearchIcon className="size-6" />}>
+        <Empty title="Digite um termo para buscar" icon={<AdoIcon name="Search" size={24} />}>
           Busca em código, work items e pacotes da organização. Use #1234 para abrir um work item direto.
         </Empty>
       ) : (
@@ -401,22 +400,20 @@ export function SearchPage() {
                 Abrir #{wiId}
               </Button>
             )}
-
             <div className="flex-1" />
-
             {active.data && (
               <div className="flex items-center gap-2 text-sm text-muted">
                 <span>
                   {total} {total === 1 ? 'resultado' : 'resultados'}
                 </span>
-                <Button size="sm" icon={<ChevronLeft className="size-3.5" />} disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
+                <Button size="sm" icon={<AdoIcon name="ChevronLeft" size={14} />} disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
                   Anterior
                 </Button>
                 <span className="narrow">
                   {total ? page + 1 : 0} / {total ? lastPage + 1 : 0}
                 </span>
                 <Button size="sm" disabled={page >= lastPage} onClick={() => setPage((p) => p + 1)}>
-                  Próxima <ChevronRight className="size-3.5" />
+                  Próxima <AdoIcon name="ChevronRight" size={14} />
                 </Button>
               </div>
             )}
@@ -446,11 +443,11 @@ export function SearchPage() {
                             }}
                             className={cx(
                               'flex w-full min-w-0 flex-col gap-1 border-l-[3px] px-3 py-2 text-left transition-colors hover:bg-surface-2',
-                              isSel ? 'border-shell-accent bg-surface-2' : 'border-transparent'
+                              isSel ? 'border-accent bg-row-selected' : 'border-transparent'
                             )}
                           >
                             <span className="flex min-w-0 items-center gap-2">
-                              <FileCode2 className="size-4 shrink-0 text-muted" />
+                              <AdoIcon name="FileCode" size={16} className="shrink-0 text-muted" />
                               <span className="shrink-0 font-semibold">{r.fileName}</span>
                               <Code className="min-w-0 max-w-full truncate">{r.path}</Code>
                             </span>
@@ -528,11 +525,11 @@ export function SearchPage() {
                             onClick={() => setSelectedIdx(i)}
                             className={cx(
                               'flex w-full min-w-0 flex-col gap-1 border-l-[3px] px-3 py-2 text-left transition-colors hover:bg-surface-2',
-                              isSel ? 'border-shell-accent bg-surface-2' : 'border-transparent'
+                              isSel ? 'border-accent bg-row-selected' : 'border-transparent'
                             )}
                           >
                             <span className="flex min-w-0 items-center gap-2">
-                              <Package className="size-4 shrink-0 text-muted" />
+                              <AdoIcon name="Package" size={16} className="shrink-0 text-muted" />
                               <span className="min-w-0 truncate font-semibold">{r.name}</span>
                               <Badge>{r.protocolType}</Badge>
                               {latest && <Code>{latest.version}</Code>}
@@ -585,7 +582,7 @@ function WorkItemPreview({ org, item, onOpen }: { org: string; item: WorkItemRes
           {project} · #{id}
         </span>
         <div className="flex items-center gap-2">
-          <Button size="sm" icon={<ExternalLink className="size-3.5" />} onClick={() => onOpen(id)}>
+          <Button size="sm" icon={<AdoIcon name="NavigateExternalInline" size={14} />} onClick={() => onOpen(id)}>
             Abrir em Boards
           </Button>
           <ExternalButton url={webUrl(org, `${seg(project)}/_workitems/edit/${id}`)} />
@@ -603,7 +600,6 @@ function countTypes(m: { type?: string }[]): string {
   const kinds = new Set(m.map((x) => x.type).filter(Boolean))
   return `${n} ${n === 1 ? 'ocorrência' : 'ocorrências'}${kinds.size ? ` (${[...kinds].join(', ')})` : ''}`
 }
-
 function assignee(raw?: string): IdentityRef | null {
   if (!raw) return null
   const name = raw.replace(/\s*<.*$/, '').trim()

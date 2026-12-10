@@ -50,7 +50,7 @@ export function CreateTabs({
   const files: PrFileItem[] = changes.filter((c) => !c.item?.isFolder).map((c) => ({ path: changePath(c), changeType: c.changeType }))
   const current = selected && files.some((f) => f.path === selected) ? selected : files[0]?.path
   return (
-    <div className="rounded-sm border border-border bg-surface">
+    <div className="rounded-md bg-surface shadow-sm">
       <div className="border-b border-border px-3">
         <Tabs
           tabs={[

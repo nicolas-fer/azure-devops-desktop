@@ -2,8 +2,8 @@
 // trecho de código do contexto e formulário para nova thread (geral ou em linha).
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ThumbsUp, Trash2 } from 'lucide-react'
 import { Avatar, Button, Loading, Markdown, Select, StateLabel, Textarea, TimeAgo, cx } from '@/components/ui'
+import { AdoIcon } from '@/components/AdoIcon'
 import { ado } from '@/lib/api'
 import { isMe, useMe } from '@/lib/context'
 import { repoKey, repoPath, useRepoMutation, type PrThread, type PrComment, type GitPullRequest } from './repoApi'
@@ -88,7 +88,7 @@ export function ThreadCard({
   const line = ctx?.rightFileStart?.line ?? ctx?.leftFileStart?.line
 
   return (
-    <div className="rounded-sm border border-border bg-surface">
+    <div className="rounded-md bg-surface shadow-sm">
       <div className="flex items-center gap-2 border-b border-border bg-surface-2 px-3 py-1.5">
         <StateLabel zone={threadZone(thread.status)}>{threadStatusLabel(key)}</StateLabel>
         {ctx && (
@@ -103,7 +103,7 @@ export function ThreadCard({
             {key === 'active' || key === 'pending' ? 'Resolver' : 'Reativar'}
           </Button>
         )}
-        <Select aria-label="Status da thread" className="h-6 w-36 text-[12px]" value={key} onChange={(e) => setStatus(THREAD_STATUS.find((t) => t.key === e.target.value)!.code)}>
+        <Select aria-label="Status da thread" className="h-7 w-36 text-[12px]" value={key} onChange={(e) => setStatus(THREAD_STATUS.find((t) => t.key === e.target.value)!.code)}>
           {THREAD_STATUS.map((t) => (
             <option key={t.key} value={t.key}>
               {t.label}
@@ -130,7 +130,7 @@ export function ThreadCard({
                     variant="ghost"
                     title={liked(c) ? 'Descurtir' : 'Curtir'}
                     aria-label={liked(c) ? 'Descurtir' : 'Curtir'}
-                    icon={<ThumbsUp className={cx('size-3.5', liked(c) && 'fill-current')} />}
+                    icon={<AdoIcon name={liked(c) ? 'LikeSolid' : 'Like'} size={14} />}
                     onClick={() => toggleLike(c.id, liked(c))}
                   >
                     {(c.usersLiked?.length ?? 0) > 0 ? c.usersLiked!.length : ''}
@@ -146,7 +146,7 @@ export function ThreadCard({
                       variant="ghost"
                       title="Excluir comentário"
                       aria-label="Excluir comentário"
-                      icon={<Trash2 className="size-3.5" />}
+                      icon={<AdoIcon name="Delete" size={14} />}
                       onClick={() => {
                         if (window.confirm('Excluir este comentário?')) deleteComment(c.id)
                       }}
@@ -220,7 +220,7 @@ export function ThreadSnippet({
   const from = Math.max(1, line - 2)
   const to = Math.min(lines.length, line + 2)
   return (
-    <div className="mono border-b border-border bg-[#FBFCFA] dark:bg-surface-2">
+    <div className="mono border-b border-border bg-surface-2">
       {lines.slice(from - 1, to).map((text, i) => {
         const n = from + i
         return (

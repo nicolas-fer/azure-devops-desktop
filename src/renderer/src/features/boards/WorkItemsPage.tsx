@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Columns3, Copy, ExternalLink, FolderInput, ListChecks, Plus, Repeat, Search, Star, Trash2, Upload, UserPlus } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
+import { ArrowLeft, Columns3, FolderInput, ListChecks, Repeat, UserPlus } from 'lucide-react'
 import { ado, adoList, openExternal, seg, type Team } from '@/lib/api'
 import { useMe, isMe, useScope } from '@/lib/context'
 import { Button, Empty, ExternalButton, Input, MineToggle, PageHeader, QueryView, SidePanel, Standings, Tabs, Toolbar } from '@/components/ui'
@@ -200,14 +201,14 @@ export function WorkItemsPage() {
     const n = ids.length
     const sfx = n > 1 ? ` (${n})` : ''
     return [
-      { key: 'open', label: 'Abrir', icon: <ExternalLink className="size-3.5" />, onClick: () => setOpenId(ids[0] ?? null) },
+      { key: 'open', label: 'Abrir', icon: <AdoIcon name="NavigateExternalInline" className="size-3.5" />, onClick: () => setOpenId(ids[0] ?? null) },
       { key: 'assign', label: `Atribuir a…${sfx}`, icon: <UserPlus className="size-3.5" />, onClick: () => setDialog({ kind: 'assign', ids }) },
-      { key: 'copy', label: `Copiar para a área de transferência${sfx}`, icon: <Copy className="size-3.5" />, onClick: () => copy(ids) },
-      { key: 'follow', label: `Seguir (abre o portal)${sfx}`, icon: <Star className="size-3.5" />, onClick: () => follow(ids) },
+      { key: 'copy', label: `Copiar para a área de transferência${sfx}`, icon: <AdoIcon name="Copy" className="size-3.5" />, onClick: () => copy(ids) },
+      { key: 'follow', label: `Seguir (abre o portal)${sfx}`, icon: <AdoIcon name="FavoriteStar" className="size-3.5" />, onClick: () => follow(ids) },
       { key: 'type', label: `Mudar tipo…${sfx}`, icon: <Repeat className="size-3.5" />, onClick: () => setDialog({ kind: 'type', ids }) },
       { key: 'move', label: `Mover para outro projeto…${sfx}`, icon: <FolderInput className="size-3.5" />, onClick: () => setDialog({ kind: 'move', ids }) },
       { key: 'sep', separator: true },
-      { key: 'delete', label: `Excluir…${sfx}`, icon: <Trash2 className="size-3.5" />, danger: true, onClick: () => setDialog({ kind: 'delete', ids }) }
+      { key: 'delete', label: `Excluir…${sfx}`, icon: <AdoIcon name="Delete" className="size-3.5" />, danger: true, onClick: () => setDialog({ kind: 'delete', ids }) }
     ]
   }
 
@@ -273,10 +274,10 @@ export function WorkItemsPage() {
 
       {/* Barra de comandos */}
       <Toolbar>
-        <MenuButton variant="primary" label="Novo work item" icon={<Plus className="size-3.5" />} items={newMenu} disabled={newMenu.length === 0} />
+        <MenuButton variant="primary" label="Novo work item" icon={<AdoIcon name="CalculatorAddition" className="size-3.5" />} items={newMenu} disabled={newMenu.length === 0} />
         <Button
           disabled={!wiql}
-          icon={<ExternalLink className="size-3.5" />}
+          icon={<AdoIcon name="NavigateExternalInline" className="size-3.5" />}
           onClick={() => wiql && navigate(`../queries?wiql=${encodeURIComponent(wiql)}`)}
         >
           Abrir em Queries
@@ -284,10 +285,10 @@ export function WorkItemsPage() {
         <Button icon={<Columns3 className="size-3.5" />} onClick={() => setColumnsOpen(true)}>
           Opções de coluna
         </Button>
-        <Button icon={<Upload className="size-3.5" />} onClick={() => setImportOpen(true)}>
+        <Button icon={<AdoIcon name="Upload" className="size-3.5" />} onClick={() => setImportOpen(true)}>
           Importar work items
         </Button>
-        <Button icon={<Trash2 className="size-3.5" />} onClick={() => setBinOpen(true)}>
+        <Button icon={<AdoIcon name="Delete" className="size-3.5" />} onClick={() => setBinOpen(true)}>
           Lixeira
         </Button>
         {selectedIds.length > 0 && (
@@ -315,7 +316,7 @@ export function WorkItemsPage() {
         <MineToggle active={filters.mineOnly} onChange={(v) => patchFilters({ mineOnly: v })} count={data.filter(isMine).length} />
         <span className="flex-1" />
         <div className="relative">
-          <Search className="pointer-events-none absolute top-1.5 left-2 size-3.5 text-muted" />
+          <AdoIcon name="Search" className="pointer-events-none absolute top-1.5 left-2 size-3.5 text-muted" />
           <Input value={filters.text} onChange={(e) => patchFilters({ text: e.target.value })} placeholder="Filtrar por palavra-chave" className="w-56 pl-7" aria-label="Filtrar por palavra-chave" />
         </div>
         <MultiSelect label="Tipos" options={opts.types} value={filters.types} onChange={(v) => patchFilters({ types: v })} />
@@ -431,4 +432,3 @@ export function WorkItemRoute() {
     </div>
   )
 }
-

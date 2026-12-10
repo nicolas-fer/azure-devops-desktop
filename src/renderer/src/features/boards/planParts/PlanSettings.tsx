@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { Plus, Trash2, Save } from 'lucide-react'
+import { Save } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { useScope, useTeams } from '@/lib/context'
 import { Button, ErrorBox, Field, IconButton, Input, Loading, PageHeader, Select, Textarea } from '@/components/ui'
 import {
@@ -110,7 +111,7 @@ export function PlanSettingsView() {
         actions={
           <>
             <Button onClick={() => navigate(`../${planQ.data!.id}`)}>Cancelar</Button>
-            <Button variant="primary" icon={<Save className="size-3.5" />} loading={update.isPending} onClick={save} disabled={!name.trim()}>
+            <Button variant="primary" icon={<AdoIcon name="Save" size={14} />} loading={update.isPending} onClick={save} disabled={!name.trim()}>
               Salvar
             </Button>
           </>
@@ -127,7 +128,7 @@ export function PlanSettingsView() {
               type="button"
               onClick={() => setSection(s.key)}
               className={`flex w-full items-center border-l-[3px] px-4 py-2 text-left text-sm transition-colors hover:bg-surface-2 ${
-                section === s.key ? 'border-rule-strong bg-surface-2 font-semibold text-fg' : 'border-transparent text-muted'
+                section === s.key ? 'border-accent bg-surface-2 font-semibold text-fg' : 'border-transparent text-muted'
               }`}
             >
               {s.label}
@@ -139,7 +140,7 @@ export function PlanSettingsView() {
           <div className="max-w-2xl">
             {section === 'geral' && (
               <div className="flex flex-col gap-4">
-                <h2 className="narrow text-lg font-bold">Visão geral</h2>
+                <h2 className="narrow text-lg font-semibold">Visão geral</h2>
                 <Field label="Nome">
                   <Input value={name} onChange={(e) => setName(e.target.value)} required />
                 </Field>
@@ -151,7 +152,7 @@ export function PlanSettingsView() {
 
             {section === 'times' && (
               <div className="flex flex-col gap-4">
-                <h2 className="narrow text-lg font-bold">Times</h2>
+                <h2 className="narrow text-lg font-semibold">Times</h2>
                 <p className="text-sm text-muted">Configure os times, níveis de backlog e a ordem das faixas exibidas no plano.</p>
                 <TeamBacklogListEditor
                   org={org}
@@ -166,7 +167,7 @@ export function PlanSettingsView() {
 
             {section === 'criterios' && (
               <div className="flex flex-col gap-4">
-                <h2 className="narrow text-lg font-bold">Critérios de campo</h2>
+                <h2 className="narrow text-lg font-semibold">Critérios de campo</h2>
                 <p className="text-sm text-muted">Filtre os work items exibidos em todos os times deste plano.</p>
                 <CriteriaListEditor value={criteria} onChange={setCriteria} />
               </div>
@@ -174,7 +175,7 @@ export function PlanSettingsView() {
 
             {section === 'marcadores' && (
               <div className="flex flex-col gap-4">
-                <h2 className="narrow text-lg font-bold">Marcadores</h2>
+                <h2 className="narrow text-lg font-semibold">Marcadores</h2>
                 <p className="text-sm text-muted">Adicione datas importantes como linhas verticais na linha do tempo.</p>
                 <div className="flex flex-col gap-2">
                   {markers.map((m, i) => (
@@ -199,14 +200,14 @@ export function PlanSettingsView() {
                         title="Cor do marcador"
                       />
                       <IconButton title="Remover marcador" onClick={() => setMarkers(markers.filter((_, idx) => idx !== i))}>
-                        <Trash2 className="size-3.5" />
+                        <AdoIcon name="Delete" size={14} />
                       </IconButton>
                     </div>
                   ))}
                   <div>
                     <Button
                       size="sm"
-                      icon={<Plus className="size-3.5" />}
+                      icon={<AdoIcon name="CalculatorAddition" size={14} />}
                       onClick={() =>
                         setMarkers([
                           ...markers,
@@ -223,8 +224,8 @@ export function PlanSettingsView() {
 
             {section === 'campos' && (
               <div className="flex flex-col gap-4">
-                <h2 className="narrow text-lg font-bold">Campos dos cartões</h2>
-                <div className="flex flex-col gap-2 rounded-sm border border-border bg-surface p-3">
+                <h2 className="narrow text-lg font-semibold">Campos dos cartões</h2>
+                <div className="flex flex-col gap-2 rounded-md bg-surface p-3 shadow-sm">
                   <label className="flex items-center gap-2 text-sm">
                     <input
                       type="checkbox"
@@ -306,14 +307,14 @@ export function PlanSettingsView() {
                             })
                           }
                         >
-                          <Trash2 className="size-3.5" />
+                          <AdoIcon name="Delete" size={14} />
                         </IconButton>
                       </div>
                     ))}
                     <div>
                       <Button
                         size="sm"
-                        icon={<Plus className="size-3.5" />}
+                        icon={<AdoIcon name="CalculatorAddition" size={14} />}
                         onClick={() =>
                           setCardFields({
                             ...cardFields,
@@ -334,11 +335,11 @@ export function PlanSettingsView() {
 
             {section === 'estilos' && (
               <div className="flex flex-col gap-4">
-                <h2 className="narrow text-lg font-bold">Estilos</h2>
+                <h2 className="narrow text-lg font-semibold">Estilos</h2>
                 <p className="text-sm text-muted">Destaque cartões na linha do tempo quando atenderem às regras abaixo.</p>
                 <div className="flex flex-col gap-3">
                   {styles.map((st, i) => (
-                    <div key={i} className="flex flex-col gap-3 rounded-sm border border-border bg-surface p-3">
+                    <div key={i} className="flex flex-col gap-3 rounded-md bg-surface p-3 shadow-sm">
                       <div className="flex items-center gap-2">
                         <input
                           type="checkbox"
@@ -366,7 +367,7 @@ export function PlanSettingsView() {
                           title="Cor de fundo do cartão"
                         />
                         <IconButton title="Remover estilo" onClick={() => setStyles(styles.filter((_, idx) => idx !== i))}>
-                          <Trash2 className="size-3.5" />
+                          <AdoIcon name="Delete" size={14} />
                         </IconButton>
                       </div>
                       <CriteriaListEditor
@@ -378,7 +379,7 @@ export function PlanSettingsView() {
                   <div>
                     <Button
                       size="sm"
-                      icon={<Plus className="size-3.5" />}
+                      icon={<AdoIcon name="CalculatorAddition" size={14} />}
                       onClick={() =>
                         setStyles([
                           ...styles,
@@ -400,7 +401,7 @@ export function PlanSettingsView() {
 
             {section === 'tags' && (
               <div className="flex flex-col gap-4">
-                <h2 className="narrow text-lg font-bold">Cores de tag</h2>
+                <h2 className="narrow text-lg font-semibold">Cores de tag</h2>
                 <p className="text-sm text-muted">Defina cores específicas para tags exibidas nos cartões.</p>
                 <div className="flex flex-col gap-2">
                   {tagColors.map((t, i) => (
@@ -435,14 +436,14 @@ export function PlanSettingsView() {
                         title="Cor da tag"
                       />
                       <IconButton title="Remover cor de tag" onClick={() => setTagColors(tagColors.filter((_, idx) => idx !== i))}>
-                        <Trash2 className="size-3.5" />
+                        <AdoIcon name="Delete" size={14} />
                       </IconButton>
                     </div>
                   ))}
                   <div>
                     <Button
                       size="sm"
-                      icon={<Plus className="size-3.5" />}
+                      icon={<AdoIcon name="CalculatorAddition" size={14} />}
                       onClick={() =>
                         setTagColors([...tagColors, { name: '', isEnabled: true, settings: { 'background-color': '#2f6fde' } }])
                       }

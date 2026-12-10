@@ -1,7 +1,8 @@
+import { Check, ThumbsUp } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 // Ações do cabeçalho da pull request: Aprovar (botão dividido com todos os votos), Concluir (botão dividido com
 // auto-complete) e menu "…" com as ações do portal.
 import { useState } from 'react'
-import { Check, GitMerge, MoreHorizontal, ThumbsUp } from 'lucide-react'
 import { Button, Field, Input, Modal, Select } from '@/components/ui'
 import { ado, openExternal, seg, webUrl } from '@/lib/api'
 import { isMe, useMe } from '@/lib/context'
@@ -126,7 +127,7 @@ export function PrHeaderBar({ org, project, pr, url }: { org: string; project: s
           <SplitButton
             label={pr.autoCompleteSetBy ? 'Auto-complete ativo' : 'Concluir'}
             variant="success"
-            icon={<GitMerge className="size-3.5" />}
+            icon={<AdoIcon name="BranchMerge" className="size-3.5" />}
             loading={act.isPending}
             title={concludeBlock ?? 'Concluir a pull request'}
             menuTitle="Opções de conclusão"
@@ -134,7 +135,7 @@ export function PrHeaderBar({ org, project, pr, url }: { org: string; project: s
             items={completeItems}
           />
         )}
-        <MenuDropdown ariaLabel="Mais ações" title="Mais ações" icon={<MoreHorizontal className="size-4" />} className="px-2" loading={del.isPending} items={items} />
+        <MenuDropdown ariaLabel="Mais ações" title="Mais ações" icon={<AdoIcon name="More" className="size-4" />} className="px-2" loading={del.isPending} items={items} />
       </div>
       {err && <div className="max-w-xs text-[12px] text-fail-ink">{err}</div>}
       {active && concludeBlock && (
@@ -197,8 +198,7 @@ function RefOperationDialog({ org, project, pr, kind, onClose }: { org: string; 
       <div className="flex flex-col gap-3">
         <Field label="Branch de destino">
           <Select value={onto} onChange={(e) => setOnto(e.target.value)} disabled={started}>
-            {list.map((b) => (
-              <option key={b} value={b}>
+            {list.map((b) => (              <option key={b} value={b}>
                 {b}
               </option>
             ))}

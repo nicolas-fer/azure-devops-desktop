@@ -1,13 +1,13 @@
 // Aba Execuções da lista: todas as execuções do projeto, com filtros do portal e paginação ("Carregar mais").
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { GitBranch } from 'lucide-react'
 import { Button, Code, Empty, ErrorBox, IdCell, Input, Loading, Select, StateLabel, Table, TimeAgo, Toolbar, type Column } from '@/components/ui'
 import { isMe, useMe, useScope } from '@/lib/context'
 import { commitMessage, formatMs, pipelinesBase, runDurationMs, runStateLabel, runZone, shortRef } from '../../lib'
 import { useDefinitions } from '../../queries'
 import type { Build } from '../../types'
 import { useBuildTags, useGitRepos, useProjectBuilds } from './queries'
+import { AdoIcon } from '@/components/AdoIcon'
 
 /** Filtro de estado: combina statusFilter (em andamento/na fila) e resultFilter (resultado final). */
 const STATE_OPTIONS: { value: string; label: string; status?: string; result?: string }[] = [
@@ -71,7 +71,7 @@ export function ExecutionsTab() {
           <div className="flex min-w-0 items-center gap-2">
             {b.repository?.name && <span className="truncate text-[12px] text-muted">{b.repository.name}</span>}
             <Code className="max-w-[160px] truncate">
-              <GitBranch className="mr-1 inline size-3" />
+              <AdoIcon name="OpenSource" size={12} className="mr-1 inline" />
               {shortRef(b.sourceBranch)}
             </Code>
           </div>

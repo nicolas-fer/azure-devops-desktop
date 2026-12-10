@@ -1,7 +1,7 @@
 // Abas do detalhe de environment: Recursos e Deployments.
 import { useMemo, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { Plus, Server, Trash2 } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Badge, Button, Empty, ErrorBox, IconButton, Input, Loading, Person, Select, StateLabel, Table, Toolbar, formatDate, type Column, type Zone } from '@/components/ui'
 import { ado, seg } from '@/lib/api'
 import { ConfirmModal } from '../common'
@@ -43,7 +43,7 @@ export function ResourcesTab({ org, project, env, openAdd }: { org: string; proj
       width: 44,
       render: (r) => (
         <IconButton title="Remover recurso" onClick={() => setRemoving(r)}>
-          <Trash2 className="size-3.5" />
+          <AdoIcon name="Delete" size={14} />
         </IconButton>
       )
     }
@@ -53,12 +53,12 @@ export function ResourcesTab({ org, project, env, openAdd }: { org: string; proj
       <Toolbar className="bg-bg">
         <span className="text-sm text-muted">{resources.length} recurso(s)</span>
         <div className="flex-1" />
-        <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setAdding('kubernetes')}>
+        <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setAdding('kubernetes')}>
           Adicionar recurso
         </Button>
       </Toolbar>
       {resources.length === 0 ? (
-        <Empty title="Nenhum recurso neste environment" icon={<Server className="size-6" />}>
+        <Empty title="Nenhum recurso neste environment" icon={<AdoIcon name="Server" size={24} />}>
           Adicione um recurso Kubernetes ou máquinas virtuais para implantar neste environment.
         </Empty>
       ) : (

@@ -89,7 +89,7 @@ export function ParentDialog({
                 return (
                   <button key={c.id} type="button" onClick={() => onPick(c.id)} className="flex h-8 items-center gap-2 border-b border-border px-3 text-left text-sm last:border-b-0 hover:bg-surface-2">
                     <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
-                    <span className="narrow font-semibold text-muted">#{c.id}</span>
+                    <span className="narrow text-muted">#{c.id}</span>
                     <span className="truncate">{c.fields['System.Title']}</span>
                   </button>
                 )
@@ -322,7 +322,7 @@ export function ColumnOptionsDialog({ open, value, onClose, onSave }: { open: bo
                 <button type="button" aria-label={`Descer ${c.label}`} className="text-muted hover:text-fg disabled:opacity-30" disabled={i === cols.length - 1} onClick={() => move(i, 1)}>
                   <ArrowDown className="size-3.5" />
                 </button>
-                <button type="button" className="text-[12px] font-medium text-new-ink hover:underline disabled:text-muted disabled:no-underline" disabled={!!c.required} onClick={() => setCols((x) => x.filter((y) => y !== k))}>
+                <button type="button" className="text-[12px] font-semibold text-link hover:text-link-hover hover:underline disabled:text-muted disabled:no-underline" disabled={!!c.required} onClick={() => setCols((x) => x.filter((y) => y !== k))}>
                   Remover
                 </button>
               </div>
@@ -331,7 +331,7 @@ export function ColumnOptionsDialog({ open, value, onClose, onSave }: { open: bo
         </div>
         {rest.length > 0 && (
           <div className="flex flex-col gap-1">
-            <span className="colhead">Adicionar coluna</span>
+            <span className="text-sm font-semibold">Adicionar coluna</span>
             <div className="flex flex-wrap gap-1.5">
               {rest.map((c) => (
                 <Button key={c.key} size="sm" onClick={() => setCols((x) => [...x, c.key])}>

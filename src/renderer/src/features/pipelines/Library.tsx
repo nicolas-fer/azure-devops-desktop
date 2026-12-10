@@ -1,12 +1,12 @@
 // Library: grupos de variáveis e secure files, no formato do portal (lista + página do item). Estado na query string (?tab=&group=&file=).
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Plus } from 'lucide-react'
 import { Button, Input, PageHeader, Tabs, Toolbar } from '@/components/ui'
 import { useScope } from '@/lib/context'
 import { GroupsList } from './libraryParts/GroupsList'
 import { GroupPage, cloneDraft, type GroupDraft } from './libraryParts/GroupPage'
 import { SecureFilePage, SecureFilesList, UploadSecureFileModal } from './libraryParts/SecureFiles'
+import { AdoIcon } from '@/components/AdoIcon'
 
 type LibTab = 'groups' | 'securefiles'
 
@@ -57,11 +57,11 @@ export function Library() {
         title="Library"
         actions={
           tab === 'groups' ? (
-            <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => { setTemplate(null); go({ group: 'new' }) }}>
+            <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => { setTemplate(null); go({ group: 'new' }) }}>
               Grupo de variáveis
             </Button>
           ) : (
-            <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setUpload(true)}>
+            <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setUpload(true)}>
               Secure file
             </Button>
           )

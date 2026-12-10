@@ -1,7 +1,7 @@
 // Menu "…" de cada execução: Reter ou Liberar, Ver retenções e Excluir.
 import { useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { MoreHorizontal } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, Empty, ErrorBox, IconButton, Loading, Modal } from '@/components/ui'
 import { ConfirmModal } from '../../common'
 import type { Build } from '../../types'
@@ -37,7 +37,7 @@ export function RunRowMenu({ org, project, build }: { org: string; project: stri
   return (
     <div ref={ref} className="relative inline-block">
       <IconButton title="Mais ações da execução" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <MoreHorizontal className="size-4" />
+        <AdoIcon name="More" className="size-4" />
       </IconButton>
       {open && (
         <div role="menu" className={menuPanelClass}>
@@ -83,7 +83,7 @@ export function RunRowMenu({ org, project, build }: { org: string; project: stri
           {leases.data && leases.data.length > 0 && (
             <ul className="grid text-sm">
               {leases.data.map((l) => (
-                <li key={l.leaseId} className="flex items-center justify-between gap-3 border-b border-rule py-2">
+                <li key={l.leaseId} className="flex items-center justify-between gap-3 border-b border-border py-2">
                   <span className="truncate">{l.ownerId}</span>
                   <span className="shrink-0 text-[12px] text-muted">
                     {l.protectPipeline ? 'Protege o pipeline · ' : ''}até {new Date(l.validUntil).toLocaleDateString('pt-BR')}

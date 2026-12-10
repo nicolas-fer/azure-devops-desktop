@@ -1,6 +1,6 @@
 // Painel "Assistente de tasks": busca no catálogo da organização e insere o trecho da task no YAML.
 import { useMemo, useState } from 'react'
-import { ArrowLeft, X } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, ErrorBox, Field, IconButton, Input, Loading, Select, Textarea } from '@/components/ui'
 import { useScope } from '@/lib/context'
 import { buildTaskSnippet, defaultOf, type TaskDefinition, type TaskInput } from './model'
@@ -48,11 +48,11 @@ export function TaskAssistant({ onInsert, onClose }: { onInsert: (snippet: strin
     if (input.type === 'boolean') {
       return (
         <label key={input.name} className="flex flex-col gap-1" title={input.helpMarkDown}>
-          <span className="flex items-center gap-2 text-[13px]">
+          <span className="flex items-center gap-2 text-sm">
             <input type="checkbox" className="size-4" checked={value === 'true'} onChange={(e) => set(e.target.checked ? 'true' : 'false')} />
             {label}
           </span>
-          {hint && <span className="text-[11px] opacity-70">{hint}</span>}
+          {hint && <span className="text-[12px] text-muted">{hint}</span>}
         </label>
       )
     }
@@ -87,9 +87,9 @@ export function TaskAssistant({ onInsert, onClose }: { onInsert: (snippet: strin
   return (
     <aside className="flex w-[360px] shrink-0 flex-col border-l border-border bg-surface">
       <div className="flex items-center justify-between border-b border-border px-3 py-2">
-        <span className="text-[13px] font-semibold text-fg">Assistente de tasks</span>
+        <span className="text-sm font-semibold text-fg">Assistente de tasks</span>
         <IconButton title="Fechar assistente" onClick={onClose}>
-          <X className="size-3.5" />
+          <AdoIcon name="Cancel" className="size-3.5" />
         </IconButton>
       </div>
 
@@ -104,16 +104,16 @@ export function TaskAssistant({ onInsert, onClose }: { onInsert: (snippet: strin
         <div className="flex min-h-0 flex-1 flex-col gap-2 p-3">
           <Input placeholder="Buscar task" value={search} onChange={(e) => setSearch(e.target.value)} />
           <div className="min-h-0 flex-1 overflow-auto">
-            {filtered.length === 0 && <p className="px-1 py-2 text-[12px] text-fg opacity-70">Nenhuma task encontrada.</p>}
+            {filtered.length === 0 && <p className="px-1 py-2 text-[12px] text-muted">Nenhuma task encontrada.</p>}
             {filtered.map((t) => (
               <button
                 key={t.id ?? t.name}
                 type="button"
                 onClick={() => choose(t)}
-                className="flex w-full flex-col items-start gap-0.5 rounded-sm px-2 py-1.5 text-left hover:bg-border/40"
+                className="flex w-full flex-col items-start gap-0.5 rounded-sm px-2 py-1.5 text-left hover:bg-fill"
               >
-                <span className="text-[13px] font-medium text-fg">{titleOf(t)}</span>
-                <span className="text-[11px] text-fg opacity-70">
+                <span className="text-sm font-medium text-fg">{titleOf(t)}</span>
+                <span className="text-[12px] text-muted">
                   {t.name}@{t.version?.Major ?? 1}
                 </span>
               </button>
@@ -124,18 +124,18 @@ export function TaskAssistant({ onInsert, onClose }: { onInsert: (snippet: strin
 
       {selected && (
         <div className="flex min-h-0 flex-1 flex-col gap-3 p-3">
-          <Button size="sm" variant="ghost" icon={<ArrowLeft className="size-3.5" />} onClick={() => setSelectedId(null)} className="self-start">
+          <Button size="sm" variant="ghost" icon={<AdoIcon name="Back" size={14} />} onClick={() => setSelectedId(null)} className="self-start">
             Voltar
           </Button>
           <div>
             <div className="text-[15px] font-semibold text-fg">{titleOf(selected)}</div>
-            <div className="text-[11px] text-fg opacity-70">
+            <div className="text-[12px] text-muted">
               {selected.name}@{selected.version?.Major ?? 1}
             </div>
-            {selected.description && <p className="mt-1 text-[12px] text-fg opacity-80">{selected.description}</p>}
+            {selected.description && <p className="mt-1 text-[12px] text-muted">{selected.description}</p>}
           </div>
           <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto">
-            {(selected.inputs ?? []).length === 0 && <p className="text-[12px] text-fg opacity-70">Esta task não tem inputs.</p>}
+            {(selected.inputs ?? []).length === 0 && <p className="text-[12px] text-muted">Esta task não tem inputs.</p>}
             {(selected.inputs ?? []).map(renderInput)}
           </div>
           {missing.length > 0 && (

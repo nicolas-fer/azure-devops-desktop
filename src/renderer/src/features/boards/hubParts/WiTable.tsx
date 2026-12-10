@@ -1,6 +1,6 @@
 // Tabela do hub Work items: seleção múltipla (Ctrl/Shift), menu por linha e ordenação por cabeçalho.
 import type { MouseEvent as ReactMouseEvent } from 'react'
-import { ChevronDown, ChevronUp, MoreHorizontal } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { IconButton, ZoneStripe, cx, useResizableColumns } from '@/components/ui'
 import type { Zone } from '@/lib/zones'
 import type { WorkItem } from '../lib'
@@ -44,7 +44,7 @@ export function WiTable({
     <div className="overflow-auto bg-surface select-none">
       <table className={cx('w-full border-collapse text-sm', resize.custom && '[&_td]:overflow-hidden')} style={resize.tableStyle}>
         <thead className="sticky top-0 z-[1] bg-surface">
-          <tr className="border-b-2 border-rule-strong">
+          <tr className="border-b border-border">
             <th className="w-1.5 p-0" style={resize.custom ? { width: 6 } : undefined} />
             {defs.map((c) => {
               const active = sort?.key === c.key
@@ -57,11 +57,11 @@ export function WiTable({
                 >
                   <button
                     type="button"
-                    className={cx('inline-flex items-center gap-1 uppercase hover:text-fg', active && 'text-fg')}
+                    className={cx('inline-flex items-center gap-1 hover:text-fg', active && 'text-fg')}
                     onClick={() => onSort({ key: c.key, dir: active && sort!.dir === 'asc' ? 'desc' : 'asc' })}
                   >
                     {c.header}
-                    {active && (sort!.dir === 'asc' ? <ChevronUp className="size-3" /> : <ChevronDown className="size-3" />)}
+                    {active && (sort!.dir === 'asc' ? <AdoIcon name="ChevronUp" className="size-3" /> : <AdoIcon name="ChevronDown" className="size-3" />)}
                   </button>
                   {resize.handle(c.key)}
                 </th>
@@ -84,7 +84,7 @@ export function WiTable({
                   e.preventDefault()
                   onContext(w, e)
                 }}
-                className={cx('h-8 cursor-pointer border-b border-border transition-colors duration-100 hover:bg-surface-2', (on || openId === w.id) && 'bg-surface-2')}
+                className={cx('h-8 cursor-pointer border-b border-border transition-colors duration-100 hover:bg-fill', (on || openId === w.id) && 'bg-surface-2')}
               >
                 <td className="w-1.5 p-0">
                   <span className="flex h-8">
@@ -104,7 +104,7 @@ export function WiTable({
                       onMore(w, e)
                     }}
                   >
-                    <MoreHorizontal className="size-4" />
+                    <AdoIcon name="More" className="size-4" />
                   </IconButton>
                 </td>
               </tr>

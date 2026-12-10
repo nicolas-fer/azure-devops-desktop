@@ -1,7 +1,6 @@
 // Testes: resumo, filtro por resultado, lista agrupada por test run e detalhe do teste (mensagem, stack trace, anexos).
 import { useMemo, useState } from 'react'
 import { useMutation, useQueries, useQuery } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight, Download } from 'lucide-react'
 import { Button, Empty, ErrorBox, Loading, Section, SidePanel, StateLabel, cx } from '@/components/ui'
 import { ado, adoList, saveBase64, seg } from '@/lib/api'
 import type { Zone } from '@/lib/zones'
@@ -10,6 +9,7 @@ import { formatMs } from '../lib'
 import { useBuildTests } from '../queries'
 import type { TestRun } from '../types'
 import { formatBytes, pct, type Notice } from './util'
+import { AdoIcon } from '@/components/AdoIcon'
 
 interface RunStat {
   state?: string
@@ -92,7 +92,7 @@ function ResultDetail({ org, project, runId, resultId, onNote }: { org: string; 
   const t = detail.data
   if (!t) return <Empty title="Teste não encontrado" />
   return (
-    <div className="flex flex-col gap-4 p-4 text-[13px]">
+    <div className="flex flex-col gap-4 p-4 text-sm">
       <div className="flex flex-wrap items-center gap-3">
         <StateLabel zone={outcomeZone(t.outcome)}>{outcomeLabel(t.outcome)}</StateLabel>
         <span className="narrow text-muted">{formatMs(t.durationInMs ?? null)}</span>
@@ -122,7 +122,7 @@ function ResultDetail({ org, project, runId, resultId, onNote }: { org: string; 
             <li key={a.id} className="flex items-center gap-2 py-1.5">
               <span className="min-w-0 flex-1 truncate">{a.fileName}</span>
               <span className="narrow text-[12px] text-muted">{formatBytes(a.size)}</span>
-              <Button size="sm" icon={<Download className="size-3.5" />} loading={download.isPending && download.variables?.id === a.id} onClick={() => download.mutate(a)}>
+              <Button size="sm" icon={<AdoIcon name="Download" size={14} />} loading={download.isPending && download.variables?.id === a.id} onClick={() => download.mutate(a)}>
                 Baixar
               </Button>
             </li>
@@ -143,8 +143,8 @@ function RunGroup({ org, project, run, filter, defaultOpen, onPick }: { org: str
   const rows = (res.data ?? []).filter((r) => matches(filter, r.outcome))
   return (
     <div className="border-b border-border last:border-b-0">
-      <button type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-surface-2" onClick={() => setOpen((o) => !o)}>
-        {open ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
+      <button type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-fill" onClick={() => setOpen((o) => !o)}>
+        {open ? <AdoIcon name="ChevronDown" size={16} /> : <AdoIcon name="ChevronRight" size={16} />}
         <span className="min-w-0 flex-1 truncate font-medium">{run.name}</span>
         <span className="narrow text-[12px] text-muted">
           {run.passedTests}/{run.totalTests} aprovados
@@ -159,7 +159,7 @@ function RunGroup({ org, project, run, filter, defaultOpen, onPick }: { org: str
           <ul>
             {rows.map((r) => (
               <li key={r.id}>
-                <button type="button" onClick={() => onPick(run.id, r)} className="flex w-full items-center gap-3 py-1.5 pr-3 pl-9 text-left text-[13px] hover:bg-surface-2">
+                <button type="button" onClick={() => onPick(run.id, r)} className="flex w-full items-center gap-3 py-1.5 pr-3 pl-9 text-left text-sm hover:bg-fill">
                   <StateLabel zone={outcomeZone(r.outcome)}>{outcomeLabel(r.outcome)}</StateLabel>
                   <span className="min-w-0 flex-1 truncate" title={r.automatedTestName}>
                     {r.testCaseTitle || r.testCase?.name || r.automatedTestName}
@@ -178,7 +178,7 @@ function RunGroup({ org, project, run, filter, defaultOpen, onPick }: { org: str
 function Stat({ label, value, tone }: { label: string; value: string | number; tone?: 'done' | 'fail' }) {
   return (
     <div className="flex min-w-28 flex-col border-l-2 border-border px-3 py-1" style={tone ? { borderColor: `var(--color-zone-${tone})` } : undefined}>
-      <span className="text-[11px] text-muted">{label}</span>
+      <span className="text-[12px] text-muted">{label}</span>
       <span className="narrow text-lg font-semibold">{value}</span>
     </div>
   )
@@ -228,7 +228,7 @@ export function TestsTab({ org, project, buildId, onNote }: { org: string; proje
             type="button"
             aria-pressed={filter === k}
             onClick={() => setFilter(k)}
-            className={cx('border border-border px-3 py-1 text-[12px]', filter === k ? 'bg-surface-2 font-semibold' : 'bg-surface text-muted hover:text-fg')}
+            className={cx('rounded-full px-3 py-1 text-[12px]', filter === k ? 'bg-tint font-semibold' : 'bg-fill text-muted hover:text-fg')}
           >
             {l}
           </button>

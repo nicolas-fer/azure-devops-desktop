@@ -1,9 +1,10 @@
+import { ArrowLeftRight, FilePlus2, FolderOpen, GitBranchPlus, History, ShieldCheck, Scale } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 // Peças da tela Branches: branch de comparação, favoritos no servidor, barra atrás | à frente,
 // menu "…" da branch, definir padrão e busca de branch excluída com restauração.
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeftRight, Eye, FilePlus2, FolderOpen, GitBranchPlus, GitPullRequest as PrIcon, History, Lock, ShieldCheck, Star, Trash2, Unlock, Scale } from 'lucide-react'
 import { Button, Code, Field, Input, Modal, formatDate } from '@/components/ui'
 import { ado, adoList, openExternal, seg, webUrl } from '@/lib/api'
 import { useReposBase } from '../repoParts'
@@ -66,7 +67,7 @@ export function FavStar({ on, onClick }: { on: boolean; onClick: () => void }) {
         onClick()
       }}
     >
-      <Star className={`size-3.5 ${on ? 'fill-current text-fg' : ''}`} />
+      <AdoIcon name={on ? 'FavoriteStarFill' : 'FavoriteStar'} size={14} />
     </button>
   )
 }
@@ -141,19 +142,19 @@ export function BranchMenu({
         {
           key: 'pr',
           label: 'Nova pull request',
-          icon: <PrIcon className="size-3.5" />,
+          icon: <AdoIcon name="BranchPullRequest" className="size-3.5" />,
           disabled: row.isDefault,
           onClick: () => navigate(`${base}/pullrequest/${seg(repo.name)}/new?source=${encodeURIComponent(row.name)}`)
         },
-        { key: 'del', label: 'Excluir', icon: <Trash2 className="size-3.5" />, danger: true, disabled: row.isDefault, onClick: onDelete },
+        { key: 'del', label: 'Excluir', icon: <AdoIcon name="Delete" className="size-3.5" />, danger: true, disabled: row.isDefault, onClick: onDelete },
         { key: 'files', label: 'Ver arquivos', icon: <FolderOpen className="size-3.5" />, divider: true, onClick: () => navigate(files(v)) },
         { key: 'hist', label: 'Ver histórico', icon: <History className="size-3.5" />, onClick: () => navigate(history(v)) },
         { key: 'cmp', label: 'Comparar branches', icon: <ArrowLeftRight className="size-3.5" />, disabled: isCompare, onClick: onCompare },
         { key: 'setcmp', label: 'Definir como branch de comparação', icon: <Scale className="size-3.5" />, disabled: isCompare, onClick: onSetCompare },
         { key: 'setdef', label: 'Definir como padrão', icon: <FilePlus2 className="size-3.5" />, disabled: row.isDefault, onClick: onSetDefault },
-        { key: 'lock', label: row.locked ? 'Desbloquear' : 'Bloquear', icon: row.locked ? <Unlock className="size-3.5" /> : <Lock className="size-3.5" />, divider: true, onClick: onLock },
+        { key: 'lock', label: row.locked ? 'Desbloquear' : 'Bloquear', icon: row.locked ? <AdoIcon name="Unlock" className="size-3.5" /> : <AdoIcon name="Lock" className="size-3.5" />, divider: true, onClick: onLock },
         { key: 'pol', label: 'Políticas da branch', icon: <ShieldCheck className="size-3.5" />, onClick: () => settings('policiesMid') },
-        { key: 'sec', label: 'Segurança', icon: <Eye className="size-3.5" />, onClick: () => settings('permissionsMid') }
+        { key: 'sec', label: 'Segurança', icon: <AdoIcon name="EyeShow" className="size-3.5" />, onClick: () => settings('permissionsMid') }
       ]}
     />
   )
@@ -196,11 +197,7 @@ interface Deleted {
   lastCommit: string
   deletedAt: string
   deletedBy: string
-  exists: boolean
-}
-
-async function findDeleted(org: string, project: string, repo: string, name: string): Promise<Deleted | null> {
-  const ref = refName(name)
+  exists: boolean}async function findDeleted(org: string, project: string, repo: string, name: string): Promise<Deleted | null> {  const ref = refName(name)
   const pushes = await adoList<GitPush>({
     org,
     path: `${repoPath(project, repo)}/pushes`,
@@ -246,7 +243,7 @@ export function DeletedBranchDialog({ open, onClose, org, project, repo }: { ope
         {err && <div className="text-[12px] text-fail-ink">{err}</div>}
         {res === null && <div className="text-muted">Nenhum registro de push encontrado para essa branch.</div>}
         {res && (
-          <div className="flex flex-col gap-2 rounded-sm border border-border p-3">
+          <div className="flex flex-col gap-2 rounded-md bg-surface-2 p-3">
             <div>
               <Code>{res.name}</Code> {res.exists ? 'existe no repositório.' : `foi excluída por ${res.deletedBy} em ${formatDate(res.deletedAt)}.`}
             </div>

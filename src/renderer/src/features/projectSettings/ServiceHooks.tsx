@@ -1,7 +1,7 @@
+import { AdoIcon } from '@/components/AdoIcon'
 import { useMemo, useState } from 'react'
 import { Link, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Trash2 } from 'lucide-react'
 import { ado, adoList, seg, type IdentityRef } from '@/lib/api'
 import { useScope } from '@/lib/context'
 import { Badge, Button, Empty, ErrorBox, Field, IconButton, Input, Loading, PageHeader, Person, Section, Select, StateLabel, Table, Tabs } from '@/components/ui'
@@ -105,7 +105,7 @@ function HookList() {
   return (
     <>
       <PageHeader title="Service hooks" breadcrumb={<span>Configurações do projeto · {project}</span>}>
-        <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => navigate('new')}>
+        <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />} onClick={() => navigate('new')}>
           Criar assinatura
         </Button>
       </PageHeader>
@@ -149,7 +149,7 @@ function HookList() {
                         {s.status === 'enabled' ? 'Desabilitar' : 'Habilitar'}
                       </Button>
                       <IconButton title="Excluir" onClick={() => { setError(null); setDrop(s) }}>
-                        <Trash2 className="size-3.5" />
+                        <AdoIcon name="Delete" size={16} className="size-3.5" />
                       </IconButton>
                     </span>
                   )
@@ -268,7 +268,7 @@ function HookWizard() {
                 <button
                   key={c.id}
                   type="button"
-                  className={`border-b border-border px-3 py-2 text-left text-sm hover:bg-surface-2 ${consumerId === c.id ? 'bg-surface-2 font-semibold' : ''}`}
+                  className={`border-b border-border px-3 py-2 text-left text-sm hover:bg-row-hover ${consumerId === c.id ? 'bg-row-selected font-semibold' : ''}`}
                   onClick={() => {
                     setConsumerId(c.id)
                     setActionId(c.actions?.[0]?.id ?? '')
@@ -343,7 +343,7 @@ function HookWizard() {
               <Button loading={test.isPending} onClick={() => test.mutate()}>
                 Enviar notificação de teste
               </Button>
-              {testOut && <pre className="max-h-64 overflow-auto rounded-sm border border-border bg-surface-2 p-2 text-[12px]">{testOut}</pre>}
+              {testOut && <pre className="max-h-64 overflow-auto rounded-sm bg-surface-2 p-2 text-[12px]">{testOut}</pre>}
               <Button variant="primary" onClick={() => navigate('..')}>
                 Concluir
               </Button>
@@ -442,7 +442,7 @@ function HookDetail() {
             {history.data && history.data.length === 0 && <Empty title="Nenhuma notificação" />}
             <div className="flex flex-col gap-3 p-3">
               {(history.data ?? []).map((n, i) => (
-                <div key={n.id ?? i} className="rounded-sm border border-border p-2 text-sm">
+                <div key={n.id ?? i} className="rounded-sm bg-surface-2 p-2 text-sm">
                   <div className="mb-1 flex gap-2">
                     <span className="font-semibold">{n.result || n.status || 'notificação'}</span>
                     <span className="text-muted">{n.createdDate}</span>

@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Plus, Trash2, ArrowUp, ArrowDown } from 'lucide-react'
+import { ArrowUp, ArrowDown } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import type { Team } from '@/lib/api'
 import { Button, ErrorBox, Field, IconButton, Input, Modal, Select, Textarea } from '@/components/ui'
 import { useBacklogLevels } from '../lib'
@@ -79,7 +80,7 @@ function TeamBacklogRowEditor({
         </>
       )}
       <IconButton title="Remover time" disabled={total <= 1} onClick={onRemove}>
-        <Trash2 className="size-3.5" />
+        <AdoIcon name="Delete" size={14} />
       </IconButton>
     </div>
   )
@@ -133,7 +134,7 @@ export function TeamBacklogListEditor({
         />
       ))}
       <div>
-        <Button size="sm" icon={<Plus className="size-3.5" />} onClick={addRow} disabled={!teams.length || value.length >= 15}>
+        <Button size="sm" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={addRow} disabled={!teams.length || value.length >= 15}>
           Adicionar time
         </Button>
       </div>
@@ -190,12 +191,12 @@ export function CriteriaListEditor({
             className="min-w-0 flex-1"
           />
           <IconButton title="Remover critério" onClick={() => onChange(value.filter((_, idx) => idx !== i))}>
-            <Trash2 className="size-3.5" />
+            <AdoIcon name="Delete" size={14} />
           </IconButton>
         </div>
       ))}
       <div>
-        <Button size="sm" icon={<Plus className="size-3.5" />} onClick={addClause}>
+        <Button size="sm" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={addClause}>
           Adicionar critério
         </Button>
       </div>

@@ -1,7 +1,7 @@
 // Permissões de pipeline de um recurso: _apis/pipelines/pipelinePermissions/{tipo}/{id}.
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Trash2 } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, ErrorBox, IconButton, Loading, Section, Select, TimeAgo } from '@/components/ui'
 import { ado, seg } from '@/lib/api'
 import { useDefinitions } from '../queries'
@@ -57,7 +57,7 @@ export function PipelinePermissions({ org, project, resourceType, resourceId }: 
                 ))}
               </Select>
               <Button
-                icon={<Plus className="size-3.5" />}
+                icon={<AdoIcon name="CalculatorAddition" size={14} />}
                 disabled={!pick}
                 loading={patch.isPending}
                 onClick={() => {
@@ -78,7 +78,7 @@ export function PipelinePermissions({ org, project, resourceType, resourceId }: 
                     <TimeAgo date={p.authorizedOn} />
                   </span>
                   <IconButton title="Revogar autorização" disabled={patch.isPending} onClick={() => patch.mutate({ pipelines: [{ id: p.id, authorized: false }] })}>
-                    <Trash2 className="size-3.5" />
+                    <AdoIcon name="Delete" size={14} />
                   </IconButton>
                 </li>
               ))}

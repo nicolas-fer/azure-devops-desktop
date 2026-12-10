@@ -1,7 +1,7 @@
 // Tags da PR: Enter ou vírgula adiciona.
 import { useState } from 'react'
-import { X } from 'lucide-react'
 import { Badge, Input } from '@/components/ui'
+import { AdoIcon } from '@/components/AdoIcon'
 
 export function TagsInput({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   const [text, setText] = useState('')
@@ -32,7 +32,7 @@ export function TagsInput({ value, onChange }: { value: string[]; onChange: (v: 
             <Badge key={t} className="gap-1">
               {t}
               <button type="button" aria-label={`Remover tag ${t}`} onClick={() => onChange(value.filter((x) => x !== t))}>
-                <X className="size-3" />
+                <AdoIcon name="Cancel" size={12} />
               </button>
             </Badge>
           ))}

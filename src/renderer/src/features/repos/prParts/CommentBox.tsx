@@ -181,7 +181,7 @@ export function CommentBox({
     }
   }
 
-  const btn = 'inline-flex size-6 items-center justify-center rounded-sm text-muted hover:bg-surface-2 hover:text-fg'
+  const btn = 'inline-flex size-6 items-center justify-center rounded-sm text-muted hover:bg-fill hover:text-fg'
   return (
     <div ref={wrap} className="relative flex min-w-0 flex-col gap-1">
       <div className="flex flex-wrap items-center gap-0.5" role="toolbar" aria-label="Formatação">
@@ -197,12 +197,11 @@ export function CommentBox({
         )}
         <span className="mx-1 h-4 border-l border-border" />
         <button type="button" title="Mencionar pessoa (@)" aria-label="Mencionar pessoa" className={btn} onClick={() => insertAtCaret('@')}>
-          <AtSign className="size-3.5" />
-        </button>
+          <AtSign className="size-3.5" />        </button>
         <button type="button" title="Vincular work item (#)" aria-label="Vincular work item" className={btn} onClick={() => insertAtCaret('#')}>
           <Hash className="size-3.5" />
         </button>
-        <button type="button" title="Vincular pull request (!)" aria-label="Vincular pull request" className={cx(btn, 'text-[13px] font-semibold')} onClick={() => insertAtCaret('!')}>
+        <button type="button" title="Vincular pull request (!)" aria-label="Vincular pull request" className={cx(btn, 'text-sm font-semibold')} onClick={() => insertAtCaret('!')}>
           !
         </button>
         {uploading && <span className="ml-2 text-[12px] text-muted">Enviando imagem…</span>}
@@ -221,10 +220,10 @@ export function CommentBox({
         onPaste={onPaste}
       />
       {trigger && sugg.data && sugg.data.length > 0 && (
-        <ul role="listbox" className="absolute top-full left-0 z-20 mt-1 max-h-56 w-96 max-w-full overflow-auto rounded-sm border border-border bg-surface py-1 shadow-[0_8px_24px_rgba(0,0,0,0.18)]">
+        <ul role="listbox" className="absolute top-full left-0 z-20 mt-1 max-h-56 w-96 max-w-full overflow-auto rounded-md bg-surface py-1 shadow-callout">
           {sugg.data.map((s) => (
             <li key={s.key}>
-              <button type="button" role="option" aria-selected={false} className="block w-full truncate px-3 py-1.5 text-left text-sm hover:bg-surface-2" onMouseDown={(e) => { e.preventDefault(); pick(s) }}>
+              <button type="button" role="option" aria-selected={false} className="block w-full truncate px-3 py-1.5 text-left text-sm hover:bg-fill" onMouseDown={(e) => { e.preventDefault(); pick(s) }}>
                 {s.label}
               </button>
             </li>

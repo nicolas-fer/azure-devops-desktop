@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
+import { ArrowDown, ArrowUp } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, Modal, Select } from '@/components/ui'
 import type { FieldInfo, SortSpec } from './model'
 
@@ -40,10 +41,10 @@ export function ColumnOptions({ open, onClose, columns, sort, fieldList, onApply
     >
       <div className="flex flex-col gap-4">
         <section>
-          <div className="colhead pb-1">Colunas</div>
+          <div className="text-sm font-semibold pb-1">Colunas</div>
           <ul className="max-h-60 overflow-auto border border-border">
             {cols.map((c, i) => (
-              <li key={c} className="flex items-center gap-2 border-b border-border px-2 py-1 text-[13px] last:border-b-0">
+              <li key={c} className="flex items-center gap-2 border-b border-border px-2 py-1 text-sm last:border-b-0">
                 <span className="flex-1 truncate">{nameOf(c)}</span>
                 <button type="button" title="Subir" className="text-muted hover:text-fg disabled:opacity-30" disabled={i === 0} onClick={() => move(i, -1)}>
                   <ArrowUp className="size-3.5" />
@@ -52,7 +53,7 @@ export function ColumnOptions({ open, onClose, columns, sort, fieldList, onApply
                   <ArrowDown className="size-3.5" />
                 </button>
                 <button type="button" title="Remover coluna" className="text-muted hover:text-fail-ink" disabled={c === 'System.Id' && false} onClick={() => setCols(cols.filter((x) => x !== c))}>
-                  <X className="size-3.5" />
+                  <AdoIcon name="Cancel" size={14} />
                 </button>
               </li>
             ))}
@@ -66,13 +67,13 @@ export function ColumnOptions({ open, onClose, columns, sort, fieldList, onApply
                 </option>
               ))}
             </Select>
-            <Button size="sm" icon={<Plus className="size-3.5" />} disabled={!add} onClick={() => (setCols([...cols, add]), setAdd(''))}>
+            <Button size="sm" icon={<AdoIcon name="CalculatorAddition" size={14} />} disabled={!add} onClick={() => (setCols([...cols, add]), setAdd(''))}>
               Adicionar
             </Button>
           </div>
         </section>
         <section>
-          <div className="colhead pb-1">Ordenação</div>
+          <div className="text-sm font-semibold pb-1">Ordenação</div>
           {srt.map((s, i) => (
             <div key={i} className="mb-1 flex items-center gap-2">
               <Select aria-label="Campo de ordenação" value={s.field} onChange={(e) => setSrt(srt.map((x, k) => (k === i ? { ...x, field: e.target.value } : x)))}>
@@ -88,11 +89,11 @@ export function ColumnOptions({ open, onClose, columns, sort, fieldList, onApply
                 <option value="desc">Decrescente</option>
               </Select>
               <button type="button" title="Remover ordenação" className="text-muted hover:text-fail-ink" onClick={() => setSrt(srt.filter((_, k) => k !== i))}>
-                <X className="size-3.5" />
+                <AdoIcon name="Cancel" size={14} />
               </button>
             </div>
           ))}
-          <Button size="sm" icon={<Plus className="size-3.5" />} onClick={() => setSrt([...srt, { field: 'System.Id', dir: 'asc' }])}>
+          <Button size="sm" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setSrt([...srt, { field: 'System.Id', dir: 'asc' }])}>
             Adicionar ordenação
           </Button>
         </section>

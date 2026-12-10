@@ -2,7 +2,7 @@
 // por PUT _apis/release/definitions. O editor gráfico de tasks abre no portal.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, ExternalLink, Plus, Save, Trash2, UserPlus } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, Empty, ErrorBox, Field, Input, Loading, Modal, Person, Section, StateLabel, Table, Tabs, TimeAgo, cx, type Column } from '@/components/ui'
 import { ado, openExternal, adoList, type IdentityRef } from '@/lib/api'
 import { InlineNote } from '../common'
@@ -89,14 +89,14 @@ export function DefinitionEditor({ org, project, definitionId, onClose }: { org:
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-border bg-surface px-6 py-2">
-        <Button variant="ghost" size="sm" icon={<ArrowLeft className="size-3.5" />} onClick={onClose}>Voltar às releases</Button>
-        <span className="colhead">Editar · {draft?.name ?? '…'}</span>
+        <Button variant="ghost" size="sm" icon={<AdoIcon name="Back" size={14} />} onClick={onClose}>Voltar às releases</Button>
+        <span className="text-xl font-semibold tracking-[-0.02em]">Editar · {draft?.name ?? '…'}</span>
         {draft?.revision !== undefined && <span className="narrow text-[12px] text-muted">revisão {draft.revision}</span>}
         <div className="flex-1" />
-        <Button size="sm" icon={<ExternalLink className="size-3.5" />} onClick={() => openExternal(portalDefinitionEditor(org, project, definitionId))}>
+        <Button size="sm" icon={<AdoIcon name="NavigateExternalInline" size={14} />} onClick={() => openExternal(portalDefinitionEditor(org, project, definitionId))}>
           Editor gráfico no portal
         </Button>
-        <Button variant="primary" size="sm" icon={<Save className="size-3.5" />} disabled={!dirty || invalidVars} onClick={() => setConfirm(true)}>
+        <Button variant="primary" size="sm" icon={<AdoIcon name="Save" size={14} />} disabled={!dirty || invalidVars} onClick={() => setConfirm(true)}>
           Salvar
         </Button>
       </div>
@@ -184,10 +184,10 @@ function PipelineTab({ org, draft, update }: { org: string; draft: RDef; update:
           const i = artifactInfo(a)
           return (
             <div key={a.alias} className="flex items-center gap-4 border-b border-border px-3 py-2 last:border-b-0">
-              <span className="w-48 min-w-0 shrink-0 truncate font-semibold">{a.alias}{a.isPrimary && <span className="narrow ml-2 text-2xs text-muted uppercase">Primário</span>}</span>
+              <span className="w-48 min-w-0 shrink-0 truncate font-semibold">{a.alias}{a.isPrimary && <span className="ml-2 text-2xs text-muted">Primário</span>}</span>
               <span className="w-24 shrink-0 text-muted">{a.type}</span>
               <span className="min-w-0 flex-1 truncate">{i.source || '—'}</span>
-              <label className="flex items-center gap-2 text-[13px]">
+              <label className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
                   checked={cd(a.alias)}
@@ -204,7 +204,7 @@ function PipelineTab({ org, draft, update }: { org: string; draft: RDef; update:
           )
         })}
         {(draft.triggers ?? []).filter((t) => t.triggerType === 'schedule').map((t, k) => (
-          <div key={k} className="border-t border-border px-3 py-2 text-[13px] text-muted">
+          <div key={k} className="border-t border-border px-3 py-2 text-sm text-muted">
             Agendamento: {String(t.schedule?.startHours ?? 0).padStart(2, '0')}:{String(t.schedule?.startMinutes ?? 0).padStart(2, '0')} {t.schedule?.timeZoneId ?? ''} (edite no portal)
           </div>
         ))}
@@ -218,7 +218,7 @@ function PipelineTab({ org, draft, update }: { org: string; draft: RDef; update:
                 <span className="w-44 shrink-0 text-muted">Gatilho do stage</span>
                 <select
                   aria-label={`Gatilho do stage ${e.name}`}
-                  className="h-7 rounded-sm border border-border bg-surface px-2 text-sm"
+                  className="h-7 rounded-sm border border-field-border bg-field px-2 text-sm focus:border-accent focus:shadow-[0_0_0_3px_var(--color-focus-halo),0_0_0_1px_var(--color-focus)]"
                   value={triggerValue(e)}
                   onChange={(ev) => setTrigger(e.id, ev.target.value)}
                 >
@@ -246,12 +246,12 @@ function PipelineTab({ org, draft, update }: { org: string; draft: RDef; update:
                             className="text-muted hover:text-fail-ink"
                             onClick={() => setApprovers(e.id, kind, list.filter((_, j) => j !== k))}
                           >
-                            <Trash2 className="size-3.5" />
+                            <AdoIcon name="Delete" size={14} />
                           </button>
                         </div>
                       ))}
                       <div>
-                        <Button size="sm" icon={<UserPlus className="size-3.5" />} onClick={() => setAdding({ envId: e.id, kind })}>Adicionar aprovador</Button>
+                        <Button size="sm" icon={<AdoIcon name="PeopleAdd" size={14} />} onClick={() => setAdding({ envId: e.id, kind })}>Adicionar aprovador</Button>
                       </div>
                     </div>
                   </div>
@@ -310,7 +310,7 @@ function AddApprover({ org, onPick, onClose }: { org: string; onPick: (p: { id: 
             <li key={h.id}>
               <button
                 type="button"
-                className="flex w-full flex-col px-2 py-1.5 text-left hover:bg-surface-2"
+                className="flex w-full flex-col px-2 py-1.5 text-left hover:bg-fill"
                 onClick={() => onPick({ id: h.id, displayName: h.providerDisplayName ?? h.id, uniqueName: h.properties?.Account?.$value })}
               >
                 <span>{h.providerDisplayName ?? h.id}</span>
@@ -341,7 +341,7 @@ function TasksTab({ org, project, draft, definitionId }: { org: string; project:
           {(e.deployPhases ?? []).length === 0 && <div className="px-3 py-3 text-[12px] text-muted">Sem jobs neste stage.</div>}
           {(e.deployPhases ?? []).map((ph, pi) => (
             <div key={pi} className="border-b border-border last:border-b-0">
-              <div className="bg-surface-2 px-3 py-1.5 text-[13px] font-semibold">
+              <div className="bg-surface-2 px-3 py-1.5 text-sm font-semibold">
                 {ph.name} <span className="font-normal text-muted">· {ph.phaseType === 2 ? 'Grupo de implantação' : ph.phaseType === 4 ? 'Sem agente' : 'Agent job'}</span>
               </div>
               {(ph.workflowTasks ?? []).map((t, ti) => (
@@ -349,18 +349,18 @@ function TasksTab({ org, project, draft, definitionId }: { org: string; project:
                   <summary className="flex cursor-pointer items-center gap-2 text-sm">
                     <span className={cx('truncate', t.enabled === false && 'text-muted line-through')}>{t.name}</span>
                     <span className="narrow text-[12px] text-muted">v{t.version}</span>
-                    {t.enabled === false && <span className="narrow text-2xs font-semibold text-muted uppercase">Desabilitada</span>}
+                    {t.enabled === false && <span className="text-2xs font-semibold text-muted">Desabilitada</span>}
                   </summary>
                   <table className="mt-1 mb-2 w-full text-[12px]">
                     <tbody>
                       {Object.entries(t.inputs ?? {}).map(([k, v]) => (
-                        <tr key={k} className="border-t border-border align-top">
+                        <tr key={k} className="border-t border-grid-line align-top">
                           <td className="w-56 py-1 pr-3 text-muted">{k}</td>
                           <td className="py-1 font-mono break-all whitespace-pre-wrap">{SENSITIVE.test(k) ? MASK : String(v)}</td>
                         </tr>
                       ))}
                       {t.condition && (
-                        <tr className="border-t border-border"><td className="py-1 pr-3 text-muted">Condição</td><td className="py-1 font-mono">{t.condition}</td></tr>
+                        <tr className="border-t border-grid-line"><td className="py-1 pr-3 text-muted">Condição</td><td className="py-1 font-mono">{t.condition}</td></tr>
                       )}
                     </tbody>
                   </table>
@@ -409,10 +409,10 @@ function VariablesTab({ org, project, draft, update }: { org: string; project: s
 
   return (
     <div className="flex flex-col gap-6">
-      <Section title="Variáveis do pipeline" actions={<Button size="sm" icon={<Plus className="size-3.5" />} onClick={add}>Adicionar</Button>}>
+      <Section title="Variáveis do pipeline" actions={<Button size="sm" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={add}>Adicionar</Button>}>
         <table className="w-full text-sm">
           <thead>
-            <tr className="colhead border-b border-border text-left">
+            <tr className="colhead border-b border-grid-line text-left">
               <th className="px-3 py-1.5">Nome</th>
               <th className="px-3 py-1.5">Valor</th>
               <th className="w-24 px-3 py-1.5">Secreta</th>
@@ -425,7 +425,7 @@ function VariablesTab({ org, project, draft, update }: { org: string; project: s
               <tr><td colSpan={5} className="px-3 py-3 text-[12px] text-muted">Nenhuma variável de pipeline.</td></tr>
             )}
             {entries.map(([name, v]) => (
-              <tr key={name} className="border-b border-border">
+              <tr key={name} className="border-b border-grid-line">
                 <td className="px-3 py-1">
                   <Input aria-label="Nome da variável" value={name} onChange={(e) => rename(name, e.target.value)} className={cx(dup(name) && 'border-zone-fail')} />
                 </td>
@@ -442,7 +442,7 @@ function VariablesTab({ org, project, draft, update }: { org: string; project: s
                 <td className="px-3 py-1"><input type="checkbox" aria-label={`${name} alterável`} checked={v.allowOverride !== false} onChange={(e) => setVar(name, { allowOverride: e.target.checked })} /></td>
                 <td className="px-1 py-1">
                   <button type="button" title="Remover variável" aria-label={`Remover ${name}`} className="text-muted hover:text-fail-ink" onClick={() => remove(name)}>
-                    <Trash2 className="size-3.5" />
+                    <AdoIcon name="Delete" size={14} />
                   </button>
                 </td>
               </tr>
@@ -488,7 +488,7 @@ function RetentionTab({ draft }: { draft: RDef }) {
     <Section title="Política de retenção por stage (leitura)">
       <table className="w-full text-sm">
         <thead>
-          <tr className="colhead border-b border-border text-left">
+          <tr className="colhead border-b border-grid-line text-left">
             <th className="px-3 py-1.5">Stage</th>
             <th className="px-3 py-1.5">Dias para manter</th>
             <th className="px-3 py-1.5">Releases a manter</th>
@@ -497,7 +497,7 @@ function RetentionTab({ draft }: { draft: RDef }) {
         </thead>
         <tbody>
           {(draft.environments ?? []).map((e) => (
-            <tr key={e.id} className="border-b border-border">
+            <tr key={e.id} className="border-b border-grid-line">
               <td className="px-3 py-1.5 font-semibold">{e.name}</td>
               <td className="px-3 py-1.5">{e.retentionPolicy?.daysToKeep ?? '—'}</td>
               <td className="px-3 py-1.5">{e.retentionPolicy?.releasesToKeep ?? '—'}</td>
@@ -533,7 +533,7 @@ function OptionsTab({ org, project, draft, definitionId }: { org: string; projec
         ))}
       </dl>
       <div className="border-t border-border px-3 py-2">
-        <Button size="sm" icon={<ExternalLink className="size-3.5" />} onClick={() => openExternal(portalDefinitionEditor(org, project, definitionId))}>Alterar opções no portal</Button>
+        <Button size="sm" icon={<AdoIcon name="NavigateExternalInline" size={14} />} onClick={() => openExternal(portalDefinitionEditor(org, project, definitionId))}>Alterar opções no portal</Button>
       </div>
     </Section>
   )

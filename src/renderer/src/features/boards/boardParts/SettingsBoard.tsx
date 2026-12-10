@@ -1,7 +1,8 @@
 // Configurações > Quadro: Colunas (nome, WIP, divisão, mapeamento de estado, definição de pronto), Raias e Reordenação de cartões.
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { ado, webUrl, seg } from '@/lib/api'
 import { Button, ExternalButton, Field, IconButton, Input, Loading, ErrorBox, Select, Textarea } from '@/components/ui'
 import { boardPath, ZERO_GUID, type BoardCol, type BoardDetail, type BoardRow } from './boardApi'
@@ -57,7 +58,7 @@ function ColumnsEditor({ ctx, detail }: { ctx: SettingsCtx; detail: BoardDetail 
             <li key={c.id} className="border-b border-border last:border-b-0">
               <div className="flex items-center gap-2 px-1 py-1.5">
                 <IconButton title={isOpen ? 'Recolher' : 'Expandir'} onClick={() => setOpen(isOpen ? null : c.id)}>
-                  {isOpen ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+                  {isOpen ? <AdoIcon name="ChevronDown" size={14} /> : <AdoIcon name="ChevronRight" size={14} />}
                 </IconButton>
                 <Input value={c.name} onChange={(e) => upd(i, { name: e.target.value })} className="w-44" aria-label="Nome da coluna" />
                 <label className="flex items-center gap-1 text-[12px] text-muted">
@@ -84,13 +85,13 @@ function ColumnsEditor({ ctx, detail }: { ctx: SettingsCtx; detail: BoardDetail 
                   <ArrowDown className="size-3.5" />
                 </IconButton>
                 <IconButton title="Excluir coluna" disabled={cols.length <= 2 || i === 0 || i === cols.length - 1} onClick={() => setCols(cols.filter((_, k) => k !== i))}>
-                  <Trash2 className="size-3.5" />
+                  <AdoIcon name="Delete" size={14} />
                 </IconButton>
               </div>
               {isOpen && (
                 <div className="grid grid-cols-2 gap-4 bg-surface-2/40 px-4 py-3">
                   <div className="flex flex-col gap-2">
-                    <span className="colhead">Mapeamento de estado por tipo</span>
+                    <span className="text-sm font-semibold">Mapeamento de estado por tipo</span>
                     {types.map((t) => {
                       const states = allowed[t] ?? []
                       return (
@@ -123,7 +124,7 @@ function ColumnsEditor({ ctx, detail }: { ctx: SettingsCtx; detail: BoardDetail 
         })}
       </ul>
       <Button
-        icon={<Plus className="size-3.5" />}
+        icon={<AdoIcon name="CalculatorAddition" size={14} />}
         onClick={() => {
           const mid = Math.max(1, cols.length - 1)
           const last = cols[cols.length - 1]
@@ -180,12 +181,12 @@ function RowsEditor({ ctx, detail }: { ctx: SettingsCtx; detail: BoardDetail }) 
               <ArrowDown className="size-3.5" />
             </IconButton>
             <IconButton title="Excluir raia" disabled={r.name === null} onClick={() => setRows(rows.filter((_, k) => k !== i))}>
-              <Trash2 className="size-3.5" />
+              <AdoIcon name="Delete" size={14} />
             </IconButton>
           </li>
         ))}
       </ul>
-      <Button icon={<Plus className="size-3.5" />} onClick={() => setRows([...rows, { id: ZERO_GUID + ':' + Date.now(), name: 'Nova raia' }])}>
+      <Button icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setRows([...rows, { id: ZERO_GUID + ':' + Date.now(), name: 'Nova raia' }])}>
         Nova raia
       </Button>
       <SaveBar onSave={() => save.mutate()} saving={save.isPending} error={save.isError ? errMsg(save.error) : null} saved={save.isSuccess} disabled={rows.some((r) => r.name !== null && !r.name.trim())} />

@@ -53,7 +53,7 @@ export function NewRepoDialog({ open, onClose, org, project, projectId, onCreate
         <Field label="Nome do repositório">
           <Input value={name} onChange={(e) => setName(e.target.value)} autoFocus />
         </Field>
-        <label className="flex items-center gap-2 text-[13px]">
+        <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={readme} onChange={(e) => setReadme(e.target.checked)} />
           Adicionar um README
         </label>
@@ -144,7 +144,7 @@ export function ImportRepoDialog({ open, onClose, org, project, projectId, exist
             <Input value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
         )}
-        <label className="flex items-center gap-2 text-[13px]">
+        <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={auth} onChange={(e) => setAuth(e.target.checked)} />
           Requer autenticação
         </label>
@@ -160,7 +160,7 @@ export function ImportRepoDialog({ open, onClose, org, project, projectId, exist
         )}
         {job && status.isLoading && <Loading label="Iniciando importação…" />}
         {job && st && (
-          <div className="text-[13px]">
+          <div className="text-sm">
             Importação: <b>{st === 'completed' ? 'concluída' : st === 'failed' ? 'falhou' : st === 'abandoned' ? 'abandonada' : 'em andamento'}</b>
             {status.data?.detailedStatus?.errorMessage && <div className="text-[12px] text-fail-ink">{status.data.detailedStatus.errorMessage}</div>}
           </div>
@@ -197,8 +197,7 @@ export function NewBranchDialog({ open, onClose, org, project, repo, branches, f
           <Button onClick={onClose}>Cancelar</Button>
           <Button
             variant="primary"
-            loading={create.isPending}
-            disabled={!/^[^\s~^:?*[\\]+$/.test(name.trim())}
+            loading={create.isPending}            disabled={!/^[^\s~^:?*[\\]+$/.test(name.trim())}
             onClick={() => {
               setErr(null)
               create.mutate(undefined, { onSuccess: () => { onClose(); onCreated(name.trim()) }, onError: (e) => setErr(errMsg(e)) })

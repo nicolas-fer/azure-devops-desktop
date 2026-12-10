@@ -1,7 +1,7 @@
+import { AdoIcon } from '@/components/AdoIcon'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Save, Trash2 } from 'lucide-react'
 import { ado, seg, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
 import {
@@ -89,7 +89,7 @@ export function Overview() {
                 <dt className="text-muted">Processo</dt>
                 <dd className="flex items-center gap-2">
                   <span>{detail.data.capabilities?.processTemplate?.templateName ?? '—'}</span>
-                  <Link to={`/${org}/_settings/processes`} className="text-[12px] text-new-ink hover:underline">
+                  <Link to={`/${org}/_settings/processes`} className="text-[12px] text-link hover:text-link-hover hover:underline">
                     Ver processos da organização
                   </Link>
                 </dd>
@@ -116,7 +116,7 @@ export function Overview() {
                 </div>
                 <Button
                   variant="danger"
-                  icon={<Trash2 className="size-3.5" />}
+                  icon={<AdoIcon name="Delete" size={16} className="size-3.5" />}
                   onClick={() => {
                     setDeleteError(null)
                     setConfirmDelete(true)
@@ -198,7 +198,7 @@ function OverviewForm({ p, org }: { p: Detail; org: string }) {
       </Field>
       {save.isError && <ErrorBox error={save.error} className="mx-0 my-0" />}
       <div className="flex items-center gap-3">
-        <Button type="submit" variant="primary" icon={<Save className="size-3.5" />} loading={save.isPending} disabled={!dirty || !name.trim()}>
+        <Button type="submit" variant="primary" icon={<AdoIcon name="Save" size={16} className="size-3.5" />} loading={save.isPending} disabled={!dirty || !name.trim()}>
           Salvar alterações
         </Button>
         {saved && !dirty && <span className="text-sm text-done-ink">Alterações salvas.</span>}
@@ -254,7 +254,7 @@ function ProjectAdminsSection({ org, projectId }: { org: string; projectId: stri
           adminGroup && (
             <Button
               size="sm"
-              icon={<Plus className="size-3.5" />}
+              icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />}
               onClick={() => {
                 setActionError(null)
                 setPickOpen(true)
@@ -291,7 +291,7 @@ function ProjectAdminsSection({ org, projectId }: { org: string; projectId: stri
                       disabled={list.length <= 1 || remove.isPending}
                       onClick={() => remove.mutate(m)}
                     >
-                      <Trash2 className="size-3.5" />
+                      <AdoIcon name="Delete" size={16} className="size-3.5" />
                     </IconButton>
                   )}
                 </li>

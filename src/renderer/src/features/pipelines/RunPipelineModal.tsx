@@ -208,7 +208,7 @@ export function RunPipelineModal({
 
           {meta && meta.parameters.length > 0 && (
             <section className="flex flex-col gap-2">
-              <div className="colhead border-b-2 border-rule-strong pb-1">Parâmetros de template</div>
+              <div className="colhead border-b border-border pb-1">Parâmetros de template</div>
               {meta.parameters.map((p) => (
                 <Field key={p.name} label={p.displayName ?? p.name} hint={p.type}>
                   <ParamField
@@ -249,7 +249,7 @@ export function RunPipelineModal({
 function ParamField({ p, value, onChange }: { p: RunParam; value: string; onChange: (v: string) => void }) {
   if (p.type === 'boolean') {
     return (
-      <label className="flex h-7 items-center gap-2 text-[13px]">
+      <label className="flex h-7 items-center gap-2 text-sm">
         <input
           type="checkbox"
           className="accent-accent"

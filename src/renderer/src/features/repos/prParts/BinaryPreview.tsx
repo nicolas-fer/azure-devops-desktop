@@ -1,6 +1,6 @@
+import { AdoIcon } from '@/components/AdoIcon'
 // Imagens (antes e depois) e arquivos binários na aba Arquivos, no lugar do diff de texto.
 import { useQuery } from '@tanstack/react-query'
-import { ExternalLink } from 'lucide-react'
 import { Button, ErrorBox, Loading } from '@/components/ui'
 import { ado, openExternal, seg, webUrl } from '@/lib/api'
 import { changePath, repoKey, repoPath, type GitChange, type GitPullRequest, type PrIteration } from '../repoApi'
@@ -49,7 +49,7 @@ export function BinaryPreview({ org, project, repo, pr, iter, cmp, change }: { o
       <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-muted">
         <div className="font-mono text-[12px] text-fg">{path}</div>
         <div>Arquivo binário: não há diff de texto para mostrar.</div>
-        <Button size="sm" icon={<ExternalLink className="size-3.5" />} onClick={() => openExternal(portal)}>
+        <Button size="sm" icon={<AdoIcon name="NavigateExternalInline" className="size-3.5" />} onClick={() => openExternal(portal)}>
           Abrir no portal
         </Button>
       </div>
@@ -62,13 +62,13 @@ export function BinaryPreview({ org, project, repo, pr, iter, cmp, change }: { o
     <div className="scroll flex min-h-0 flex-1 gap-4 overflow-auto p-4">
       {change.changeType !== 'add' && (
         <figure className="flex min-w-0 flex-1 flex-col gap-2">
-          <figcaption className="colhead">Antes</figcaption>
+          <figcaption className="text-sm font-semibold">Antes</figcaption>
           {orig.data ? <img src={orig.data} alt={`Antes: ${origPath}`} className="max-w-full rounded-sm border border-border bg-surface-2" /> : <span className="text-muted">Não foi possível carregar a imagem.</span>}
         </figure>
       )}
       {change.changeType !== 'delete' && (
         <figure className="flex min-w-0 flex-1 flex-col gap-2">
-          <figcaption className="colhead">Depois</figcaption>
+          <figcaption className="text-sm font-semibold">Depois</figcaption>
           {mod.data ? <img src={mod.data} alt={`Depois: ${path}`} className="max-w-full rounded-sm border border-border bg-surface-2" /> : <span className="text-muted">Não foi possível carregar a imagem.</span>}
         </figure>
       )}

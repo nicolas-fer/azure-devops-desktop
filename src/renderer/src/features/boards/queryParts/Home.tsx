@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQueryClient, type UseQueryResult } from '@tanstack/react-query'
-import { FileText, Folder, FolderPlus, MoreHorizontal, Plus, Search, Star } from 'lucide-react'
+import { FolderPlus, Search } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { ado, seg } from '@/lib/api'
 import { Button, Empty, ErrorBox, Field, Input, Loading, Modal, Select, Table, Tabs, Toolbar, formatDate } from '@/components/ui'
 import { flattenTree, queryTreeKey, type FlatQuery, type QNode } from './hooks'
@@ -24,7 +25,7 @@ function RowMenu({ items }: { items: { label: string; danger?: boolean; onClick:
           setPos({ x: Math.max(8, r.right - 200), y: r.bottom + 2 })
         }}
       >
-        <MoreHorizontal className="size-4" />
+        <AdoIcon name="More" className="size-4" />
       </button>
       {pos && (
         <>
@@ -35,7 +36,7 @@ function RowMenu({ items }: { items: { label: string; danger?: boolean; onClick:
                 key={it.label}
                 type="button"
                 role="menuitem"
-                className={'flex h-8 w-full items-center px-3 text-left text-[13px] hover:bg-surface-2 ' + (it.danger ? 'text-fail-ink' : '')}
+                className={'flex h-8 w-full items-center px-3 text-left text-sm hover:bg-surface-2 ' + (it.danger ? 'text-fail-ink' : '')}
                 onClick={(e) => {
                   e.stopPropagation()
                   setPos(null)
@@ -88,8 +89,8 @@ export function QueriesHome({ org, project, tree, favs, onToggleFav, onOpen, onN
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-3 px-6 pb-2 pt-4">
-        <h1 className="narrow flex-1 text-xl font-bold">Queries</h1>
-        <Button size="sm" variant="primary" icon={<Plus className="size-3.5" />} onClick={onNew}>
+        <h1 className="narrow flex-1 text-xl font-semibold">Queries</h1>
+        <Button size="sm" variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={onNew}>
           Nova query
         </Button>
         <Button size="sm" icon={<FolderPlus className="size-3.5" />} onClick={() => (setName(''), setParent('Shared Queries'), setErr(null), setDialog({ kind: 'folder' }))}>
@@ -108,7 +109,7 @@ export function QueriesHome({ org, project, tree, favs, onToggleFav, onOpen, onN
       </div>
       <Toolbar>
         <div className="relative w-72">
-          <Search className="pointer-events-none absolute left-2 top-2 size-3.5 text-muted" />
+          <AdoIcon name="Search" className="pointer-events-none absolute left-2 top-2 size-3.5 text-muted" />
           <Input aria-label="Buscar queries" className="pl-7" placeholder="Filtrar por título ou pasta" value={text} onChange={(e) => setText(e.target.value)} />
         </div>
       </Toolbar>
@@ -132,9 +133,9 @@ export function QueriesHome({ org, project, tree, favs, onToggleFav, onOpen, onN
                 header: 'Título',
                 render: (n) => (
                   <span className="flex min-w-0 items-center gap-2">
-                    {n.isFolder ? <Folder className="size-3.5 shrink-0 text-muted" /> : <FileText className="size-3.5 shrink-0 text-muted" />}
+                    {n.isFolder ? <AdoIcon name="FabricFolder" className="size-3.5 shrink-0 text-muted" /> : <AdoIcon name="TextDocument" className="size-3.5 shrink-0 text-muted" />}
                     <span className="truncate">{n.name}</span>
-                    {favs.includes(n.id) && <Star className="size-3 shrink-0 text-progress-ink" fill="currentColor" />}
+                    {favs.includes(n.id) && <AdoIcon name="FavoriteStarFill" size={12} className="shrink-0 text-progress-ink" />}
                   </span>
                 )
               },

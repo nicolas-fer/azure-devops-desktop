@@ -2,7 +2,8 @@
 // labels e opções de conclusão com as ações de estado (concluir, auto-complete, abandonar, rascunho).
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Ban, CheckCheck, Check, Clock, Circle, RotateCcw, UserPlus, UserMinus, X } from 'lucide-react'
+import { Ban, CheckCheck, Check, Clock, Circle, RotateCcw, X } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Badge, Button, Empty, ErrorBox, Field, Input, Loading, Modal, Section, Select, Textarea, ZoneStripe } from '@/components/ui'
 import { ado, adoList } from '@/lib/api'
 import { isMe, useMe } from '@/lib/context'
@@ -70,7 +71,7 @@ function ReviewersSection({ org, project, pr }: { org: string; project: string; 
     <Section
       title="Revisores"
       actions={
-        <Button size="sm" variant="ghost" icon={<UserPlus className="size-3.5" />} onClick={() => setAdding(true)}>
+        <Button size="sm" variant="ghost" icon={<AdoIcon name="PeopleAdd" size={14} />} onClick={() => setAdding(true)}>
           Adicionar
         </Button>
       }
@@ -83,7 +84,7 @@ function ReviewersSection({ org, project, pr }: { org: string; project: string; 
         (g) =>
           g.list.length > 0 && (
             <div key={g.title}>
-              <div className="border-b border-border bg-surface-2 px-3 py-1 text-[11px] font-semibold tracking-wide text-muted uppercase">{g.title}</div>
+              <div className="border-b border-border bg-surface-2 px-3 py-1 text-[12px] font-semibold text-muted">{g.title}</div>
               {g.list.map((r) => (
                 <ReviewerRow
                   key={r.id}
@@ -130,11 +131,11 @@ function ReviewerRow({ r, mine, onRemove, onToggleRequired }: { r: PrReviewer; m
         {r.vote === 10 ? <Check className="size-3.5" /> : r.vote === 5 ? <CheckCheck className="size-3.5" /> : r.vote === -5 ? <Clock className="size-3.5" /> : r.vote === -10 ? <X className="size-3.5" /> : <Circle className="size-3.5" />}
         {voteLabel(r.vote)}
       </span>
-      <button type="button" title={r.isRequired ? 'Tornar opcional' : 'Tornar obrigatório'} className="px-1 text-[11px] text-muted hover:text-fg" onClick={onToggleRequired}>
+      <button type="button" title={r.isRequired ? 'Tornar opcional' : 'Tornar obrigatório'} className="px-1 text-[12px] text-muted hover:text-fg" onClick={onToggleRequired}>
         {r.isRequired ? 'Opcional' : 'Obrigatório'}
       </button>
       <button type="button" title="Remover revisor" className="px-2 text-muted hover:text-fg" onClick={onRemove}>
-        <UserMinus className="size-3.5" />
+        <AdoIcon name="UserRemove" size={14} />
       </button>
     </div>
   )
@@ -175,7 +176,7 @@ function AddReviewerModal({ open, onClose, org, project, pr }: { open: boolean; 
         {hits.isLoading && <Loading label="Buscando…" />}
         {hits.isError && <ErrorBox error={hits.error} />}
         {hits.data && hits.data.length === 0 && <Empty title="Ninguém encontrado" />}
-        <ul className="max-h-64 overflow-auto rounded-sm border border-border">
+        <ul className="max-h-64 overflow-auto rounded-md bg-surface-2">
           {hits.data?.map((h) => (
             <li key={h.id} className="flex items-center gap-2 border-b border-border px-3 py-1.5 last:border-b-0">
               <span className="flex-1 truncate">{h.providerDisplayName}</span>

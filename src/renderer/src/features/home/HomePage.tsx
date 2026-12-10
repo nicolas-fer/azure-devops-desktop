@@ -1,18 +1,7 @@
 import { useMemo, useRef, useState, type MouseEvent } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import {
-  Building2,
-  FolderOpen,
-  GitBranch,
-  LayoutGrid,
-  List,
-  Package,
-  Plus,
-  Rocket,
-  Search as SearchIcon,
-  Settings,
-  SquareKanban
-} from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
+import { Building2, FolderOpen, GitBranch, LayoutGrid, List, Package, Rocket, SquareKanban } from 'lucide-react'
 import {
   Badge,
   Button,
@@ -56,7 +45,7 @@ function ProjectAvatar({ name, size = 36 }: { name: string; size?: number }) {
     <span
       aria-hidden
       style={{ width: size, height: size, background: projectColor(name), fontSize: Math.round(size * 0.44) }}
-      className="narrow inline-flex shrink-0 items-center justify-center rounded-sm font-bold text-white"
+      className="inline-flex shrink-0 items-center justify-center rounded-sm font-semibold text-white"
     >
       {initial}
     </span>
@@ -162,7 +151,7 @@ export function HomePage() {
     <div className="flex min-h-0 flex-1">
       <aside className="flex w-60 shrink-0 flex-col border-r border-border bg-surface">
         <div className="flex h-10 items-center justify-between border-b border-border px-4">
-          <span className="colhead">Organizações</span>
+          <span className="text-sm font-semibold">Organizações</span>
           {accounts.isLoading && <Spinner className="size-3.5" />}
         </div>
         <nav aria-label="Organizações" className="flex-1 overflow-auto py-1">
@@ -179,7 +168,7 @@ export function HomePage() {
                 }}
                 className={cx(
                   'flex h-8 w-full items-center gap-2 border-l-[3px] px-3 text-left text-sm transition-colors hover:bg-surface-2',
-                  active ? 'border-shell-accent bg-surface-2 font-semibold text-fg' : 'border-transparent text-muted hover:text-fg'
+                  active ? 'border-accent bg-row-selected font-semibold text-fg' : 'border-transparent text-muted hover:text-fg'
                 )}
               >
                 <Building2 className="size-3.5 shrink-0" />
@@ -188,7 +177,7 @@ export function HomePage() {
             )
           })}
           {accounts.isError && (
-            <div className="px-4 py-2 text-[11px] text-muted">
+            <div className="px-4 py-2 text-[12px] text-muted">
               Lista completa indisponível para este PAT.
             </div>
           )}
@@ -208,7 +197,7 @@ export function HomePage() {
             }}
             className="flex h-8 w-full items-center gap-2 rounded-sm px-2.5 text-left text-sm font-medium text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-50"
           >
-            <Settings className="size-4 shrink-0" />
+            <AdoIcon name="Settings" size={16} className="shrink-0" />
             <span className="truncate">Configurações da organização</span>
           </button>
         </div>
@@ -221,7 +210,7 @@ export function HomePage() {
           actions={
             <>
               <ExternalButton url={webUrl(org)} />
-              <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setCreating(true)} disabled={!org}>
+              <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setCreating(true)} disabled={!org}>
                 Novo projeto
               </Button>
             </>
@@ -242,7 +231,7 @@ export function HomePage() {
           <>
             <div className="flex flex-wrap items-center gap-3 border-b border-border bg-surface px-6 py-3">
               <div className="relative w-72">
-                <SearchIcon className="absolute top-1.5 left-2 size-4 text-muted" />
+                <AdoIcon name="Search" size={16} className="absolute top-1.5 left-2 text-muted" />
                 <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Filtrar projetos" aria-label="Filtrar projetos" className="pl-8" />
               </div>
               <div className="flex-1" />
@@ -269,7 +258,7 @@ export function HomePage() {
                         onAuxClick={(e) => {
                           if (e.button === 1) openProjectHub(p, 'boards', true)
                         }}
-                        className="inline-flex h-7 items-center gap-1.5 rounded-sm border border-border bg-surface px-2.5 text-sm font-medium hover:bg-surface-2"
+                        className="inline-flex h-7 items-center gap-1.5 rounded-sm bg-fill px-2.5 text-sm font-semibold hover:bg-fill-hover"
                       >
                         <FolderOpen className="size-3.5 text-muted" />
                         {p.name}
@@ -282,7 +271,7 @@ export function HomePage() {
               <QueryView query={projects} emptyTitle="Nenhum projeto nesta organização" empty={(d) => d.length === 0}>
                 {() =>
                   filtered.length === 0 ? (
-                    <Empty title="Nenhum projeto encontrado" icon={<SearchIcon className="size-6" />}>
+                    <Empty title="Nenhum projeto encontrado" icon={<AdoIcon name="Search" size={24} />}>
                       Nenhum projeto corresponde a “{text}”.
                     </Empty>
                   ) : view === 'grid' ? (
@@ -303,13 +292,13 @@ export function HomePage() {
                           onAuxClick={(e) => {
                             if (e.button === 1) openProjectHub(p, 'boards', true)
                           }}
-                          className="group flex min-h-[124px] cursor-pointer flex-col gap-2 rounded-sm border border-border bg-surface p-3 text-left transition-colors hover:bg-surface-2 focus:outline-none focus:ring-2 focus:ring-focus"
+                          className="group flex min-h-[124px] cursor-pointer flex-col gap-2 rounded-md bg-surface p-3 text-left shadow-sm transition-colors hover:bg-row-hover focus:outline-none focus:ring-2 focus:ring-focus"
                         >
                           <div className="flex items-start gap-2.5">
                             <ProjectAvatar name={p.name} size={36} />
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2">
-                                <span className="narrow min-w-0 flex-1 truncate text-lg font-bold leading-5">{p.name}</span>
+                                <span className="min-w-0 flex-1 truncate text-base font-semibold leading-5">{p.name}</span>
                                 <Badge>{visibilityLabel(p.visibility)}</Badge>
                               </div>
                             </div>
@@ -397,7 +386,6 @@ export function HomePage() {
             </div>
           </>
         )}
-
         {tab === 'workitems' && <MyWorkItemsTab org={org} />}
         {tab === 'pullrequests' && <MyPullRequestsTab org={org} />}
       </div>

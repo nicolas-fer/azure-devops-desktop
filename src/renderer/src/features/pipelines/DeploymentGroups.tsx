@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
-import { Plus, Server } from 'lucide-react'
+import { Server } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import {
   Badge,
   Button,
@@ -193,7 +194,7 @@ function DeploymentGroupsList() {
         subtitle={groupsQuery.data ? `${groups.length} grupo(s)` : undefined}
         actions={
           <>
-            <Button variant="primary" size="sm" icon={<Plus className="size-3.5" />} onClick={() => setCreating(true)}>
+            <Button variant="primary" size="sm" icon={<AdoIcon name="CalculatorAddition" className="size-3.5" />} onClick={() => setCreating(true)}>
               Novo
             </Button>
             <ExternalButton url={deploymentGroupsWebUrl(org, project)} label="Segurança" />
@@ -226,7 +227,7 @@ function DeploymentGroupsList() {
           {groupsQuery.data && groups.length === 0 && (
             <Empty title="Nenhum deployment group neste projeto" icon={<Server className="size-6" />}>
               <div className="mt-2">
-                <Button variant="primary" size="sm" icon={<Plus className="size-3.5" />} onClick={() => setCreating(true)}>
+                <Button variant="primary" size="sm" icon={<AdoIcon name="CalculatorAddition" className="size-3.5" />} onClick={() => setCreating(true)}>
                   Novo deployment group
                 </Button>
               </div>

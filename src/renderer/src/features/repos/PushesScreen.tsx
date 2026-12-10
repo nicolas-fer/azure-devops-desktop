@@ -130,7 +130,7 @@ function PushesView({ repo }: { repo: GitRepo }) {
         ) : (
           <table className={cx('w-full border-collapse text-sm', rz.custom && '[&_td]:overflow-hidden')} style={rz.tableStyle}>
             <thead className="sticky top-0 z-[1] bg-surface">
-              <tr className="border-b-2 border-rule-strong">
+              <tr className="border-b border-border">
                 <th className="w-8" />
                 <th data-col="id" style={{ width: rz.width('id') }} className="colhead relative h-8 overflow-visible w-20 px-3 text-right">ID{rz.handle('id')}</th>
                 <th data-col="who" style={{ width: rz.width('who') }} className="colhead relative h-8 overflow-visible px-3 text-left">Push{rz.handle('who')}</th>

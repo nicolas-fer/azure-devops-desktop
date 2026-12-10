@@ -1,5 +1,5 @@
 // Conectar ao feed: instruções por ferramenta (NuGet, dotnet, npm, Maven, Gradle, pip, twine, Cargo, Universal Packages).
-import { ArrowLeft } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, cx } from '@/components/ui'
 import { PROTOCOL_ICON } from './icons'
 import { CONNECT_TOOLS, feedBase, feedProject } from './install'
@@ -24,7 +24,7 @@ function ConnectBody({ org, project, feeds, feed }: { org: string; project: stri
         feed={feed}
         subtitle={'Conectar ao feed · ' + feed.name}
         breadcrumb={
-          <Button variant="ghost" size="sm" icon={<ArrowLeft className="size-3.5" />} onClick={() => nav.go('')}>
+          <Button variant="ghost" size="sm" icon={<AdoIcon name="Back" size={14} />} onClick={() => nav.go('')}>
             Voltar aos pacotes
           </Button>
         }
@@ -38,7 +38,7 @@ function ConnectBody({ org, project, feeds, feed }: { org: string; project: stri
                 key={t.key}
                 type="button"
                 onClick={() => set({ tool: t.key })}
-                className={cx('flex w-full items-center gap-2 border-l-2 px-4 py-2 text-left text-sm hover:bg-surface-2', tool.key === t.key ? 'border-rule-strong bg-surface-2 font-medium' : 'border-transparent')}
+                className={cx('flex w-full items-center gap-2 border-l-[3px] px-4 py-2 text-left text-sm hover:bg-fill', tool.key === t.key ? 'border-accent bg-row-selected font-semibold' : 'border-transparent')}
               >
                 <Icon className="size-3.5 text-muted" />
                 {t.label}
@@ -48,7 +48,7 @@ function ConnectBody({ org, project, feeds, feed }: { org: string; project: stri
         </nav>
         <div className="flex min-w-0 flex-1 flex-col gap-4 overflow-auto p-6">
           <div>
-            <h2 className="narrow text-xl font-bold">{tool.label}</h2>
+            <h2 className="text-xl font-semibold tracking-[-0.02em]">{tool.label}</h2>
             <p className="text-[12px] text-muted">
               Feed <span className="font-mono">{feed.name}</span> · {base}
             </p>

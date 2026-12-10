@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { BarChart3, Plus, Trash2 } from 'lucide-react'
+import { BarChart3 } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, Empty, Field, Input, Modal, Select } from '@/components/ui'
 import type { WorkItem } from '../lib'
 import { cid, type ChartDef, type ChartType, type FieldInfo } from './model'
@@ -78,7 +79,7 @@ function ChartBody({ def, items }: { def: ChartDef; items: WorkItem[] }) {
       <div className="overflow-auto">
         <table className="w-full text-[12px]">
           <thead>
-            <tr className="border-b-2 border-rule-strong text-left uppercase text-muted">
+            <tr className="border-b border-border text-left text-muted">
               <th className="px-2 py-1">{def.groupBy}</th>
               {a.series.map((s) => (
                 <th key={s} className="px-2 py-1 text-right">
@@ -177,8 +178,8 @@ export function ChartsView({ items, fieldList, charts, onChange, loading }: { it
   return (
     <div className="min-h-0 flex-1 overflow-auto p-3">
       <div className="mb-3 flex items-center gap-2">
-        <span className="colhead flex-1">Gráficos da query ({unique.length} itens)</span>
-        <Button size="sm" variant="primary" icon={<Plus className="size-3.5" />} onClick={() => (setDraft({ id: '', title: '', type: 'pie', groupBy: 'System.State', agg: 'count' }), setOpen(true))}>
+        <span className="text-sm font-semibold flex-1">Gráficos da query ({unique.length} itens)</span>
+        <Button size="sm" variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => (setDraft({ id: '', title: '', type: 'pie', groupBy: 'System.State', agg: 'count' }), setOpen(true))}>
           Novo gráfico
         </Button>
       </div>
@@ -191,12 +192,12 @@ export function ChartsView({ items, fieldList, charts, onChange, loading }: { it
           {charts.map((c) => (
             <section key={c.id} className="border border-border bg-surface p-3">
               <div className="mb-2 flex items-center gap-2">
-                <h3 className="flex-1 truncate text-[13px] font-semibold">{c.title}</h3>
+                <h3 className="flex-1 truncate text-sm font-semibold">{c.title}</h3>
                 <span className="text-[11px] text-muted">
                   {CHART_TYPES.find((t) => t.key === c.type)?.label} · {fieldList.find((f) => f.referenceName === c.groupBy)?.name ?? c.groupBy}
                 </span>
                 <button type="button" title="Excluir gráfico" className="text-muted hover:text-fail-ink" onClick={() => onChange(charts.filter((x) => x.id !== c.id))}>
-                  <Trash2 className="size-3.5" />
+                  <AdoIcon name="Delete" size={14} />
                 </button>
               </div>
               {loading ? <p className="text-[12px] text-muted">Carregando…</p> : <ChartBody def={c} items={unique} />}

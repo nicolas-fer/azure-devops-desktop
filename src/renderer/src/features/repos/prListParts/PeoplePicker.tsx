@@ -1,7 +1,8 @@
 // Revisores obrigatórios e opcionais, com busca de pessoas e grupos.
 import { useEffect, useState } from 'react'
-import { Users, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { Avatar, Button, Input, Spinner, cx } from '@/components/ui'
+import { AdoIcon } from '@/components/AdoIcon'
 import { useIdentitySearch, type IdentityHit } from './prCreateQueries'
 
 export interface PickedReviewer {
@@ -37,7 +38,7 @@ export function PeoplePicker({ org, project, value, onChange }: { org: string; p
       <div className="relative">
         <Input placeholder="Buscar pessoas e grupos…" aria-label="Buscar revisores" value={text} onChange={(e) => setText(e.target.value)} />
         {text.trim().length >= 2 && (
-          <div className="absolute top-full z-30 mt-1 w-full rounded-sm border border-border bg-surface p-1 shadow-md">
+          <div className="absolute top-full z-30 mt-1 w-full rounded-md bg-surface p-1 shadow-callout">
             {q.isLoading && (
               <div className="flex items-center gap-2 px-2 py-1 text-[12px] text-muted">
                 <Spinner /> Buscando…
@@ -46,8 +47,8 @@ export function PeoplePicker({ org, project, value, onChange }: { org: string; p
             {q.isError && <div className="px-2 py-1 text-[12px] text-fail-ink">Não foi possível buscar.</div>}
             {q.isSuccess && hits.length === 0 && <div className="px-2 py-1 text-[12px] text-muted">Ninguém encontrado</div>}
             {hits.map((h) => (
-              <div key={h.id} className="flex items-center gap-2 rounded-sm px-2 py-1 hover:bg-surface-2">
-                {h.isContainer ? <Users className="size-5 text-muted" /> : <Avatar name={h.providerDisplayName} size={20} />}
+              <div key={h.id} className="flex items-center gap-2 rounded-sm px-2 py-1 hover:bg-fill">
+                {h.isContainer ? <AdoIcon name="People" size={20} className="text-muted" /> : <Avatar name={h.providerDisplayName} size={20} />}
                 <span className="min-w-0 flex-1 truncate text-sm">{h.providerDisplayName}</span>
                 <Button size="sm" onClick={() => add(h, true)}>
                   Obrigatório
@@ -64,14 +65,14 @@ export function PeoplePicker({ org, project, value, onChange }: { org: string; p
         const list = value.filter((v) => v.isRequired === req)
         return (
           <div key={title}>
-            <div className="colhead mb-1">{title}</div>
+            <div className="mb-1 text-sm font-semibold">{title}</div>
             {list.length === 0 ? (
               <div className="text-[12px] text-muted">Nenhum</div>
             ) : (
               <ul className="flex flex-col gap-1">
                 {list.map((r) => (
-                  <li key={r.id} className={cx('flex items-center gap-2 rounded-sm border border-border px-2 py-1', req && 'border-mine-line bg-mine-bg')}>
-                    {r.isGroup ? <Users className="size-5 text-muted" /> : <Avatar name={r.name} size={20} />}
+                  <li key={r.id} className={cx('flex items-center gap-2 rounded-sm border border-border px-2 py-1', req && 'bg-tint')}>
+                    {r.isGroup ? <AdoIcon name="People" size={20} className="text-muted" /> : <Avatar name={r.name} size={20} />}
                     <span className="min-w-0 flex-1 truncate text-sm">{r.name}</span>
                     <button type="button" className="text-[12px] text-muted hover:text-fg" onClick={() => onChange(value.map((v) => (v.id === r.id ? { ...v, isRequired: !v.isRequired } : v)))}>
                       {req ? 'Tornar opcional' : 'Tornar obrigatório'}

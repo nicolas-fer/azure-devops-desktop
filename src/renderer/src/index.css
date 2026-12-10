@@ -1,101 +1,289 @@
 @import 'tailwindcss';
-@import '@fontsource/archivo/400.css';
-@import '@fontsource/archivo/500.css';
-@import '@fontsource/archivo/600.css';
-@import '@fontsource/archivo-narrow/500.css';
-@import '@fontsource/archivo-narrow/600.css';
-@import '@fontsource/archivo-narrow/700.css';
 
 /*
- * Design system "Tabela do Brasileirão" (ver .superdesign/design-system.md).
- * Shell azul-petróleo, área de trabalho clara papel-jornal, faixas de zona por estado,
- * roxo reservado para "é meu". Grade de 4px, escala tipográfica 11/13/15/20/28.
+ * Design system do Azure DevOps (pacote azure-devops-ui 2.283.0, MIT).
+ * As variáveis --palette-*, --text-*, --nav-* etc. têm os mesmos nomes e valores do portal:
+ * o tema claro vem de azure-devops-ui/buildScripts/cssDefaults.json e o escuro do tema "Dark"
+ * (ms.vss-web.vsts-theme-dark) que o portal serve. Os tokens do Tailwind (@theme) só apontam
+ * para elas, então as classes das telas não mudam quando o tema muda. Ver DESIGN.md.
  */
-@theme {
-  --color-shell: #0d3b44;
-  --color-shell-fg: #e8f1f0;
-  --color-shell-muted: #8fb1b0;
-  --color-shell-active: #165460;
-  --color-shell-hover: #12505c;
-  --color-shell-line: #1e5b66;
-  --color-shell-accent: #3fd1b5;
-  --color-tabstrip: #0a2f36;
 
-  --color-bg: #f4f5f2;
-  --color-surface: #ffffff;
-  --color-surface-2: #eef0ec;
-  --color-border: #d5d9d3;
-  --color-rule-strong: #1b2a2e;
-  --color-fg: #142024;
-  --color-muted: #5d6b6b;
-
-  --color-accent: #0d3b44;
-  --color-accent-fg: #ffffff;
-  --color-focus: #3fd1b5;
-
-  --color-zone-done: #1e9e5a;
-  --color-zone-progress: #e3a008;
-  --color-zone-review: #c03f8c;
-  --color-zone-fail: #d93a3a;
-  --color-zone-new: #2f6fde;
-  --color-zone-idle: #a3aba8;
-  --color-zone-mine: #7a3fe0;
-
-  /* Texto sobre fundo claro com contraste AA para os estados */
-  --color-done-ink: #1a7a47;
-  --color-progress-ink: #9a6c00;
-  --color-review-ink: #a3306f;
-  --color-fail-ink: #b42828;
-  --color-new-ink: #2457b8;
-  --color-mine-ink: #5b2db0;
-  --color-mine-bg: #f4eefd;
-  --color-mine-line: #c9b5f0;
-
-  /* Aliases usados pelos componentes compartilhados */
-  --color-success: #1e9e5a;
-  --color-warning: #e3a008;
-  --color-danger: #d93a3a;
-
-  --font-sans: 'Archivo', 'Segoe UI', system-ui, sans-serif;
-  --font-narrow: 'Archivo Narrow', 'Archivo', sans-serif;
-  --font-mono: 'Cascadia Code', Consolas, monospace;
-
-  --text-2xs: 11px;
-  --text-2xs--line-height: 16px;
-  --text-sm: 13px;
-  --text-sm--line-height: 20px;
-  --text-base: 15px;
-  --text-base--line-height: 22px;
-  --text-xl: 20px;
-  --text-xl--line-height: 28px;
-  --text-2xl: 28px;
-  --text-2xl--line-height: 32px;
-
-  --radius-sm: 3px;
-  --radius: 3px;
+@font-face {
+  font-family: 'FluentRegular';
+  src: url('./assets/ado/fluent-regular.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'FluentFilled';
+  src: url('./assets/ado/fluent-filled.woff2') format('woff2');
+  font-display: block;
 }
 
-/* Tema: o atributo data-theme em <html> (claro | escuro | sistema) é definido em shell/theme.ts */
+/* ---------------------------------------------------------------- Tema claro (padrão) */
+:root {
+  --palette-primary-darken-6: rgba(0, 103, 181, 1);
+  --palette-primary-darken-10: rgba(0, 91, 161, 1);
+  --palette-primary-darkened-6: 0, 103, 181;
+  --palette-primary-darkened-10: 0, 91, 161;
+  --palette-primary-shade-30: 0, 69, 120;
+  --palette-primary-shade-20: 0, 90, 158;
+  --palette-primary-shade-10: 16, 110, 190;
+  --palette-primary: 0, 120, 212;
+  --palette-primary-tint-10: 43, 136, 216;
+  --palette-primary-tint-20: 199, 224, 244;
+  --palette-primary-tint-30: 222, 236, 249;
+  --palette-primary-tint-40: 239, 246, 252;
+  --palette-neutral-100: 0, 0, 0;
+  --palette-neutral-80: 51, 51, 51;
+  --palette-neutral-70: 76, 76, 76;
+  --palette-neutral-60: 102, 102, 102;
+  --palette-neutral-30: 166, 166, 166;
+  --palette-neutral-20: 200, 200, 200;
+  --palette-neutral-10: 218, 218, 218;
+  --palette-neutral-8: 234, 234, 234;
+  --palette-neutral-6: 239, 239, 239;
+  --palette-neutral-4: 244, 244, 244;
+  --palette-neutral-2: 248, 248, 248;
+  --palette-neutral-0: 255, 255, 255;
+  --palette-error: rgba(232, 17, 35, 1);
+  --palette-error-6: rgba(203, 15, 31, 1);
+  --palette-error-10: rgba(184, 14, 28, 1);
+  --palette-black-alpha-0: rgba(0, 0, 0, 0);
+  --palette-black-alpha-2: rgba(0, 0, 0, 0.02);
+  --palette-black-alpha-4: rgba(0, 0, 0, 0.04);
+  --palette-black-alpha-6: rgba(0, 0, 0, 0.06);
+  --palette-black-alpha-8: rgba(0, 0, 0, 0.08);
+  --palette-black-alpha-10: rgba(0, 0, 0, 0.10);
+  --palette-black-alpha-20: rgba(0, 0, 0, 0.20);
+  --palette-black-alpha-30: rgba(0, 0, 0, 0.30);
+  --palette-black-alpha-60: rgba(0, 0, 0, 0.60);
+  --palette-black-alpha-70: rgba(0, 0, 0, 0.70);
+  --palette-black-alpha-80: rgba(0, 0, 0, 0.80);
+  --palette-black-alpha-100: rgba(0, 0, 0, 1);
+  --palette-accent1-light: 249, 235, 235;
+  --palette-accent1: 218, 10, 0;
+  --palette-accent1-dark: 168, 0, 0;
+  --palette-accent2-light: 223, 246, 221;
+  --palette-accent2: 186, 216, 10;
+  --palette-accent2-dark: 16, 124, 16;
+  --palette-accent3-light: 251, 242, 236;
+  --palette-accent3: 214, 127, 60;
+  --palette-accent3-dark: 171, 102, 48;
+  --communication-foreground: rgba(0, 90, 158, 1);
+  --communication-background: rgba(0, 120, 212, 1);
+  --status-error-foreground: rgba(205, 74, 69, 1);
+  --status-error-background: rgba(249, 235, 235, 1);
+  --status-error-text: rgba(218, 10, 0, 1);
+  --status-error-strong: rgba(168, 0, 0, 1);
+  --status-info-foreground: rgba(0, 120, 212, 1);
+  --status-info-background: rgba(0, 120, 212, 1);
+  --status-success-foreground: rgba(16, 124, 16, 1);
+  --status-success-background: rgba(223, 246, 221, 1);
+  --status-success-text: rgba(127, 184, 0, 1);
+  --status-warning-icon-foreground: rgba(177, 133, 37, 1);
+  --status-warning-foreground: rgba(250, 157, 45, 1);
+  --status-warning-background: rgba(251, 242, 236, 1);
+  --status-warning-text: rgba(184, 94, 6, 1);
+  --background-color: rgba(255, 255, 255, 1);
+  --text-primary-color: rgba(0, 0, 0, .9);
+  --text-secondary-color: rgba(0, 0, 0, .55);
+  --text-disabled-color: rgba(0, 0, 0, .38);
+  --text-on-communication-background: rgba(255, 255, 255, 1);
+  --border-subtle-color: rgba(0, 0, 0, .08);
+  --splitter-border-color: rgba(0, 0, 0, .42);
+  --callout-background-color: rgba(255, 255, 255, 1);
+  --callout-filtered-background-color: rgba(255, 255, 255, 0.86);
+  --callout-shadow-color: rgba(0, 0, 0, .132);
+  --callout-shadow-secondary-color: rgba(0, 0, 0, .108);
+  --panel-shadow-color: rgba(0, 0, 0, .22);
+  --panel-shadow-secondary-color: rgba(0, 0, 0, .18);
+  --focus-pulse-max-color: rgba(0, 120, 212, 0.23);
+  --focus-pulse-min-color: rgba(0, 120, 212, 0.15);
+  --focus-border-color: rgba(0, 120, 212, 1);
+  --third-party-icon-filter: none;
+  --icon-folder-color: #dcb67a;
+  --component-menu-selected-item-background: rgba(244, 244, 244, 1);
+  --component-errorBoundary-border-color: rgba(218, 10, 0, 1);
+  --component-errorBoundary-background-color: rgba(249, 235, 235, 1);
+  --component-grid-row-hover-color: rgba(0, 0, 0, .02);
+  --component-grid-selected-row-color: rgba(222, 236, 249, 1);
+  --component-grid-focus-border-color: rgba(0, 120, 212, 1);
+  --component-grid-link-selected-row-color: rgba(0, 90, 158, 1);
+  --component-grid-link-hover-color: rgba(0, 90, 158, 1);
+  --component-grid-action-hover-color: rgba(234, 234, 234, 1);
+  --component-grid-action-selected-cell-hover-color: rgba(222, 236, 249, 1);
+  --component-grid-cell-bottom-border-color: rgba(234, 234, 234, 1);
+  --component-grid-drag-source-color: rgba(255, 255, 255, 0.40);
+  --component-label-default-color: rgba(244, 244, 244, 1);
+  --component-label-default-color-hover: rgba(218, 218, 218, 1);
+  --component-htmlEditor-background-color: rgba(255, 255, 255, 1);
+  --component-htmlEditor-foreground-color: rgba(0, 0, 0, 0.9);
+  --component-status-success: rgba(85, 163, 98, 1);
+  --component-status-error: rgba(205, 74, 69, 1);
+  --component-status-warning: rgba(214, 127, 60, 1);
+  --component-status-info: rgba(0, 120, 212, 1);
+  --component-status-neutral: rgba(102, 102, 102, 1);
+  --nav-header-background: rgba(255, 255, 255, 1);
+  --nav-header-item-hover-background: rgba(0, 0, 0, 0.02);
+  --nav-header-active-item-background: rgba(0, 0, 0, 0.08);
+  --nav-header-text-primary-color: rgba(0, 0, 0, .9);
+  --nav-header-text-secondary-color: rgba(0, 0, 0, .55);
+  --nav-header-text-disabled-color: rgba(0, 0, 0, .38);
+  --nav-header-product-color: rgba(0, 120, 212, 1);
+  --nav-vertical-background-color: rgba(0, 0, 0, 0.08);
+  --nav-vertical-item-hover-background: rgba(0, 0, 0, 0.08);
+  --nav-vertical-active-group-background: rgba(0, 0, 0, 0.08);
+  --nav-vertical-active-item-background: rgba(0, 0, 0, 0.2);
+  --nav-vertical-text-primary-color: rgba(0, 0, 0, .9);
+  --nav-vertical-text-secondary-color: rgba(0, 0, 0, .55);
+  --diff-color-original: rgba(172, 0, 0, 0.1);
+  --diff-color-modified: rgba(51, 153, 51, 0.1);
+  --search-match-background: rgba(255, 255, 0, 0.6);
+  --search-selected-match-background: rgba(245, 139, 31, 0.8);
+  --build-output-error-color: rgb(233, 45, 61);
+  --page-background: rgba(var(--palette-neutral-2), 1);
+  --surface-subtle: rgba(var(--palette-neutral-4), 1);
+  --brand-mark-stem: #1c9c82;
+  --brand-mark-bowl: #0d3b44;
+  --nav-vertical-solid: rgb(235, 235, 235);
+  --tabstrip-background: rgba(var(--palette-neutral-10), 1);
+  --zone-new: rgb(178, 178, 178);
+}
+
+/* ---------------------------------------------------------------- Tema escuro
+ * O atributo data-theme em <html> (light | dark | system) é definido em shell/theme.ts. */
 :root[data-theme='light'] {
   color-scheme: light;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-    --color-bg: #10181a;
-    --color-surface: #172124;
-    --color-surface-2: #1d2a2d;
-    --color-border: #2a3a3d;
-    --color-rule-strong: #c9d6d3;
-    --color-fg: #e3ecea;
-    --color-muted: #8da09d;
-    --color-done-ink: #4cc985;
-    --color-progress-ink: #f0c24b;
-    --color-review-ink: #f08cc4;
-    --color-fail-ink: #f07a7a;
-    --color-new-ink: #7fa6f0;
-    --color-mine-ink: #c3a5ff;
-    --color-mine-bg: #2a2140;
-    --color-mine-line: #4b3a78;
+  --palette-primary-darken-6: rgba(0, 103, 181, 1);
+  --palette-primary-darken-10: rgba(0, 120, 212, 1);
+  --palette-primary-darkened-6: 0, 103, 181;
+  --palette-primary-darkened-10: 0, 120, 212;
+  --palette-primary-shade-30: 184, 216, 255;
+  --palette-primary-shade-20: 152, 198, 255;
+  --palette-primary-shade-10: 121, 181, 255;
+  --palette-primary: 0, 129, 227;
+  --palette-primary-tint-10: 82, 143, 217;
+  --palette-primary-tint-20: 73, 126, 191;
+  --palette-primary-tint-30: 55, 96, 145;
+  --palette-primary-tint-40: 34, 59, 89;
+  --palette-neutral-100: 255, 255, 255;
+  --palette-neutral-80: 225, 223, 221;
+  --palette-neutral-70: 190, 187, 184;
+  --palette-neutral-60: 161, 159, 157;
+  --palette-neutral-30: 121, 119, 117;
+  --palette-neutral-20: 96, 94, 92;
+  --palette-neutral-10: 72, 70, 68;
+  --palette-neutral-8: 59, 58, 57;
+  --palette-neutral-6: 50, 49, 48;
+  --palette-neutral-4: 41, 40, 39;
+  --palette-neutral-2: 37, 36, 35;
+  --palette-neutral-0: 32, 31, 30;
+  --palette-error: rgba(184, 14, 28, 1);
+  --palette-error-6: rgba(203, 15, 31, 1);
+  --palette-error-10: rgba(232, 17, 35, 1);
+  --palette-black-alpha-0: rgba(var(--palette-neutral-100), 0);
+  --palette-black-alpha-2: rgba(var(--palette-neutral-100), 0.02);
+  --palette-black-alpha-4: rgba(var(--palette-neutral-100), 0.04);
+  --palette-black-alpha-6: rgba(var(--palette-neutral-100), 0.08);
+  --palette-black-alpha-8: rgba(var(--palette-neutral-100), 0.12);
+  --palette-black-alpha-10: rgba(var(--palette-neutral-100), 0.18);
+  --palette-black-alpha-20: rgba(var(--palette-neutral-100), 0.29);
+  --palette-black-alpha-30: rgba(var(--palette-neutral-100), 0.40);
+  --palette-black-alpha-60: rgba(var(--palette-neutral-100), 0.57);
+  --palette-black-alpha-70: rgba(var(--palette-neutral-100), 0.7);
+  --palette-black-alpha-80: rgba(var(--palette-neutral-100), 0.86);
+  --palette-black-alpha-100: rgba(var(--palette-neutral-100), 1);
+  --palette-accent1-light: 68, 39, 38;
+  --palette-accent1: 241, 112, 123;
+  --palette-accent1-dark: 241, 112, 123;
+  --palette-accent2-light: 57, 61, 27;
+  --palette-accent2: 146, 195, 83;
+  --palette-accent2-dark: 146, 195, 83;
+  --palette-accent3-light: 67, 53, 25;
+  --palette-accent3: 253, 185, 19;
+  --palette-accent3-dark: 253, 185, 19;
+  --background-color: rgba(var(--palette-neutral-0), 1);
+  --communication-foreground: rgba(var(--palette-primary-shade-20), 1);
+  --communication-background: rgba(0, 120, 212, 1);
+  --status-info-foreground: rgba(97, 168, 255, 1);
+  --status-info-background: rgba(0, 120, 212, 1);
+  --status-error-foreground: rgba(var(--palette-accent1), 1);
+  --status-error-background: rgba(var(--palette-accent1-light), 1);
+  --status-error-text: rgba(var(--palette-accent1), 1);
+  --status-error-strong: rgba(var(--palette-accent1-dark), 1);
+  --status-success-foreground: rgba(var(--palette-accent2-dark), 1);
+  --status-success-background: rgba(var(--palette-accent2-light), 1);
+  --status-success-text: rgba(127, 184, 0, 1);
+  --status-warning-icon-foreground: rgba(177, 133, 37, 1);
+  --status-warning-foreground: rgba(var(--palette-accent3), 1);
+  --status-warning-background: rgba(var(--palette-accent3-light), 1);
+  --status-warning-text: rgba(var(--palette-accent3), 1);
+  --text-primary-color: rgba(var(--palette-neutral-100), .95);
+  --text-secondary-color: rgba(var(--palette-neutral-100), .80);
+  --text-disabled-color: rgba(var(--palette-neutral-100), .5);
+  --text-on-communication-background: rgba(var(--palette-neutral-100), 1);
+  --border-subtle-color: rgba(var(--palette-neutral-100), .08);
+  --splitter-border-color: rgba(var(--palette-neutral-100), .42);
+  --callout-background-color: rgba(var(--palette-neutral-6), 1);
+  --callout-filtered-background-color: rgba(var(--palette-neutral-0), 0.80);
+  --callout-shadow-color: rgba(0, 0, 0, .4);
+  --callout-shadow-secondary-color: rgba(0, 0, 0, .32);
+  --panel-shadow-color: rgba(0, 0, 0, .67);
+  --panel-shadow-secondary-color: rgba(0, 0, 0, .53);
+  --focus-pulse-max-color: rgba(var(--palette-primary-shade-10), 0.55);
+  --focus-pulse-min-color: rgba(var(--palette-primary-shade-10), 0.35);
+  --focus-border-color: rgba(var(--palette-primary-shade-10), 1);
+  --third-party-icon-filter: invert(100%);
+  --build-output-error-color: rgb(233, 45, 61);
+  --diff-color-original: rgba(255, 0, 0, 0.2);
+  --diff-color-modified: rgba(155, 185, 85, 0.2);
+  --component-label-default-color: rgba(var(--palette-neutral-10), 1);
+  --component-label-default-color-hover: rgba(var(--palette-neutral-20), 1);
+  --component-status-success: rgba(85, 163, 98, 1);
+  --component-status-error: rgba(205, 74, 69, 1);
+  --component-status-warning: rgba(214, 119, 48, 1);
+  --component-status-info: rgba(0, 120, 212, 1);
+  --component-status-neutral: rgba(102, 102, 102, 1);
+  --component-grid-row-hover-color: rgba(var(--palette-neutral-100), 0.04);
+  --component-grid-selected-row-color: rgba(var(--palette-primary-tint-40), 1);
+  --component-grid-focus-border-color: rgba(var(--palette-primary), 1);
+  --component-grid-link-selected-row-color: var(--communication-foreground);
+  --component-grid-link-hover-color: var(--communication-foreground);
+  --component-grid-action-hover-color: rgba(var(--palette-neutral-8), 1);
+  --component-grid-action-selected-cell-hover-color: rgba(var(--palette-primary-tint-30), 0.4);
+  --component-grid-cell-bottom-border-color: rgba(var(--palette-neutral-8), 1);
+  --component-grid-drag-source-color: rgba(var(--palette-neutral-0), 0.30);
+  --search-match-background: rgba(92, 45, 145, 1);
+  --search-selected-match-background: rgba(131, 0, 163, 1);
+  --icon-folder-color: #dcb67a;
+  --component-errorBoundary-border-color: rgba(var(--palette-accent1), 1);
+  --component-errorBoundary-background-color: rgba(var(--palette-accent1-light), 1);
+  --nav-header-background: var(--background-color);
+  --nav-header-item-hover-background: rgba(var(--palette-neutral-100), 0.02);
+  --nav-header-active-item-background: rgba(var(--palette-neutral-100), 0.08);
+  --nav-header-text-primary-color: var(--text-primary-color);
+  --nav-header-text-secondary-color: var(--text-secondary-color);
+  --nav-header-text-disabled-color: var(--text-disabled-color);
+  --nav-header-product-color: rgba(var(--palette-primary-shade-20), 1);
+  --nav-vertical-background-color: rgba(var(--palette-neutral-8), 1);
+  --nav-vertical-item-hover-background: rgba(var(--palette-neutral-100), 0.04);
+  --nav-vertical-active-group-background: rgba(var(--palette-neutral-100), 0.06);
+  --nav-vertical-active-item-background: rgba(var(--palette-neutral-100), 0.12);
+  --nav-vertical-text-primary-color: var(--text-primary-color);
+  --nav-vertical-text-secondary-color: var(--text-secondary-color);
+  --component-menu-selected-item-background: rgba(var(--palette-neutral-100), 0.04);
+  --component-htmlEditor-background-color: rgba(255, 255, 255, 1);
+  --component-htmlEditor-foreground-color: rgba(0, 0, 0, .9);
+  --page-background: rgba(var(--palette-neutral-2), 1);
+  --surface-subtle: rgba(var(--palette-neutral-8), 1);
+  --brand-mark-stem: #3fd1b5;
+  --brand-mark-bowl: #ffffff;
+  --nav-vertical-solid: rgba(var(--palette-neutral-8), 1);
+  --tabstrip-background: rgb(17, 16, 15);
+  --zone-new: rgb(138, 136, 134);
 }
 :root[data-theme='system'] {
   color-scheme: light dark;
@@ -103,22 +291,246 @@
 @media (prefers-color-scheme: dark) {
   :root[data-theme='system'],
   :root:not([data-theme]) {
-    --color-bg: #10181a;
-    --color-surface: #172124;
-    --color-surface-2: #1d2a2d;
-    --color-border: #2a3a3d;
-    --color-rule-strong: #c9d6d3;
-    --color-fg: #e3ecea;
-    --color-muted: #8da09d;
-    --color-done-ink: #4cc985;
-    --color-progress-ink: #f0c24b;
-    --color-review-ink: #f08cc4;
-    --color-fail-ink: #f07a7a;
-    --color-new-ink: #7fa6f0;
-    --color-mine-ink: #c3a5ff;
-    --color-mine-bg: #2a2140;
-    --color-mine-line: #4b3a78;
+    --palette-primary-darken-6: rgba(0, 103, 181, 1);
+    --palette-primary-darken-10: rgba(0, 120, 212, 1);
+    --palette-primary-darkened-6: 0, 103, 181;
+    --palette-primary-darkened-10: 0, 120, 212;
+    --palette-primary-shade-30: 184, 216, 255;
+    --palette-primary-shade-20: 152, 198, 255;
+    --palette-primary-shade-10: 121, 181, 255;
+    --palette-primary: 0, 129, 227;
+    --palette-primary-tint-10: 82, 143, 217;
+    --palette-primary-tint-20: 73, 126, 191;
+    --palette-primary-tint-30: 55, 96, 145;
+    --palette-primary-tint-40: 34, 59, 89;
+    --palette-neutral-100: 255, 255, 255;
+    --palette-neutral-80: 225, 223, 221;
+    --palette-neutral-70: 190, 187, 184;
+    --palette-neutral-60: 161, 159, 157;
+    --palette-neutral-30: 121, 119, 117;
+    --palette-neutral-20: 96, 94, 92;
+    --palette-neutral-10: 72, 70, 68;
+    --palette-neutral-8: 59, 58, 57;
+    --palette-neutral-6: 50, 49, 48;
+    --palette-neutral-4: 41, 40, 39;
+    --palette-neutral-2: 37, 36, 35;
+    --palette-neutral-0: 32, 31, 30;
+    --palette-error: rgba(184, 14, 28, 1);
+    --palette-error-6: rgba(203, 15, 31, 1);
+    --palette-error-10: rgba(232, 17, 35, 1);
+    --palette-black-alpha-0: rgba(var(--palette-neutral-100), 0);
+    --palette-black-alpha-2: rgba(var(--palette-neutral-100), 0.02);
+    --palette-black-alpha-4: rgba(var(--palette-neutral-100), 0.04);
+    --palette-black-alpha-6: rgba(var(--palette-neutral-100), 0.08);
+    --palette-black-alpha-8: rgba(var(--palette-neutral-100), 0.12);
+    --palette-black-alpha-10: rgba(var(--palette-neutral-100), 0.18);
+    --palette-black-alpha-20: rgba(var(--palette-neutral-100), 0.29);
+    --palette-black-alpha-30: rgba(var(--palette-neutral-100), 0.40);
+    --palette-black-alpha-60: rgba(var(--palette-neutral-100), 0.57);
+    --palette-black-alpha-70: rgba(var(--palette-neutral-100), 0.7);
+    --palette-black-alpha-80: rgba(var(--palette-neutral-100), 0.86);
+    --palette-black-alpha-100: rgba(var(--palette-neutral-100), 1);
+    --palette-accent1-light: 68, 39, 38;
+    --palette-accent1: 241, 112, 123;
+    --palette-accent1-dark: 241, 112, 123;
+    --palette-accent2-light: 57, 61, 27;
+    --palette-accent2: 146, 195, 83;
+    --palette-accent2-dark: 146, 195, 83;
+    --palette-accent3-light: 67, 53, 25;
+    --palette-accent3: 253, 185, 19;
+    --palette-accent3-dark: 253, 185, 19;
+    --background-color: rgba(var(--palette-neutral-0), 1);
+    --communication-foreground: rgba(var(--palette-primary-shade-20), 1);
+    --communication-background: rgba(0, 120, 212, 1);
+    --status-info-foreground: rgba(97, 168, 255, 1);
+    --status-info-background: rgba(0, 120, 212, 1);
+    --status-error-foreground: rgba(var(--palette-accent1), 1);
+    --status-error-background: rgba(var(--palette-accent1-light), 1);
+    --status-error-text: rgba(var(--palette-accent1), 1);
+    --status-error-strong: rgba(var(--palette-accent1-dark), 1);
+    --status-success-foreground: rgba(var(--palette-accent2-dark), 1);
+    --status-success-background: rgba(var(--palette-accent2-light), 1);
+    --status-success-text: rgba(127, 184, 0, 1);
+    --status-warning-icon-foreground: rgba(177, 133, 37, 1);
+    --status-warning-foreground: rgba(var(--palette-accent3), 1);
+    --status-warning-background: rgba(var(--palette-accent3-light), 1);
+    --status-warning-text: rgba(var(--palette-accent3), 1);
+    --text-primary-color: rgba(var(--palette-neutral-100), .95);
+    --text-secondary-color: rgba(var(--palette-neutral-100), .80);
+    --text-disabled-color: rgba(var(--palette-neutral-100), .5);
+    --text-on-communication-background: rgba(var(--palette-neutral-100), 1);
+    --border-subtle-color: rgba(var(--palette-neutral-100), .08);
+    --splitter-border-color: rgba(var(--palette-neutral-100), .42);
+    --callout-background-color: rgba(var(--palette-neutral-6), 1);
+    --callout-filtered-background-color: rgba(var(--palette-neutral-0), 0.80);
+    --callout-shadow-color: rgba(0, 0, 0, .4);
+    --callout-shadow-secondary-color: rgba(0, 0, 0, .32);
+    --panel-shadow-color: rgba(0, 0, 0, .67);
+    --panel-shadow-secondary-color: rgba(0, 0, 0, .53);
+    --focus-pulse-max-color: rgba(var(--palette-primary-shade-10), 0.55);
+    --focus-pulse-min-color: rgba(var(--palette-primary-shade-10), 0.35);
+    --focus-border-color: rgba(var(--palette-primary-shade-10), 1);
+    --third-party-icon-filter: invert(100%);
+    --build-output-error-color: rgb(233, 45, 61);
+    --diff-color-original: rgba(255, 0, 0, 0.2);
+    --diff-color-modified: rgba(155, 185, 85, 0.2);
+    --component-label-default-color: rgba(var(--palette-neutral-10), 1);
+    --component-label-default-color-hover: rgba(var(--palette-neutral-20), 1);
+    --component-status-success: rgba(85, 163, 98, 1);
+    --component-status-error: rgba(205, 74, 69, 1);
+    --component-status-warning: rgba(214, 119, 48, 1);
+    --component-status-info: rgba(0, 120, 212, 1);
+    --component-status-neutral: rgba(102, 102, 102, 1);
+    --component-grid-row-hover-color: rgba(var(--palette-neutral-100), 0.04);
+    --component-grid-selected-row-color: rgba(var(--palette-primary-tint-40), 1);
+    --component-grid-focus-border-color: rgba(var(--palette-primary), 1);
+    --component-grid-link-selected-row-color: var(--communication-foreground);
+    --component-grid-link-hover-color: var(--communication-foreground);
+    --component-grid-action-hover-color: rgba(var(--palette-neutral-8), 1);
+    --component-grid-action-selected-cell-hover-color: rgba(var(--palette-primary-tint-30), 0.4);
+    --component-grid-cell-bottom-border-color: rgba(var(--palette-neutral-8), 1);
+    --component-grid-drag-source-color: rgba(var(--palette-neutral-0), 0.30);
+    --search-match-background: rgba(92, 45, 145, 1);
+    --search-selected-match-background: rgba(131, 0, 163, 1);
+    --icon-folder-color: #dcb67a;
+    --component-errorBoundary-border-color: rgba(var(--palette-accent1), 1);
+    --component-errorBoundary-background-color: rgba(var(--palette-accent1-light), 1);
+    --nav-header-background: var(--background-color);
+    --nav-header-item-hover-background: rgba(var(--palette-neutral-100), 0.02);
+    --nav-header-active-item-background: rgba(var(--palette-neutral-100), 0.08);
+    --nav-header-text-primary-color: var(--text-primary-color);
+    --nav-header-text-secondary-color: var(--text-secondary-color);
+    --nav-header-text-disabled-color: var(--text-disabled-color);
+    --nav-header-product-color: rgba(var(--palette-primary-shade-20), 1);
+    --nav-vertical-background-color: rgba(var(--palette-neutral-8), 1);
+    --nav-vertical-item-hover-background: rgba(var(--palette-neutral-100), 0.04);
+    --nav-vertical-active-group-background: rgba(var(--palette-neutral-100), 0.06);
+    --nav-vertical-active-item-background: rgba(var(--palette-neutral-100), 0.12);
+    --nav-vertical-text-primary-color: var(--text-primary-color);
+    --nav-vertical-text-secondary-color: var(--text-secondary-color);
+    --component-menu-selected-item-background: rgba(var(--palette-neutral-100), 0.04);
+    --component-htmlEditor-background-color: rgba(255, 255, 255, 1);
+    --component-htmlEditor-foreground-color: rgba(0, 0, 0, .9);
+    --page-background: rgba(var(--palette-neutral-2), 1);
+    --surface-subtle: rgba(var(--palette-neutral-8), 1);
+  --brand-mark-stem: #3fd1b5;
+  --brand-mark-bowl: #ffffff;
+    --nav-vertical-solid: rgba(var(--palette-neutral-8), 1);
+    --tabstrip-background: rgb(17, 16, 15);
+    --zone-new: rgb(138, 136, 134);
   }
+}
+
+/* ---------------------------------------------------------------- Tokens das classes */
+@theme {
+  /* Moldura: cabeçalho, navegação vertical e faixa de abas da janela */
+  --color-header: var(--nav-header-background);
+  --color-shell: var(--nav-vertical-solid);
+  --color-shell-fg: var(--nav-vertical-text-primary-color);
+  --color-shell-muted: var(--nav-vertical-text-secondary-color);
+  --color-shell-group: var(--nav-vertical-active-group-background);
+  --color-shell-active: var(--nav-vertical-active-item-background);
+  --color-shell-hover: var(--nav-vertical-item-hover-background);
+  --color-shell-line: var(--palette-black-alpha-10);
+  --color-shell-accent: var(--communication-background);
+  --color-tabstrip: var(--tabstrip-background);
+
+  /* Página, superfícies e texto */
+  --color-bg: var(--page-background);
+  --color-surface: var(--callout-background-color);
+  --color-surface-2: var(--surface-subtle);
+  --color-border: var(--palette-black-alpha-10);
+  --color-rule: var(--palette-black-alpha-10);
+  --color-rule-strong: var(--palette-black-alpha-20);
+  --color-grid-line: var(--component-grid-cell-bottom-border-color);
+  --color-row-hover: var(--component-grid-row-hover-color);
+  --color-row-selected: var(--component-grid-selected-row-color);
+  --color-fg: var(--text-primary-color);
+  --color-muted: var(--text-secondary-color);
+  --color-disabled: var(--text-disabled-color);
+
+  /* Ação e seleção (azul de comunicação) */
+  --color-accent: var(--communication-background);
+  --color-accent-hover: rgba(var(--palette-primary-darkened-6), 1);
+  --color-accent-active: rgba(var(--palette-primary-darkened-10), 1);
+  --color-accent-fg: var(--text-on-communication-background);
+  --color-link: var(--communication-foreground);
+  --color-link-hover: rgba(var(--palette-primary-shade-30), 1);
+  --color-focus: var(--focus-border-color);
+  --color-focus-halo: var(--focus-pulse-max-color);
+  --color-tint: rgba(var(--palette-primary-tint-30), 1);
+  --color-tint-hover: rgba(var(--palette-primary-tint-20), 1);
+
+  /* Preenchimentos neutros (botão padrão, pill, barra de filtro) */
+  --color-fill: var(--palette-black-alpha-6);
+  --color-fill-hover: var(--palette-black-alpha-10);
+  --color-fill-active: var(--palette-black-alpha-20);
+  --color-field: var(--background-color);
+  --color-field-border: var(--text-secondary-color);
+  --color-overlay: var(--callout-filtered-background-color);
+
+  /* Estados (Status do azure-devops-ui) */
+  --color-zone-done: var(--component-status-success);
+  --color-zone-progress: var(--component-status-info);
+  --color-zone-review: var(--component-status-warning);
+  --color-zone-fail: var(--component-status-error);
+  --color-zone-new: var(--zone-new);
+  --color-zone-idle: var(--component-status-neutral);
+  --color-zone-mine: var(--communication-background);
+
+  --color-done-ink: var(--status-success-foreground);
+  --color-progress-ink: var(--communication-foreground);
+  --color-review-ink: var(--status-warning-text);
+  --color-fail-ink: var(--status-error-text);
+  --color-new-ink: var(--communication-foreground);
+  --color-mine-ink: var(--communication-foreground);
+  --color-mine-bg: rgba(var(--palette-primary-tint-30), 1);
+  --color-mine-line: rgba(var(--palette-primary-tint-20), 1);
+
+  --color-success: var(--component-status-success);
+  --color-success-bg: var(--status-success-background);
+  --color-warning: var(--component-status-warning);
+  --color-warning-bg: var(--status-warning-background);
+  --color-danger: var(--palette-error);
+  --color-danger-hover: var(--palette-error-6);
+  --color-danger-bg: var(--status-error-background);
+
+  --font-sans:
+    'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Helvetica, Ubuntu, Arial, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+  --font-narrow:
+    'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Helvetica, Ubuntu, Arial, sans-serif;
+  --font-mono: 'Cascadia Mono', 'Cascadia Code', Menlo, Consolas, 'Courier New', monospace;
+
+  /* Escala do portal: body-xs 11, body-s 12, body-m 14, title-xs 15, title-s 17, title-m 21, title-l 28 */
+  --text-2xs: 11px;
+  --text-2xs--line-height: 16px;
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 15px;
+  --text-base--line-height: 20px;
+  --text-lg: 17px;
+  --text-lg--line-height: 24px;
+  --text-xl: 21px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 28px;
+  --text-2xl--line-height: 36px;
+
+  /* Raios: 2px em botões e campos, 4px em cards e menus, 6px em diálogos */
+  --radius-xs: 2px;
+  --radius-sm: 2px;
+  --radius: 4px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+
+  /* Elevação (depth-4/8/16/64 e callout do portal) */
+  --shadow-sm: 0 1.6px 3.6px 0 var(--callout-shadow-color), 0 0.3px 0.9px 0 var(--callout-shadow-secondary-color);
+  --shadow-md: 0 3.2px 7.2px 0 var(--callout-shadow-color), 0 0.6px 1.8px 0 var(--callout-shadow-secondary-color);
+  --shadow-lg: 0 6.4px 14.4px 0 var(--callout-shadow-color), 0 1.2px 3.6px 0 var(--callout-shadow-secondary-color);
+  --shadow-xl: 0 25.6px 57.6px 0 var(--panel-shadow-color), 0 4.8px 14.4px 0 var(--panel-shadow-secondary-color);
+  --shadow-callout: 0 6px 12px var(--callout-shadow-color);
 }
 
 html,
@@ -131,24 +543,35 @@ body {
   background: var(--color-bg);
   color: var(--color-fg);
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 20px;
-  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 600;
 }
 ::selection {
-  background: color-mix(in srgb, var(--color-focus) 40%, transparent);
+  background: rgba(var(--palette-primary), 0.35);
 }
 :focus-visible {
-  outline: 2px solid var(--color-focus);
+  outline: 2px solid var(--focus-border-color);
   outline-offset: 1px;
 }
 * {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--color-muted) 45%, transparent) transparent;
+  scrollbar-color: var(--palette-black-alpha-30) transparent;
+}
+input,
+textarea {
+  caret-color: var(--text-primary-color);
 }
 input[type='checkbox'],
 input[type='radio'] {
-  accent-color: var(--color-accent);
+  accent-color: var(--communication-background);
 }
 
 /* O reset do Tailwind v4 deixa botões com cursor padrão; todo controle clicável usa a mãozinha */
@@ -174,30 +597,58 @@ input[type='radio'] {
   select:disabled,
   input:disabled,
   [aria-disabled='true'] {
-    cursor: not-allowed;
+    cursor: default;
   }
 }
 
-/* Numerais tabulares condensados: IDs, contadores, durações, títulos de página */
+/* Ícones do portal (fonte Fluent). Use o componente AdoIcon. */
+.ado-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  font-family: 'FluentRegular';
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+.ado-icon-filled {
+  font-family: 'FluentFilled';
+}
+
+/* Giro do Spinner do portal (bolt-spinner) */
+@keyframes ado-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ado-spinner {
+  display: inline-block;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(var(--palette-neutral-20), 1);
+  border-top-color: var(--communication-foreground);
+  border-radius: 50%;
+  animation: ado-spin 1.3s cubic-bezier(0.53, 0.21, 0.29, 0.67) infinite;
+}
+
+/* Números alinhados em colunas (IDs, contadores, durações). O nome vem do design anterior. */
 .narrow {
-  font-family: var(--font-narrow);
   font-variant-numeric: tabular-nums;
 }
-/* Cabeçalho de coluna no estilo da tabela do jornal */
+/* Cabeçalho de coluna e rótulo de campo: body-s semibold em cor secundária (bolt-table-header-cell) */
 .colhead {
-  font-family: var(--font-narrow);
-  font-weight: 600;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 16px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-muted);
+  font-weight: 600;
+  color: var(--text-secondary-color);
   white-space: nowrap;
 }
 
 /* Markdown/HTML renderizado (wiki, descrições, comentários) */
 .prose-ado {
-  line-height: 21px;
+  line-height: 20px;
   min-width: 0;
   /* URLs e tokens longos (links de CRM, JWT) quebram em vez de vazar para o lado */
   overflow-wrap: anywhere;
@@ -211,22 +662,26 @@ input[type='radio'] {
 .prose-ado video {
   height: auto;
 }
-.prose-ado h1 { font-family: var(--font-narrow); font-size: 28px; line-height: 32px; font-weight: 700; margin: 24px 0 8px; }
-.prose-ado h2 { font-size: 20px; line-height: 28px; font-weight: 600; margin: 20px 0 8px; }
-.prose-ado h3 { font-size: 15px; line-height: 22px; font-weight: 600; margin: 16px 0 4px; }
+.prose-ado h1 { font-size: 28px; line-height: 36px; font-weight: 600; margin: 24px 0 8px; }
+.prose-ado h2 { font-size: 21px; line-height: 28px; font-weight: 600; margin: 20px 0 8px; }
+.prose-ado h3 { font-size: 17px; line-height: 24px; font-weight: 600; margin: 16px 0 4px; }
+.prose-ado h4, .prose-ado h5, .prose-ado h6 { font-size: 15px; line-height: 20px; font-weight: 600; margin: 12px 0 4px; }
 .prose-ado p, .prose-ado ul, .prose-ado ol, .prose-ado pre, .prose-ado table, .prose-ado blockquote { margin: 8px 0; }
-.prose-ado ul { list-style: disc; padding-left: 20px; }
-.prose-ado ol { list-style: decimal; padding-left: 20px; }
-.prose-ado a { color: var(--color-new-ink); text-decoration: underline; text-underline-offset: 2px; }
-.prose-ado code { font-family: var(--font-mono); font-size: 12.5px; background: var(--color-surface-2); padding: 0 4px; border-radius: 3px; }
-.prose-ado pre { background: var(--color-surface-2); border: 1px solid var(--color-border); padding: 12px; border-radius: 3px; overflow: auto; }
+.prose-ado ul { list-style: disc; padding-left: 24px; }
+.prose-ado ol { list-style: decimal; padding-left: 24px; }
+.prose-ado a { color: var(--communication-foreground); text-decoration: underline; text-underline-offset: 2px; border-radius: 2px; }
+.prose-ado a:hover { color: rgba(var(--palette-primary-shade-30), 1); }
+.prose-ado code { font-family: var(--font-mono); font-size: 13px; background: var(--palette-black-alpha-6); padding: 0 4px; border-radius: 2px; }
+.prose-ado pre { background: var(--palette-black-alpha-6); padding: 12px; border-radius: 4px; overflow: auto; }
 .prose-ado pre code { background: none; padding: 0; }
 .prose-ado table { border-collapse: collapse; }
-.prose-ado th { font-family: var(--font-narrow); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-muted); text-align: left; border-bottom: 2px solid var(--color-rule-strong); padding: 4px 8px; }
-.prose-ado td { border-bottom: 1px solid var(--color-border); padding: 4px 8px; }
-.prose-ado blockquote { border-left: 1px solid var(--color-border); padding-left: 12px; color: var(--color-muted); }
+.prose-ado th { font-weight: 600; text-align: left; border: 1px solid var(--palette-black-alpha-20); background: var(--palette-black-alpha-4); padding: 6px 12px; }
+.prose-ado td { border: 1px solid var(--palette-black-alpha-20); padding: 6px 12px; }
+.prose-ado blockquote { border-left: 4px solid var(--palette-black-alpha-20); padding-left: 12px; color: var(--text-secondary-color); }
 .prose-ado img { max-width: 100%; }
+.prose-ado hr { border: 0; border-top: 1px solid var(--palette-black-alpha-20); margin: 16px 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+  .ado-spinner { animation-duration: 1.3s !important; }
 }

@@ -1,6 +1,6 @@
 // Editor rich text (contentEditable) com @menção de pessoas e #work item.
 import { useEffect, useRef, useState } from 'react'
-import { Bold, Code2, Italic, Link2, List, ListOrdered, Underline } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Textarea, Loading, cx } from '@/components/ui'
 import { webItemUrl } from '../lib'
 import { PeopleResults, useWorkItemSearch, type PickedIdentity } from './people'
@@ -118,38 +118,38 @@ export function RichEditor({
     return (
       <div className="flex flex-col gap-1">
         <Textarea value={value ?? ''} onChange={(e) => onChange(e.target.value)} className="min-h-40 font-mono text-[12.5px]" aria-label={label + ' (HTML)'} />
-        <button type="button" className="self-start text-[12px] text-new-ink hover:underline" onClick={() => setHtml(false)}>
+        <button type="button" className="self-start text-[12px] text-link hover:text-link-hover hover:underline" onClick={() => setHtml(false)}>
           Voltar ao editor visual
         </button>
       </div>
     )
 
-  const tb = 'inline-flex size-6 items-center justify-center rounded-sm text-muted hover:bg-surface-2 hover:text-fg'
+  const tb = 'inline-flex size-6 items-center justify-center rounded-sm text-muted hover:bg-fill hover:text-fg'
   return (
-    <div className={cx('relative rounded-sm border bg-surface focus-within:border-focus focus-within:ring-2 focus-within:ring-focus/40', invalid ? 'border-zone-fail' : 'border-border')}>
+    <div className={cx('relative rounded-sm border border-field-border bg-field focus-within:border-accent focus-within:shadow-[0_0_0_3px_var(--color-focus-halo),0_0_0_1px_var(--color-focus)]', invalid ? 'border-zone-fail' : 'border-border')}>
       {!readOnly && (
         <div className="flex items-center gap-0.5 border-b border-border px-1 py-0.5" role="toolbar" aria-label={'Formatação de ' + label}>
           <button type="button" title="Negrito" className={tb} onMouseDown={(e) => e.preventDefault()} onClick={() => cmd('bold')}>
-            <Bold className="size-3.5" />
+            <AdoIcon name="Bold" className="size-3.5" />
           </button>
           <button type="button" title="Itálico" className={tb} onMouseDown={(e) => e.preventDefault()} onClick={() => cmd('italic')}>
-            <Italic className="size-3.5" />
+            <AdoIcon name="Italic" className="size-3.5" />
           </button>
           <button type="button" title="Sublinhado" className={tb} onMouseDown={(e) => e.preventDefault()} onClick={() => cmd('underline')}>
-            <Underline className="size-3.5" />
+            <AdoIcon name="Underline" className="size-3.5" />
           </button>
           <button type="button" title="Lista" className={tb} onMouseDown={(e) => e.preventDefault()} onClick={() => cmd('insertUnorderedList')}>
-            <List className="size-3.5" />
+            <AdoIcon name="List" className="size-3.5" />
           </button>
           <button type="button" title="Lista numerada" className={tb} onMouseDown={(e) => e.preventDefault()} onClick={() => cmd('insertOrderedList')}>
-            <ListOrdered className="size-3.5" />
+            <AdoIcon name="NumberedList" className="size-3.5" />
           </button>
           <button type="button" title="Link" className={tb} onMouseDown={(e) => e.preventDefault()} onClick={link}>
-            <Link2 className="size-3.5" />
+            <AdoIcon name="Link" className="size-3.5" />
           </button>
           <span className="flex-1" />
           <button type="button" title="Editar HTML" className={tb} onClick={() => setHtml(true)}>
-            <Code2 className="size-3.5" />
+            <AdoIcon name="Code" className="size-3.5" />
           </button>
         </div>
       )}
@@ -189,7 +189,7 @@ export function RichEditor({
         }}
       />
       {trig && (
-        <div className="absolute right-2 bottom-2 left-2 z-30 max-h-56 translate-y-full overflow-auto rounded-sm border border-border bg-surface py-1 shadow-[0_8px_24px_rgba(0,0,0,0.18)]">
+        <div className="absolute right-2 bottom-2 left-2 z-30 max-h-56 translate-y-full overflow-auto rounded-md bg-surface py-1 shadow-callout">
           {trig.trig.kind === '@' ? <PeopleResults org={org} text={trig.trig.text} onPick={pickPerson} /> : <ItemResults org={org} project={project} text={trig.trig.text} onPick={pickItem} />}
         </div>
       )}
@@ -205,10 +205,10 @@ function ItemResults({ org, project, text, onPick }: { org: string; project: str
   return (
     <>
       {q.data.map((w) => (
-        <button key={w.id} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => onPick(w.id)} className="flex w-full items-center gap-2 px-2 py-1 text-left hover:bg-surface-2">
-          <span className="narrow font-semibold text-new-ink">#{w.id}</span>
+        <button key={w.id} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => onPick(w.id)} className="flex w-full items-center gap-2 px-2 py-1 text-left hover:bg-fill">
+          <span className="narrow text-muted">#{w.id}</span>
           <span className="min-w-0 flex-1 truncate text-[12.5px]">{w.fields['System.Title']}</span>
-          <span className="text-[11px] text-muted">{w.fields['System.State']}</span>
+          <span className="text-[12px] text-muted">{w.fields['System.State']}</span>
         </button>
       ))}
     </>

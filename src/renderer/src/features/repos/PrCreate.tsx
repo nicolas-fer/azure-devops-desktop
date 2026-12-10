@@ -3,10 +3,11 @@
 // obrigatórios/opcionais, work items, tags, botão dividido Criar / Criar como rascunho e abas Arquivos e Commits.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowLeftRight, ChevronDown, ListPlus } from 'lucide-react'
+import { ArrowLeftRight, ListPlus } from 'lucide-react'
 import { Button, Empty, ErrorBox, ExternalButton, Field, IconButton, Input, Loading, PageHeader, Section, cx } from '@/components/ui'
 import { seg, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
+import { AdoIcon } from '@/components/AdoIcon'
 import { RepoGate, RepoSwitcher, useRefs, useReposBase } from './repoParts'
 import { firstLine, shortRef, useRepoMutation, type GitCommit, type GitRepo } from './repoApi'
 import { BranchCombo } from './prListParts/BranchCombo'
@@ -143,7 +144,7 @@ export function PrCreateView({ repo }: { repo: GitRepo }) {
           <BranchCombo label="Origem" value={source} onChange={setSource} options={branches} placeholder="Escolher branch de origem" />
           <IconButton
             title="Inverter origem e destino"
-            className="mb-0.5 border border-border"
+            className="mb-0.5"
             onClick={() => {
               setSource(target)
               setTarget(source)
@@ -156,7 +157,7 @@ export function PrCreateView({ repo }: { repo: GitRepo }) {
 
         {same && <ErrorBox error={new Error('Origem e destino são a mesma branch.')} copy={{ title: 'Escolha branches diferentes', hint: 'A pull request precisa de uma origem diferente do destino.' }} />}
         {pair.data && (
-          <div role="alert" className="flex items-center gap-3 rounded-sm border border-progress-ink/40 bg-surface px-3 py-2 text-sm">
+          <div role="alert" className="flex items-center gap-3 rounded-md bg-warning-bg px-3 py-2 text-sm">
             <span className="min-w-0 flex-1">
               Já existe uma pull request ativa para estas branches: <span className="font-semibold">!{pair.data.pullRequestId} {pair.data.title}</span>
             </span>
@@ -166,7 +167,7 @@ export function PrCreateView({ repo }: { repo: GitRepo }) {
           </div>
         )}
         {noDiff && (
-          <div role="alert" className="rounded-sm border border-border bg-surface-2 px-3 py-2 text-sm">
+          <div role="alert" className="rounded-md bg-surface-2 px-3 py-2 text-sm">
             Não há diferenças entre <span className="font-mono">{source}</span> e <span className="font-mono">{target}</span>. Não é possível criar a pull request.
           </div>
         )}
@@ -235,11 +236,11 @@ export function PrCreateView({ repo }: { repo: GitRepo }) {
               Criar
             </Button>
             <Button variant="primary" aria-label="Mais opções de criação" aria-haspopup="menu" aria-expanded={menu} className={cx('rounded-l-none border-l-white/30 px-1.5')} disabled={blocked} onClick={() => setMenu((m) => !m)}>
-              <ChevronDown className="size-3.5" />
+              <AdoIcon name="ChevronDown" size={14} />
             </Button>
             {menu && (
-              <div role="menu" className="absolute right-0 bottom-full z-30 mb-1 min-w-48 rounded-sm border border-border bg-surface p-1 shadow-md">
-                <button type="button" role="menuitem" className="block w-full rounded-sm px-2 py-1.5 text-left text-sm hover:bg-surface-2" onClick={() => submit(true)}>
+              <div role="menu" className="absolute right-0 bottom-full z-30 mb-1 min-w-48 rounded-md bg-surface p-1 shadow-callout">
+                <button type="button" role="menuitem" className="flex h-8 w-full items-center rounded-sm px-2 text-left text-sm hover:bg-fill" onClick={() => submit(true)}>
                   Criar como rascunho
                 </button>
               </div>

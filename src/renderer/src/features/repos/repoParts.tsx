@@ -2,7 +2,8 @@
 // seletor de branch/tag (versão) e diálogo de clone.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Check, ChevronDown, Copy, Download, GitBranch, GitCommit as GitCommitIcon, Plus, Search, Settings, Tag } from 'lucide-react'
+import { Check, GitBranch, GitCommit as GitCommitIcon, Tag } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, Empty, ErrorBox, Loading, Modal, Tabs, Field, Input, cx } from '@/components/ui'
 import { useScope } from '@/lib/context'
 import { openExternal, seg, webUrl } from '@/lib/api'
@@ -89,14 +90,14 @@ export function RepoSwitcher({ screen, repo }: { screen: string; repo: GitRepo }
   if (!repos.data) return null
   const go = (name: string) => navigate(`${base}/${screen}/${seg(name)}`)
   const list = repos.data.filter((r) => r.name.toLowerCase().includes(term.trim().toLowerCase()))
-  const footer = 'flex h-8 w-full items-center gap-2 px-3 text-left text-[13px] hover:bg-surface-2'
+  const footer = 'flex h-8 w-full items-center gap-2 px-3 text-left text-sm hover:bg-fill'
   return (
     <>
       <button
         ref={ref}
         type="button"
         aria-label="Repositório"
-        className="flex h-6 w-56 items-center gap-2 rounded-sm border border-border bg-surface px-2 text-[12px] hover:bg-surface-2"
+        className="flex h-7 w-56 items-center gap-2 rounded-sm bg-fill px-2 text-[12px] hover:bg-fill-hover"
         onClick={() => {
           setTerm('')
           setOpen((o) => !o)
@@ -104,11 +105,11 @@ export function RepoSwitcher({ screen, repo }: { screen: string; repo: GitRepo }
       >
         <GitBranch className="size-3.5 shrink-0 text-muted" />
         <span className="flex-1 truncate text-left">{repo.name}</span>
-        <ChevronDown className="size-3.5 shrink-0 text-muted" />
+        <AdoIcon name="ChevronDown" size={14} className="shrink-0 text-muted" />
       </button>
       <Popover anchor={ref} open={open} onClose={() => setOpen(false)} width={288}>
         <div className="relative border-b border-border p-2">
-          <Search className="pointer-events-none absolute left-4 top-4 size-3.5 text-muted" />
+          <AdoIcon name="Search" size={14} className="pointer-events-none absolute left-4 top-4 text-muted" />
           <Input autoFocus className="pl-7" placeholder="Buscar repositório" value={term} onChange={(e) => setTerm(e.target.value)} />
         </div>
         <ul className="scroll max-h-64 overflow-auto py-1">
@@ -117,7 +118,7 @@ export function RepoSwitcher({ screen, repo }: { screen: string; repo: GitRepo }
             <li key={r.id}>
               <button
                 type="button"
-                className={cx('flex h-8 w-full items-center gap-2 px-3 text-left text-[13px] hover:bg-surface-2', r.name === repo.name && 'font-semibold')}
+                className={cx('flex h-8 w-full items-center gap-2 px-3 text-left text-sm hover:bg-fill', r.name === repo.name && 'bg-row-selected font-semibold')}
                 onClick={() => {
                   setOpen(false)
                   if (r.name !== repo.name) go(r.name)
@@ -131,13 +132,13 @@ export function RepoSwitcher({ screen, repo }: { screen: string; repo: GitRepo }
         </ul>
         <div className="border-t border-border py-1">
           <button type="button" className={footer} onClick={() => { setOpen(false); setDlg('new') }}>
-            <Plus className="size-3.5 text-muted" /> Novo repositório
+            <AdoIcon name="CalculatorAddition" size={14} className="text-muted" /> Novo repositório
           </button>
           <button type="button" className={footer} onClick={() => { setOpen(false); setDlg('import') }}>
-            <Download className="size-3.5 text-muted" /> Importar repositório
+            <AdoIcon name="Download" size={14} className="text-muted" /> Importar repositório
           </button>
           <button type="button" className={footer} onClick={() => { setOpen(false); openExternal(webUrl(org, `${seg(project)}/_settings/repositories`)) }}>
-            <Settings className="size-3.5 text-muted" /> Gerenciar repositórios
+            <AdoIcon name="Settings" size={14} className="text-muted" /> Gerenciar repositórios
           </button>
         </div>
       </Popover>
@@ -206,7 +207,7 @@ export function VersionSelect({
         ref={ref}
         type="button"
         aria-label="Branch ou tag"
-        className={cx('flex h-7 w-64 items-center gap-2 rounded-sm border border-border bg-surface px-2 font-mono text-[12px] hover:bg-surface-2', className)}
+        className={cx('flex h-7 w-64 items-center gap-2 rounded-sm bg-fill px-2 font-mono text-[12px] hover:bg-fill-hover', className)}
         onClick={() => {
           setTerm('')
           setTab(value.type === 'tag' ? 'tags' : 'branches')
@@ -215,11 +216,11 @@ export function VersionSelect({
       >
         <Icon className="size-3.5 shrink-0 text-muted" />
         <span className="flex-1 truncate text-left">{label}</span>
-        <ChevronDown className="size-3.5 shrink-0 text-muted" />
+        <AdoIcon name="ChevronDown" size={14} className="shrink-0 text-muted" />
       </button>
       <Popover anchor={ref} open={open} onClose={() => setOpen(false)} width={320}>
         <div className="relative border-b border-border p-2">
-          <Search className="pointer-events-none absolute left-4 top-4 size-3.5 text-muted" />
+          <AdoIcon name="Search" size={14} className="pointer-events-none absolute left-4 top-4 text-muted" />
           <Input autoFocus className="pl-7" placeholder={tab === 'branches' ? 'Buscar branch' : 'Buscar tag'} value={term} onChange={(e) => setTerm(e.target.value)} />
         </div>
         <Tabs
@@ -241,7 +242,7 @@ export function VersionSelect({
               <li key={n}>
                 <button
                   type="button"
-                  className={cx('flex h-8 w-full items-center gap-2 px-3 text-left font-mono text-[12px] hover:bg-surface-2', current && 'font-semibold')}
+                  className={cx('flex h-8 w-full items-center gap-2 px-3 text-left font-mono text-[12px] hover:bg-fill', current && 'bg-row-selected font-semibold')}
                   onClick={() => pick({ type, name: n })}
                 >
                   <span className="w-4 shrink-0">{current && <Check className="size-3.5" />}</span>
@@ -254,13 +255,13 @@ export function VersionSelect({
         <div className="border-t border-border py-1">
           <button
             type="button"
-            className="flex h-8 w-full items-center gap-2 px-3 text-left text-[13px] hover:bg-surface-2"
+            className="flex h-8 w-full items-center gap-2 px-3 text-left text-sm hover:bg-fill"
             onClick={() => {
               setOpen(false)
               setNewOpen(true)
             }}
           >
-            <Plus className="size-3.5 text-muted" /> Nova branch
+            <AdoIcon name="CalculatorAddition" size={14} className="text-muted" /> Nova branch
           </button>
         </div>
       </Popover>
@@ -291,7 +292,7 @@ function CopyField({ label, value }: { label: string; value: string }) {
       <div className="flex items-center gap-2">
         <Input readOnly value={value} className="font-mono text-[12px]" onFocus={(e) => e.currentTarget.select()} />
         <Button
-          icon={ok ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+          icon={ok ? <Check className="size-3.5" /> : <AdoIcon name="Copy" size={14} />}
           onClick={async () => {
             await navigator.clipboard.writeText(value).catch(() => undefined)
             setOk(true)

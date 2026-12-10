@@ -5,7 +5,7 @@ import { Avatar, ErrorBox, Loading, PageHeader, Section } from '@/components/ui'
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-h-9 items-center gap-4 border-b border-border px-3 py-1.5 last:border-b-0">
-      <dt className="colhead w-32 shrink-0">{label}</dt>
+      <dt className="w-32 shrink-0 text-sm font-semibold">{label}</dt>
       <dd className="min-w-0 flex-1 truncate text-sm">{children}</dd>
     </div>
   )

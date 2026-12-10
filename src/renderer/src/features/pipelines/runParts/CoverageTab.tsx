@@ -60,13 +60,13 @@ export function CoverageTab({ org, project, buildId, onNote }: { org: string; pr
             <div className="px-3 pt-2 text-[12px] text-muted">
               {[d.buildPlatform, d.buildFlavor].filter(Boolean).join(' · ') || 'Cobertura'}
             </div>
-            <table className="w-full text-[13px]">
+            <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-[12px] text-muted">
-                  <th className="px-3 py-1 font-medium">Indicador</th>
-                  <th className="px-3 py-1 text-right font-medium">Cobertos</th>
-                  <th className="px-3 py-1 text-right font-medium">Total</th>
-                  <th className="w-64 px-3 py-1 font-medium">Cobertura</th>
+                  <th className="colhead px-3 py-1">Indicador</th>
+                  <th className="colhead px-3 py-1 text-right">Cobertos</th>
+                  <th className="colhead px-3 py-1 text-right">Total</th>
+                  <th className="colhead w-64 px-3 py-1">Cobertura</th>
                 </tr>
               </thead>
               <tbody>

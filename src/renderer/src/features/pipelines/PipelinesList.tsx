@@ -1,7 +1,7 @@
 // Lista de pipelines: abas Recentes/Todos (pastas), faixa de zona do último run, ações Executar/Editar YAML/Abrir.
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { ChevronDown, ChevronRight, FolderInput, FolderOpen, FolderPlus, GitBranch, Pencil, Play, Plus, Rocket, Search, ShieldCheck, Star, Trash2 } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import {
   Button,
   Code,
@@ -204,7 +204,7 @@ export function PipelinesList() {
             }}
             className="mr-1.5 inline-flex align-middle text-muted hover:text-fg"
           >
-            <Star className={cx('size-3.5', favs.ids.has(d.id) && 'fill-current text-fg')} />
+            <AdoIcon name={favs.ids.has(d.id) ? 'FavoriteStarFill' : 'FavoriteStar'} size={14} className={favs.ids.has(d.id) ? 'text-fg' : undefined} />
           </button>
           <span className="font-medium">{d.name}</span>
           {tab === 'recent' && folderLabel(d.path) && <span className="text-[12px] text-muted"> · {folderLabel(d.path)}</span>}
@@ -221,7 +221,7 @@ export function PipelinesList() {
             <IdCell>#{d.latestBuild.buildNumber}</IdCell>
             {d.latestBuild.sourceBranch && (
               <Code className="max-w-[200px] truncate">
-                <GitBranch className="mr-1 inline size-3" />
+                <AdoIcon name="OpenSource" size={12} className="mr-1 inline" />
                 {shortRef(d.latestBuild.sourceBranch)}
               </Code>
             )}
@@ -255,13 +255,13 @@ export function PipelinesList() {
       align: 'right',
       render: (d) => (
         <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-          <Button size="sm" icon={<Play className="size-3" />} onClick={() => setExecDef(d)}>
+          <Button size="sm" icon={<AdoIcon name="Play" size={12} />} onClick={() => setExecDef(d)}>
             Executar
           </Button>
           <Button
             size="sm"
             variant="ghost"
-            icon={<Pencil className="size-3" />}
+            icon={<AdoIcon name="Edit" size={12} />}
             onClick={() => edit(d)}
             className={REVEAL}
             title="Editar YAML"
@@ -275,15 +275,15 @@ export function PipelinesList() {
             label="Mais ações"
             className={REVEAL}
             items={[
-              { key: 'edit', label: 'Editar', icon: <Pencil className="size-3.5" />, onSelect: () => edit(d) },
-              { key: 'run', label: 'Executar pipeline', icon: <Play className="size-3.5" />, onSelect: () => setExecDef(d) },
-              { key: 'move', label: 'Renomear ou mover', icon: <FolderInput className="size-3.5" />, onSelect: () => setRenameDef(d) },
-              { key: 'delete', label: 'Excluir', icon: <Trash2 className="size-3.5" />, danger: true, separated: true, onSelect: () => setDeleteDef(d) },
+              { key: 'edit', label: 'Editar', icon: <AdoIcon name="Edit" size={14} />, onSelect: () => edit(d) },
+              { key: 'run', label: 'Executar pipeline', icon: <AdoIcon name="Play" size={14} />, onSelect: () => setExecDef(d) },
+              { key: 'move', label: 'Renomear ou mover', icon: <AdoIcon name="FolderArrowRight" size={14} />, onSelect: () => setRenameDef(d) },
+              { key: 'delete', label: 'Excluir', icon: <AdoIcon name="Delete" size={14} />, danger: true, separated: true, onSelect: () => setDeleteDef(d) },
               {
                 // Permissões do pipeline não têm REST pública estável: abre a página de segurança no portal.
                 key: 'security',
                 label: 'Gerenciar segurança no portal',
-                icon: <ShieldCheck className="size-3.5" />,
+                icon: <AdoIcon name="Permissions" size={14} />,
                 separated: true,
                 onSelect: () => openExternal(webUrl(org, `${encodeURIComponent(project)}/_build?definitionId=${d.id}&_a=security`))
               }
@@ -303,7 +303,7 @@ export function PipelinesList() {
         subtitle={defs.data ? `${all.length} ${all.length === 1 ? 'pipeline' : 'pipelines'}` : undefined}
         actions={
           <>
-            <Button variant="primary" size="sm" icon={<Plus className="size-3.5" />} onClick={() => setWizardOpen(true)}>
+            <Button variant="primary" size="sm" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setWizardOpen(true)}>
               Novo pipeline
             </Button>
             <ExternalButton url={webUrl(org, `${encodeURIComponent(project)}/_build`)} />
@@ -331,17 +331,17 @@ export function PipelinesList() {
           />
         )}
         <div className="flex-1" />
-        <Button variant={favOnly ? 'primary' : 'default'} size="sm" aria-pressed={favOnly} icon={<Star className="size-3.5" />} onClick={() => setFavOnly((v) => !v)}>
+        <Button variant={favOnly ? 'primary' : 'default'} size="sm" aria-pressed={favOnly} icon={<AdoIcon name="FavoriteStar" size={14} />} onClick={() => setFavOnly((v) => !v)}>
           Favoritos
         </Button>
         {tab === 'all' && (
-          <Button size="sm" icon={<FolderPlus className="size-3.5" />} onClick={() => setFolderOpen(true)}>
+          <Button size="sm" icon={<AdoIcon name="FabricNewFolder" size={14} />} onClick={() => setFolderOpen(true)}>
             Nova pasta
           </Button>
         )}
         <MineToggle active={mineOnly} onChange={setMineOnly} label="Minhas execuções" />
         <div className="relative w-64">
-          <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted" />
+          <AdoIcon name="Search" size={14} className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-muted" />
           <Input placeholder="Filtrar pipelines" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-7" />
         </div>
       </Toolbar>
@@ -350,7 +350,7 @@ export function PipelinesList() {
       {tab === 'runs' && <ExecutionsTab />}
       {defs.isLoading && <Loading label="Carregando pipelines…" />}
       {defs.isError && <ErrorBox error={defs.error} onRetry={() => defs.refetch()} />}
-      {defs.data && all.length === 0 && <Empty title="Nenhum pipeline neste projeto" icon={<Rocket className="size-6" />} />}
+      {defs.data && all.length === 0 && <Empty title="Nenhum pipeline neste projeto" icon={<AdoIcon name="Rocket" size={24} />} />}
 
       {defs.data && all.length > 0 && tab === 'recent' &&
         (recent.length === 0 ? (
@@ -419,7 +419,7 @@ function TreeTable({
     <div className="overflow-auto bg-surface">
       <table className={`w-full table-fixed border-collapse text-sm ${rz.custom ? '[&_td]:overflow-hidden' : ''}`} style={rz.tableStyle}>
         <thead className="sticky top-0 z-[1] bg-surface">
-          <tr className="border-b-2 border-rule-strong">
+          <tr className="border-b border-border">
             <th className="w-1.5 p-0" style={rz.custom ? { width: 6 } : undefined} />
             {columns.map((c) =>
               c.key === 'actions' ? (
@@ -443,12 +443,12 @@ function TreeTable({
         <tbody>
           {rows.map((r) =>
             r.kind === 'folder' ? (
-              <tr key={'f' + r.key} className="h-8 cursor-pointer border-b border-border bg-bg/60 hover:bg-surface-2" onClick={() => onToggle(r.key)}>
+              <tr key={'f' + r.key} className="h-8 cursor-pointer border-b border-border bg-bg/60 hover:bg-fill" onClick={() => onToggle(r.key)}>
                 <td className="w-1.5 p-0" />
                 <td colSpan={columns.length} className="px-3" style={{ paddingLeft: 12 + r.depth * 16 }}>
                   <span className="inline-flex items-center gap-1.5 font-semibold">
-                    {r.collapsed ? <ChevronRight className="size-3.5 text-muted" /> : <ChevronDown className="size-3.5 text-muted" />}
-                    <FolderOpen className="size-3.5 text-muted" />
+                    {r.collapsed ? <AdoIcon name="ChevronRight" size={14} className="text-muted" /> : <AdoIcon name="ChevronDown" size={14} className="text-muted" />}
+                    <AdoIcon name="FabricFolderFill" size={14} className="text-muted" />
                     {r.name}
                     <span className="narrow text-[12px] font-semibold text-muted">{r.count}</span>
                   </span>
@@ -457,7 +457,7 @@ function TreeTable({
             ) : (
               <tr
                 key={'d' + r.def.id}
-                className="group h-8 cursor-pointer border-b border-border transition-colors duration-100 hover:bg-surface-2"
+                className="group h-8 cursor-pointer border-b border-border transition-colors duration-100 hover:bg-fill"
                 onClick={() => onOpen(r.def)}
               >
                 <td className="w-1.5 p-0">

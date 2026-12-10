@@ -1,6 +1,7 @@
 // Página de Artifacts: topo do portal (feed, criar, conectar, upstreams, lixeira, configurações), lista de pacotes e configurações do feed.
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowUpCircle, EyeOff, Search, Trash2 } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
+import { ArrowUpCircle } from 'lucide-react'
 import { Badge, Button, Empty, ErrorBox, IdCell, Input, Loading, Select, Standings, Table, Tabs, TimeAgo, cx } from '@/components/ui'
 import type { Zone } from '@/lib/zones'
 import {
@@ -135,7 +136,7 @@ function PackagesView({ org, feed }: { org: string; feed: Feed }) {
         />
         <div className="flex-1" />
         <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted" />
+          <AdoIcon name="Search" size={14} className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-muted" />
           <Input className="w-56 pl-7" placeholder="Filtrar por palavra-chave" aria-label="Filtrar por palavra-chave" value={text} onChange={(e) => setText(e.target.value)} />
         </div>
         <Select className="w-36" aria-label="Origem" value={origem} onChange={(e) => set({ origem: e.target.value || null })}>
@@ -323,7 +324,7 @@ function BulkBar({ org, feed, chosen, onDone }: { org: string; feed: Feed; chose
       </Button>
       <Button
         size="sm"
-        icon={<EyeOff className="size-3.5" />}
+        icon={<AdoIcon name="EyeHide" size={14} />}
         disabled={canList.length === 0 || bulk.isPending}
         title={canList.length === 0 ? 'Deslistar só vale para NuGet e Universal' : undefined}
         onClick={() => run(canList, { kind: 'list', listed: false }, 'Deslistar todas as versões de ' + canList.length + ' pacote(s)?')}
@@ -333,7 +334,7 @@ function BulkBar({ org, feed, chosen, onDone }: { org: string; feed: Feed; chose
       <Button
         size="sm"
         variant="danger"
-        icon={<Trash2 className="size-3.5" />}
+        icon={<AdoIcon name="Delete" size={14} />}
         disabled={canDelete.length === 0 || bulk.isPending}
         loading={bulk.isPending}
         onClick={() => run(canDelete, { kind: 'delete' }, 'Excluir todas as versões de ' + canDelete.length + ' pacote(s)? Elas vão para a lixeira do feed.')}

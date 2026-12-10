@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Download, Plus } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { useProjects, useScope } from '@/lib/context'
 import { Button, Empty, ErrorBox, Input, Loading, PageHeader, Section, Select, Table, Tabs, formatDate } from '@/components/ui'
 import { errMsg } from '../projectSettings/shared'
@@ -81,10 +81,10 @@ export function OrgUsers() {
         actions={
           tab === 'users' ? (
             <>
-              <Button icon={<Download className="size-3.5" />} onClick={exportCsv} disabled={!users.data?.length}>
+              <Button icon={<AdoIcon name="Download" size={14} />} onClick={exportCsv} disabled={!users.data?.length}>
                 Exportar usuários
               </Button>
-              <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setAdding(true)}>
+              <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setAdding(true)}>
                 Adicionar usuários
               </Button>
             </>
@@ -104,7 +104,7 @@ export function OrgUsers() {
         {summary.data && summary.data.length > 0 && (
           <div className="flex flex-wrap gap-3 text-sm">
             {summary.data.map((item) => (
-              <div key={item.accountLicenseType ?? item.licenseName} className="rounded-sm border border-border bg-surface px-3 py-2">
+              <div key={item.accountLicenseType ?? item.licenseName} className="rounded-md bg-surface px-3 py-2 shadow-sm">
                 <div className="text-muted">{item.licenseName ?? levelLabel(item.accountLicenseType)}</div>
                 <div className="font-semibold">
                   {item.assigned ?? 0} em uso

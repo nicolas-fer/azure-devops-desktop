@@ -1,5 +1,5 @@
+import { AdoIcon } from '@/components/AdoIcon'
 // Aba Conflitos: arquivos em conflito no merge e orientação para resolver.
-import { ExternalLink } from 'lucide-react'
 import { Button, Empty, ErrorBox, Loading, Section } from '@/components/ui'
 import { openExternal } from '@/lib/api'
 import { usePrConflicts } from './prApi'
@@ -27,7 +27,7 @@ export function ConflictsTab({ org, project, pr, url }: { org: string; project: 
       <Section
         title={`Arquivos em conflito · ${rows.length}`}
         actions={
-          <Button size="sm" variant="ghost" icon={<ExternalLink className="size-3.5" />} onClick={() => openExternal(`${url}?_a=overview`)}>
+          <Button size="sm" variant="ghost" icon={<AdoIcon name="NavigateExternalInline" className="size-3.5" />} onClick={() => openExternal(`${url}?_a=overview`)}>
             Resolver no portal
           </Button>
         }

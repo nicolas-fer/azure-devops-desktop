@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, Field, Input } from '@/components/ui'
 import type { RunResource } from './runYaml'
 
@@ -44,7 +44,6 @@ export function RunAdvanced({
   onDebug
 }: RunAdvancedProps) {
   const [open, setOpen] = useState(false)
-  const Chevron = open ? ChevronDown : ChevronRight
 
   return (
     <section className="flex flex-col gap-3">
@@ -52,16 +51,16 @@ export function RunAdvanced({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="colhead flex w-full items-center gap-1.5 border-b-2 border-rule-strong pb-1 text-left"
+        className="flex w-full items-center gap-1.5 border-b border-border pb-1 text-left text-base font-semibold"
       >
-        <Chevron className="size-4" />
+        <AdoIcon name={open ? 'ChevronDown' : 'ChevronRight'} size={16} />
         Opções avançadas
       </button>
 
       {open && (
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <div className="text-[12px] font-medium">Variáveis</div>
+            <div className="text-sm font-semibold">Variáveis</div>
             {overridable.length === 0 && custom.length === 0 && (
               <div className="text-[12px] text-muted">
                 Nenhuma variável com override definida na pipeline. Variáveis declaradas só no YAML não são listadas pela API.
@@ -105,10 +104,10 @@ export function RunAdvanced({
 
           {isYaml && stages.length > 0 && (
             <div className="flex flex-col gap-2">
-              <div className="text-[12px] font-medium">Stages a executar</div>
+              <div className="text-sm font-semibold">Stages a executar</div>
               <div className="flex flex-wrap gap-x-4 gap-y-2">
                 {stages.map((s) => (
-                  <label key={s} className="flex items-center gap-2 text-[13px]">
+                  <label key={s} className="flex items-center gap-2 text-sm">
                     <input
                       type="checkbox"
                       className="accent-accent"
@@ -129,7 +128,7 @@ export function RunAdvanced({
 
           {isYaml && resources.length > 0 && (
             <div className="flex flex-col gap-2">
-              <div className="text-[12px] font-medium">Recursos</div>
+              <div className="text-sm font-semibold">Recursos</div>
               {resources.map((r) => {
                 const key = `${r.kind}:${r.alias}`
                 return (
@@ -155,7 +154,7 @@ export function RunAdvanced({
             </div>
           )}
 
-          <label className="flex items-start gap-2 text-[13px]">
+          <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" className="mt-0.5 accent-accent" checked={debug} onChange={(e) => onDebug(e.target.checked)} />
             <span>
               Habilitar diagnóstico do sistema

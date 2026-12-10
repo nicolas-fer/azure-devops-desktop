@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ExternalLink, FolderOpen, Pin, PinOff, Trash2, Ban } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, Empty, ErrorBox, Input, Loading, Person, Select, Table, TimeAgo, ZoneSquare, cx, formatDate, type Column } from '@/components/ui'
 import { ado, openExternal } from '@/lib/api'
 import { ConfirmModal } from '../common'
@@ -67,8 +67,8 @@ export function ReleasesTable({ org, project, base, definitionId }: { org: strin
       render: (r) => (
         <span className="flex min-w-0 items-center gap-1.5">
           <span className="truncate font-semibold">{r.name}</span>
-          {r.keepForever && <span title="Retida indefinidamente"><Pin className="size-3.5 shrink-0 text-muted" /></span>}
-          {r.status === 'abandoned' && <span className="narrow text-2xs font-semibold tracking-[0.04em] text-muted uppercase">Abandonada</span>}
+          {r.keepForever && <span title="Retida indefinidamente"><AdoIcon name="Pinned" size={14} className=" shrink-0 text-muted" /></span>}
+          {r.status === 'abandoned' && <span className="text-2xs font-semibold text-muted">Abandonada</span>}
         </span>
       )
     },
@@ -118,7 +118,7 @@ export function ReleasesTable({ org, project, base, definitionId }: { org: strin
                     ev.stopPropagation()
                     open(r, `?tab=logs&env=${e.id}`)
                   }}
-                  className="inline-flex h-5 items-center gap-1 rounded-sm border border-border bg-surface px-1.5 text-[12px] whitespace-nowrap hover:bg-surface-2"
+                  className="inline-flex h-5 items-center gap-1 rounded-full bg-fill px-2 text-[12px] whitespace-nowrap hover:bg-fill-hover"
                 >
                   <ZoneSquare zone={st.zone} />
                   {e.name}
@@ -136,16 +136,16 @@ export function ReleasesTable({ org, project, base, definitionId }: { org: strin
         <Menu
           title={`Ações de ${r.name}`}
           items={[
-            { key: 'open', label: 'Abrir', icon: <FolderOpen className="size-3.5" />, onClick: () => open(r) },
-            { key: 'abandon', label: 'Abandonar', icon: <Ban className="size-3.5" />, disabled: r.status === 'abandoned', onClick: () => setAction({ kind: 'abandon', rel: r }) },
+            { key: 'open', label: 'Abrir', icon: <AdoIcon name="FabricFolder" size={14} />, onClick: () => open(r) },
+            { key: 'abandon', label: 'Abandonar', icon: <AdoIcon name="Prohibited" size={14} />, disabled: r.status === 'abandoned', onClick: () => setAction({ kind: 'abandon', rel: r }) },
             {
               key: 'keep',
               label: r.keepForever ? 'Remover retenção indefinida' : 'Reter indefinidamente',
-              icon: r.keepForever ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />,
+              icon: r.keepForever ? <AdoIcon name="Unpin" size={14} /> : <AdoIcon name="Pinned" size={14} />,
               onClick: () => patch.mutate({ id: r.id, body: { keepForever: !r.keepForever } })
             },
-            { key: 'portal', label: 'Abrir no portal', icon: <ExternalLink className="size-3.5" />, onClick: () => openExternal(portalRelease(org, project, r.id)) },
-            { key: 'delete', label: 'Excluir', icon: <Trash2 className="size-3.5" />, danger: true, divider: true, onClick: () => setAction({ kind: 'delete', rel: r }) }
+            { key: 'portal', label: 'Abrir no portal', icon: <AdoIcon name="NavigateExternalInline" size={14} />, onClick: () => openExternal(portalRelease(org, project, r.id)) },
+            { key: 'delete', label: 'Excluir', icon: <AdoIcon name="Delete" size={14} />, danger: true, divider: true, onClick: () => setAction({ kind: 'delete', rel: r }) }
           ]}
         />
       )

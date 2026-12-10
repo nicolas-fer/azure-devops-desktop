@@ -42,15 +42,15 @@ export function WorkDetails({ tasks, capacity, teamOff, sprint }: { tasks: WorkI
   }, [tasks, capacity, teamOff, sprint])
   return (
     <aside className="flex w-72 shrink-0 flex-col gap-4 overflow-auto border-l border-border bg-surface p-3" aria-label="Detalhes do trabalho">
-      <h3 className="colhead border-b-2 border-rule-strong pb-1">Detalhes do trabalho</h3>
+      <h3 className="text-base font-semibold border-b border-border pb-1">Detalhes do trabalho</h3>
       <section>
-        <div className="colhead mb-2">Time</div>
+        <div className="text-sm font-semibold mb-2">Time</div>
         <ul className="flex flex-col gap-2">
           <Bar label="Capacidade do time" remaining={data.remaining} capacity={data.capacity} />
         </ul>
       </section>
       <section>
-        <div className="colhead mb-2">Por atividade</div>
+        <div className="text-sm font-semibold mb-2">Por atividade</div>
         <ul className="flex flex-col gap-2">
           {data.acts.length === 0 && <li className="text-[12px] text-muted">Sem dados.</li>}
           {data.acts.map((a) => (
@@ -59,7 +59,7 @@ export function WorkDetails({ tasks, capacity, teamOff, sprint }: { tasks: WorkI
         </ul>
       </section>
       <section>
-        <div className="colhead mb-2">Por pessoa</div>
+        <div className="text-sm font-semibold mb-2">Por pessoa</div>
         <ul className="flex flex-col gap-2">
           {data.people.length === 0 && <li className="text-[12px] text-muted">Sem dados.</li>}
           {data.people.map((a) => (

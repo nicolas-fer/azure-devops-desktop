@@ -49,18 +49,18 @@ export function TriggersDialog({
         </>
       }
     >
-      <div className="flex flex-col gap-3 text-[13px]">
-        <p className="text-fg opacity-80">
+      <div className="flex flex-col gap-3 text-sm">
+        <p className="text-muted">
           Os gatilhos de pipelines YAML ficam no próprio arquivo{yamlFile ? ` (${yamlFile})` : ''}, nas seções trigger, pr e schedules. Para mudar um gatilho, edite o
           arquivo nesta tela e salve. A configuração completa fica no portal.
         </p>
         {triggers.length === 0 && <Empty title="Nenhum gatilho configurado" />}
         {triggers.map((t, i) => (
-          <div key={i} className="rounded-sm border border-border p-3">
+          <div key={i} className="rounded-sm bg-surface-2 p-3">
             <div className="font-semibold text-fg">{TRIGGER_LABEL[t.triggerType ?? ''] ?? t.triggerType ?? 'Gatilho'}</div>
-            <div className="mt-1 text-[12px] text-fg opacity-80">Origem: {t.settingsSourceType === 2 ? 'arquivo YAML' : 'definição'}</div>
-            {!!t.branchFilters?.length && <div className="mt-1 text-[12px] text-fg opacity-80">Branches: {t.branchFilters.join(', ')}</div>}
-            {!!t.pathFilters?.length && <div className="mt-1 text-[12px] text-fg opacity-80">Caminhos: {t.pathFilters.join(', ')}</div>}
+            <div className="mt-1 text-[12px] text-muted">Origem: {t.settingsSourceType === 2 ? 'arquivo YAML' : 'definição'}</div>
+            {!!t.branchFilters?.length && <div className="mt-1 text-[12px] text-muted">Branches: {t.branchFilters.join(', ')}</div>}
+            {!!t.pathFilters?.length && <div className="mt-1 text-[12px] text-muted">Caminhos: {t.pathFilters.join(', ')}</div>}
           </div>
         ))}
       </div>

@@ -1,7 +1,7 @@
+import { AdoIcon } from '@/components/AdoIcon'
 import { useState, type ReactNode } from 'react'
 import { Link, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { ado, adoList, openExternal, seg, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
 import { Badge, Button, Code, Empty, ErrorBox, IconButton, Input, Loading, PageHeader, Section, StateLabel, Tabs, type Zone } from '@/components/ui'
@@ -124,10 +124,10 @@ function RepoBrowser() {
       <div className="flex min-h-0">
         <aside className="flex w-64 shrink-0 flex-col gap-2 border-r border-border p-3">
           <Input placeholder="Buscar" value={q} onChange={(e) => setQ(e.target.value)} />
-          <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setDialog({ kind: 'create' })}>
+          <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />} onClick={() => setDialog({ kind: 'create' })}>
             Criar
           </Button>
-          <button type="button" className={`rounded-sm px-2 py-1 text-left text-sm ${!selected ? 'bg-surface-2 font-semibold' : ''}`} onClick={() => navigate(repoId ? '..' : '.')}>
+          <button type="button" className={`rounded-sm px-2 py-1 text-left text-sm ${!selected ? 'bg-row-selected font-semibold' : ''}`} onClick={() => navigate(repoId ? '..' : '.')}>
             Todos os repositórios
           </button>
           {repos.isLoading && <Loading />}
@@ -135,7 +135,7 @@ function RepoBrowser() {
             <button
               key={r.id}
               type="button"
-              className={`rounded-sm px-2 py-1 text-left text-sm ${selected?.id === r.id ? 'bg-surface-2 font-semibold' : ''}`}
+              className={`rounded-sm px-2 py-1 text-left text-sm ${selected?.id === r.id ? 'bg-row-selected font-semibold' : ''}`}
               onClick={() => navigate(r.id)}
             >
               {r.name}
@@ -186,7 +186,7 @@ function AllRepos({ repos, onOpen }: { repos: GitRepo[]; onOpen: (id: string) =>
     <ul className="divide-y divide-border rounded-sm border border-border">
       {repos.map((r) => (
         <li key={r.id}>
-          <button type="button" className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-surface-2" onClick={() => onOpen(r.id)}>
+          <button type="button" className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-row-hover" onClick={() => onOpen(r.id)}>
             <span className="flex-1 font-semibold">{r.name}</span>
             <span className="narrow text-muted">{formatBytes(r.size)}</span>
             <RepoState repo={r} />
@@ -210,10 +210,10 @@ function RepoDetail({ org, project, repo, onRename, onDelete }: { org: string; p
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
-        <h2 className="text-lg font-semibold">{repo.name}</h2>
+        <h2 className="text-base font-semibold">{repo.name}</h2>
         <div className="flex-1" />
-        <IconButton title="Renomear" onClick={onRename}><Pencil className="size-3.5" /></IconButton>
-        <IconButton title="Excluir" onClick={onDelete}><Trash2 className="size-3.5" /></IconButton>
+        <IconButton title="Renomear" onClick={onRename}><AdoIcon name="Edit" size={16} className="size-3.5" /></IconButton>
+        <IconButton title="Excluir" onClick={onDelete}><AdoIcon name="Delete" size={16} className="size-3.5" /></IconButton>
       </div>
       <Tabs
         value={tab}
@@ -333,7 +333,7 @@ function RepoPolicies({ org, project, repo }: { org: string; project: string; re
         <ul className="divide-y divide-border">
           {[...branches.entries()].filter(([ref]) => ref !== '*').map(([ref, count]) => (
             <li key={ref}>
-              <button type="button" className="flex w-full items-center px-3 py-2 text-left text-sm hover:bg-surface-2" onClick={() => navigate(`branch?ref=${encodeURIComponent(ref)}`)}>
+              <button type="button" className="flex w-full items-center px-3 py-2 text-left text-sm hover:bg-row-hover" onClick={() => navigate(`branch?ref=${encodeURIComponent(ref)}`)}>
                 <Code>{branchName(ref)}</Code>
                 <span className="ml-auto text-muted">{count} políticas</span>
               </button>

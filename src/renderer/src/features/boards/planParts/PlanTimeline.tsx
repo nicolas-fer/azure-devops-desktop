@@ -4,7 +4,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { DndContext, PointerSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { addDays, differenceInCalendarDays, format, startOfMonth, endOfMonth, min as minDate, max as maxDate } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, ChevronLeft, Settings, Star, ZoomIn, ZoomOut, Calendar } from 'lucide-react'
+import { ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, ChevronLeft, Settings, ZoomIn, ZoomOut, Calendar } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { seg, webUrl } from '@/lib/api'
 import { isMe, useMe, useScope } from '@/lib/context'
 import type { Zone } from '@/lib/zones'
@@ -83,7 +84,7 @@ function TimelineCard({
         transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
         backgroundColor: bgStyle || undefined
       }}
-      className={`group relative flex cursor-pointer overflow-hidden rounded-sm border border-border bg-surface text-left transition-colors hover:border-rule-strong ${
+      className={`group relative flex cursor-pointer overflow-hidden rounded-md bg-surface shadow-sm text-left transition-colors hover:bg-row-hover ${
         isDragging ? 'z-30 opacity-80 shadow-md' : ''
       }`}
     >
@@ -363,14 +364,14 @@ export function PlanTimelineView() {
               title={favSet.has(plan.id) ? 'Remover dos favoritos' : 'Favoritar'}
               className="text-muted hover:text-progress-ink"
             >
-              <Star className={`size-4 ${favSet.has(plan.id) ? 'fill-zone-progress text-zone-progress' : ''}`} />
+              <AdoIcon name="FavoriteStar" className={`size-4 ${favSet.has(plan.id) ? 'fill-zone-progress text-zone-progress' : ''}`} />
             </button>
           </span>
         }
         subtitle={plan.description}
         actions={
           <>
-            <Button icon={<Settings className="size-3.5" />} onClick={() => navigate('settings')}>
+            <Button icon={<AdoIcon name="Settings" size={14} />} onClick={() => navigate('settings')}>
               Configurações
             </Button>
             <ExternalButton url={webUrl(org, `${seg(project)}/_deliveryplans/plan?id=${plan.id}`)} />
@@ -381,13 +382,13 @@ export function PlanTimelineView() {
       <Toolbar>
         <div className="flex items-center gap-1">
           <IconButton title="Período anterior" onClick={() => shiftWindow(-14)}>
-            <ChevronLeft className="size-4" />
+            <AdoIcon name="ChevronLeft" className="size-4" />
           </IconButton>
-          <Button size="sm" icon={<Calendar className="size-3.5" />} onClick={goToday}>
+          <Button size="sm" icon={<AdoIcon name="Calendar" size={14} />} onClick={goToday}>
             Hoje
           </Button>
           <IconButton title="Próximo período" onClick={() => shiftWindow(14)}>
-            <ChevronRight className="size-4" />
+            <AdoIcon name="ChevronRight" className="size-4" />
           </IconButton>
         </div>
 
@@ -437,9 +438,9 @@ export function PlanTimelineView() {
         <DndContext sensors={sensors} onDragEnd={onDragEnd}>
           <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-auto bg-bg">
             <div style={{ width: 224 + timelineWidth }} className="relative min-h-full">
-              <div className="sticky top-0 z-20 flex border-b-2 border-rule-strong bg-surface">
+              <div className="sticky top-0 z-20 flex border-b border-border bg-surface">
                 <div className="sticky left-0 z-30 flex h-10 w-56 shrink-0 items-center border-r border-border bg-surface px-3">
-                  <span className="colhead">Times</span>
+                  <span className="text-sm font-semibold">Times</span>
                 </div>
                 <div style={{ width: timelineWidth }} className="relative h-10 shrink-0">
                   {months.map((m) => (
@@ -454,7 +455,7 @@ export function PlanTimelineView() {
                   {todayLeft !== null && (
                     <div
                       style={{ left: todayLeft }}
-                      className="bg-zone-fail absolute top-0 z-10 -translate-x-1/2 rounded-b-sm px-1.5 py-0.5 text-[10px] font-bold text-white"
+                      className="bg-zone-fail absolute top-0 z-10 -translate-x-1/2 rounded-b-sm px-1.5 py-0.5 text-[10px] font-semibold text-white"
                     >
                       Hoje
                     </div>
@@ -513,12 +514,12 @@ export function PlanTimelineView() {
                         <button
                           type="button"
                           onClick={() => toggleTeam(team.id)}
-                          className="flex items-start gap-1.5 text-left font-semibold hover:text-accent"
+                          className="flex items-start gap-1.5 text-left font-semibold hover:text-link"
                         >
                           {isCollapsed ? (
-                            <ChevronRight className="mt-0.5 size-4 shrink-0 text-muted" />
+                            <AdoIcon name="ChevronRight" className="mt-0.5 size-4 shrink-0 text-muted" />
                           ) : (
-                            <ChevronDown className="mt-0.5 size-4 shrink-0 text-muted" />
+                            <AdoIcon name="ChevronDown" className="mt-0.5 size-4 shrink-0 text-muted" />
                           )}
                           <span className="min-w-0 flex-1 truncate">{team.name}</span>
                         </button>

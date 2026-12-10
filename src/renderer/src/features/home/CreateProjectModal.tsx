@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, ErrorBox, Field, Input, Modal, Select, Textarea, Loading } from '@/components/ui'
 import { useProjects } from '@/lib/context'
 import { seg } from '@/lib/api'
@@ -133,7 +133,7 @@ export function CreateProjectModal({ org, open, onClose }: { org: string; open: 
               aria-expanded={advancedOpen}
               className="flex items-center gap-1.5 text-sm font-medium text-muted hover:text-fg"
             >
-              {advancedOpen ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
+              {advancedOpen ? <AdoIcon name="ChevronDown" size={16} /> : <AdoIcon name="ChevronRight" size={16} />}
               Avançado
             </button>
             {advancedOpen && (

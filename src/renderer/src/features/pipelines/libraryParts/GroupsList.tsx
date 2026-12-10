@@ -1,5 +1,5 @@
 // Lista de grupos de variáveis no formato do portal: Nome, Data de modificação, Modificado por, Descrição.
-import { Library as LibraryIcon } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Empty, ErrorBox, Loading, Person, Table, TimeAgo, formatDate, type Column } from '@/components/ui'
 import { useVariableGroups } from '../queries'
 import type { VariableGroup } from '../types'
@@ -36,7 +36,7 @@ export function GroupsList({ org, project, search, onOpen }: { org: string; proj
     <>
       {groups.isLoading && <Loading label="Carregando grupos de variáveis…" />}
       {groups.isError && <ErrorBox error={groups.error} onRetry={() => groups.refetch()} />}
-      {groups.data && groups.data.length === 0 && <Empty title="Nenhum grupo de variáveis" icon={<LibraryIcon className="size-6" />}>Crie um grupo para compartilhar valores entre pipelines.</Empty>}
+      {groups.data && groups.data.length === 0 && <Empty title="Nenhum grupo de variáveis" icon={<AdoIcon name="Library" size={24} />}>Crie um grupo para compartilhar valores entre pipelines.</Empty>}
       {groups.data && groups.data.length > 0 && (shown.length === 0 ? <Empty title="Nenhum grupo corresponde à busca" /> : <Table persistKey="pipelines.library.groups" rows={shown} columns={cols} rowKey={(g) => g.id} onRowClick={(g) => onOpen(g.id)} />)}
     </>
   )

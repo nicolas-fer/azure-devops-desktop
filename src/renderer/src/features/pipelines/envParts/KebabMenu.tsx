@@ -1,6 +1,6 @@
 // Menu suspenso simples (botão "…" ou botão com texto) posicionado em fixed para não ser cortado por tabelas.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { MoreHorizontal } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { IconButton, Button, cx } from '@/components/ui'
 
 export interface MenuItem {
@@ -51,14 +51,14 @@ export function KebabMenu({ items, title = 'Mais ações', label, icon, variant 
         </Button>
       ) : (
         <IconButton title={title} aria-haspopup="menu" aria-expanded={open} onClick={(e) => toggle(e.currentTarget)}>
-          <MoreHorizontal className="size-4" />
+          <AdoIcon name="More" />
         </IconButton>
       )}
       {pos && (
         <div
           role="menu"
           style={{ top: pos.top, right: pos.right }}
-          className="fixed z-[60] min-w-48 rounded-sm border border-border bg-surface py-1 shadow-[0_8px_24px_rgba(0,0,0,0.18)]"
+          className="fixed z-[60] min-w-48 rounded-md bg-surface py-1 shadow-callout"
         >
           {items.map((it) => (
             <div key={it.label}>
@@ -68,7 +68,7 @@ export function KebabMenu({ items, title = 'Mais ações', label, icon, variant 
                 role="menuitem"
                 disabled={it.disabled}
                 className={cx(
-                  'flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50',
+                  'flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-fill disabled:cursor-not-allowed disabled:opacity-50',
                   it.danger && 'text-fail-ink'
                 )}
                 onClick={() => {

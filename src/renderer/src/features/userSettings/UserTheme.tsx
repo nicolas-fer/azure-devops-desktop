@@ -29,7 +29,7 @@ export function UserTheme() {
                   onClick={() => setTheme(o.value)}
                   className={cx(
                     'flex flex-col items-start gap-1 rounded-sm border p-3 text-left transition-colors hover:bg-surface-2',
-                    selected ? 'border-rule-strong bg-surface-2 ring-1 ring-rule-strong' : 'border-border'
+                    selected ? 'border-accent bg-surface-2 ring-1 ring-accent' : 'border-border'
                   )}
                 >
                   <span className="flex items-center gap-2 text-sm font-semibold">

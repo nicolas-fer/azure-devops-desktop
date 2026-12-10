@@ -3,7 +3,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueries, useQuery } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight, Folder, GitPullRequest as PrIcon, Lock, Plus, Search } from 'lucide-react'
 import {
   Avatar,
   Badge,
@@ -30,6 +29,7 @@ import {
 import { ado, adoList, seg, webUrl } from '@/lib/api'
 import { isMe, useMe, useScope } from '@/lib/context'
 import { RepoGate, RepoSwitcher, useRefs, useReposBase } from './repoParts'
+import { AdoIcon } from '@/components/AdoIcon'
 import {
   ZERO,
   branchHead,
@@ -184,10 +184,10 @@ function BranchesView({ repo }: { repo: GitRepo }) {
         if (it.kind === 'folder') {
           return (
             <span className="inline-flex min-w-0 items-center gap-1.5 font-semibold" style={{ paddingLeft: it.depth * 16 }}>
-              {it.closed ? <ChevronRight className="size-3.5 text-muted" /> : <ChevronDown className="size-3.5 text-muted" />}
-              <Folder className="size-3.5 text-muted" />
+              {it.closed ? <AdoIcon name="ChevronRight" size={14} className="text-muted" /> : <AdoIcon name="ChevronDown" size={14} className="text-muted" />}
+              <AdoIcon name="FabricFolder" size={14} className="text-muted" />
               {it.name}
-              <span className="text-[11px] font-normal text-muted">{it.count}</span>
+              <span className="text-[12px] text-muted">{it.count}</span>
             </span>
           )
         }
@@ -198,7 +198,7 @@ function BranchesView({ repo }: { repo: GitRepo }) {
             <Code>{it.label}</Code>
             {r.isDefault && <Badge>Padrão</Badge>}
             {r.name === compareBranch && <Badge>Comparação</Badge>}
-            {r.locked && <Lock className="size-3 text-muted" aria-label="Bloqueada" />}
+            {r.locked && <AdoIcon name="Lock" size={12} className="text-muted" title="Bloqueada" />}
           </span>
         )
       }
@@ -227,7 +227,7 @@ function BranchesView({ repo }: { repo: GitRepo }) {
     {
       key: 'date',
       header: 'Atualizada',
-      render: (it) => (it.kind === 'leaf' ? <span className="narrow whitespace-nowrap text-muted"><TimeAgo date={it.row.lastDate} /></span> : null)
+      render: (it) => (it.kind === 'leaf' ? <span className="whitespace-nowrap text-muted"><TimeAgo date={it.row.lastDate} /></span> : null)
     },
     {
       key: 'ahead',
@@ -251,10 +251,10 @@ function BranchesView({ repo }: { repo: GitRepo }) {
         it.kind === 'leaf' && it.row.pr ? (
           <button
             type="button"
-            className="narrow inline-flex items-center gap-1 font-semibold hover:underline"
+            className="narrow inline-flex items-center gap-1 text-link hover:text-link-hover hover:underline"
             onClick={(e) => { e.stopPropagation(); navigate(`${base}/pullrequest/${seg(repo.name)}/${it.row.pr!.pullRequestId}`) }}
           >
-            <PrIcon className="size-3.5" />!{it.row.pr.pullRequestId}
+            <AdoIcon name="BranchPullRequest" size={14} />!{it.row.pr.pullRequestId}
           </button>
         ) : it.kind === 'leaf' ? (
           <span className="text-muted">—</span>
@@ -292,7 +292,7 @@ function BranchesView({ repo }: { repo: GitRepo }) {
         actions={
           <>
             <RepoSwitcher screen="branches" repo={repo} />
-            <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setCreateOpen(true)}>
+            <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setCreateOpen(true)}>
               Nova branch
             </Button>
             <ExternalButton url={webUrl(org, `${seg(project)}/_git/${seg(repo.name)}/branches`)} />
@@ -311,7 +311,7 @@ function BranchesView({ repo }: { repo: GitRepo }) {
       </PageHeader>
       <Toolbar className="py-2">
         <div className="relative">
-          <Search className="pointer-events-none absolute top-1.5 left-2 size-3.5 text-muted" />
+          <AdoIcon name="Search" size={14} className="pointer-events-none absolute top-1.5 left-2 text-muted" />
           <Input className="h-7 w-64 pl-7" placeholder="Buscar branch pelo nome" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <Button size="sm" variant="ghost" onClick={() => setDeletedOpen(true)}>
@@ -504,11 +504,11 @@ function CompareModal({
               <span className="text-done-ink">+{diff.data.aheadCount} commits à frente</span> ·{' '}
               <span className="text-fail-ink">−{diff.data.behindCount} atrás</span>
             </div>
-            <ul className="max-h-80 overflow-auto rounded-sm border border-border">
+            <ul className="max-h-80 overflow-auto rounded-md bg-surface-2">
               {diff.data.changes.length === 0 && <li className="px-3 py-2 text-muted">Nenhuma diferença.</li>}
               {diff.data.changes.map((c) => (
                 <li key={changePath(c)} className="flex items-center gap-2 border-b border-border px-3 py-1 last:border-b-0">
-                  <span className="narrow w-16 text-[11px] uppercase text-muted">{c.changeType}</span>
+                  <span className="w-16 text-[12px] text-muted">{c.changeType}</span>
                   <span className="truncate font-mono text-[12px]">{changePath(c)}</span>
                 </li>
               ))}

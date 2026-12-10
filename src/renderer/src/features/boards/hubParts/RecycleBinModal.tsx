@@ -94,14 +94,14 @@ export function RecycleBinModal({ org, project, open, onClose }: { org: string; 
       {rows.length > 0 && (
         <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="border-b-2 border-rule-strong">
+            <tr className="border-b border-border">
               <th className="h-8 w-8 px-2 text-left">
                 <input type="checkbox" className="size-3.5 accent-accent" aria-label="Selecionar todos" checked={allOn} onChange={() => setSel(allOn ? new Set() : new Set(rows.map((r) => r.id)))} />
               </th>
-              <th className="colhead h-8 px-2 text-right uppercase">ID</th>
-              <th className="colhead h-8 px-2 text-left uppercase">Título</th>
-              <th className="colhead h-8 px-2 text-left uppercase">Excluído por</th>
-              <th className="colhead h-8 px-2 text-left uppercase">Quando</th>
+              <th className="colhead h-8 px-2 text-right">ID</th>
+              <th className="colhead h-8 px-2 text-left">Título</th>
+              <th className="colhead h-8 px-2 text-left">Excluído por</th>
+              <th className="colhead h-8 px-2 text-left">Quando</th>
             </tr>
           </thead>
           <tbody>
@@ -109,7 +109,7 @@ export function RecycleBinModal({ org, project, open, onClose }: { org: string; 
               const ico = typeIcon(r.type)
               const Icon = ico.icon
               return (
-                <tr key={r.id} className="h-8 cursor-pointer border-b border-border hover:bg-surface-2" onClick={() => toggle(r.id)}>
+                <tr key={r.id} className="h-8 cursor-pointer border-b border-border hover:bg-fill" onClick={() => toggle(r.id)}>
                   <td className="px-2">
                     <input type="checkbox" className="size-3.5 accent-accent" aria-label={`Selecionar #${r.id}`} checked={sel.has(r.id)} onChange={() => toggle(r.id)} onClick={(e) => e.stopPropagation()} />
                   </td>

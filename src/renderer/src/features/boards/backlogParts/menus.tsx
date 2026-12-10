@@ -1,6 +1,7 @@
 // Menu de contexto (botão direito e "…" da linha) e popover simples para opções de exibição.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronRight } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { cx } from '@/components/ui'
 
 export interface MenuEntry {
@@ -42,7 +43,7 @@ export function ContextMenu({ x, y, entries, onClose }: { x: number; y: number; 
       ref={ref}
       role="menu"
       style={{ left: pos.x, top: pos.y }}
-      className="fixed z-[60] min-w-52 rounded-sm border border-border bg-surface py-1 text-sm shadow-[0_8px_24px_rgba(0,0,0,0.18)]"
+      className="fixed z-[60] min-w-52 rounded-md bg-surface py-1 text-sm shadow-callout"
       onContextMenu={(e) => e.preventDefault()}
     >
       {entries.map((e) => (
@@ -74,13 +75,13 @@ function MenuRow({ entry, flip, onClose }: { entry: MenuEntry; flip: boolean; on
       >
         <span className="flex size-4 shrink-0 items-center justify-center">{entry.icon}</span>
         <span className="flex-1">{entry.label}</span>
-        {kids && <ChevronRight className="size-3.5 text-muted" />}
+        {kids && <AdoIcon name="ChevronRight" className="size-3.5 text-muted" />}
       </button>
       {kids && open && !entry.disabled && (
         <div
           role="menu"
           className={cx(
-            'absolute top-0 max-h-72 min-w-44 overflow-auto rounded-sm border border-border bg-surface py-1 shadow-[0_8px_24px_rgba(0,0,0,0.18)]',
+            'absolute top-0 max-h-72 min-w-44 overflow-auto rounded-md bg-surface py-1 shadow-callout',
             flip ? 'right-full' : 'left-full'
           )}
         >
@@ -113,7 +114,7 @@ export function Popover({ trigger, children, align = 'left' }: { trigger: (p: { 
     <div ref={ref} className="relative">
       {trigger({ open, toggle: () => setOpen((o) => !o) })}
       {open && (
-        <div className={cx('absolute top-full z-[55] mt-1 min-w-56 rounded-sm border border-border bg-surface p-2 shadow-[0_8px_24px_rgba(0,0,0,0.18)]', align === 'right' ? 'right-0' : 'left-0')}>
+        <div className={cx('absolute top-full z-[55] mt-1 min-w-56 rounded-md bg-surface p-2 shadow-callout', align === 'right' ? 'right-0' : 'left-0')}>
           {children}
         </div>
       )}

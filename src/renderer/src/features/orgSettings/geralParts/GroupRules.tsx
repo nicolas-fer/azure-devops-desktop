@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Plus } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { ado, seg, type Project } from '@/lib/api'
 import { Button, Empty, ErrorBox, Field, Input, Loading, Modal, Section, Select, Table } from '@/components/ui'
 import { ConfirmTyped, errMsg } from '../../projectSettings/shared'
@@ -20,7 +20,7 @@ export function GroupRules({ org, projects }: { org: string; projects: Project[]
   return (
     <div className="flex flex-col gap-4">
       <div className="flex justify-end">
-        <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setEditing('new')}>
+        <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setEditing('new')}>
           Adicionar regra
         </Button>
       </div>

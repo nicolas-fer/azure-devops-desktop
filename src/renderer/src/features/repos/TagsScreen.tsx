@@ -3,9 +3,9 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueries } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight, Download, Folder, FolderOpen, GitBranchPlus, History, Plus, Search, Trash2 } from 'lucide-react'
 import { Badge, Button, Code, Empty, ErrorBox, ExternalButton, Field, Input, Loading, Modal, PageHeader, Select, Table, TimeAgo, Toolbar, type Column } from '@/components/ui'
 import { ado, adoRaw, saveBase64, seg, webUrl } from '@/lib/api'
+import { AdoIcon } from '@/components/AdoIcon'
 import { useScope } from '@/lib/context'
 import { RepoGate, RepoSwitcher, useRefs } from './repoParts'
 import {
@@ -123,10 +123,10 @@ function TagsView({ repo }: { repo: GitRepo }) {
         if (it.kind === 'folder') {
           return (
             <span className="inline-flex items-center gap-1.5 font-semibold" style={{ paddingLeft: it.depth * 16 }}>
-              {it.closed ? <ChevronRight className="size-3.5 text-muted" /> : <ChevronDown className="size-3.5 text-muted" />}
-              <Folder className="size-3.5 text-muted" />
+              {it.closed ? <AdoIcon name="ChevronRight" size={14} className="text-muted" /> : <AdoIcon name="ChevronDown" size={14} className="text-muted" />}
+              <AdoIcon name="FabricFolder" size={14} className="text-muted" />
               {it.name}
-              <span className="text-[11px] font-normal text-muted">{it.count}</span>
+              <span className="text-[12px] text-muted">{it.count}</span>
             </span>
           )
         }
@@ -170,7 +170,7 @@ function TagsView({ repo }: { repo: GitRepo }) {
       header: 'Data de criação',
       render: (it) =>
         it.kind === 'leaf' ? (
-          <span className="narrow whitespace-nowrap text-muted">
+          <span className="whitespace-nowrap text-muted">
             <TimeAgo date={it.row.detail?.taggedBy?.date ?? it.row.commit?.committer.date} />
           </span>
         ) : null
@@ -201,7 +201,7 @@ function TagsView({ repo }: { repo: GitRepo }) {
         actions={
           <>
             <RepoSwitcher screen="tags" repo={repo} />
-            <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setCreateOpen(true)}>
+            <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setCreateOpen(true)}>
               Nova tag
             </Button>
             <ExternalButton url={webUrl(org, `${seg(project)}/_git/${seg(repo.name)}/tags`)} />
@@ -210,7 +210,7 @@ function TagsView({ repo }: { repo: GitRepo }) {
       />
       <Toolbar className="py-2">
         <div className="relative">
-          <Search className="pointer-events-none absolute top-1.5 left-2 size-3.5 text-muted" />
+          <AdoIcon name="Search" size={14} className="pointer-events-none absolute top-1.5 left-2 text-muted" />
           <Input className="h-7 w-64 pl-7" placeholder="Buscar tag pelo nome" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         {zipErr && <span className="text-[12px] text-fail-ink">{zipErr}</span>}
@@ -248,11 +248,11 @@ function TagMenu({ repo, row, onBranch, onZip, onDelete }: { repo: GitRepo; row:
     <ActionMenu
       title="Mais ações da tag"
       items={[
-        { key: 'branch', label: 'Nova branch', icon: <GitBranchPlus className="size-3.5" />, onClick: onBranch },
-        { key: 'files', label: 'Ver arquivos', icon: <FolderOpen className="size-3.5" />, onClick: () => navigate(files(v)) },
-        { key: 'hist', label: 'Ver histórico', icon: <History className="size-3.5" />, onClick: () => navigate(history(v)) },
-        { key: 'zip', label: 'Baixar como zip', icon: <Download className="size-3.5" />, onClick: onZip },
-        { key: 'del', label: 'Excluir', icon: <Trash2 className="size-3.5" />, danger: true, divider: true, onClick: onDelete }
+        { key: 'branch', label: 'Nova branch', icon: <AdoIcon name="OpenSource" size={14} />, onClick: onBranch },
+        { key: 'files', label: 'Ver arquivos', icon: <AdoIcon name="FabricFolder" size={14} />, onClick: () => navigate(files(v)) },
+        { key: 'hist', label: 'Ver histórico', icon: <AdoIcon name="FullHistory" size={14} />, onClick: () => navigate(history(v)) },
+        { key: 'zip', label: 'Baixar como zip', icon: <AdoIcon name="Download" size={14} />, onClick: onZip },
+        { key: 'del', label: 'Excluir', icon: <AdoIcon name="Delete" size={14} />, danger: true, divider: true, onClick: onDelete }
       ]}
     />
   )

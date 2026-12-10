@@ -56,9 +56,9 @@ export function AnalyticsCards({ org, project, definitionId }: { org: string; pr
             key={c.kind}
             type="button"
             onClick={() => setOpen(c.kind)}
-            className="flex flex-col gap-2 rounded-sm border border-rule bg-surface p-4 text-left hover:border-rule-strong"
+            className="flex flex-col gap-2 rounded-md bg-surface shadow-sm p-4 text-left hover:bg-fill"
           >
-            <span className="colhead">{c.title}</span>
+            <span className="text-base font-semibold">{c.title}</span>
             <span className="narrow text-[28px] leading-none font-semibold">{c.value}</span>
             <span className="text-[12px] text-muted">{c.hint}</span>
           </button>
@@ -145,13 +145,13 @@ function AnalyticsReport({
       <div className="grid gap-6 text-sm">
         <section>
           <div className="mb-2 flex items-baseline gap-3">
-            <span className="colhead">Tendência por dia</span>
+            <span className="text-base font-semibold">Tendência por dia</span>
             <span className="text-[12px] text-muted">últimos 14 dias</span>
           </div>
-          <div className="flex h-36 items-end gap-2 border-b-2 border-rule-strong pb-1">
+          <div className="flex h-36 items-end gap-2 border-b border-border pb-1">
             {trend.map((d) => (
               <div key={d.key} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1">
-                <span className="narrow text-center text-[11px] font-semibold">{d.text}</span>
+                <span className="narrow text-center text-[12px] font-semibold">{d.text}</span>
                 {d.value === null ? (
                   <span className="h-px w-full bg-rule" />
                 ) : (
@@ -165,7 +165,7 @@ function AnalyticsReport({
           </div>
           <div className="flex gap-2">
             {trend.map((d) => (
-              <span key={d.key} className="narrow flex-1 text-center text-[10px] text-muted">
+              <span key={d.key} className="narrow flex-1 text-center text-[12px] text-muted">
                 {d.label}
               </span>
             ))}
@@ -175,12 +175,12 @@ function AnalyticsReport({
         {kind !== 'duration' && (
           <section>
             <div className="mb-2 flex items-baseline gap-3">
-              <span className="colhead">Principais falhas</span>
+              <span className="text-base font-semibold">Principais falhas</span>
               <span className="text-[12px] text-muted">tarefas que mais falham · 14 dias</span>
             </div>
             {failures.isLoading && <Loading label="Carregando falhas…" />}
             {unavailable && (
-              <div className="grid gap-2 rounded-sm border border-rule p-3 text-muted">
+              <div className="grid gap-2 rounded-sm bg-surface-2 p-3 text-muted">
                 <span>
                   O Analytics não está disponível para este projeto (extensão não instalada ou sem permissão). Os dados
                   acima usam as execuções recentes quando possível.
@@ -197,7 +197,7 @@ function AnalyticsReport({
             {!unavailable && failures.data && failures.data.length > 0 && (
               <ul className="grid">
                 {failures.data.map((f) => (
-                  <li key={f.task} className="flex items-center justify-between gap-3 border-b border-rule py-2">
+                  <li key={f.task} className="flex items-center justify-between gap-3 border-b border-border py-2">
                     <span className="truncate">{f.task}</span>
                     <span className="narrow shrink-0 font-medium">{f.count}</span>
                   </li>

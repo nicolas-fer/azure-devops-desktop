@@ -213,7 +213,7 @@ export function NewPipelineWizard({ open, onClose }: { open: boolean; onClose: (
         <div className="flex flex-col gap-2">
           <p className="text-sm text-muted">Onde está o seu código?</p>
           {SOURCES.map((s) => (
-            <label key={s.key} className={cx('flex cursor-pointer items-center gap-3 rounded-sm border p-3', source === s.key ? 'border-rule-strong bg-surface-2' : 'border-border')}>
+            <label key={s.key} className={cx('flex cursor-pointer items-center gap-3 rounded-sm p-3', source === s.key ? 'bg-tint' : 'bg-surface-2')}>
               <input type="radio" name="fonte" checked={source === s.key} onChange={() => setSource(s.key)} />
               <span className="flex-1">
                 <span className="block font-medium">{s.label}</span>
@@ -236,7 +236,7 @@ export function NewPipelineWizard({ open, onClose }: { open: boolean; onClose: (
           <Input placeholder="Filtrar repositórios" value={repoFilter} onChange={(e) => setRepoFilter(e.target.value)} />
           {repos.isLoading && <Loading label="Carregando repositórios…" />}
           {repos.isError && <ErrorBox error={repos.error} onRetry={() => repos.refetch()} />}
-          <ul role="listbox" aria-label="Repositórios" className="max-h-80 divide-y divide-border overflow-auto rounded-sm border border-border">
+          <ul role="listbox" aria-label="Repositórios" className="max-h-80 divide-y divide-border overflow-auto rounded-sm bg-surface-2">
             {visibleRepos.map((r) => (
               <li key={r.id}>
                 <button
@@ -244,7 +244,7 @@ export function NewPipelineWizard({ open, onClose }: { open: boolean; onClose: (
                   role="option"
                   aria-selected={r.id === repoId}
                   onClick={() => setRepoId(r.id)}
-                  className={cx('flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-surface-2', r.id === repoId && 'bg-surface-2 font-medium')}
+                  className={cx('flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-fill', r.id === repoId && 'bg-row-selected font-semibold')}
                 >
                   <span>{r.name}</span>
                   <span className="text-[12px] text-muted">{shortRef(r.defaultBranch)}</span>
@@ -327,7 +327,7 @@ export function NewPipelineWizard({ open, onClose }: { open: boolean; onClose: (
           {config === 'existing' && text.isLoading ? (
             <Loading label="Carregando YAML…" />
           ) : (
-            <div className="h-72 overflow-hidden rounded-sm border border-border">
+            <div className="h-72 overflow-hidden rounded-sm bg-surface-2">
               <CodeEditor
                 value={yaml}
                 onChange={config === 'starter' ? setYaml : undefined}

@@ -1,7 +1,8 @@
 // Detalhe do pacote em página própria: cabeçalho com versão e ações, abas Visão geral, Versões e Upstreams.
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowUpCircle, Download, Eye, EyeOff, Trash2, Ban, AlertTriangle, ExternalLink } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
+import { ArrowUpCircle } from 'lucide-react'
 import { Badge, Button, Empty, ErrorBox, IdCell, Loading, Markdown, Section, Select, Table, Tabs, TimeAgo, formatDate } from '@/components/ui'
 import { openExternal, saveBase64, seg, webUrl } from '@/lib/api'
 import type { Zone } from '@/lib/zones'
@@ -47,7 +48,7 @@ function PackageBody({ org, project, feeds, feed, pkgId }: { org: string; projec
         feed={feed}
         subtitle={pkg.data ? pkg.data.name + ' · ' + feed.name : feed.name}
         breadcrumb={
-          <Button variant="ghost" size="sm" icon={<ArrowLeft className="size-3.5" />} onClick={() => nav.go('')}>
+          <Button variant="ghost" size="sm" icon={<AdoIcon name="Back" size={14} />} onClick={() => nav.go('')}>
             Voltar aos pacotes
           </Button>
         }
@@ -93,7 +94,7 @@ function PackageView({ org, feed, pkg, versions }: { org: string; feed: Feed; pk
       <div className="border-b border-border px-6 py-4">
         <div className="flex flex-wrap items-center gap-3">
           <Icon className="size-5 text-muted" />
-          <h2 className="narrow min-w-0 truncate text-2xl font-bold">{pkg.name}</h2>
+          <h2 className="min-w-0 truncate text-xl font-semibold tracking-[-0.02em]">{pkg.name}</h2>
           <Badge>{PROTOCOL_LABEL[g]}</Badge>
           <Select className="w-48" aria-label="Versão" value={current.version} onChange={(e) => set({ v: e.target.value })}>
             {sorted.map((v) => (
@@ -166,7 +167,7 @@ function VersionActions({ org, feed, pkg, version, onDeleted, compact }: { org: 
     <div className="flex flex-col items-end gap-1">
       <div className="flex flex-wrap items-center justify-end gap-1">
         {caps.download && (
-          <Button size="sm" variant={compact ? 'ghost' : 'default'} disabled={busy} loading={downloading} icon={caps.download === 'portal' ? <ExternalLink className="size-3.5" /> : <Download className="size-3.5" />} onClick={download} title={caps.download === 'portal' ? 'Abre o portal para baixar este tipo de pacote' : undefined}>
+          <Button size="sm" variant={compact ? 'ghost' : 'default'} disabled={busy} loading={downloading} icon={caps.download === 'portal' ? <AdoIcon name="NavigateExternalInline" size={14} /> : <AdoIcon name="Download" size={14} />} onClick={download} title={caps.download === 'portal' ? 'Abre o portal para baixar este tipo de pacote' : undefined}>
             Baixar
           </Button>
         )}
@@ -190,7 +191,7 @@ function VersionActions({ org, feed, pkg, version, onDeleted, compact }: { org: 
             size="sm"
             variant={compact ? 'ghost' : 'default'}
             disabled={busy}
-            icon={version.isListed ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+            icon={version.isListed ? <AdoIcon name="EyeHide" size={14} /> : <AdoIcon name="EyeShow" size={14} />}
             onClick={() => run({ kind: 'list', listed: !version.isListed }, version.isListed ? listLabel + ' a versão ' + version.version + '?' : undefined)}
           >
             {listLabel}
@@ -201,7 +202,7 @@ function VersionActions({ org, feed, pkg, version, onDeleted, compact }: { org: 
             size="sm"
             variant={compact ? 'ghost' : 'default'}
             disabled={busy}
-            icon={<AlertTriangle className="size-3.5" />}
+            icon={<AdoIcon name="Warning" size={14} />}
             onClick={() => {
               const msg = window.prompt('Mensagem de deprecação para ' + pkg.name + '@' + version.version + ' (deixe em branco para remover a deprecação):')
               if (msg === null) return
@@ -213,7 +214,7 @@ function VersionActions({ org, feed, pkg, version, onDeleted, compact }: { org: 
         )}
         {caps.cargoYank && (
           <>
-            <Button size="sm" variant={compact ? 'ghost' : 'default'} disabled={busy} icon={<Ban className="size-3.5" />} onClick={() => run({ kind: 'yank', yanked: true }, 'Fazer yank da versão ' + version.version + '?')}>
+            <Button size="sm" variant={compact ? 'ghost' : 'default'} disabled={busy} icon={<AdoIcon name="Blocked" size={14} />} onClick={() => run({ kind: 'yank', yanked: true }, 'Fazer yank da versão ' + version.version + '?')}>
               Yank
             </Button>
             <Button size="sm" variant="ghost" disabled={busy} onClick={() => run({ kind: 'yank', yanked: false })}>
@@ -227,7 +228,7 @@ function VersionActions({ org, feed, pkg, version, onDeleted, compact }: { org: 
             variant="danger"
             disabled={busy}
             loading={act.isPending}
-            icon={<Trash2 className="size-3.5" />}
+            icon={<AdoIcon name="Delete" size={14} />}
             onClick={() => run({ kind: 'delete' }, 'Excluir a versão ' + version.version + ' de ' + pkg.name + '? Ela vai para a lixeira do feed.', onDeleted && versionsLeft(pkg) <= 1 ? onDeleted : undefined)}
           >
             Excluir
@@ -350,7 +351,7 @@ function Overview({ org, feed, pkg, version }: { org: string; feed: Feed; pkg: F
                 </Row>
               ))}
               {buildId && (
-                <Button size="sm" variant="ghost" icon={<ExternalLink className="size-3.5" />} onClick={() => openExternal(webUrl(org, (feed.scope.kind === 'project' ? seg(feed.scope.project) + '/' : '') + '_build/results?buildId=' + seg(buildId)))}>
+                <Button size="sm" variant="ghost" icon={<AdoIcon name="NavigateExternalInline" size={14} />} onClick={() => openExternal(webUrl(org, (feed.scope.kind === 'project' ? seg(feed.scope.project) + '/' : '') + '_build/results?buildId=' + seg(buildId)))}>
                   Abrir build no portal
                 </Button>
               )}
@@ -365,7 +366,7 @@ function Overview({ org, feed, pkg, version }: { org: string; feed: Feed; pkg: F
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="colhead">{label}</dt>
+      <dt className="text-sm font-semibold">{label}</dt>
       <dd className="min-w-0">{children}</dd>
     </div>
   )
@@ -456,7 +457,7 @@ function UpstreamsTab({ org, feed, pkg, version }: { org: string; feed: Feed; pk
       <Section
         title={'Fontes upstream de ' + PROTOCOL_LABEL[g] + ' (' + sources.length + ')'}
         actions={
-          <Button size="sm" variant="ghost" icon={<ExternalLink className="size-3.5" />} onClick={() => openExternal(feedPortalUrl(org, feed, '/search'))} title="A busca em upstreams não tem API pública: abre o portal">
+          <Button size="sm" variant="ghost" icon={<AdoIcon name="NavigateExternalInline" size={14} />} onClick={() => openExternal(feedPortalUrl(org, feed, '/search'))} title="A busca em upstreams não tem API pública: abre o portal">
             Buscar em upstreams
           </Button>
         }
