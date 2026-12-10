@@ -1,7 +1,7 @@
 // Barra de filtros do portal: palavra-chave, Tipos, Atribuído a, Estados, Tags e Área.
 import { useMemo } from 'react'
 import { AdoIcon } from '@/components/AdoIcon'
-import { Button, Input, MineToggle, Toolbar, cx, filterTriggerCls } from '@/components/ui'
+import { Button, MineToggle, Toolbar, ToolbarGroup, ToolbarSearch, cx, filterTriggerCls } from '@/components/ui'
 import type { WorkItem } from '../lib'
 import { NONE, personOf, tagsOf } from './common'
 import { Popover } from './Popover'
@@ -103,24 +103,24 @@ export function FilterBar({
   }, [items])
   const set = (p: Partial<Filters>) => onChange({ ...value, ...p })
   return (
-    <Toolbar>
-      <div className="relative">
-        <AdoIcon name="Search" size={16} className="pointer-events-none absolute top-2 left-2 text-muted" />
-        <Input value={value.text} onChange={(e) => set({ text: e.target.value })} placeholder="Filtrar por palavra-chave ou #ID" className="w-56 pl-8" aria-label="Filtrar por palavra-chave" />
-      </div>
-      <MultiFilter label="Tipos" options={opts.types} value={value.types} onChange={(v) => set({ types: v })} />
-      <MultiFilter label="Atribuído a" options={opts.people} value={value.people} onChange={(v) => set({ people: v })} />
-      <MultiFilter label="Estados" options={opts.states} value={value.states} onChange={(v) => set({ states: v })} />
-      <MultiFilter label="Tags" options={opts.tags} value={value.tags} onChange={(v) => set({ tags: v })} />
-      <MultiFilter label="Área" options={opts.areas} value={value.areas} onChange={(v) => set({ areas: v })} />
-      <MineToggle active={value.mine} onChange={(v) => set({ mine: v })} count={mineCount} />
-      {isFiltering(value) && (
-        <Button variant="ghost" onClick={() => onChange(emptyFilters)}>
-          Limpar filtros
-        </Button>
-      )}
-      <span className="flex-1" />
-      {extra}
-    </Toolbar>
+    <>
+      {extra && <Toolbar variant="command">{extra}</Toolbar>}
+      <Toolbar>
+        <ToolbarSearch value={value.text} onChange={(e) => set({ text: e.target.value })} placeholder="Filtrar por palavra-chave ou #ID" aria-label="Filtrar por palavra-chave" />
+        <ToolbarGroup end>
+          <MultiFilter label="Tipos" options={opts.types} value={value.types} onChange={(v) => set({ types: v })} />
+          <MultiFilter label="Atribuído a" options={opts.people} value={value.people} onChange={(v) => set({ people: v })} />
+          <MultiFilter label="Estados" options={opts.states} value={value.states} onChange={(v) => set({ states: v })} />
+          <MultiFilter label="Tags" options={opts.tags} value={value.tags} onChange={(v) => set({ tags: v })} />
+          <MultiFilter label="Área" options={opts.areas} value={value.areas} onChange={(v) => set({ areas: v })} />
+          <MineToggle active={value.mine} onChange={(v) => set({ mine: v })} count={mineCount} />
+          {isFiltering(value) && (
+            <Button variant="ghost" onClick={() => onChange(emptyFilters)}>
+              Limpar filtros
+            </Button>
+          )}
+        </ToolbarGroup>
+      </Toolbar>
+    </>
   )
 }

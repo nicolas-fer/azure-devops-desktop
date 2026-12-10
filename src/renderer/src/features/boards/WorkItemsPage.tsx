@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { AdoIcon } from '@/components/AdoIcon'
 import { ado, adoList, openExternal, seg, type Team } from '@/lib/api'
 import { useMe, isMe, useScope } from '@/lib/context'
-import { Button, Empty, ExternalButton, Input, MineToggle, PageHeader, QueryView, SidePanel, Standings, Tabs, Toolbar } from '@/components/ui'
+import { Button, Empty, ExternalButton, MineToggle, PageHeader, QueryView, SidePanel, Standings, Tabs, Toolbar, ToolbarGroup, ToolbarSearch } from '@/components/ui'
 import { areaClause, asIdentity, teamPath, useStateZones, useWiqlItems, useWorkItemTypes, webItemUrl, wiKey, WI_FIELDS, type TeamAreas, type WorkItem } from './lib'
 import { WorkItemForm } from './WorkItemForm'
 import { NewWorkItemModal } from './NewWorkItemModal'
@@ -272,7 +272,7 @@ export function WorkItemsPage() {
       </PageHeader>
 
       {/* Barra de comandos */}
-      <Toolbar>
+      <Toolbar variant="command">
         <MenuButton variant="primary" label="Novo work item" icon={<AdoIcon name="CalculatorAddition" className="size-3.5" />} items={newMenu} disabled={newMenu.length === 0} />
         <Button
           disabled={!wiql}
@@ -296,42 +296,46 @@ export function WorkItemsPage() {
             <MenuButton label={`Ações (${selectedIds.length})`} icon={<AdoIcon name="CheckList" size={16} />} items={menuFor(selectedIds)} />
           </>
         )}
-        <span className="flex-1" />
         {notice && (
-          <span role="status" className="text-[12px] text-muted">
-            {notice}
-          </span>
+          <ToolbarGroup end>
+            <span role="status" className="text-[12px] text-muted">
+              {notice}
+            </span>
+          </ToolbarGroup>
         )}
       </Toolbar>
 
       {/* Barra de filtros */}
       <Toolbar>
-        {items.isSuccess && standings.length > 0 && (
-          <>
-            <Standings items={standings} value={filters.states.length === 1 ? (filters.states[0] ?? null) : null} onSelect={(k) => patchFilters({ states: k ? [String(k)] : [] })} />
-            <span className="h-5 w-px bg-border" />
-          </>
-        )}
-        <MineToggle active={filters.mineOnly} onChange={(v) => patchFilters({ mineOnly: v })} count={data.filter(isMine).length} />
-        <span className="flex-1" />
-        <div className="relative">
-          <AdoIcon name="Search" className="pointer-events-none absolute top-1.5 left-2 size-3.5 text-muted" />
-          <Input value={filters.text} onChange={(e) => patchFilters({ text: e.target.value })} placeholder="Filtrar por palavra-chave" className="w-56 pl-7" aria-label="Filtrar por palavra-chave" />
+        <ToolbarGroup>
+          {items.isSuccess && standings.length > 0 && (
+            <>
+              <Standings items={standings} value={filters.states.length === 1 ? (filters.states[0] ?? null) : null} onSelect={(k) => patchFilters({ states: k ? [String(k)] : [] })} />
+              <span className="h-5 w-px bg-border" />
+            </>
+          )}
+          <MineToggle active={filters.mineOnly} onChange={(v) => patchFilters({ mineOnly: v })} count={data.filter(isMine).length} />
+        </ToolbarGroup>
+        {/* Busca e dropdowns andam juntos: se não couberem ao lado dos contadores, descem como um bloco só */}
+        <div className="flex flex-1 basis-[56rem] items-center gap-2">
+          <ToolbarSearch value={filters.text} onChange={(e) => patchFilters({ text: e.target.value })} placeholder="Filtrar por palavra-chave" aria-label="Filtrar por palavra-chave" />
+          <ToolbarGroup end>
+            <MultiSelect label="Tipos" options={opts.types} value={filters.types} onChange={(v) => patchFilters({ types: v })} />
+            <MultiSelect label="Atribuído a" options={opts.assignees} value={filters.assignees} onChange={(v) => patchFilters({ assignees: v })} />
+            <MultiSelect label="Estados" options={opts.states} value={filters.states} onChange={(v) => patchFilters({ states: v })} />
+            <MultiSelect label="Área" options={opts.areas} value={filters.areas} onChange={(v) => patchFilters({ areas: v })} width={340} />
+            <MultiSelect label="Tags" options={opts.tags} value={filters.tags} onChange={(v) => patchFilters({ tags: v })} />
+            <label className="flex h-8 cursor-pointer items-center gap-1.5 text-sm whitespace-nowrap">
+              <input type="checkbox" className="size-3.5 accent-accent" checked={filters.showDone} disabled={view === 'completed'} onChange={(e) => patchFilters({ showDone: e.target.checked })} />
+              Exibir itens concluídos
+            </label>
+            {filtersOn && (
+              <Button variant="ghost" onClick={() => setFilters(EMPTY_FILTERS)}>
+                Limpar filtros
+              </Button>
+            )}
+          </ToolbarGroup>
         </div>
-        <MultiSelect label="Tipos" options={opts.types} value={filters.types} onChange={(v) => patchFilters({ types: v })} />
-        <MultiSelect label="Atribuído a" options={opts.assignees} value={filters.assignees} onChange={(v) => patchFilters({ assignees: v })} />
-        <MultiSelect label="Estados" options={opts.states} value={filters.states} onChange={(v) => patchFilters({ states: v })} />
-        <MultiSelect label="Área" options={opts.areas} value={filters.areas} onChange={(v) => patchFilters({ areas: v })} width={340} />
-        <MultiSelect label="Tags" options={opts.tags} value={filters.tags} onChange={(v) => patchFilters({ tags: v })} />
-        <label className="flex h-8 cursor-pointer items-center gap-1.5 text-sm">
-          <input type="checkbox" className="size-3.5 accent-accent" checked={filters.showDone} disabled={view === 'completed'} onChange={(e) => patchFilters({ showDone: e.target.checked })} />
-          Exibir itens concluídos
-        </label>
-        {filtersOn && (
-          <Button variant="ghost" onClick={() => setFilters(EMPTY_FILTERS)}>
-            Limpar filtros
-          </Button>
-        )}
       </Toolbar>
 
       <div className="min-h-0 flex-1 overflow-auto">

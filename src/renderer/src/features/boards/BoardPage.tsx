@@ -21,6 +21,7 @@ import {
   Standings,
   Tabs,
   Toolbar,
+  ToolbarGroup,
   ZoneSquare,
   ErrorBox,
   Loading
@@ -560,7 +561,8 @@ export function BoardPage() {
               onClick={() => setSprintOnly((v) => !v)}
               className={`colhead rounded-sm px-1 whitespace-nowrap hover:text-fg ${sprintOnly ? 'text-fg underline decoration-2 underline-offset-4' : ''}`}
             >
-              {curIter.name} · {fmtRange(curIter.attributes?.startDate, curIter.attributes?.finishDate)}
+              {curIter.name}
+              {fmtRange(curIter.attributes?.startDate, curIter.attributes?.finishDate) && ` · ${fmtRange(curIter.attributes?.startDate, curIter.attributes?.finishDate)}`}
             </button>
           )}
         </span>
@@ -626,16 +628,16 @@ export function BoardPage() {
     <div ref={rootRef} className={`flex min-h-0 flex-1 flex-col ${full ? 'bg-surface' : ''}`}>
       {header}
       <Toolbar>
-        <QueryView query={items}>{() => <Standings items={standings} value={colF} onSelect={(k) => setColF(k)} />}</QueryView>
-        {colF && (
-          <Button variant="ghost" onClick={() => setColF(null)}>
-            Mostrar todas as colunas
-          </Button>
-        )}
-        <span className="h-5 w-px bg-border" />
-        <MineToggle active={mineOnly} onChange={setMineOnly} count={all.filter(isMineW).length} />
-      </Toolbar>
-      <Toolbar className="py-2">
+        <ToolbarGroup>
+          <QueryView query={items}>{() => <Standings items={standings} value={colF} onSelect={(k) => setColF(k)} />}</QueryView>
+          {colF && (
+            <Button variant="ghost" onClick={() => setColF(null)}>
+              Mostrar todas as colunas
+            </Button>
+          )}
+          <span className="h-5 w-px bg-border" />
+          <MineToggle active={mineOnly} onChange={setMineOnly} count={all.filter(isMineW).length} />
+        </ToolbarGroup>
         <BoardFilterBar filters={filters} onChange={setFilters} options={options} />
       </Toolbar>
       {err && <ErrorBox error={err} onRetry={() => setErr(null)} />}

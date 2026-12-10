@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tan
 import { AdoIcon } from '@/components/AdoIcon'
 import { ado, seg } from '@/lib/api'
 import { isMe, useMe } from '@/lib/context'
-import { Badge, Button, Empty, ErrorBox, IdCell, Input, Loading, Modal, Person, Select, SidePanel, Standings, StateLabel, Table, Toolbar, formatDate, type Column } from '@/components/ui'
+import { Badge, Button, Empty, ErrorBox, IdCell, Input, Loading, Modal, Person, Select, SidePanel, Standings, StateLabel, Table, Toolbar, ToolbarGroup, formatDate, type Column } from '@/components/ui'
 import { asIdentity, fetchWorkItems, patchWorkItem, runWiql, typeIcon, useStateZones, wiKey, type WiqlResult, type WorkItem } from '../lib'
 import { WorkItemForm } from '../WorkItemForm'
 import { useClassPaths, usePeople, useTypeInfo, type RelType } from './hooks'
@@ -307,6 +307,9 @@ export function ResultsView({
     ...(data?.queryType === 'oneHop' ? [{ key: '__link', header: 'Tipo de link', width: 160, render: (r: Row) => <span className="text-muted">{relName(r.rel)}</span> }] : [])
   ]
 
+  // Com a coluna Estado na tabela, o estado já aparece na linha: sem bolinha extra
+  const hasStateCol = !!data?.cols.some((c) => c.referenceName === 'System.State')
+
   const form = focusRow ? <WorkItemForm key={focusRow.wi.id} org={org} project={project} id={focusRow.wi.id} onOpen={(n) => setFocus(String(n))} onDeleted={() => (setFocus(null), run.refetch())} /> : null
 
   return (
@@ -314,7 +317,7 @@ export function ResultsView({
       <Toolbar>
         {run.isFetching && <Loading label="Executando…" />}
         {data && (
-          <>
+          <ToolbarGroup>
             <span className="text-[12px] font-semibold text-fg" aria-live="polite">
               {rows.length} {rows.length === 1 ? 'item' : 'itens'}
             </span>
@@ -325,13 +328,14 @@ export function ResultsView({
               Atribuídos a mim
             </button>
             {data.queryType !== 'flat' && <span className="text-[12px] text-muted">{data.queryType === 'tree' ? 'Árvore de work items' : 'Work items e links diretos'}</span>}
-          </>
+          </ToolbarGroup>
         )}
-        <span className="flex-1" />
-        <span className="text-[12px] text-muted">Painel de triagem</span>
-        <Button variant={panel === 'right' ? 'primary' : 'default'} title="Formulário à direita" icon={<AdoIcon name="DockRight" size={16} />} onClick={() => onPanel('right')} />
-        <Button variant={panel === 'bottom' ? 'primary' : 'default'} title="Formulário embaixo" icon={<AdoIcon name="PanelBottom" size={16} />} onClick={() => onPanel('bottom')} />
-        <Button variant={panel === 'off' ? 'primary' : 'default'} title="Ocultar painel" icon={<AdoIcon name="PanelRightContract" size={16} />} onClick={() => onPanel('off')} />
+        <ToolbarGroup end>
+          <span className="text-[12px] text-muted">Painel de triagem</span>
+          <Button variant={panel === 'right' ? 'primary' : 'default'} title="Formulário à direita" icon={<AdoIcon name="DockRight" size={16} />} onClick={() => onPanel('right')} />
+          <Button variant={panel === 'bottom' ? 'primary' : 'default'} title="Formulário embaixo" icon={<AdoIcon name="PanelBottom" size={16} />} onClick={() => onPanel('bottom')} />
+          <Button variant={panel === 'off' ? 'primary' : 'default'} title="Ocultar painel" icon={<AdoIcon name="PanelRightContract" size={16} />} onClick={() => onPanel('off')} />
+        </ToolbarGroup>
       </Toolbar>
       {sel.size > 0 && (
         <div className="flex flex-wrap items-center gap-2 border-b border-border bg-surface-2 px-3 py-1.5">
@@ -365,7 +369,7 @@ export function ResultsView({
           ) : data && rows.length === 0 ? (
             <Empty title="Nenhum resultado" />
           ) : data ? (
-            <Table persistKey="boards.queries.results" rows={rows} columns={columns} rowKey={(r) => r.key} selectedKey={focus} onRowClick={(r) => setFocus(r.key)} zone={(r) => zones.zone(r.wi.fields['System.WorkItemType'], r.wi.fields['System.State'])} mine={(r) => mine(r.wi)} />
+            <Table persistKey="boards.queries.results" rows={rows} columns={columns} rowKey={(r) => r.key} selectedKey={focus} onRowClick={(r) => setFocus(r.key)} zone={hasStateCol ? undefined : (r) => zones.zone(r.wi.fields['System.WorkItemType'], r.wi.fields['System.State'])} mine={(r) => mine(r.wi)} />
           ) : null}
         </div>
         {panel !== 'off' && (

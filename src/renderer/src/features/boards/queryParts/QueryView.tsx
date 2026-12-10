@@ -163,7 +163,7 @@ export function QueryView({ org, project, initial, tree, isFav, onToggleFav, onB
           </>
         }
       />
-      <Toolbar>
+      <Toolbar variant="command">
         <Button variant="primary" icon={<AdoIcon name="Play" size={16} />} disabled={!wiql.trim()} onClick={execute}>
           Executar query
         </Button>
