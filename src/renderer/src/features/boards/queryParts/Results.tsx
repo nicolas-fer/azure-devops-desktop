@@ -1,6 +1,5 @@
 import { useMemo, useState, type MutableRefObject } from 'react'
 import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight, PanelBottom, PanelRight, PanelRightClose, UserRound, Flag, CalendarRange } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 import { ado, seg } from '@/lib/api'
 import { isMe, useMe } from '@/lib/context'
@@ -260,7 +259,7 @@ export function ResultsView({
   const header = (key: string, label: string) => (
     <button type="button" className="inline-flex items-center gap-1 hover:text-fg" onClick={() => toggleSort(key)}>
       {label}
-      {sort?.key === key && (sort.dir === 'asc' ? <AdoIcon name="ChevronDown" className="size-3 rotate-180" /> : <AdoIcon name="ChevronDown" className="size-3" />)}
+      {sort?.key === key && (sort.dir === 'asc' ? <AdoIcon name="ChevronDown" size={12} className="rotate-180" /> : <AdoIcon name="ChevronDown" size={12} />)}
     </button>
   )
   const allSelected = rows.length > 0 && rows.every((r) => sel.has(r.wi.id))
@@ -322,7 +321,7 @@ export function ResultsView({
             <span className="h-5 w-px bg-border" />
             <Standings items={stateCounts} value={stateF} onSelect={(k) => setStateF(k)} />
             <span className="h-5 w-px bg-border" />
-            <button type="button" aria-pressed={mineOnly} onClick={() => setMineOnly((v) => !v)} className={'h-7 rounded-sm border px-2 text-[12px] font-semibold ' + (mineOnly ? 'border-transparent bg-tint text-fg' : 'border-border text-muted')}>
+            <button type="button" aria-pressed={mineOnly} onClick={() => setMineOnly((v) => !v)} className={'h-8 rounded-sm px-2 text-[12px] ' + (mineOnly ? 'bg-tint font-semibold text-fg' : 'text-muted hover:bg-fill')}>
               Atribuídos a mim
             </button>
             {data.queryType !== 'flat' && <span className="text-[12px] text-muted">{data.queryType === 'tree' ? 'Árvore de work items' : 'Work items e links diretos'}</span>}
@@ -330,26 +329,26 @@ export function ResultsView({
         )}
         <span className="flex-1" />
         <span className="text-[12px] text-muted">Painel de triagem</span>
-        <Button size="sm" variant={panel === 'right' ? 'primary' : 'default'} title="Formulário à direita" icon={<PanelRight className="size-3.5" />} onClick={() => onPanel('right')} />
-        <Button size="sm" variant={panel === 'bottom' ? 'primary' : 'default'} title="Formulário embaixo" icon={<PanelBottom className="size-3.5" />} onClick={() => onPanel('bottom')} />
-        <Button size="sm" variant={panel === 'off' ? 'primary' : 'default'} title="Ocultar painel" icon={<PanelRightClose className="size-3.5" />} onClick={() => onPanel('off')} />
+        <Button variant={panel === 'right' ? 'primary' : 'default'} title="Formulário à direita" icon={<AdoIcon name="DockRight" size={16} />} onClick={() => onPanel('right')} />
+        <Button variant={panel === 'bottom' ? 'primary' : 'default'} title="Formulário embaixo" icon={<AdoIcon name="PanelBottom" size={16} />} onClick={() => onPanel('bottom')} />
+        <Button variant={panel === 'off' ? 'primary' : 'default'} title="Ocultar painel" icon={<AdoIcon name="PanelRightContract" size={16} />} onClick={() => onPanel('off')} />
       </Toolbar>
       {sel.size > 0 && (
         <div className="flex flex-wrap items-center gap-2 border-b border-border bg-surface-2 px-3 py-1.5">
           <span className="text-[12px] font-semibold">{sel.size} selecionado(s)</span>
-          <Button size="sm" icon={<UserRound className="size-3.5" />} onClick={() => (setBatchVal(''), setBatchErr(null), setBatch('assign'))}>
+          <Button icon={<AdoIcon name="Person" size={16} />} onClick={() => (setBatchVal(''), setBatchErr(null), setBatch('assign'))}>
             Atribuir a
           </Button>
-          <Button size="sm" icon={<Flag className="size-3.5" />} onClick={() => (setBatchVal(stateOptions[0] ?? ''), setBatchErr(null), setBatch('state'))}>
+          <Button icon={<AdoIcon name="Flag" size={16} />} onClick={() => (setBatchVal(stateOptions[0] ?? ''), setBatchErr(null), setBatch('state'))}>
             Mudar estado
           </Button>
-          <Button size="sm" icon={<CalendarRange className="size-3.5" />} onClick={() => (setBatchVal(iterations.data?.[0] ?? ''), setBatchErr(null), setBatch('iteration'))}>
+          <Button icon={<AdoIcon name="CalendarRange" size={16} />} onClick={() => (setBatchVal(iterations.data?.[0] ?? ''), setBatchErr(null), setBatch('iteration'))}>
             Mover para iteração
           </Button>
-          <Button size="sm" variant="danger" icon={<AdoIcon name="Delete" size={14} />} loading={doDelete.isPending} onClick={() => window.confirm('Excluir ' + sel.size + ' work item(s)? Eles vão para a lixeira da organização.') && doDelete.mutate()}>
+          <Button variant="danger" icon={<AdoIcon name="Delete" size={16} />} loading={doDelete.isPending} onClick={() => window.confirm('Excluir ' + sel.size + ' work item(s)? Eles vão para a lixeira da organização.') && doDelete.mutate()}>
             Excluir
           </Button>
-          <Button size="sm" variant="ghost" icon={<AdoIcon name="Cancel" size={14} />} onClick={() => setSel(new Set())}>
+          <Button variant="ghost" icon={<AdoIcon name="Cancel" size={16} />} onClick={() => setSel(new Set())}>
             Limpar seleção
           </Button>
         </div>

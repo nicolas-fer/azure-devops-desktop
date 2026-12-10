@@ -44,7 +44,7 @@ export function MenuItem({ children, onClick, danger, disabled }: { children: Re
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`flex h-8 w-full items-center gap-2 px-3 text-left hover:bg-surface-2 disabled:opacity-50 ${danger ? 'text-fail-ink' : ''}`}
+      className={`flex h-8 w-full items-center gap-2 px-3 text-left hover:bg-surface-2 disabled:text-disabled ${danger ? 'text-fail-ink' : ''}`}
     >
       {children}
     </button>

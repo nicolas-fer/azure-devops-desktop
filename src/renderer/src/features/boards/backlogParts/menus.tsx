@@ -1,6 +1,5 @@
 // Menu de contexto (botão direito e "…" da linha) e popover simples para opções de exibição.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { ChevronRight } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 import { cx } from '@/components/ui'
 
@@ -69,13 +68,13 @@ function MenuRow({ entry, flip, onClose }: { entry: MenuEntry; flip: boolean; on
           entry.onClick?.()
         }}
         className={cx(
-          'flex h-7 w-full items-center gap-2 px-3 text-left whitespace-nowrap hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50',
+          'flex h-7 w-full items-center gap-2 px-3 text-left whitespace-nowrap hover:bg-surface-2 disabled:cursor-not-allowed disabled:text-disabled',
           entry.danger && 'text-fail-ink'
         )}
       >
         <span className="flex size-4 shrink-0 items-center justify-center">{entry.icon}</span>
         <span className="flex-1">{entry.label}</span>
-        {kids && <AdoIcon name="ChevronRight" className="size-3.5 text-muted" />}
+        {kids && <AdoIcon name="ChevronRight" size={14} className="text-muted" />}
       </button>
       {kids && open && !entry.disabled && (
         <div

@@ -1,9 +1,8 @@
 // Cartões do quadro: campos por tipo (cardsettings), cores (cardrulesettings), checklist de filhos e menu "…".
 import { useState, type ReactNode } from 'react'
 import { useDraggable, useDroppable } from '@dnd-kit/core'
-import { ChevronDown, ChevronRight } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
-import { Badge, IdCell, Person, StateLabel, ZoneStripe, type Zone } from '@/components/ui'
+import { Badge, IdCell, Person, StateLabel, TypeBar, ZoneSquare, type Zone } from '@/components/ui'
 import { asIdentity, isBlocked, typeIcon, type TeamIteration, type WorkItem } from '../lib'
 import { Popover, menuItemCls } from './Popover'
 import { DEFAULT_CARD_FIELDS, fillFor, splitTags, tagColor, type BoardCol, type BoardRow, type CardRuleSettings, type CardSettings, type FieldDef } from './boardApi'
@@ -81,7 +80,7 @@ function CardMenu({
           }}
           className="inline-flex size-6 items-center justify-center rounded-sm text-muted hover:bg-surface-2 hover:text-fg"
         >
-          <AdoIcon name="More" className="size-4" />
+          <AdoIcon name="More" size={16} />
         </button>
       )}
     >
@@ -249,9 +248,9 @@ export function BoardCard({
       onClick={() => !editing && actions.onOpen(w.id)}
       onKeyDown={(e) => e.target === e.currentTarget && e.key === 'Enter' && actions.onOpen(w.id)}
       style={style}
-      className={`relative flex cursor-pointer rounded-sm border border-border transition-colors hover:border-[#b9bfb8] active:cursor-grabbing ${fill ? '' : 'bg-surface'}`}
+      className={`relative flex cursor-pointer rounded-md shadow-sm transition-shadow hover:shadow-md active:cursor-grabbing ${fill ? '' : 'bg-surface'}`}
     >
-      <ZoneStripe zone={zone} mine={mine} />
+      <TypeBar color={ico.color} />
       <div className="min-w-0 flex-1 p-2">
         <div className="mb-1 flex items-center gap-1.5">
           <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
@@ -330,14 +329,14 @@ export function BoardCard({
                 setOpen((v) => !v)
               }}
               onPointerDown={(e) => e.stopPropagation()}
-              className="narrow inline-flex items-center gap-0.5 rounded-sm border border-border px-1 text-[12px] font-semibold hover:bg-surface-2"
+              className="narrow inline-flex items-center gap-0.5 rounded-full bg-fill px-2 text-[12px] hover:bg-fill-hover"
             >
-              {open ? <AdoIcon name="ChevronDown" className="size-3" /> : <AdoIcon name="ChevronRight" className="size-3" />}
+              {open ? <AdoIcon name="ChevronDown" size={12} /> : <AdoIcon name="ChevronRight" size={12} />}
               {doneCount}/{subtasks.length}
             </button>
           )}
           {display.effort && effortRef && (
-            <span className="narrow min-w-5 rounded-sm border border-border px-1 text-center text-[12px] leading-[16px] font-semibold" title={nameOf(effortRef)}>
+            <span className="narrow min-w-5 rounded-full bg-fill px-2 text-center text-[12px] leading-[16px]" title={nameOf(effortRef)}>
               {f[effortRef]}
             </span>
           )}
@@ -346,7 +345,7 @@ export function BoardCard({
             (who ? (
               <Person identity={who} size={20} />
             ) : (
-              <span className="inline-flex size-5 items-center justify-center rounded-full border border-dashed border-[#b9bfb8] text-[10px] text-muted" title="Não atribuído">
+              <span className="inline-flex size-5 items-center justify-center rounded-full border border-dashed border-border text-[10px] text-muted" title="Não atribuído">
                 —
               </span>
             ))}
@@ -389,7 +388,7 @@ export function BoardCard({
             }}
             onPointerDown={(e) => e.stopPropagation()}
           >
-            <AdoIcon name="CalculatorAddition" className="size-3" /> Adicionar tarefa
+            <AdoIcon name="CalculatorAddition" size={12} /> Adicionar tarefa
           </button>
         )}
       </div>
@@ -399,8 +398,8 @@ export function BoardCard({
 
 export function CompactRow({ w, zone, mine, onOpen }: { w: WorkItem; zone: Zone; mine: boolean; onOpen: (id: number) => void }) {
   return (
-    <button type="button" onClick={() => onOpen(w.id)} className="flex h-8 items-center gap-2 border-b border-border text-left text-muted hover:bg-surface-2">
-      <ZoneStripe zone={zone} mine={mine} />
+    <button type="button" onClick={() => onOpen(w.id)} className="flex h-8 items-center gap-2 border-b border-grid-line text-left text-muted hover:bg-row-hover">
+      <ZoneSquare zone={mine ? 'mine' : zone} className="ml-2" />
       <span className="narrow w-12 shrink-0 text-right text-muted">#{w.id}</span>
       <span className="truncate pr-2 text-[12px]">{w.fields['System.Title']}</span>
     </button>

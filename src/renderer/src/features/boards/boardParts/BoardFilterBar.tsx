@@ -1,7 +1,6 @@
 // Barra de filtros do quadro (igual à do portal): palavra-chave, Tipos, Atribuído a, Tags, Iteração, Área e Item pai.
-import { ChevronDown, Search } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
-import { Button, Input } from '@/components/ui'
+import { Button, Input, filterTriggerCls } from '@/components/ui'
 import { Popover } from './Popover'
 
 export interface BoardFilters {
@@ -29,11 +28,11 @@ function MultiFilter({ label, options, value, onChange }: { label: string; optio
           type="button"
           onClick={toggle}
           aria-label={`Filtrar por ${label}`}
-          className={`inline-flex h-7 items-center gap-1.5 rounded-sm border px-2 text-sm whitespace-nowrap hover:bg-surface-2 ${value.length ? 'border-accent bg-surface-2 font-semibold' : 'border-border bg-surface'}`}
+          className={`${filterTriggerCls} inline-flex items-center gap-1.5 whitespace-nowrap ${value.length ? 'font-semibold' : ''}`}
         >
           {label}
-          {value.length > 0 && <span className="narrow rounded-sm bg-accent px-1 text-[12px] text-accent-fg">{value.length}</span>}
-          <AdoIcon name="ChevronDown" className="size-3.5 text-muted" />
+          {value.length > 0 && <span className="narrow rounded-full bg-tint px-2 text-[12px] font-semibold">{value.length}</span>}
+          <AdoIcon name="ChevronDown" size={14} className="text-muted" />
         </button>
       )}
     >
@@ -74,7 +73,7 @@ export function BoardFilterBar({
   return (
     <>
       <div className="relative">
-        <AdoIcon name="Search" className="pointer-events-none absolute top-1.5 left-2 size-3.5 text-muted" />
+        <AdoIcon name="Search" size={14} className="pointer-events-none absolute top-2 left-2 text-muted" />
         <Input value={filters.text} onChange={(e) => set({ text: e.target.value })} placeholder="Filtrar por palavra-chave" className="w-52 pl-7" aria-label="Filtrar por palavra-chave" />
       </div>
       <MultiFilter label="Tipos" options={options.types} value={filters.types} onChange={(types) => set({ types })} />
@@ -84,7 +83,7 @@ export function BoardFilterBar({
       <MultiFilter label="Área" options={options.areas} value={filters.areas} onChange={(areas) => set({ areas })} />
       <MultiFilter label="Item pai" options={options.parents} value={filters.parents} onChange={(parents) => set({ parents })} />
       {active ? (
-        <Button size="sm" variant="ghost" icon={<AdoIcon name="Cancel" size={14} />} onClick={() => onChange(EMPTY_FILTERS)}>
+        <Button variant="ghost" icon={<AdoIcon name="Cancel" size={14} />} onClick={() => onChange(EMPTY_FILTERS)}>
           Limpar filtros
         </Button>
       ) : null}

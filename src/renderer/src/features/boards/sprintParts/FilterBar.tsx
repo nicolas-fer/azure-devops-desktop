@@ -1,8 +1,7 @@
 // Barra de filtros do portal: palavra-chave, Tipos, Atribuído a, Estados, Tags e Área.
 import { useMemo } from 'react'
-import { ChevronDown, Search } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
-import { Button, Input, MineToggle, Toolbar } from '@/components/ui'
+import { Button, Input, MineToggle, Toolbar, cx, filterTriggerCls } from '@/components/ui'
 import type { WorkItem } from '../lib'
 import { NONE, personOf, tagsOf } from './common'
 import { Popover } from './Popover'
@@ -44,10 +43,11 @@ function MultiFilter({ label, options, value, onChange }: { label: string; optio
   return (
     <Popover
       trigger={({ toggle }) => (
-        <Button size="sm" variant={value.length ? 'primary' : 'default'} onClick={toggle} icon={<AdoIcon name="ChevronDown" size={14} />}>
+        <button type="button" onClick={toggle} className={cx(filterTriggerCls, 'inline-flex items-center gap-1.5 whitespace-nowrap', value.length > 0 && 'font-semibold')}>
           {label}
           {value.length > 0 && <span className="narrow ml-1">({value.length})</span>}
-        </Button>
+          <AdoIcon name="ChevronDown" size={14} className="text-muted" />
+        </button>
       )}
     >
       {() =>
@@ -105,7 +105,7 @@ export function FilterBar({
   return (
     <Toolbar>
       <div className="relative">
-        <AdoIcon name="Search" className="pointer-events-none absolute top-1.5 left-2 size-4 text-muted" />
+        <AdoIcon name="Search" size={16} className="pointer-events-none absolute top-2 left-2 text-muted" />
         <Input value={value.text} onChange={(e) => set({ text: e.target.value })} placeholder="Filtrar por palavra-chave ou #ID" className="w-56 pl-8" aria-label="Filtrar por palavra-chave" />
       </div>
       <MultiFilter label="Tipos" options={opts.types} value={value.types} onChange={(v) => set({ types: v })} />
@@ -115,7 +115,7 @@ export function FilterBar({
       <MultiFilter label="Área" options={opts.areas} value={value.areas} onChange={(v) => set({ areas: v })} />
       <MineToggle active={value.mine} onChange={(v) => set({ mine: v })} count={mineCount} />
       {isFiltering(value) && (
-        <Button variant="ghost" size="sm" onClick={() => onChange(emptyFilters)}>
+        <Button variant="ghost" onClick={() => onChange(emptyFilters)}>
           Limpar filtros
         </Button>
       )}

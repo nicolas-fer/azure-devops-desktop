@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowUp } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 import { Button, Modal, Select } from '@/components/ui'
 import type { FieldInfo, SortSpec } from './model'
@@ -46,11 +45,11 @@ export function ColumnOptions({ open, onClose, columns, sort, fieldList, onApply
             {cols.map((c, i) => (
               <li key={c} className="flex items-center gap-2 border-b border-border px-2 py-1 text-sm last:border-b-0">
                 <span className="flex-1 truncate">{nameOf(c)}</span>
-                <button type="button" title="Subir" className="text-muted hover:text-fg disabled:opacity-30" disabled={i === 0} onClick={() => move(i, -1)}>
-                  <ArrowUp className="size-3.5" />
+                <button type="button" title="Subir" className="text-muted hover:text-fg disabled:text-disabled" disabled={i === 0} onClick={() => move(i, -1)}>
+                  <AdoIcon name="ArrowUp" size={14} />
                 </button>
-                <button type="button" title="Descer" className="text-muted hover:text-fg disabled:opacity-30" disabled={i === cols.length - 1} onClick={() => move(i, 1)}>
-                  <ArrowDown className="size-3.5" />
+                <button type="button" title="Descer" className="text-muted hover:text-fg disabled:text-disabled" disabled={i === cols.length - 1} onClick={() => move(i, 1)}>
+                  <AdoIcon name="ArrowDown" size={14} />
                 </button>
                 <button type="button" title="Remover coluna" className="text-muted hover:text-fail-ink" disabled={c === 'System.Id' && false} onClick={() => setCols(cols.filter((x) => x !== c))}>
                   <AdoIcon name="Cancel" size={14} />

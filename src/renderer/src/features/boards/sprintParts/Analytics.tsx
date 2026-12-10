@@ -192,7 +192,7 @@ function Burndown({
           Mostrar dias não úteis
         </label>
         <span className="flex-1" />
-        <Button size="sm" onClick={() => openExternal(webUrl(org, `${seg(project)}/${seg(team)}/_sprints/analytics/${seg(team)}/${seg(sprint.name)}`))}>
+        <Button onClick={() => openExternal(webUrl(org, `${seg(project)}/${seg(team)}/_sprints/analytics/${seg(team)}/${seg(sprint.name)}`))}>
           Abrir no portal
         </Button>
       </div>

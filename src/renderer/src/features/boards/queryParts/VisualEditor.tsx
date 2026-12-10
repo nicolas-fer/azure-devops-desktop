@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { ArrowDown, ArrowUp, Group, Ungroup } from 'lucide-react'
+import { Ungroup } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 import { Button, Field, Input, Select } from '@/components/ui'
 import { flattenClauseOps, MACROS, MODES, newClause, newDef, QUERY_TYPES, type Clause, type FieldInfo, type QueryDef, type QueryType } from './model'
@@ -52,13 +52,13 @@ function ClauseGrid({ title, clauses, onChange, fields, fieldList, suggest, pref
     <div className="border-b border-border">
       <div className="flex items-center gap-2 px-3 py-2">
         <span className="text-sm font-semibold flex-1">{title}</span>
-        <Button size="sm" icon={<Group className="size-3.5" />} disabled={!selected.length} onClick={group}>
+        <Button icon={<AdoIcon name="Group" size={16} />} disabled={!selected.length} onClick={group}>
           Agrupar
         </Button>
-        <Button size="sm" icon={<Ungroup className="size-3.5" />} disabled={!selected.some((c) => c.indent > 0)} onClick={ungroup}>
+        <Button icon={<Ungroup className="size-3.5" />} disabled={!selected.some((c) => c.indent > 0)} onClick={ungroup}>
           Desagrupar
         </Button>
-        <Button size="sm" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => onChange([...clauses, newClause({ indent: clauses[clauses.length - 1]?.indent ?? 0 })])}>
+        <Button icon={<AdoIcon name="CalculatorAddition" size={16} />} onClick={() => onChange([...clauses, newClause({ indent: clauses[clauses.length - 1]?.indent ?? 0 })])}>
           Adicionar cláusula
         </Button>
       </div>
@@ -69,7 +69,7 @@ function ClauseGrid({ title, clauses, onChange, fields, fieldList, suggest, pref
         const sug = valueSuggestions(f, suggest)
         const listId = uid + c.id
         return (
-          <div key={c.id} className="flex items-center gap-2 px-3 py-1 hover:bg-surface-2" style={{ paddingLeft: 12 + c.indent * 20 }}>
+          <div key={c.id} className="flex items-center gap-2 px-3 py-1 hover:bg-row-hover" style={{ paddingLeft: 12 + c.indent * 20 }}>
             <input type="checkbox" aria-label="Selecionar cláusula" checked={sel.has(c.id)} onChange={() => toggle(c.id)} />
             <div className="w-16 shrink-0">
               {i === 0 || (i > 0 && clauses[i - 1].indent < c.indent && false) ? (
@@ -103,11 +103,11 @@ function ClauseGrid({ title, clauses, onChange, fields, fieldList, suggest, pref
                 <option key={v} value={v} />
               ))}
             </datalist>
-            <button type="button" title="Mover para cima" className="text-muted hover:text-fg disabled:opacity-30" disabled={i === 0} onClick={() => move(i, -1)}>
-              <ArrowUp className="size-3.5" />
+            <button type="button" title="Mover para cima" className="text-muted hover:text-fg disabled:text-disabled" disabled={i === 0} onClick={() => move(i, -1)}>
+              <AdoIcon name="ArrowUp" size={14} />
             </button>
-            <button type="button" title="Mover para baixo" className="text-muted hover:text-fg disabled:opacity-30" disabled={i === clauses.length - 1} onClick={() => move(i, 1)}>
-              <ArrowDown className="size-3.5" />
+            <button type="button" title="Mover para baixo" className="text-muted hover:text-fg disabled:text-disabled" disabled={i === clauses.length - 1} onClick={() => move(i, 1)}>
+              <AdoIcon name="ArrowDown" size={14} />
             </button>
             <button type="button" title="Remover cláusula" className="text-muted hover:text-fail-ink" onClick={() => remove(c.id)}>
               <AdoIcon name="Delete" size={14} />

@@ -1,7 +1,6 @@
 // Configurações > Cartões: Campos por tipo (cardsettings), Estilos e Cores de tag (cardrulesettings).
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 import { ado } from '@/lib/api'
 import { Button, ErrorBox, IconButton, Input, Loading, Select } from '@/components/ui'
@@ -61,10 +60,10 @@ function FieldsEditor({ ctx, initial }: { ctx: SettingsCtx; initial: CardSetting
             <span className="min-w-0 flex-1 truncate">{nameOf(f.fieldIdentifier)}</span>
             <span className="text-[12px] text-muted">{f.fieldIdentifier}</span>
             <IconButton title="Subir" onClick={() => move(i, -1)} disabled={i === 0}>
-              <ArrowUp className="size-3.5" />
+              <AdoIcon name="ArrowUp" size={14} />
             </IconButton>
             <IconButton title="Descer" onClick={() => move(i, 1)} disabled={i === list.length - 1}>
-              <ArrowDown className="size-3.5" />
+              <AdoIcon name="ArrowDown" size={14} />
             </IconButton>
             <IconButton title="Remover campo" onClick={() => setList(list.filter((_, k) => k !== i))}>
               <AdoIcon name="Delete" size={14} />
@@ -152,10 +151,10 @@ function StylesEditor({ ctx, initial }: { ctx: SettingsCtx; initial: CardRuleSet
               {r.filter ?? r.clauses?.map((c) => `${c.fieldName} ${c.operator} ${c.value}`).join(' e ')}
             </span>
             <IconButton title="Subir" onClick={() => move(i, -1)} disabled={i === 0}>
-              <ArrowUp className="size-3.5" />
+              <AdoIcon name="ArrowUp" size={14} />
             </IconButton>
             <IconButton title="Descer" onClick={() => move(i, 1)} disabled={i === fill.length - 1}>
-              <ArrowDown className="size-3.5" />
+              <AdoIcon name="ArrowDown" size={14} />
             </IconButton>
             <IconButton title="Excluir regra" onClick={() => setFill(fill.filter((_, k) => k !== i))}>
               <AdoIcon name="Delete" size={14} />

@@ -46,4 +46,4 @@ export function Popover({
   )
 }
 
-export const menuItemCls = 'flex h-7 w-full items-center gap-2 px-3 text-left text-sm whitespace-nowrap hover:bg-surface-2 disabled:opacity-50'
+export const menuItemCls = 'flex h-7 w-full items-center gap-2 px-3 text-left text-sm whitespace-nowrap hover:bg-surface-2 disabled:text-disabled'
