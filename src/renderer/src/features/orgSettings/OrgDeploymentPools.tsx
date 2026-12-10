@@ -1,10 +1,10 @@
-import { Empty, PageHeader } from '@/components/ui'
+import { Route, Routes } from 'react-router-dom'
+import { DeploymentRoutes } from './poolParts/DeploymentScreen'
 
 export function OrgDeploymentPools() {
   return (
-    <div>
-      <PageHeader title="Deployment pools" />
-      <Empty title="Em construção" />
-    </div>
+    <Routes>
+      <Route path="*" element={<DeploymentRoutes />} />
+    </Routes>
   )
 }
