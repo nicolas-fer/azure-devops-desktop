@@ -355,15 +355,6 @@ export function Section({ title, actions, children, className }: { title: ReactN
 
 // ---------------------------------------------------------------- Estados
 
-/**
- * Barra de 3px na borda esquerda de um card, na cor do estado.
- * @deprecated O portal não tem faixa colorida de estado em linhas: use ZoneSquare (bolinha) ou StatusIcon.
- * Para a borda esquerda dos cards do quadro, use TypeBar. Será removido quando as telas deixarem de importá-lo.
- */
-export function ZoneStripe({ zone }: { zone: Zone; mine?: boolean }) {
-  return <span aria-hidden className={clsx('w-[3px] shrink-0 self-stretch', zoneBg[zone])} />
-}
-
 const statusIconByZone: Record<Zone, { name: AdoIconName; cls: string }> = {
   done: { name: 'StatusSuccess', cls: 'text-zone-done' },
   fail: { name: 'StatusFailed', cls: 'text-zone-fail' },
@@ -392,7 +383,7 @@ export function TypeBar({ color }: { color?: string }) {
 
 /** Bolinha de estado de 8px (o indicador de estado dos work items no portal). */
 export const ZoneSquare = ({ zone, className }: { zone: Zone | 'mine'; className?: string }) => (
-  <span aria-hidden className={clsx('inline-block size-2 shrink-0 rounded-full', zone === 'mine' ? 'bg-zone-mine' : zoneBg[zone], className)} />
+  <span aria-hidden className={clsx('inline-block size-2 shrink-0 rounded-full', zone === 'mine' ? 'bg-accent' : zoneBg[zone], className)} />
 )
 
 /** Rótulo de estado: bolinha colorida + texto na cor normal, como a coluna State do portal. */
