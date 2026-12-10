@@ -1,259 +1,207 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Trash2 } from 'lucide-react'
-import { ado, adoRaw, seg } from '@/lib/api'
-import { useScope } from '@/lib/context'
-import { Button, Empty, ErrorBox, Field, IconButton, Input, Loading, Modal, PageHeader, Section, Select, Table, TimeAgo } from '@/components/ui'
-import { ConfirmTyped, errMsg } from '../projectSettings/shared'
+import { Download, Plus } from 'lucide-react'
+import { useProjects, useScope } from '@/lib/context'
+import { Button, Empty, ErrorBox, Input, Loading, PageHeader, Section, Select, Table, Tabs, formatDate } from '@/components/ui'
+import { errMsg } from '../projectSettings/shared'
+import { downloadText, toCsv } from './geralParts/download'
+import { levelLabel, LEVELS } from './geralParts/levels'
+import { RowMenu } from './geralParts/RowMenu'
+import { GroupRules } from './geralParts/GroupRules'
+import { AccessLevelModal, AddUsersModal, ManageUserModal, RemoveUser } from './geralParts/UserDialogs'
+import { fetchAllUsers, fetchLicenseSummary, neverAccessed, userPatch, type UserEntitlement } from './geralParts/usersApi'
 
-interface UserEntitlement {
-  id: string
-  user?: { displayName: string; mailAddress?: string; principalName?: string; subjectKind?: string }
-  accessLevel?: { accountLicenseType?: string; status?: string; licensingSource?: string }
-  lastAccessedDate?: string
-  dateCreated?: string
-}
-
-const LEVELS: { value: string; label: string }[] = [
-  { value: 'express', label: 'Básico' },
-  { value: 'advanced', label: 'Básico + Planos de teste' },
-  { value: 'stakeholder', label: 'Partes interessadas' },
-  { value: 'msdn', label: 'Assinante Visual Studio' },
-  { value: 'none', label: 'Sem licença' }
-]
-
-const levelLabel = (v?: string) => LEVELS.find((l) => l.value === v)?.label ?? v ?? '—'
-
-/** Último acesso: a API devolve data mínima quando nunca houve acesso. */
-const neverAccessed = (d?: string) => !d || new Date(d).getFullYear() < 2000
-
-/** Carrega todas as páginas de userentitlements (continuationToken no corpo). */
-async function fetchAllUsers(org: string): Promise<UserEntitlement[]> {
-  const out: UserEntitlement[] = []
-  let token: string | undefined
-  for (let i = 0; i < 20; i++) {
-    const { data } = await adoRaw<{ items: UserEntitlement[]; continuationToken?: string }>({
-      org,
-      host: 'vsaex',
-      path: '_apis/userentitlements',
-      query: { $top: 200, continuationToken: token }
-    })
-    out.push(...(data.items ?? []))
-    if (!data.continuationToken) break
-    token = data.continuationToken
-  }
-  return out
-}
-
-/** Usuários da organização com nível de acesso. Alterar nível e remover usuário pedem confirmação. */
 export function OrgUsers() {
   const { org } = useScope()
+  const projects = useProjects(org)
   const qc = useQueryClient()
   const users = useQuery({ queryKey: ['os', org, 'users'], enabled: !!org, queryFn: () => fetchAllUsers(org) })
+  const summary = useQuery({ queryKey: ['os', org, 'license-summary'], enabled: !!org, queryFn: () => fetchLicenseSummary(org) })
+  const [tab, setTab] = useState<'users' | 'rules'>('users')
   const [text, setText] = useState('')
+  const [level, setLevel] = useState('')
+  const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<UserEntitlement | null>(null)
+  const [managing, setManaging] = useState<UserEntitlement | null>(null)
   const [removing, setRemoving] = useState<UserEntitlement | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
 
-  const invalidate = () => qc.invalidateQueries({ queryKey: ['os', org, 'users'] })
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ['os', org, 'users'] })
+    qc.invalidateQueries({ queryKey: ['os', org, 'license-summary'] })
+  }
+
+  const resend = useMutation({
+    mutationFn: (user: UserEntitlement) => userPatch(org, user.id, [], { resendInvite: true }),
+    onSuccess: () => setNotice('Convite reenviado.'),
+    onError: (reason) => setNotice(errMsg(reason))
+  })
+
+  const clearDirect = useMutation({
+    mutationFn: (user: UserEntitlement) => {
+      const kept = (user.projectEntitlements ?? []).filter((item) => item.assignmentSource === 'groupRule')
+      return userPatch(org, user.id, [{ op: 'replace', path: '/projectEntitlements', value: kept }])
+    },
+    onSuccess: () => {
+      setNotice('Atribuições diretas removidas.')
+      invalidate()
+    },
+    onError: (reason) => setNotice(errMsg(reason))
+  })
 
   const shown = useMemo(() => {
-    const q = text.trim().toLowerCase()
-    const all = users.data ?? []
-    if (!q) return all
-    return all.filter((u) => (u.user?.displayName ?? '').toLowerCase().includes(q) || (u.user?.mailAddress ?? '').toLowerCase().includes(q))
-  }, [users.data, text])
+    const query = text.trim().toLowerCase()
+    return (users.data ?? []).filter((user) => {
+      const name = `${user.user?.displayName ?? ''} ${user.user?.mailAddress ?? ''} ${user.user?.principalName ?? ''}`.toLowerCase()
+      if (query && !name.includes(query)) return false
+      if (level && user.accessLevel?.accountLicenseType !== level) return false
+      return true
+    })
+  }, [users.data, text, level])
+
+  const exportCsv = () => {
+    const rows = [
+      ['Nome', 'E-mail', 'Nível de acesso', 'Último acesso', 'Data de criação'],
+      ...shown.map((user) => [
+        user.user?.displayName ?? '',
+        user.user?.mailAddress ?? user.user?.principalName ?? '',
+        levelLabel(user.accessLevel?.accountLicenseType),
+        neverAccessed(user.lastAccessedDate) ? '' : formatDate(user.lastAccessedDate),
+        formatDate(user.dateCreated)
+      ])
+    ]
+    downloadText('usuarios.csv', toCsv(rows), 'text/csv;charset=utf-8')
+  }
 
   return (
     <>
       <PageHeader
         title="Usuários"
-        subtitle={users.data ? `${users.data.length} ${users.data.length === 1 ? 'usuário' : 'usuários'}` : undefined}
-      />
+        subtitle={users.data && tab === 'users' ? `${shown.length} ${shown.length === 1 ? 'usuário' : 'usuários'}` : undefined}
+        actions={
+          tab === 'users' ? (
+            <>
+              <Button icon={<Download className="size-3.5" />} onClick={exportCsv} disabled={!users.data?.length}>
+                Exportar usuários
+              </Button>
+              <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setAdding(true)}>
+                Adicionar usuários
+              </Button>
+            </>
+          ) : undefined
+        }
+      >
+        <Tabs
+          tabs={[
+            { key: 'users', label: 'Usuários', count: users.data?.length },
+            { key: 'rules', label: 'Regras de grupo' }
+          ]}
+          value={tab}
+          onChange={setTab}
+        />
+      </PageHeader>
       <div className="flex flex-col gap-4 p-6">
-        <div className="flex flex-wrap items-center gap-3">
-          <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Filtrar por nome ou e-mail" className="w-72" aria-label="Filtrar usuários" />
-        </div>
-        {users.isLoading && <Loading label="Carregando usuários…" />}
-        {users.isError && <ErrorBox error={users.error} onRetry={() => users.refetch()} />}
-        {users.data &&
-          (shown.length === 0 ? (
-            <Empty title={text ? 'Nenhum usuário com esse filtro' : 'Nenhum usuário encontrado'} />
-          ) : (
-            <Section title="Usuários e níveis de acesso">
-              <Table
-                persistKey="orgSettings.users"
-                rows={shown}
-                rowKey={(u) => u.id}
-                columns={[
-                  {
-                    key: 'name',
-                    header: 'Nome',
-                    render: (u) => <span className="font-semibold">{u.user?.displayName ?? '—'}</span>,
-                    sortValue: (u) => u.user?.displayName
-                  },
-                  { key: 'mail', header: 'E-mail', render: (u) => <span className="text-muted">{u.user?.mailAddress ?? u.user?.principalName ?? '—'}</span> },
-                  {
-                    key: 'level',
-                    header: 'Nível de acesso',
-                    render: (u) => (
-                      <button
-                        type="button"
-                        className="rounded-sm border border-border bg-surface px-2 py-0.5 text-sm hover:bg-surface-2"
-                        onClick={() => {
-                          setError(null)
-                          setEditing(u)
-                        }}
-                      >
-                        {levelLabel(u.accessLevel?.accountLicenseType)}
-                      </button>
-                    ),
-                    sortValue: (u) => levelLabel(u.accessLevel?.accountLicenseType)
-                  },
-                  {
-                    key: 'last',
-                    header: 'Último acesso',
-                    render: (u) => (neverAccessed(u.lastAccessedDate) ? <span className="text-muted">Nunca</span> : <span className="text-muted"><TimeAgo date={u.lastAccessedDate} /></span>),
-                    sortValue: (u) => u.lastAccessedDate
-                  },
-                  {
-                    key: 'act',
-                    header: '',
-                    align: 'right',
-                    width: 48,
-                    render: (u) => (
-                      <IconButton
-                        title={`Remover ${u.user?.displayName ?? 'usuário'}`}
-                        onClick={() => {
-                          setError(null)
-                          setRemoving(u)
-                        }}
-                      >
-                        <Trash2 className="size-3.5" />
-                      </IconButton>
-                    )
-                  }
-                ]}
-              />
-            </Section>
-          ))}
-      </div>
-
-      {editing && (
-        <AccessLevelModal
-          org={org}
-          user={editing}
-          onDone={() => {
-            setEditing(null)
-            invalidate()
-          }}
-          onClose={() => setEditing(null)}
-        />
-      )}
-
-      {removing && (
-        <RemoveUser
-          org={org}
-          user={removing}
-          error={error}
-          onError={setError}
-          onDone={() => {
-            setRemoving(null)
-            invalidate()
-          }}
-          onClose={() => setRemoving(null)}
-        />
-      )}
-    </>
-  )
-}
-
-function AccessLevelModal({ org, user, onDone, onClose }: { org: string; user: UserEntitlement; onDone: () => void; onClose: () => void }) {
-  const [level, setLevel] = useState(user.accessLevel?.accountLicenseType ?? 'express')
-  const [error, setError] = useState<string | null>(null)
-  const save = useMutation({
-    mutationFn: () =>
-      ado({
-        org,
-        host: 'vsaex',
-        method: 'PATCH',
-        path: `_apis/userentitlements/${seg(user.id)}`,
-        apiVersion: '7.1-preview.3',
-        contentType: 'application/json-patch+json',
-        body: [{ op: 'replace', path: '/accessLevel', value: { accountLicenseType: level } }]
-      }),
-    onSuccess: onDone,
-    onError: (e) => setError(errMsg(e))
-  })
-  return (
-    <Modal
-      open
-      onClose={() => !save.isPending && onClose()}
-      title="Alterar nível de acesso"
-      width={420}
-      footer={
-        <>
-          <Button onClick={onClose} disabled={save.isPending}>
-            Cancelar
-          </Button>
-          <Button variant="primary" onClick={() => save.mutate()} loading={save.isPending} disabled={level === (user.accessLevel?.accountLicenseType ?? '')}>
-            Confirmar alteração
-          </Button>
-        </>
-      }
-    >
-      <div className="flex flex-col gap-3">
-        <div className="text-sm">
-          Usuário: <b>{user.user?.displayName}</b>
-        </div>
-        <Field label="Novo nível">
-          <Select value={level} onChange={(e) => setLevel(e.target.value)}>
-            {LEVELS.map((l) => (
-              <option key={l.value} value={l.value}>
-                {l.label}
-              </option>
+        {summary.data && summary.data.length > 0 && (
+          <div className="flex flex-wrap gap-3 text-sm">
+            {summary.data.map((item) => (
+              <div key={item.accountLicenseType ?? item.licenseName} className="rounded-sm border border-border bg-surface px-3 py-2">
+                <div className="text-muted">{item.licenseName ?? levelLabel(item.accountLicenseType)}</div>
+                <div className="font-semibold">
+                  {item.assigned ?? 0} em uso
+                  {typeof item.total === 'number' && item.total >= 0 ? ` / ${item.total}` : ''}
+                </div>
+              </div>
             ))}
-          </Select>
-        </Field>
-        {error && <ErrorBox error={error} className="mx-0 my-0" />}
+          </div>
+        )}
+        {tab === 'rules' ? (
+          <GroupRules org={org} projects={projects.data ?? []} />
+        ) : (
+          <>
+            <div className="flex flex-wrap items-center gap-3">
+              <Input value={text} onChange={(event) => setText(event.target.value)} placeholder="Filtrar por nome ou e-mail" className="w-72" aria-label="Filtrar usuários" />
+              <Select value={level} onChange={(event) => setLevel(event.target.value)} aria-label="Filtrar por nível de acesso" className="w-64">
+                <option value="">Todos os níveis</option>
+                {LEVELS.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {item.label}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            {notice && <div className="text-sm text-muted">{notice}</div>}
+            {users.isLoading && <Loading label="Carregando usuários…" />}
+            {users.isError && <ErrorBox error={users.error} onRetry={() => users.refetch()} />}
+            {users.data &&
+              (shown.length === 0 ? (
+                <Empty title={text || level ? 'Nenhum usuário com esse filtro' : 'Nenhum usuário encontrado'} />
+              ) : (
+                <Section title="Usuários e níveis de acesso">
+                  <Table
+                    persistKey="orgSettings.users"
+                    rows={shown}
+                    rowKey={(user) => user.id}
+                    columns={[
+                      {
+                        key: 'name',
+                        header: 'Nome',
+                        render: (user) => (
+                          <span>
+                            <span className="block font-semibold">{user.user?.displayName ?? '—'}</span>
+                            <span className="block text-muted">{user.user?.mailAddress ?? user.user?.principalName ?? ''}</span>
+                          </span>
+                        ),
+                        sortValue: (user) => user.user?.displayName
+                      },
+                      {
+                        key: 'level',
+                        header: 'Nível de acesso',
+                        render: (user) => levelLabel(user.accessLevel?.accountLicenseType),
+                        sortValue: (user) => levelLabel(user.accessLevel?.accountLicenseType)
+                      },
+                      {
+                        key: 'last',
+                        header: 'Último acesso',
+                        render: (user) => (neverAccessed(user.lastAccessedDate) ? <span className="text-muted">Nunca</span> : <span className="text-muted">{formatDate(user.lastAccessedDate)}</span>),
+                        sortValue: (user) => user.lastAccessedDate
+                      },
+                      {
+                        key: 'created',
+                        header: 'Data de criação',
+                        render: (user) => <span className="text-muted">{formatDate(user.dateCreated) || '—'}</span>,
+                        sortValue: (user) => user.dateCreated
+                      },
+                      {
+                        key: 'act',
+                        header: '',
+                        align: 'right',
+                        width: 48,
+                        render: (user) => (
+                          <RowMenu
+                            title={`Ações de ${user.user?.displayName ?? 'usuário'}`}
+                            items={[
+                              { key: 'level', label: 'Alterar nível de acesso', onSelect: () => { setNotice(null); setEditing(user) } },
+                              { key: 'manage', label: 'Gerenciar usuário', onSelect: () => { setNotice(null); setManaging(user) } },
+                              { key: 'invite', label: 'Reenviar convite', onSelect: () => { setNotice(null); resend.mutate(user) } },
+                              { key: 'direct', label: 'Remover atribuições diretas', onSelect: () => { setNotice(null); clearDirect.mutate(user) } },
+                              { key: 'remove', label: 'Remover da organização', danger: true, onSelect: () => { setNotice(null); setRemoving(user) } }
+                            ]}
+                          />
+                        )
+                      }
+                    ]}
+                  />
+                </Section>
+              ))}
+          </>
+        )}
       </div>
-    </Modal>
-  )
-}
-
-function RemoveUser({
-  org,
-  user,
-  error,
-  onError,
-  onDone,
-  onClose
-}: {
-  org: string
-  user: UserEntitlement
-  error: string | null
-  onError: (m: string) => void
-  onDone: () => void
-  onClose: () => void
-}) {
-  const remove = useMutation({
-    mutationFn: () => ado({ org, host: 'vsaex', method: 'DELETE', path: `_apis/userentitlements/${seg(user.id)}`, apiVersion: '7.1-preview.3' }),
-    onSuccess: onDone,
-    onError: (e) => onError(errMsg(e))
-  })
-  const name = user.user?.displayName ?? ''
-  return (
-    <ConfirmTyped
-      open
-      title="Remover usuário"
-      expected={name}
-      confirmLabel="Remover usuário"
-      busy={remove.isPending}
-      error={error}
-      onConfirm={() => remove.mutate()}
-      onClose={onClose}
-    >
-      <b>{name}</b> perde o acesso à organização e às licenças atribuídas.
-    </ConfirmTyped>
+      {adding && <AddUsersModal org={org} projects={projects.data ?? []} onDone={() => { setAdding(false); invalidate() }} onClose={() => setAdding(false)} />}
+      {editing && <AccessLevelModal org={org} user={editing} onDone={() => { setEditing(null); invalidate() }} onClose={() => setEditing(null)} />}
+      {managing && (
+        <ManageUserModal org={org} user={managing} projects={projects.data ?? []} onDone={() => { setManaging(null); invalidate() }} onClose={() => setManaging(null)} />
+      )}
+      {removing && <RemoveUser org={org} user={removing} onDone={() => { setRemoving(null); invalidate() }} onClose={() => setRemoving(null)} />}
+    </>
   )
 }
