@@ -597,6 +597,139 @@ input[type='radio'] {
   }
 }
 
+/*
+ * Controles de formulário do portal. Ficam em @layer components: as classes utilitárias das telas
+ * (largura, [&_select]:bg-transparent da Toolbar etc.) continuam vencendo estas regras.
+ */
+@layer components {
+  /* Data e hora: 32px, fonte do app (o padrão do Chromium é monoespaçada) e color-scheme do tema,
+     para o ícone do calendário não ficar preto no escuro. */
+  input[type='date'],
+  input[type='datetime-local'],
+  input[type='time'] {
+    height: 32px;
+    font-family: var(--font-sans);
+    color-scheme: light;
+  }
+  :root[data-theme='dark'] input[type='date'],
+  :root[data-theme='dark'] input[type='datetime-local'],
+  :root[data-theme='dark'] input[type='time'] {
+    color-scheme: dark;
+  }
+  :root[data-theme='system'] input[type='date'],
+  :root[data-theme='system'] input[type='datetime-local'],
+  :root[data-theme='system'] input[type='time'] {
+    color-scheme: light dark;
+  }
+
+  /* Dropdown do portal (bolt-dropdown): botão de 32px sem borda, fundo neutro e hover. O <select> continua nativo. */
+  select:not([multiple]) {
+    box-sizing: border-box;
+    height: 32px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 2px;
+    background-color: var(--color-fill);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  select:not([multiple]):hover:not(:disabled) {
+    background-color: var(--color-fill-hover);
+  }
+  select:not([multiple]):disabled {
+    color: var(--color-disabled);
+    opacity: 1;
+  }
+  select:not([multiple]):focus-visible {
+    outline: 2px solid var(--focus-border-color);
+    outline-offset: 1px;
+  }
+
+  /* Select customizável do Chromium (appearance: base-select): botão, chevron e lista estilizáveis. */
+  @supports (appearance: base-select) {
+    select:not([multiple]),
+    ::picker(select) {
+      appearance: base-select;
+    }
+    select:not([multiple]) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    /* Chevron à direita: glifo ChevronDown da fonte FluentRegular (0xf2a2 em adoIconMap.ts) */
+    select:not([multiple])::picker-icon {
+      content: '\f2a2';
+      flex-shrink: 0;
+      color: inherit;
+      font-family: 'FluentRegular';
+      font-size: 16px;
+      font-style: normal;
+      font-weight: normal;
+      line-height: 1;
+    }
+    /* Lista: mesmo callout dos menus, com largura mínima igual à do botão */
+    ::picker(select) {
+      box-sizing: border-box;
+      min-width: anchor-size(width);
+      padding: 4px;
+      border: 0;
+      border-radius: 4px;
+      background-color: var(--color-surface);
+      color: var(--color-fg);
+      box-shadow: var(--shadow-callout);
+    }
+    select:not([multiple]) option {
+      box-sizing: border-box;
+      align-items: center;
+      gap: 8px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 2px;
+      background-color: transparent;
+      color: var(--color-fg);
+      font-size: 14px;
+      line-height: 20px;
+    }
+    select:not([multiple]) option:hover:not(:disabled),
+    select:not([multiple]) option:focus:not(:disabled) {
+      background-color: var(--color-fill);
+    }
+    select:not([multiple]) option:checked {
+      background-color: var(--color-row-selected);
+      font-weight: 600;
+    }
+    select:not([multiple]) option:disabled {
+      color: var(--color-disabled);
+    }
+    select:not([multiple]) option::checkmark {
+      display: none;
+    }
+  }
+
+  /* Sem select customizável: select nativo sem a seta do sistema, com o chevron desenhado por background */
+  @supports not (appearance: base-select) {
+    select:not([multiple]) {
+      appearance: none;
+      padding-right: 28px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      background-image: linear-gradient(45deg, transparent 50%, var(--color-fg) 50%), linear-gradient(135deg, var(--color-fg) 50%, transparent 50%);
+      background-position:
+        calc(100% - 14px) 14px,
+        calc(100% - 9px) 14px;
+      background-size: 5px 5px;
+      background-repeat: no-repeat;
+    }
+  }
+}
+
 /* Ícones do portal (fonte Fluent). Use o componente AdoIcon. */
 .ado-icon {
   display: inline-flex;
