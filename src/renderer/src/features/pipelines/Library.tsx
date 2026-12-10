@@ -79,7 +79,7 @@ export function Library() {
           ]}
         />
       </PageHeader>
-      <Toolbar className="bg-bg">
+      <Toolbar>
         <Input className="w-64" placeholder={tab === 'groups' ? 'Buscar grupos de variáveis' : 'Buscar secure files'} aria-label="Buscar" value={search} onChange={(e) => setSearch(e.target.value)} />
       </Toolbar>
       {tab === 'groups' ? (

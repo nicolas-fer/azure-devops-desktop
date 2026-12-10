@@ -258,11 +258,11 @@ export function LogPane({
         </Button>
       </div>
       {raw ? (
-        <textarea readOnly value={text ?? ''} aria-label="Log bruto" className="min-h-0 flex-1 resize-none bg-bg p-2 font-mono text-[12.5px] leading-[18px] whitespace-pre outline-none" />
+        <textarea readOnly value={text ?? ''} aria-label="Log bruto" className="min-h-0 flex-1 resize-none bg-bg p-2 font-mono text-sm leading-[18px] whitespace-pre outline-none" />
       ) : (
         <div
           ref={boxRef}
-          className="min-h-0 flex-1 overflow-auto bg-bg font-mono text-[12.5px]"
+          className="min-h-0 flex-1 overflow-auto bg-bg font-mono text-sm"
           onScroll={(e) => {
             const el = e.currentTarget
             setScrollTop(el.scrollTop)

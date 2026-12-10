@@ -1,7 +1,6 @@
 // Environments: lista com a última implantação por zona e detalhe com abas (Recursos, Deployments, Aprovações e checks, Permissões de pipeline).
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Server, KeyRound } from 'lucide-react'
 import { Button, Empty, ErrorBox, Input, Loading, PageHeader, StateLabel, Standings, Table, Tabs, TimeAgo, Toolbar, type Column, type Zone } from '@/components/ui'
 import { useScope } from '@/lib/context'
 import { pipelinesBase } from './lib'
@@ -113,7 +112,7 @@ export function EnvironmentsList() {
           </Button>
         }
       />
-      <Toolbar className="bg-bg">
+      <Toolbar>
         {envs.data && list.length > 0 && (
           <Standings
             items={ZONE_ORDER.filter((z) => counts[z]).map((z) => ({ key: z, label: ENV_LABEL[z], zone: z, count: counts[z]! }))}
@@ -127,7 +126,7 @@ export function EnvironmentsList() {
       {envs.isLoading && <Loading label="Carregando environments…" />}
       {envs.isError && <ErrorBox error={envs.error} onRetry={() => envs.refetch()} />}
       {envs.data && list.length === 0 && (
-        <Empty title="Nenhum environment neste projeto" icon={<Server className="size-6" />}>
+        <Empty title="Nenhum environment neste projeto" icon={<AdoIcon name="Server" size={24} />}>
           Crie um environment para controlar implantações e aprovações.
         </Empty>
       )}
@@ -201,7 +200,7 @@ export function EnvironmentDetail() {
               onDeleted={() => navigate(`${base}/environments`)}
               extra={[
                 { label: 'Aprovações e checks', icon: <AdoIcon name="Permissions" size={14} />, onClick: () => setTab('checks') },
-                { label: 'Permissões de pipeline', icon: <KeyRound className="size-3.5" />, onClick: () => setTab('permissions') }
+                { label: 'Permissões de pipeline', icon: <AdoIcon name="Key" size={14} />, onClick: () => setTab('permissions') }
               ]}
             />
           </>

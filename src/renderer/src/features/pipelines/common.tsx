@@ -146,7 +146,7 @@ export function LogViewer({ text, running, emptyLabel = 'Sem conteúdo de log' }
           </button>
         )}
       </div>
-      <div ref={boxRef} className="min-h-0 flex-1 overflow-auto bg-bg font-mono text-[12.5px] leading-[18px]">
+      <div ref={boxRef} className="min-h-0 flex-1 overflow-auto bg-bg font-mono text-sm leading-[18px]">
         {lines.length === 0 ? (
           <div className="px-3 py-3 text-muted">{emptyLabel}</div>
         ) : (

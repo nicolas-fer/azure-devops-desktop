@@ -1,4 +1,4 @@
-// Lista de pipelines: abas Recentes/Todos (pastas), faixa de zona do último run, ações Executar/Editar YAML/Abrir.
+// Lista de pipelines: abas Recentes/Todos (pastas), ícone de status do último run, ações Executar/Editar YAML/Abrir.
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AdoIcon } from '@/components/AdoIcon'
@@ -16,11 +16,11 @@ import {
   PageHeader,
   Standings,
   StateLabel,
+  StatusIcon,
   Table,
   Tabs,
   Toolbar,
   TimeAgo,
-  ZoneStripe,
   useResizableColumns,
   type Column,
   type Zone
@@ -47,7 +47,7 @@ const ZONE_LABEL: Record<Zone, string> = { done: 'Sucesso', fail: 'Falhou', prog
 /** Ações secundárias aparecem no hover/foco da linha (continuam focáveis por teclado). */
 const REVEAL = 'opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100'
 
-/** Sem execução ainda, a faixa fica cinza (zona idle). */
+/** Sem execução ainda, o ícone fica cinza (zona idle). */
 const defZone = (d: BuildDefinition): Zone => (d.latestBuild ? runZone(d.latestBuild) : 'idle')
 
 /** Último run foi disparado por mim (roxo "é meu"). */
@@ -193,6 +193,7 @@ export function PipelinesList() {
       header: 'Pipeline',
       render: (d) => (
         <div className="min-w-0 truncate" style={{ paddingLeft: tab === 'all' ? pathDepth(d.path) * 16 : 0 }}>
+          <StatusIcon zone={defZone(d)} className="mr-2 inline-block align-middle" />
           <button
             type="button"
             aria-pressed={favs.ids.has(d.id)}
@@ -303,7 +304,7 @@ export function PipelinesList() {
         subtitle={defs.data ? `${all.length} ${all.length === 1 ? 'pipeline' : 'pipelines'}` : undefined}
         actions={
           <>
-            <Button variant="primary" size="sm" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setWizardOpen(true)}>
+            <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setWizardOpen(true)}>
               Novo pipeline
             </Button>
             <ExternalButton url={webUrl(org, `${encodeURIComponent(project)}/_build`)} />
@@ -322,7 +323,7 @@ export function PipelinesList() {
       </PageHeader>
 
       {tab !== 'runs' && (
-      <Toolbar className="bg-bg">
+      <Toolbar>
         {defs.data && (
           <Standings
             items={ZONE_ORDER.filter((z) => counts[z]).map((z) => ({ key: z, label: ZONE_LABEL[z], zone: z, count: counts[z]! }))}
@@ -331,11 +332,11 @@ export function PipelinesList() {
           />
         )}
         <div className="flex-1" />
-        <Button variant={favOnly ? 'primary' : 'default'} size="sm" aria-pressed={favOnly} icon={<AdoIcon name="FavoriteStar" size={14} />} onClick={() => setFavOnly((v) => !v)}>
+        <Button variant={favOnly ? 'primary' : 'default'} aria-pressed={favOnly} icon={<AdoIcon name="FavoriteStar" size={14} />} onClick={() => setFavOnly((v) => !v)}>
           Favoritos
         </Button>
         {tab === 'all' && (
-          <Button size="sm" icon={<AdoIcon name="FabricNewFolder" size={14} />} onClick={() => setFolderOpen(true)}>
+          <Button icon={<AdoIcon name="FabricNewFolder" size={14} />} onClick={() => setFolderOpen(true)}>
             Nova pasta
           </Button>
         )}
@@ -362,8 +363,6 @@ export function PipelinesList() {
             columns={columns}
             rowKey={(d) => d.id}
             className="[&>table]:table-fixed"
-            zone={defZone}
-            mine={(d) => isMineDef(me.data, d)}
             rowClassName={() => 'group'}
             onRowClick={open}
           />
@@ -373,7 +372,7 @@ export function PipelinesList() {
         (filtered.length === 0 ? (
           <Empty title={noneFound} />
         ) : (
-          <TreeTable rows={rows} columns={columns} onToggle={toggle} onOpen={open} mine={(d) => isMineDef(me.data, d)} />
+          <TreeTable rows={rows} columns={columns} onToggle={toggle} onOpen={open} />
         ))}
 
       <NewFolderModal open={folderOpen} onClose={() => setFolderOpen(false)} onCreated={() => setFolderOpen(false)} />
@@ -397,33 +396,30 @@ export function PipelinesList() {
   )
 }
 
-/** Aba Todos: pastas recolhíveis (sem faixa de zona) e pipelines (com faixa de zona). */
+/** Aba Todos: pastas recolhíveis e pipelines (cada um com o ícone de status do último run). */
 function TreeTable({
   rows,
   columns,
   onToggle,
-  onOpen,
-  mine
+  onOpen
 }: {
   rows: Row[]
   columns: Column<BuildDefinition>[]
   onToggle: (key: string) => void
   onOpen: (d: BuildDefinition) => void
-  mine: (d: BuildDefinition) => boolean
 }) {
-  // Ações (sem alça) têm largura fixa e entram como extraPx, junto da faixa de zona
+  // Ações (sem alça) têm largura fixa e entram como extraPx
   const actions = columns.find((c) => c.key === 'actions')
   const resizable = columns.filter((c) => c.key !== 'actions')
-  const rz = useResizableColumns('pipelines.list.todos', resizable, 6 + (typeof actions?.width === 'number' ? actions.width : 0))
+  const rz = useResizableColumns('pipelines.list.todos', resizable, typeof actions?.width === 'number' ? actions.width : 0)
   return (
     <div className="overflow-auto bg-surface">
       <table className={`w-full table-fixed border-collapse text-sm ${rz.custom ? '[&_td]:overflow-hidden' : ''}`} style={rz.tableStyle}>
         <thead className="sticky top-0 z-[1] bg-surface">
-          <tr className="border-b border-border">
-            <th className="w-1.5 p-0" style={rz.custom ? { width: 6 } : undefined} />
+          <tr className="border-b border-grid-line">
             {columns.map((c) =>
               c.key === 'actions' ? (
-                <th key={c.key} style={{ width: c.width }} className={`colhead h-8 px-3 text-left font-semibold ${c.align === 'right' ? 'text-right' : ''}`}>
+                <th key={c.key} style={{ width: c.width }} className={`colhead h-10 px-3 text-left font-semibold ${c.align === 'right' ? 'text-right' : ''}`}>
                   {c.header}
                 </th>
               ) : (
@@ -431,7 +427,7 @@ function TreeTable({
                   key={c.key}
                   data-col={c.key}
                   style={{ width: rz.width(c.key) }}
-                  className={`colhead relative h-8 overflow-visible px-3 text-left font-semibold ${c.align === 'right' ? 'text-right' : ''}`}
+                  className={`colhead relative h-10 overflow-visible px-3 text-left font-semibold ${c.align === 'right' ? 'text-right' : ''}`}
                 >
                   {c.header}
                   {rz.handle(c.key)}
@@ -443,8 +439,7 @@ function TreeTable({
         <tbody>
           {rows.map((r) =>
             r.kind === 'folder' ? (
-              <tr key={'f' + r.key} className="h-8 cursor-pointer border-b border-border bg-bg/60 hover:bg-fill" onClick={() => onToggle(r.key)}>
-                <td className="w-1.5 p-0" />
+              <tr key={'f' + r.key} className="h-10 cursor-pointer border-b border-grid-line hover:bg-row-hover" onClick={() => onToggle(r.key)}>
                 <td colSpan={columns.length} className="px-3" style={{ paddingLeft: 12 + r.depth * 16 }}>
                   <span className="inline-flex items-center gap-1.5 font-semibold">
                     {r.collapsed ? <AdoIcon name="ChevronRight" size={14} className="text-muted" /> : <AdoIcon name="ChevronDown" size={14} className="text-muted" />}
@@ -457,14 +452,9 @@ function TreeTable({
             ) : (
               <tr
                 key={'d' + r.def.id}
-                className="group h-8 cursor-pointer border-b border-border transition-colors duration-100 hover:bg-fill"
+                className="group h-10 cursor-pointer border-b border-grid-line transition-colors duration-100 hover:bg-row-hover"
                 onClick={() => onOpen(r.def)}
               >
-                <td className="w-1.5 p-0">
-                  <span className="flex h-8">
-                    <ZoneStripe zone={defZone(r.def)} mine={mine(r.def)} />
-                  </span>
-                </td>
                 {columns.map((c) => (
                   <td key={c.key} className={`px-3 py-1 align-middle ${c.align === 'right' ? 'text-right' : ''}`}>
                     {c.render(r.def)}

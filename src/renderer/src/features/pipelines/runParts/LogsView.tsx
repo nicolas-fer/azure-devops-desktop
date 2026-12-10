@@ -1,6 +1,6 @@
 // Logs de um job: steps à esquerda (estado e duração) e o log do step à direita.
 import { useMemo, useState } from 'react'
-import { Button, Empty, ErrorBox, Loading, Select, ZoneSquare, cx } from '@/components/ui'
+import { Button, Empty, ErrorBox, Loading, Select, StatusIcon, cx } from '@/components/ui'
 import { openExternal } from '@/lib/api'
 import { buildWebUrl, recordStateLabel, recordZone } from '../lib'
 import { useBuildLog } from '../queries'
@@ -91,7 +91,7 @@ export function LogsView({
                 ))}
           </Select>
           <div className="flex items-center gap-2 text-[12px] text-muted">
-            <ZoneSquare zone={recordZone(job)} />
+            <StatusIcon zone={recordZone(job)} />
             <span>{recordStateLabel(job)}</span>
             <span className="narrow">{recordDuration(job)}</span>
           </div>
@@ -104,9 +104,9 @@ export function LogsView({
                 <button
                   type="button"
                   onClick={() => onTarget({ jobId: job.id, taskId: s.id })}
-                  className={cx('flex w-full items-center gap-2 h-8 px-3 text-left text-sm hover:bg-fill', active && 'bg-surface-2 font-semibold')}
+                  className={cx('flex w-full items-center gap-2 h-8 px-3 text-left text-sm hover:bg-row-hover', active && 'bg-row-selected font-semibold')}
                 >
-                  <ZoneSquare zone={recordZone(s)} />
+                  <StatusIcon zone={recordZone(s)} />
                   <span className="min-w-0 flex-1 truncate" title={s.name}>
                     {s.type === 'Job' ? 'Log completo do job' : s.name}
                   </span>

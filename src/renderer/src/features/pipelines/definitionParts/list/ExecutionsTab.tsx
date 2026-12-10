@@ -1,7 +1,7 @@
 // Aba Execuções da lista: todas as execuções do projeto, com filtros do portal e paginação ("Carregar mais").
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Code, Empty, ErrorBox, IdCell, Input, Loading, Select, StateLabel, Table, TimeAgo, Toolbar, type Column } from '@/components/ui'
+import { Button, Code, Empty, ErrorBox, IdCell, Input, Loading, Select, StateLabel, StatusIcon, Table, TimeAgo, Toolbar, type Column } from '@/components/ui'
 import { isMe, useMe, useScope } from '@/lib/context'
 import { commitMessage, formatMs, pipelinesBase, runDurationMs, runStateLabel, runZone, shortRef } from '../../lib'
 import { useDefinitions } from '../../queries'
@@ -54,10 +54,13 @@ export function ExecutionsTab() {
       key: 'desc',
       header: 'Descrição',
       render: (b) => (
-        <div className="min-w-0">
-          <div className="truncate font-medium">{commitMessage(b) || b.definition?.name || 'Execução'}</div>
-          <div className="truncate text-[12px] text-muted">
-            <IdCell>#{b.buildNumber}</IdCell> · {b.definition?.name}
+        <div className="flex min-w-0 items-center gap-2">
+          <StatusIcon zone={runZone(b)} />
+          <div className="min-w-0">
+            <div className="truncate font-medium">{commitMessage(b) || b.definition?.name || 'Execução'}</div>
+            <div className="truncate text-[12px] text-muted">
+              <IdCell>#{b.buildNumber}</IdCell> · {b.definition?.name}
+            </div>
           </div>
         </div>
       )
@@ -108,7 +111,7 @@ export function ExecutionsTab() {
 
   return (
     <>
-      <Toolbar className="bg-bg">
+      <Toolbar>
         <Select aria-label="Estado" value={state} onChange={(e) => setState(e.target.value)}>
           {STATE_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>
@@ -155,7 +158,6 @@ export function ExecutionsTab() {
             columns={columns}
             rowKey={(b) => b.id}
             className="[&>table]:table-fixed"
-            zone={(b) => runZone(b)}
             mine={(b) => isMe(me.data, b.requestedFor)}
             rowClassName={() => 'group'}
             onRowClick={(b) => navigate(`${base}/run/${b.id}`)}

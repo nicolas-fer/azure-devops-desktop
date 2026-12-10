@@ -1,7 +1,7 @@
 // Resumo: disparo, repositório, commit, relacionados, testes e cobertura, aprovações, stages, jobs e erros/avisos.
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { Badge, Button, Code, ErrorBox, Loading, Person, Section, StateLabel, TimeAgo, ZoneSquare, formatDate, formatDuration } from '@/components/ui'
+import { Badge, Button, Code, ErrorBox, Loading, Person, Section, StateLabel, StatusIcon, TimeAgo, formatDate, formatDuration } from '@/components/ui'
 import { seg } from '@/lib/api'
 import { isMe, useMe } from '@/lib/context'
 import { commitMessage, formatMs, isRunning, recordStateLabel, recordZone, runDurationMs, runStateLabel, runZone, sha7, shortRef } from '../lib'
@@ -57,7 +57,7 @@ function StageCard({
   return (
     <div className="flex w-64 shrink-0 flex-col gap-2 rounded-md bg-surface shadow-sm p-3">
       <div className="flex items-center gap-2">
-        <ZoneSquare zone={recordZone(stage)} />
+        <StatusIcon zone={recordZone(stage)} />
         <span className="min-w-0 flex-1 truncate font-semibold" title={stage.name}>
           {stage.name}
         </span>
@@ -261,10 +261,10 @@ export function SummaryTab({
             </thead>
             <tbody>
               {tree.jobs.map((j) => (
-                <tr key={j.id} className="cursor-pointer border-t border-border hover:bg-fill" onClick={() => onOpenLogs({ jobId: j.id })}>
+                <tr key={j.id} className="cursor-pointer border-t border-grid-line hover:bg-row-hover" onClick={() => onOpenLogs({ jobId: j.id })}>
                   <td className="px-3 py-1.5">
                     <span className="flex items-center gap-2">
-                      <ZoneSquare zone={recordZone(j)} />
+                      <StatusIcon zone={recordZone(j)} />
                       <span className="truncate">{j.name}</span>
                       {tree.stageOfJob(j) && tree.stages.length > 1 && <span className="text-[12px] text-muted">{tree.stageOfJob(j)!.name}</span>}
                     </span>

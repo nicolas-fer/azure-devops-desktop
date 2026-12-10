@@ -69,7 +69,7 @@ function Row({ node, depth, onFile }: { node: Node; depth: number; onFile: (n: N
   const [open, setOpen] = useState(depth < 1)
   return (
     <>
-      <li className="flex items-center gap-2 py-1 pr-3 hover:bg-fill" style={{ paddingLeft: 12 + depth * 18 }}>
+      <li className="flex items-center gap-2 py-1 pr-3 hover:bg-row-hover" style={{ paddingLeft: 12 + depth * 18 }}>
         {node.folder ? (
           <button type="button" className="flex min-w-0 flex-1 items-center gap-1.5 text-left" onClick={() => setOpen((o) => !o)}>
             {open ? <AdoIcon name="ChevronDown" size={14} className="shrink-0" /> : <AdoIcon name="ChevronRight" size={14} className="shrink-0" />}

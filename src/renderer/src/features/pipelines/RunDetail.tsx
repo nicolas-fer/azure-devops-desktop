@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ScrollText } from 'lucide-react'
 import { Badge, Button, Empty, ErrorBox, Loading, PageHeader, Tabs } from '@/components/ui'
 import { ado, openExternal, saveBase64, seg } from '@/lib/api'
 import { useScope } from '@/lib/context'
@@ -223,7 +222,7 @@ export function RunDetail() {
                   icon: b.keepForever ? <AdoIcon name="Unlock" size={14} /> : <AdoIcon name="Lock" size={14} />,
                   onSelect: () => retain.mutate()
                 },
-                { key: 'leases', label: 'Ver retenções', icon: <ScrollText className="size-3.5" />, onSelect: () => setRetentions(true) },
+                { key: 'leases', label: 'Ver retenções', icon: <AdoIcon name="Script" size={14} />, onSelect: () => setRetentions(true) },
                 { key: 'logs', label: 'Baixar logs', icon: <AdoIcon name="Download" size={14} />, onSelect: () => zipLogs.mutate() },
                 { key: 'edit', label: 'Editar pipeline', icon: <AdoIcon name="Edit" size={14} />, disabled: !defId, onSelect: () => navigate(`${base}/edit/${defId}`) },
                 { key: 'yaml', label: 'Ver o YAML completo da execução', icon: <AdoIcon name="FileCode" size={14} />, disabled: !defId, onSelect: () => setYaml(true) },

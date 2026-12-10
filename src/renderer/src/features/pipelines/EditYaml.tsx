@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Blocks, Variable } from 'lucide-react'
 import { Button, Empty, ErrorBox, Field, Input, Loading, PageHeader, Section, Select, Toolbar } from '@/components/ui'
 import { CodeEditor } from '@/components/CodeEditor'
 import { ado, adoList, openExternal, seg, webUrl } from '@/lib/api'
@@ -208,7 +207,7 @@ export function EditYaml() {
         }
       />
 
-      <Toolbar className="bg-bg">
+      <Toolbar>
         <Field label="Branch">
           <Select className="w-48" value={branch} onChange={(e) => setBranch(e.target.value)} disabled={heads.isLoading}>
             {!branchOptions.includes(branch) && branch && <option value={branch}>{branch}</option>}
@@ -222,10 +221,10 @@ export function EditYaml() {
         <Field label="Caminho do arquivo">
           <Input className="w-64" placeholder={yamlFile} value={path} onChange={(e) => setPath(e.target.value)} />
         </Field>
-        <Button icon={<Variable className="size-3.5" />} onClick={() => setVarsOpen(true)}>
+        <Button icon={<AdoIcon name="Variable" size={14} />} onClick={() => setVarsOpen(true)}>
           Variáveis
         </Button>
-        <Button icon={<Blocks className="size-3.5" />} variant={assistantOpen ? 'primary' : 'default'} onClick={() => setAssistantOpen((o) => !o)}>
+        <Button icon={<AdoIcon name="Blocks" size={14} />} variant={assistantOpen ? 'primary' : 'default'} onClick={() => setAssistantOpen((o) => !o)}>
           {assistantOpen ? 'Ocultar assistente' : 'Mostrar assistente'}
         </Button>
         <div className="ml-auto flex items-center gap-3">
