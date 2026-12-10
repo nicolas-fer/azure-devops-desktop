@@ -1,10 +1,13 @@
-import { useMemo, useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { Link, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
-import { ado, adoList, seg } from '@/lib/api'
+import { ado, adoList, openExternal, seg, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
-import { Badge, Button, Code, Empty, ErrorBox, IconButton, Loading, PageHeader, Section, StateLabel, Table, Tabs, type Zone } from '@/components/ui'
-import { ConfirmTyped, NamedModal, errMsg } from './shared'
+import { Badge, Button, Code, Empty, ErrorBox, IconButton, Input, Loading, PageHeader, Section, StateLabel, Tabs, type Zone } from '@/components/ui'
+import { ConfirmTyped, NamedModal, errMsg, useProjectDetail } from './shared'
+import { POLICY, PolicySettingsForm, policyKind, type PolicySettings } from './pipelineParts/policies'
+import { SecurityPanel } from './pipelineParts/security'
 
 interface GitRepo {
   id: string
@@ -14,6 +17,7 @@ interface GitRepo {
   isDisabled?: boolean
   isInMaintenance?: boolean
   remoteUrl?: string
+  project?: { id?: string }
 }
 
 interface PolicyConfig {
@@ -22,7 +26,7 @@ interface PolicyConfig {
   isBlocking: boolean
   isDeleted?: boolean
   type: { id: string; displayName?: string }
-  settings?: { scope?: { repositoryId?: string | null; refName?: string | null; matchKind?: string }[]; displayName?: string }
+  settings?: PolicySettings
 }
 
 interface PolicyType {
@@ -30,9 +34,14 @@ interface PolicyType {
   displayName: string
 }
 
-type Tab = 'repos' | 'policies'
+interface BuildDef {
+  id: number
+  name: string
+}
+
 type Dialog = { kind: 'create' } | { kind: 'rename'; repo: GitRepo } | { kind: 'delete'; repo: GitRepo } | null
 
+const GIT_NS = '2e9eb7ed-3c0a-47d4-87c1-0ffdd275fd87'
 const branchName = (ref?: string | null) => (ref ? ref.replace(/^refs\/heads\//, '') : '')
 
 export function formatBytes(n?: number): string {
@@ -48,35 +57,34 @@ export function formatBytes(n?: number): string {
   return `${v.toFixed(v < 10 ? 1 : 0)} ${units[i]}`
 }
 
-/** Repositórios do projeto (criar, renomear, excluir) e políticas de branch (leitura). */
 export function Repos() {
-  const { org, project } = useScope()
-  const [tab, setTab] = useState<Tab>('repos')
   return (
-    <>
-      <PageHeader title="Repositórios" breadcrumb={<span>Configurações do projeto · {project}</span>}>
-        <Tabs<Tab>
-          value={tab}
-          onChange={setTab}
-          tabs={[
-            { key: 'repos', label: 'Repositórios' },
-            { key: 'policies', label: 'Políticas de branch' }
-          ]}
-        />
-      </PageHeader>
-      {tab === 'repos' ? <RepoList org={org} project={project} /> : <PolicyList org={org} project={project} />}
-    </>
+    <Routes>
+      <Route index element={<RepoBrowser />} />
+      <Route path=":repoId" element={<RepoBrowser />} />
+      <Route path=":repoId/branch" element={<BranchPage />} />
+    </Routes>
   )
 }
 
-function RepoList({ org, project }: { org: string; project: string }) {
-  const qc = useQueryClient()
-  const repos = useQuery({
+function useRepos(org: string, project: string) {
+  return useQuery({
     queryKey: ['ps', org, project, 'repos'],
     queryFn: () => adoList<GitRepo>({ org, path: `${seg(project)}/_apis/git/repositories` })
   })
+}
+
+function RepoBrowser() {
+  const { org, project } = useScope()
+  const { repoId } = useParams()
+  const navigate = useNavigate()
+  const repos = useRepos(org, project)
+  const [q, setQ] = useState('')
   const [dialog, setDialog] = useState<Dialog>(null)
   const [error, setError] = useState<string | null>(null)
+  const qc = useQueryClient()
+  const filtered = (repos.data ?? []).filter((r) => r.name.toLowerCase().includes(q.trim().toLowerCase()))
+  const selected = repoId && repoId !== 'all' ? repos.data?.find((r) => r.id === repoId) : undefined
 
   const invalidate = () => {
     qc.invalidateQueries({ queryKey: ['ps', org, project, 'repos'] })
@@ -86,7 +94,6 @@ function RepoList({ org, project }: { org: string; project: string }) {
     setDialog(null)
     setError(null)
   }
-
   const save = useMutation({
     mutationFn: (v: { name: string; description: string; repo?: GitRepo }) =>
       ado<GitRepo>({
@@ -101,70 +108,54 @@ function RepoList({ org, project }: { org: string; project: string }) {
     },
     onError: (e) => setError(errMsg(e))
   })
-
   const remove = useMutation({
     mutationFn: (r: GitRepo) => ado({ org, method: 'DELETE', path: `${seg(project)}/_apis/git/repositories/${seg(r.id)}` }),
     onSuccess: () => {
       close()
       invalidate()
+      navigate('..')
     },
     onError: (e) => setError(errMsg(e))
   })
 
-  const zoneOf = (r: GitRepo): Zone => (r.isDisabled ? 'idle' : r.isInMaintenance ? 'progress' : 'done')
-
   return (
-    <div className="flex flex-col gap-4 p-6">
-      <div className="flex items-center gap-2">
-        <span className="text-sm text-muted">{repos.data ? `${repos.data.length} ${repos.data.length === 1 ? 'repositório' : 'repositórios'}` : ''}</span>
-        <div className="flex-1" />
-        <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setDialog({ kind: 'create' })}>
-          Novo repositório
-        </Button>
-      </div>
-      {repos.isLoading && <Loading />}
-      {repos.isError && <ErrorBox error={repos.error} onRetry={() => repos.refetch()} />}
-      {repos.data &&
-        (repos.data.length === 0 ? (
-          <Empty title="Nenhum repositório neste projeto" />
-        ) : (
-          <Section title="Repositórios Git">
-            <Table
-              persistKey="projectSettings.repos"
-              rows={repos.data}
-              rowKey={(r) => r.id}
-              zone={zoneOf}
-              columns={[
-                { key: 'name', header: 'Nome', render: (r) => <span className="font-semibold">{r.name}</span>, sortValue: (r) => r.name },
-                { key: 'branch', header: 'Branch padrão', render: (r) => (r.defaultBranch ? <Code>{branchName(r.defaultBranch)}</Code> : <span className="text-muted">—</span>) },
-                { key: 'size', header: 'Tamanho', align: 'right', render: (r) => <span className="narrow">{formatBytes(r.size)}</span>, sortValue: (r) => r.size ?? 0 },
-                {
-                  key: 'state',
-                  header: 'Estado',
-                  render: (r) =>
-                    r.isDisabled ? <StateLabel zone="idle">Desativado</StateLabel> : r.isInMaintenance ? <StateLabel zone="progress">Em manutenção</StateLabel> : <StateLabel zone="done">Ativo</StateLabel>
-                },
-                {
-                  key: 'act',
-                  header: '',
-                  align: 'right',
-                  width: 88,
-                  render: (r) => (
-                    <span className="flex justify-end gap-1">
-                      <IconButton title={`Renomear ${r.name}`} onClick={() => setDialog({ kind: 'rename', repo: r })}>
-                        <Pencil className="size-3.5" />
-                      </IconButton>
-                      <IconButton title={`Excluir ${r.name}`} onClick={() => setDialog({ kind: 'delete', repo: r })}>
-                        <Trash2 className="size-3.5" />
-                      </IconButton>
-                    </span>
-                  )
-                }
-              ]}
+    <>
+      <PageHeader title="Repositórios" breadcrumb={<span>Configurações do projeto · {project}</span>} />
+      <div className="flex min-h-0">
+        <aside className="flex w-64 shrink-0 flex-col gap-2 border-r border-border p-3">
+          <Input placeholder="Buscar" value={q} onChange={(e) => setQ(e.target.value)} />
+          <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setDialog({ kind: 'create' })}>
+            Criar
+          </Button>
+          <button type="button" className={`rounded-sm px-2 py-1 text-left text-sm ${!selected ? 'bg-surface-2 font-semibold' : ''}`} onClick={() => navigate(repoId ? '..' : '.')}>
+            Todos os repositórios
+          </button>
+          {repos.isLoading && <Loading />}
+          {filtered.map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              className={`rounded-sm px-2 py-1 text-left text-sm ${selected?.id === r.id ? 'bg-surface-2 font-semibold' : ''}`}
+              onClick={() => navigate(r.id)}
+            >
+              {r.name}
+            </button>
+          ))}
+        </aside>
+        <div className="min-w-0 flex-1 p-4">
+          {!selected ? (
+            <AllRepos repos={filtered} onOpen={(id) => navigate(id)} />
+          ) : (
+            <RepoDetail
+              org={org}
+              project={project}
+              repo={selected}
+              onRename={() => setDialog({ kind: 'rename', repo: selected })}
+              onDelete={() => setDialog({ kind: 'delete', repo: selected })}
             />
-          </Section>
-        ))}
-
+          )}
+        </div>
+      </div>
       {dialog?.kind === 'create' && (
         <NamedModal open title="Novo repositório" submitLabel="Criar" busy={save.isPending} error={error} onSubmit={(v) => save.mutate(v)} onClose={close} />
       )}
@@ -181,24 +172,129 @@ function RepoList({ org, project }: { org: string; project: string }) {
         />
       )}
       {dialog?.kind === 'delete' && (
-        <ConfirmTyped
-          open
-          title="Excluir repositório"
-          expected={dialog.repo.name}
-          confirmLabel="Excluir repositório"
-          busy={remove.isPending}
-          error={error}
-          onConfirm={() => remove.mutate(dialog.repo)}
-          onClose={close}
-        >
+        <ConfirmTyped open title="Excluir repositório" expected={dialog.repo.name} confirmLabel="Excluir repositório" busy={remove.isPending} error={error} onConfirm={() => remove.mutate(dialog.repo)} onClose={close}>
           O repositório <b>{dialog.repo.name}</b>, com todo o histórico, será excluído.
         </ConfirmTyped>
+      )}
+    </>
+  )
+}
+
+function AllRepos({ repos, onOpen }: { repos: GitRepo[]; onOpen: (id: string) => void }) {
+  if (!repos.length) return <Empty title="Nenhum repositório neste projeto" />
+  return (
+    <ul className="divide-y divide-border rounded-sm border border-border">
+      {repos.map((r) => (
+        <li key={r.id}>
+          <button type="button" className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-surface-2" onClick={() => onOpen(r.id)}>
+            <span className="flex-1 font-semibold">{r.name}</span>
+            <span className="narrow text-muted">{formatBytes(r.size)}</span>
+            <RepoState repo={r} />
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function RepoState({ repo }: { repo: GitRepo }) {
+  const zone: Zone = repo.isDisabled ? 'idle' : repo.isInMaintenance ? 'progress' : 'done'
+  const label = repo.isDisabled ? 'Desativado' : repo.isInMaintenance ? 'Em manutenção' : 'Ativo'
+  return <StateLabel zone={zone}>{label}</StateLabel>
+}
+
+function RepoDetail({ org, project, repo, onRename, onDelete }: { org: string; project: string; repo: GitRepo; onRename: () => void; onDelete: () => void }) {
+  const [tab, setTab] = useState<'settings' | 'policies' | 'security'>('settings')
+  const detail = useProjectDetail(org, project)
+  const projectId = repo.project?.id || detail.data?.id || ''
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-2">
+        <h2 className="text-lg font-semibold">{repo.name}</h2>
+        <div className="flex-1" />
+        <IconButton title="Renomear" onClick={onRename}><Pencil className="size-3.5" /></IconButton>
+        <IconButton title="Excluir" onClick={onDelete}><Trash2 className="size-3.5" /></IconButton>
+      </div>
+      <Tabs
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { key: 'settings', label: 'Configurações' },
+          { key: 'policies', label: 'Políticas' },
+          { key: 'security', label: 'Segurança' }
+        ]}
+      />
+      {tab === 'settings' && <RepoSettings org={org} project={project} repo={repo} />}
+      {tab === 'policies' && <RepoPolicies org={org} project={project} repo={repo} />}
+      {tab === 'security' && projectId && (
+        <SecurityPanel
+          org={org}
+          namespaceId={GIT_NS}
+          tokenPrefix={`repoV2/${projectId}/${repo.id}`}
+          portalPath={`${seg(project)}/_settings/repositories?repo=${repo.id}&_a=permissions`}
+          title="Permissões"
+        />
       )}
     </div>
   )
 }
 
-function PolicyList({ org, project }: { org: string; project: string }) {
+function RepoSettings({ org, project, repo }: { org: string; project: string; repo: GitRepo }) {
+  const qc = useQueryClient()
+  const [error, setError] = useState<string | null>(null)
+  const portal = webUrl(org, `${seg(project)}/_settings/repositories?repo=${repo.id}`)
+  const save = useMutation({
+    mutationFn: (isDisabled: boolean) => ado({ org, method: 'PATCH', path: `${seg(project)}/_apis/git/repositories/${seg(repo.id)}`, body: { isDisabled } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['ps', org, project, 'repos'] }),
+    onError: (e) => setError(errMsg(e))
+  })
+  const rows: { label: string; description: string; control: ReactNode }[] = [
+    {
+      label: 'Forks',
+      description: 'Permitir que usuários criem forks deste repositório. O portal controla esta opção.',
+      control: <Button size="sm" onClick={() => openExternal(portal)}>Abrir no portal</Button>
+    },
+    {
+      label: 'Vínculo de menções em commits',
+      description: 'Ligar menções de work items em mensagens de commit. Sem API pública de escrita.',
+      control: <Button size="sm" onClick={() => openExternal(portal)}>Abrir no portal</Button>
+    },
+    {
+      label: 'Transição de work items',
+      description: 'Transicionar work items mencionados em commits. Sem API pública de escrita.',
+      control: <Button size="sm" onClick={() => openExternal(portal)}>Abrir no portal</Button>
+    },
+    {
+      label: 'Desabilitar repositório',
+      description: 'Impede pushes e a criação de pull requests neste repositório.',
+      control: (
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={!!repo.isDisabled} onChange={(e) => save.mutate(e.target.checked)} />
+          {repo.isDisabled ? 'Desabilitado' : 'Habilitado'}
+        </label>
+      )
+    }
+  ]
+  return (
+    <Section title="Configurações do repositório">
+      {error && <ErrorBox error={error} />}
+      <ul className="divide-y divide-border">
+        {rows.map((r) => (
+          <li key={r.label} className="flex items-center gap-3 px-3 py-3 text-sm">
+            <div className="min-w-0 flex-1">
+              <div className="font-semibold">{r.label}</div>
+              <div className="text-[12px] text-muted">{r.description}</div>
+            </div>
+            {r.control}
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}
+
+function RepoPolicies({ org, project, repo }: { org: string; project: string; repo: GitRepo }) {
+  const navigate = useNavigate()
   const policies = useQuery({
     queryKey: ['ps', org, project, 'policies'],
     queryFn: () => adoList<PolicyConfig>({ org, path: `${seg(project)}/_apis/policy/configurations` })
@@ -208,68 +304,202 @@ function PolicyList({ org, project }: { org: string; project: string }) {
     queryFn: () => adoList<PolicyType>({ org, path: `${seg(project)}/_apis/policy/types` }),
     staleTime: Infinity
   })
-  const repos = useQuery({
-    queryKey: ['ps', org, project, 'repos'],
-    queryFn: () => adoList<GitRepo>({ org, path: `${seg(project)}/_apis/git/repositories` })
+  const [pattern, setPattern] = useState('main')
+  const rows = (policies.data ?? []).filter((p) => !p.isDeleted && (p.settings?.scope ?? []).some((s) => !s.repositoryId || s.repositoryId === repo.id))
+  const branches = new Map<string, number>()
+  for (const p of rows) {
+    for (const s of p.settings?.scope ?? []) {
+      const key = s.refName || '*'
+      branches.set(key, (branches.get(key) ?? 0) + 1)
+    }
+  }
+  const repoWide = rows.filter((p) => (p.settings?.scope ?? []).every((s) => !s.refName))
+  return (
+    <div className="flex flex-col gap-4">
+      <Section title="Políticas do repositório">
+        {policies.isLoading && <Loading />}
+        {policies.isError && <ErrorBox error={policies.error} onRetry={() => policies.refetch()} />}
+        {repoWide.length === 0 && <p className="p-3 text-sm text-muted">Nenhuma política só do repositório.</p>}
+        <ul className="divide-y divide-border">
+          {repoWide.map((p) => (
+            <li key={p.id} className="px-3 py-2 text-sm">
+              {types.data?.find((t) => t.id === p.type.id)?.displayName ?? p.type.displayName ?? p.type.id}
+              {p.isEnabled ? <Badge>Ativa</Badge> : <Badge>Inativa</Badge>}
+            </li>
+          ))}
+        </ul>
+      </Section>
+      <Section title="Proteção por branch">
+        <ul className="divide-y divide-border">
+          {[...branches.entries()].filter(([ref]) => ref !== '*').map(([ref, count]) => (
+            <li key={ref}>
+              <button type="button" className="flex w-full items-center px-3 py-2 text-left text-sm hover:bg-surface-2" onClick={() => navigate(`branch?ref=${encodeURIComponent(ref)}`)}>
+                <Code>{branchName(ref)}</Code>
+                <span className="ml-auto text-muted">{count} políticas</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="flex gap-2 p-3">
+          <Input className="w-64" value={pattern} onChange={(e) => setPattern(e.target.value)} placeholder="nome ou padrão da branch" />
+          <Button
+            variant="primary"
+            onClick={() => {
+              const ref = pattern.includes('*') ? pattern : pattern.startsWith('refs/') ? pattern : `refs/heads/${pattern}`
+              navigate(`branch?ref=${encodeURIComponent(ref)}`)
+            }}
+          >
+            Adicionar branch ou padrão
+          </Button>
+        </div>
+      </Section>
+    </div>
+  )
+}
+
+const BRANCH_POLICIES: { id: string; label: string }[] = [
+  { id: POLICY.minReviewers, label: 'Revisores mínimos' },
+  { id: POLICY.required, label: 'Revisores incluídos automaticamente' },
+  { id: POLICY.workItem, label: 'Work items vinculados' },
+  { id: POLICY.comments, label: 'Resolução de comentários' },
+  { id: POLICY.merge, label: 'Tipos de merge permitidos' },
+  { id: POLICY.build, label: 'Validação de build' },
+  { id: POLICY.status, label: 'Status checks' }
+]
+
+function BranchPage() {
+  const { org, project } = useScope()
+  const { repoId = '' } = useParams()
+  const [params] = useSearchParams()
+  const ref = params.get('ref') || 'refs/heads/main'
+  const repos = useRepos(org, project)
+  const repo = repos.data?.find((r) => r.id === repoId)
+  const policies = useQuery({
+    queryKey: ['ps', org, project, 'policies'],
+    queryFn: () => adoList<PolicyConfig>({ org, path: `${seg(project)}/_apis/policy/configurations` })
   })
-
-  const typeName = useMemo(() => new Map((types.data ?? []).map((t) => [t.id, t.displayName])), [types.data])
-  const repoName = useMemo(() => new Map((repos.data ?? []).map((r) => [r.id, r.name])), [repos.data])
-  const rows = useMemo(() => (policies.data ?? []).filter((p) => !p.isDeleted), [policies.data])
-
-  if (policies.isLoading) return <Loading />
-  if (policies.isError) return <div className="p-6"><ErrorBox error={policies.error} onRetry={() => policies.refetch()} /></div>
-  if (rows.length === 0) return <div className="p-6"><Empty title="Nenhuma política configurada neste projeto" /></div>
+  const types = useQuery({
+    queryKey: ['ps', org, project, 'policy-types'],
+    queryFn: () => adoList<PolicyType>({ org, path: `${seg(project)}/_apis/policy/types` }),
+    staleTime: Infinity
+  })
+  const builds = useQuery({
+    queryKey: ['ps', org, project, 'build-defs'],
+    queryFn: () => adoList<BuildDef>({ org, path: `${seg(project)}/_apis/build/definitions`, query: { $top: 200 } })
+  })
+  const matchKind = ref.includes('*') ? 'Wildcard' : 'Exact'
+  const mine = (policies.data ?? []).filter(
+    (p) => !p.isDeleted && (p.settings?.scope ?? []).some((s) => s.repositoryId === repoId && s.refName === ref)
+  )
 
   return (
-    <div className="flex flex-col gap-4 p-6">
-      <Section title="Políticas configuradas">
-        <Table
-          persistKey="projectSettings.repos.policies"
-          rows={rows}
-          rowKey={(p) => p.id}
-          zone={(p) => (p.isEnabled ? 'done' : 'idle')}
-          columns={[
-            {
-              key: 'type',
-              header: 'Tipo',
-              render: (p) => <span className="font-semibold">{typeName.get(p.type.id) ?? p.type.displayName ?? p.type.id}</span>,
-              sortValue: (p) => typeName.get(p.type.id) ?? ''
-            },
-            {
-              key: 'repo',
-              header: 'Repositório',
-              render: (p) => {
-                const ids = (p.settings?.scope ?? []).map((s) => s.repositoryId).filter((x): x is string => !!x)
-                if (!ids.length) return <span className="text-muted">Todos</span>
-                return <span>{ids.map((id) => repoName.get(id) ?? id.slice(0, 8)).join(', ')}</span>
-              }
-            },
-            {
-              key: 'branch',
-              header: 'Branch alvo',
-              render: (p) => {
-                const scopes = p.settings?.scope ?? []
-                if (!scopes.length) return <span className="text-muted">—</span>
-                return (
-                  <span className="flex flex-wrap gap-1">
-                    {scopes.map((s, i) => (
-                      <Code key={i}>{s.refName ? branchName(s.refName) : 'Todas as branches'}</Code>
-                    ))}
-                  </span>
-                )
-              }
-            },
-            { key: 'block', header: 'Obrigatória', render: (p) => (p.isBlocking ? <Badge>Sim</Badge> : <span className="text-muted">Não</span>) },
-            {
-              key: 'enabled',
-              header: 'Situação',
-              render: (p) => (p.isEnabled ? <StateLabel zone="done">Ativa</StateLabel> : <StateLabel zone="idle">Desativada</StateLabel>)
-            }
-          ]}
-        />
-      </Section>
-      <p className="text-[12px] text-muted">Somente leitura. Criar ou alterar políticas fica no portal do Azure DevOps.</p>
-    </div>
+    <>
+      <PageHeader title={branchName(ref) || ref} breadcrumb={<Link to="..">Repositórios</Link>} subtitle={repo?.name} />
+      <div className="flex flex-col gap-4 p-6">
+        {policies.isLoading && <Loading />}
+        {BRANCH_POLICIES.map((kind) => {
+          const typeName = types.data?.find((t) => t.id === kind.id || policyKind(t.id, t.displayName) === policyKind(kind.id, kind.label))?.displayName
+          const existing = mine.filter((p) => p.type.id === kind.id || policyKind(p.type.id, p.type.displayName) === policyKind(kind.id, kind.label))
+          return (
+            <PolicyCard
+              key={kind.id}
+              org={org}
+              project={project}
+              repoId={repoId}
+              refName={ref}
+              matchKind={matchKind}
+              typeId={existing[0]?.type.id ?? types.data?.find((t) => policyKind(t.id, t.displayName) === policyKind(kind.id))?.id ?? kind.id}
+              label={typeName || kind.label}
+              existing={existing}
+              builds={builds.data ?? []}
+            />
+          )
+        })}
+      </div>
+    </>
+  )
+}
+
+function PolicyCard({
+  org,
+  project,
+  repoId,
+  refName,
+  matchKind,
+  typeId,
+  label,
+  existing,
+  builds
+}: {
+  org: string
+  project: string
+  repoId: string
+  refName: string
+  matchKind: string
+  typeId: string
+  label: string
+  existing: PolicyConfig[]
+  builds: BuildDef[]
+}) {
+  const qc = useQueryClient()
+  const current = existing[0]
+  const [open, setOpen] = useState(false)
+  const [enabled, setEnabled] = useState(current?.isEnabled ?? true)
+  const [blocking, setBlocking] = useState(current?.isBlocking ?? true)
+  const [settings, setSettings] = useState<PolicySettings>(current?.settings ?? {})
+  const [error, setError] = useState<string | null>(null)
+
+  const scope = [{ repositoryId: repoId, refName, matchKind }]
+  const body = {
+    isEnabled: enabled,
+    isBlocking: blocking,
+    type: { id: typeId },
+    settings: { ...settings, scope }
+  }
+
+  const save = useMutation({
+    mutationFn: () =>
+      ado({
+        org,
+        method: current ? 'PUT' : 'POST',
+        path: current ? `${seg(project)}/_apis/policy/configurations/${current.id}` : `${seg(project)}/_apis/policy/configurations`,
+        body: current ? { ...current, ...body } : body
+      }),
+    onSuccess: () => {
+      setError(null)
+      setOpen(false)
+      qc.invalidateQueries({ queryKey: ['ps', org, project, 'policies'] })
+    },
+    onError: (e) => setError(errMsg(e))
+  })
+  const remove = useMutation({
+    mutationFn: () => ado({ org, method: 'DELETE', path: `${seg(project)}/_apis/policy/configurations/${current!.id}` }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['ps', org, project, 'policies'] }),
+    onError: (e) => setError(errMsg(e))
+  })
+
+  return (
+    <Section
+      title={label}
+      actions={
+        <span className="flex gap-2">
+          {current && <Button size="sm" variant="danger" loading={remove.isPending} onClick={() => remove.mutate()}>Remover</Button>}
+          <Button size="sm" onClick={() => setOpen((v) => !v)}>{current ? 'Editar' : 'Adicionar'}</Button>
+        </span>
+      }
+    >
+      <div className="px-3 py-2 text-sm text-muted">
+        {current ? (current.isEnabled ? 'Ativa' : 'Inativa') + (current.isBlocking ? ' · obrigatória' : ' · opcional') : 'Não configurada'}
+      </div>
+      {open && (
+        <div className="flex flex-col gap-3 border-t border-border p-3">
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} /> Habilitada</label>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={blocking} onChange={(e) => setBlocking(e.target.checked)} /> Obrigatória</label>
+          <PolicySettingsForm typeId={typeId} displayName={label} settings={settings} onChange={setSettings} buildOptions={builds} />
+          {error && <ErrorBox error={error} />}
+          <Button variant="primary" loading={save.isPending} onClick={() => save.mutate()}>Salvar</Button>
+        </div>
+      )}
+    </Section>
   )
 }
