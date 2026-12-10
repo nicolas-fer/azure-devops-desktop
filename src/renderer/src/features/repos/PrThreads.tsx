@@ -2,11 +2,14 @@
 // trecho de código do contexto e formulário para nova thread (geral ou em linha).
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { ThumbsUp, Trash2 } from 'lucide-react'
 import { Avatar, Button, Loading, Markdown, Select, StateLabel, Textarea, TimeAgo, cx } from '@/components/ui'
 import { ado } from '@/lib/api'
 import { isMe, useMe } from '@/lib/context'
-import { repoKey, repoPath, useRepoMutation, type PrThread, type GitPullRequest } from './repoApi'
+import { repoKey, repoPath, useRepoMutation, type PrThread, type PrComment, type GitPullRequest } from './repoApi'
 import { prPath, THREAD_STATUS, threadStatusKey, threadZone } from './prData'
+import { CommentBox } from './prParts/CommentBox'
+import { CommentContent } from './prParts/SuggestionBlock'
 
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
@@ -65,6 +68,22 @@ export function ThreadCard({
       { onSuccess: () => setEditId(null), onError: (e) => setErr(errMsg(e)) }
     )
 
+  const liked = (c: PrComment) => !!c.usersLiked?.some((u) => isMe(me.data, u))
+  const toggleLike = (commentId: number, isLiked: boolean) =>
+    write.mutate(
+      () =>
+        ado({
+          org,
+          method: isLiked ? 'DELETE' : 'POST',
+          path: `${prPath(project, repo, id)}/threads/${thread.id}/comments/${commentId}/likes`
+        }),
+      { onError: (e) => setErr(errMsg(e)) }
+    )
+  const deleteComment = (commentId: number) =>
+    write.mutate(() => ado({ org, method: 'DELETE', path: `${prPath(project, repo, id)}/threads/${thread.id}/comments/${commentId}` }), {
+      onError: (e) => setErr(errMsg(e))
+    })
+
   const comments = thread.comments.filter((c) => !c.isDeleted)
   const line = ctx?.rightFileStart?.line ?? ctx?.leftFileStart?.line
 
@@ -79,6 +98,11 @@ export function ThreadCard({
           </span>
         )}
         <div className="flex-1" />
+        {pr.status === 'active' && (
+          <Button size="sm" variant="ghost" loading={write.isPending} onClick={() => setStatus(key === 'active' || key === 'pending' ? 2 : 1)}>
+            {key === 'active' || key === 'pending' ? 'Resolver' : 'Reativar'}
+          </Button>
+        )}
         <Select aria-label="Status da thread" className="h-6 w-36 text-[12px]" value={key} onChange={(e) => setStatus(THREAD_STATUS.find((t) => t.key === e.target.value)!.code)}>
           {THREAD_STATUS.map((t) => (
             <option key={t.key} value={t.key}>
@@ -101,10 +125,32 @@ export function ThreadCard({
                   <span className="font-semibold">{c.author.displayName}</span>
                   <span className="text-[12px] text-muted"><TimeAgo date={c.publishedDate} /></span>
                   <div className="flex-1" />
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    title={liked(c) ? 'Descurtir' : 'Curtir'}
+                    aria-label={liked(c) ? 'Descurtir' : 'Curtir'}
+                    icon={<ThumbsUp className={cx('size-3.5', liked(c) && 'fill-current')} />}
+                    onClick={() => toggleLike(c.id, liked(c))}
+                  >
+                    {(c.usersLiked?.length ?? 0) > 0 ? c.usersLiked!.length : ''}
+                  </Button>
                   {mineComment && editId !== c.id && (
                     <Button size="sm" variant="ghost" onClick={() => { setEditId(c.id); setEditText(c.content ?? '') }}>
                       Editar
                     </Button>
+                  )}
+                  {mineComment && editId !== c.id && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      title="Excluir comentário"
+                      aria-label="Excluir comentário"
+                      icon={<Trash2 className="size-3.5" />}
+                      onClick={() => {
+                        if (window.confirm('Excluir este comentário?')) deleteComment(c.id)
+                      }}
+                    />
                   )}
                 </div>
                 {editId === c.id ? (
@@ -117,7 +163,7 @@ export function ThreadCard({
                   </div>
                 ) : (
                   <div className="mt-0.5">
-                    <Markdown>{c.content ?? ''}</Markdown>
+                    <CommentContent org={org} project={project} pr={pr} thread={thread} content={c.content ?? ''} />
                   </div>
                 )}
               </div>
@@ -126,12 +172,9 @@ export function ThreadCard({
         })}
       </div>
       <div className="flex items-start gap-2 border-t border-border px-3 py-2">
-        <Textarea
-          className="min-h-9 flex-1"
-          placeholder="Responder…"
-          value={reply}
-          onChange={(e) => setReply(e.target.value)}
-        />
+        <div className="min-w-0 flex-1">
+          <CommentBox org={org} project={project} pr={pr} value={reply} onChange={setReply} placeholder="Responder…" compact />
+        </div>
         <Button size="sm" variant="primary" disabled={!reply.trim()} loading={write.isPending} onClick={sendReply}>
           Responder
         </Button>
@@ -198,6 +241,7 @@ export function NewThreadForm({
   pr,
   filePath,
   line,
+  endLine,
   placeholder = 'Escreva um comentário…',
   onDone
 }: {
@@ -206,6 +250,8 @@ export function NewThreadForm({
   pr: GitPullRequest
   filePath?: string
   line?: number
+  /** Linha final do intervalo (comentário em várias linhas). */
+  endLine?: number
   placeholder?: string
   onDone?: () => void
 }) {
@@ -220,13 +266,13 @@ export function NewThreadForm({
       body: {
         comments: [{ parentCommentId: 0, content: text.trim(), commentType: 'text' }],
         status: 1,
-        threadContext: filePath && line ? { filePath, rightFileStart: { line, offset: 1 }, rightFileEnd: { line, offset: 1 } } : undefined
+        threadContext: filePath ? (line ? { filePath, rightFileStart: { line, offset: 1 }, rightFileEnd: { line: Math.max(line, endLine ?? line), offset: 1 } } : { filePath }) : undefined
       }
     })
   )
   return (
     <div className="flex flex-col gap-2">
-      <Textarea placeholder={placeholder} value={text} onChange={(e) => setText(e.target.value)} />
+      <CommentBox org={org} project={project} pr={pr} value={text} onChange={setText} placeholder={placeholder} allowSuggestion={!!(filePath && line)} />
       {err && <div className="text-[12px] text-fail-ink">{err}</div>}
       <div className="flex justify-end gap-2">
         {onDone && (

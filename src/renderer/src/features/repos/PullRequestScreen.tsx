@@ -1,9 +1,9 @@
 // Detalhe da pull request: cabeçalho (!ID, estado, branches), abas Visão geral / Arquivos /
 // Atualizações / Commits, e o rail direito (PrRail). Segue o draft aprovado .superdesign/tmp/repos-pr.html.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Check, CheckCheck, Circle, Clock, Copy, GitCommitHorizontal, GitMerge, Lock, MessageSquare, MoreHorizontal, Pencil, ThumbsUp, UserPlus, X, type LucideIcon } from 'lucide-react'
+import { Check, CheckCheck, Circle, Clock, GitCommitHorizontal, GitMerge, MessageSquare, Pencil, UserPlus, X, type LucideIcon } from 'lucide-react'
 import {
   Avatar,
   Badge,
@@ -21,42 +21,44 @@ import {
   Textarea,
   TimeAgo,
   Input,
-  cx,
   formatDate
 } from '@/components/ui'
 import { DiffViewer } from '@/components/CodeEditor'
-import { adoList, seg, webUrl, openExternal, type IdentityRef } from '@/lib/api'
-import { useScope, useMe, isMe } from '@/lib/context'
+import { seg, webUrl, type IdentityRef } from '@/lib/api'
+import { useScope } from '@/lib/context'
 import { prZone } from '@/lib/zones'
 import { changePath, useRepos, repoKey, shortHash, shortRef, useRepoMutation, type GitChange, type GitPullRequest, type PrComment, type PrIteration, type PrThread } from './repoApi'
 import { useReposBase } from './repoParts'
-import { PrRail, useVoteMutation } from './PrRail'
+import { PrRail } from './PrRail'
 import { NewThreadForm, ThreadCard } from './PrThreads'
 import { fileText } from './CommitsScreen'
 import {
-  VOTES,
   patchPrReq,
   prPath,
-  concludeBlockReason,
   prStateZone,
   usePrChanges,
   usePrCommits,
   usePrIterations,
-  usePrPolicies,
   usePrThreads,
   usePullRequest
 } from './prData'
 import { ado } from '@/lib/api'
 import { PrFilesPane } from './PrFilesTree'
 import { AiReviewTab } from './AiReviewTab'
+import { ConflictsTab } from './prParts/ConflictsTab'
+import { EditableTitle } from './prParts/EditableTitle'
+import { OverviewTimeline } from './prParts/OverviewTimeline'
+import { PrHeaderBar } from './prParts/PrHeaderBar'
+import { BinaryPreview, fileKind } from './prParts/BinaryPreview'
+import { CommentBox } from './prParts/CommentBox'
+import { FilesControls, matchesChangeFilter, type ChangeFilter } from './prParts/FilesControls'
+import { useViewedFiles } from './prParts/viewed'
 
-type PrTab = 'visao' | 'arquivos' | 'atualizacoes' | 'commits' | 'ia'
+type PrTab = 'visao' | 'arquivos' | 'atualizacoes' | 'commits' | 'conflitos' | 'ia'
 
 const STATE_LABEL: Record<string, string> = { new: 'Rascunho', progress: 'Ativo', fail: 'Conflito', done: 'Concluído', idle: 'Abandonado' }
 
 const isSystemThread = (t: PrThread) => t.comments.some((c) => c.commentType === 'system')
-const isGeneralThread = (t: PrThread) => !t.threadContext && !isSystemThread(t)
-const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 export function PullRequestScreen() {
   const { repo: repoParam, id = '' } = useParams()
@@ -103,7 +105,7 @@ function PrView({ org, project, repo, id }: { org: string; project: string; repo
       <PageHeader
         variant="entity"
         idPrefix={'!' + p.pullRequestId}
-        title={p.title}
+        title={<EditableTitle org={org} project={project} pr={p} />}
         breadcrumb={
           <button className="hover:text-fg" onClick={() => navigate(`${base}/pullrequests/${seg(repo)}`)}>
             {repo} / Pull requests
@@ -111,10 +113,7 @@ function PrView({ org, project, repo, id }: { org: string; project: string; repo
         }
         actions={
           <>
-            <Button size="sm" icon={<Copy className="size-3.5" />} onClick={() => navigator.clipboard.writeText(url).catch(() => undefined)}>
-              Copiar link
-            </Button>
-            <PrHeaderActions org={org} project={project} pr={p} url={url} />
+            <PrHeaderBar org={org} project={project} pr={p} url={url} />
           </>
         }
       >
@@ -139,6 +138,7 @@ function PrView({ org, project, repo, id }: { org: string; project: string; repo
             { key: 'arquivos', label: 'Arquivos', count: changes.data?.changeEntries.length },
             { key: 'atualizacoes', label: 'Atualizações', count: iterations.data?.length },
             { key: 'commits', label: 'Commits', count: commits.data?.length },
+            ...(p.mergeStatus === 'conflicts' ? [{ key: 'conflitos' as const, label: 'Conflitos' }] : []),
             { key: 'ia', label: 'Revisão IA' }
           ]}
         />
@@ -155,6 +155,7 @@ function PrView({ org, project, repo, id }: { org: string; project: string; repo
             setParams(q)
           }} />}
           {tab === 'commits' && <CommitsTab commits={commits} />}
+          {tab === 'conflitos' && <ConflictsTab org={org} project={project} pr={p} url={url} />}
           {/* Revisão IA fica montada depois de aberta (só escondida), para não matar a sessão do claude ao trocar de aba */}
           {(tab === 'ia' || aiOpened) && (
             <div className={tab === 'ia' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}>
@@ -186,11 +187,8 @@ function OverviewTab({
   const [editing, setEditing] = useState(false)
   const [desc, setDesc] = useState('')
   const [err, setErr] = useState<string | null>(null)
-  const [newGeneral, setNewGeneral] = useState(false)
   const save = useRepoMutation(org, project, (body: Record<string, unknown>) => ado({ org, ...patchPrReq(project, pr.repository.name, pr.pullRequestId, body) }))
 
-  const general = (threads.data ?? []).filter(isGeneralThread)
-  const activity = (threads.data ?? []).filter(isSystemThread)
   return (
     <div className="scroll flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4">
       <Section
@@ -206,7 +204,7 @@ function OverviewTab({
         <div className="p-4">
           {editing ? (
             <div className="flex flex-col gap-2">
-              <Textarea className="min-h-40" value={desc} onChange={(e) => setDesc(e.target.value)} />
+              <CommentBox org={org} project={project} pr={pr} value={desc} onChange={setDesc} placeholder="Descreva a pull request…" />
               {err && <div className="text-[12px] text-fail-ink">{err}</div>}
               <div className="flex justify-end gap-2">
                 <Button onClick={() => setEditing(false)}>Cancelar</Button>
@@ -223,41 +221,7 @@ function OverviewTab({
         </div>
       </Section>
 
-      <Section
-        title={`Comentários · ${general.length}`}
-        actions={
-          <Button size="sm" variant="ghost" onClick={() => setNewGeneral((v) => !v)}>
-            {newGeneral ? 'Fechar' : 'Novo comentário'}
-          </Button>
-        }
-      >
-        <div className="flex flex-col gap-3 p-3">
-          {newGeneral && <NewThreadForm org={org} project={project} pr={pr} onDone={() => setNewGeneral(false)} />}
-          {threads.isLoading && <Loading label="Carregando comentários…" />}
-          {threads.isError && <ErrorBox error={threads.error} onRetry={() => threads.refetch()} />}
-          {threads.data && general.length === 0 && !newGeneral && <div className="text-muted">Nenhum comentário.</div>}
-          {general.map((t) => (
-            <ThreadCard key={t.id} org={org} project={project} pr={pr} thread={t} />
-          ))}
-        </div>
-      </Section>
-
-      <Section title="Atividade">
-        {activity.length === 0 && threads.data && <div className="px-3 py-2 text-muted">Sem atividade registrada.</div>}
-        {activity.map((t) => {
-          const c = t.comments[0]
-          if (!c) return null
-          const ev = describeActivity(t, pr)
-          const Icon = ev.icon
-          return (
-            <div key={t.id} className="flex items-start gap-2 border-b border-border px-3 py-2 last:border-b-0">
-              <Icon className="mt-0.5 size-4 shrink-0 text-muted" />
-              <div className="min-w-0 flex-1">{ev.text}</div>
-              <span className="text-[12px] text-muted whitespace-nowrap"><TimeAgo date={c.publishedDate} /></span>
-            </div>
-          )
-        })}
-      </Section>
+      <OverviewTimeline org={org} project={project} pr={pr} threads={threads} describe={(t) => describeActivity(t, pr)} />
     </div>
   )
 }
@@ -280,6 +244,12 @@ function FilesTab({
   const [side, setSide] = useState(true)
   const [line, setLine] = useState('')
   const [commenting, setCommenting] = useState(false)
+  const [lineEnd, setLineEnd] = useState('')
+  const [filter, setFilter] = useState<ChangeFilter>('all')
+  const [showComments, setShowComments] = useState(true)
+  const [collapsedFiles, setCollapsedFiles] = useState<Set<string>>(() => new Set())
+  const [focusThread, setFocusThread] = useState<number | null>(null)
+  const viewedStore = useViewedFiles(org, project, pr)
   const list = iterations.data ?? []
   const iterParam = Number(params.get('iter'))
   const cmpParam = Number(params.get('cmp'))
@@ -300,8 +270,27 @@ function FilesTab({
     () => (changes.data?.changeEntries ?? []).slice().sort((a, b) => changePath(a).localeCompare(changePath(b), 'pt-BR')),
     [changes.data]
   )
-  const treeItems = useMemo(() => entries.map((e) => ({ path: changePath(e), changeType: e.changeType })), [entries])
-  const selected = entries.find((e) => changePath(e) === file) ?? entries[0]
+  const shown = useMemo(() => entries.filter((e) => matchesChangeFilter(e.changeType, filter)), [entries, filter])
+  const treeItems = useMemo(() => shown.map((e) => ({ path: changePath(e), changeType: e.changeType })), [shown])
+  const selected = shown.find((e) => changePath(e) === file) ?? shown[0]
+  const revOf = (e: GitChange) => e.item.objectId ?? ''
+  const viewedSet = new Set(entries.filter((e) => viewedStore.isViewed(changePath(e), revOf(e))).map(changePath))
+  // Comentários de arquivo, em ordem de caminho e linha, para navegar entre eles
+  const allFileThreads = (threads.data ?? [])
+    .filter((t) => t.threadContext?.filePath && !t.comments.some((c) => c.commentType === 'system'))
+    .sort((a, b) => a.threadContext!.filePath.localeCompare(b.threadContext!.filePath, 'pt-BR') || (a.threadContext!.rightFileStart?.line ?? 0) - (b.threadContext!.rightFileStart?.line ?? 0))
+  const stepComment = (dir: 1 | -1) => {
+    if (allFileThreads.length === 0) return
+    const cur = allFileThreads.findIndex((t) => t.id === focusThread)
+    const next = allFileThreads[cur < 0 ? (dir === 1 ? 0 : allFileThreads.length - 1) : (cur + dir + allFileThreads.length) % allFileThreads.length]
+    setFilter('all')
+    setFile(next.threadContext!.filePath)
+    setShowComments(true)
+    setFocusThread(next.id)
+  }
+  useEffect(() => {
+    if (focusThread) document.getElementById(`pr-thread-${focusThread}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, [focusThread, file, showComments])
   const fileThreads = (threads.data ?? []).filter((t) => t.threadContext?.filePath === (selected ? changePath(selected) : undefined))
 
   if (iterations.isLoading) return <Loading label="Carregando iterações…" />
@@ -311,13 +300,32 @@ function FilesTab({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-border bg-surface px-4 py-2">
         <label className="flex items-center gap-2 text-[12px] text-muted">
-          Iteração
-          <select className="h-7 rounded-sm border border-border bg-surface px-2 text-sm" value={iter?.id ?? ''} onChange={(e) => setParam('iter', e.target.value)}>
+          Versão
+          <select
+            className="h-7 rounded-sm border border-border bg-surface px-2 text-sm"
+            value={!cmp && iter?.id === list[list.length - 1]?.id ? 'all' : cmp && iter && cmp.id === iter.id - 1 ? 'u' + iter.id : !cmp && iter ? 'u' + iter.id : 'custom'}
+            onChange={(e) => {
+              const v = e.target.value
+              const p = new URLSearchParams(params)
+              if (v === 'all') {
+                p.delete('iter')
+                p.delete('cmp')
+              } else if (v.startsWith('u')) {
+                const n = Number(v.slice(1))
+                p.set('iter', String(n))
+                if (n > 1) p.set('cmp', String(n - 1))
+                else p.delete('cmp')
+              }
+              setParams(p)
+            }}
+          >
+            <option value="all">Todas as alterações</option>
             {list.map((i) => (
-              <option key={i.id} value={i.id}>
-                #{i.id} · {i.description ?? 'Atualização'}
+              <option key={i.id} value={'u' + i.id}>
+                Atualização {i.id}
               </option>
             ))}
+            {!!cmp && !!iter && cmp.id !== iter.id - 1 && <option value="custom">Personalizado ({cmp.id} → {iter.id})</option>}
           </select>
         </label>
         <label className="flex items-center gap-2 text-[12px] text-muted">
@@ -336,6 +344,28 @@ function FilesTab({
           {side ? 'Diff inline' : 'Lado a lado'}
         </Button>
       </div>
+      <FilesControls
+        viewedCount={viewedSet.size}
+        total={entries.length}
+        filter={filter}
+        onFilter={setFilter}
+        showComments={showComments}
+        onToggleComments={() => setShowComments((v) => !v)}
+        commentCount={allFileThreads.length}
+        onPrev={() => stepComment(-1)}
+        onNext={() => stepComment(1)}
+        collapsed={selected ? collapsedFiles.has(changePath(selected)) : false}
+        onToggleCollapsed={() =>
+          selected &&
+          setCollapsedFiles((s) => {
+            const n = new Set(s)
+            const k = changePath(selected)
+            if (n.has(k)) n.delete(k)
+            else n.add(k)
+            return n
+          })
+        }
+      />
       {changes.isLoading ? (
         <Loading label="Carregando arquivos…" />
       ) : changes.isError ? (
@@ -343,40 +373,78 @@ function FilesTab({
       ) : entries.length === 0 ? (
         <Empty title="Nenhum arquivo alterado" />
       ) : (
-        <PrFilesPane items={treeItems} selectedPath={selected ? changePath(selected) : undefined} onSelect={setFile}>
+        <PrFilesPane
+          items={treeItems}
+          selectedPath={selected ? changePath(selected) : undefined}
+          onSelect={setFile}
+          viewed={viewedSet}
+          onToggleViewed={(p) => {
+            const e = entries.find((x) => changePath(x) === p)
+            if (e) viewedStore.toggle(p, revOf(e))
+          }}
+        >
           {selected && (
-            <FileDiffPr org={org} project={project} repo={repo} pr={pr} iter={iter} cmp={cmp} change={selected} sideBySide={side} />
+            <div className="flex items-center gap-3 border-b border-border bg-surface-2 px-3 py-1 text-[12px]">
+              <label className="flex items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  checked={viewedSet.has(changePath(selected))}
+                  onChange={() => viewedStore.toggle(changePath(selected), revOf(selected))}
+                  className="accent-[var(--color-accent)]"
+                />
+                Visto
+              </label>
+              <span className="min-w-0 flex-1 truncate font-mono">{changePath(selected)}</span>
+              <span className="text-muted">{selected.changeType}</span>
+            </div>
           )}
-          {selected && (
+          {selected &&
+            !collapsedFiles.has(changePath(selected)) &&
+            (fileKind(changePath(selected)) === 'text' ? (
+              <FileDiffPr org={org} project={project} repo={repo} pr={pr} iter={iter} cmp={cmp} change={selected} sideBySide={side} />
+            ) : (
+              <BinaryPreview org={org} project={project} repo={repo} pr={pr} iter={iter} cmp={cmp} change={selected} />
+            ))}
+          {selected && showComments && (
             <div className="scroll max-h-[45%] overflow-auto border-t border-border bg-surface p-3">
               <div className="mb-2 flex items-center gap-2">
                 <span className="colhead flex-1">Comentários no arquivo</span>
                 {!commenting && (
                   <Button size="sm" onClick={() => setCommenting(true)}>
-                    Comentar em linha
+                    Comentar
                   </Button>
                 )}
               </div>
               {commenting && (
                 <div className="mb-3 flex flex-col gap-2">
-                  <label className="flex items-center gap-2 text-[12px] text-muted">
-                    Linha (lado novo)
-                    <Input className="h-7 w-24" type="number" min={1} value={line} onChange={(e) => setLine(e.target.value)} />
-                  </label>
+                  <div className="flex flex-wrap items-center gap-3 text-[12px] text-muted">
+                    <label className="flex items-center gap-2">
+                      Linha inicial (lado novo)
+                      <Input className="h-7 w-24" type="number" min={1} value={line} onChange={(e) => setLine(e.target.value)} />
+                    </label>
+                    <label className="flex items-center gap-2">
+                      Linha final
+                      <Input className="h-7 w-24" type="number" min={Number(line) || 1} value={lineEnd} disabled={!line} onChange={(e) => setLineEnd(e.target.value)} />
+                    </label>
+                    <span>Sem linha, o comentário vale para o arquivo inteiro.</span>
+                  </div>
                   <NewThreadForm
                     org={org}
                     project={project}
                     pr={pr}
                     filePath={changePath(selected)}
                     line={Number(line) || undefined}
-                    placeholder="Comentário nesta linha…"
+                    endLine={Number(lineEnd) || undefined}
+                    placeholder="Comentário no arquivo ou nas linhas indicadas…"
                     onDone={() => setCommenting(false)}
                   />
                 </div>
               )}
               <div className="flex flex-col gap-2">
                 {fileThreads.map((t) => (
-                  <ThreadCard key={t.id} org={org} project={project} pr={pr} thread={t} />
+                  <div key={t.id} id={`pr-thread-${t.id}`}>
+                    <ThreadCard org={org} project={project} pr={pr} thread={t} />
+                  </div>
                 ))}
                 {fileThreads.length === 0 && !commenting && <div className="text-[12px] text-muted">Nenhum comentário neste arquivo.</div>}
               </div>
@@ -486,166 +554,6 @@ function CommitsTab({ commits }: { commits: { data?: { commitId: string; comment
           </li>
         ))}
       </ul>
-    </div>
-  )
-}
-
-/** Ações do cabeçalho: Aprovar (menu de voto), Concluir (leva às opções do rail) e menu "…". */
-function PrHeaderActions({ org, project, pr, url }: { org: string; project: string; pr: GitPullRequest; url: string }) {
-  const me = useMe(org)
-  const repo = pr.repository.name
-  const active = pr.status === 'active'
-  const policies = usePrPolicies(org, project, pr)
-  const vote = useVoteMutation(org, project, pr)
-  const act = useRepoMutation(org, project, (body: Record<string, unknown>) => ado({ org, ...patchPrReq(project, repo, pr.pullRequestId, body) }))
-  const [err, setErr] = useState<string | null>(null)
-  const myVote = pr.reviewers.find((r) => isMe(me.data, r))?.vote
-
-  const run = (body: Record<string, unknown>) => {
-    setErr(null)
-    act.mutate(body, { onError: (e) => setErr(errMsg(e)) })
-  }
-  const castVote = (v: number) => {
-    setErr(null)
-    vote.mutate(v, { onError: (e) => setErr(errMsg(e)) })
-  }
-
-  const concludeBlock = concludeBlockReason(pr, policies.data)
-
-  return (
-    // Motivo do bloqueio abaixo dos botões, para não espremer o título
-    <div className="flex flex-col items-end gap-1">
-      <div className="flex items-center gap-2">
-      <MenuDropdown
-        label="Aprovar"
-        icon={<ThumbsUp className="size-3.5" />}
-        loading={vote.isPending}
-        disabled={!active}
-        title={active ? 'Votar nesta pull request' : 'Pull request não está ativa'}
-        items={VOTES.map((v) => ({
-          key: String(v.value),
-          label: (
-            <>
-              <span className="inline-flex w-3.5 justify-center">{myVote === v.value && <Check className="size-3.5" />}</span>
-              {v.label}
-            </>
-          ),
-          onSelect: () => castVote(v.value)
-        }))}
-      />
-      <Button
-        variant="success"
-        icon={<GitMerge className="size-3.5" />}
-        disabled={concludeBlock !== null}
-        title={concludeBlock ?? 'Ir para as opções de conclusão no painel'}
-        onClick={() => document.getElementById('pr-completion')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-      >
-        Concluir
-      </Button>
-      <MenuDropdown
-        ariaLabel="Mais ações"
-        title="Mais ações"
-        icon={<MoreHorizontal className="size-4" />}
-        className="px-2"
-        items={[
-          ...(active
-            ? [
-                { key: 'draft', label: pr.isDraft ? 'Publicar rascunho' : 'Marcar como rascunho', onSelect: () => run({ isDraft: !pr.isDraft }) },
-                {
-                  key: 'abandon',
-                  label: 'Abandonar',
-                  danger: true,
-                  onSelect: () => {
-                    if (window.confirm('Abandonar esta pull request?')) run({ status: 'abandoned' })
-                  }
-                }
-              ]
-            : []),
-          ...(pr.status === 'abandoned' ? [{ key: 'reactivate', label: 'Reativar', onSelect: () => run({ status: 'active' }) }] : []),
-          { key: 'open', label: 'Abrir no navegador', onSelect: () => openExternal(url) }
-        ]}
-      />
-      {err && <div className="max-w-xs text-[12px] text-fail-ink">{err}</div>}
-      </div>
-        {concludeBlock && (
-          <span className="inline-flex min-w-0 max-w-[480px] items-center gap-1 text-[12px] text-progress-ink" title={concludeBlock}>
-            <Lock className="size-3.5 shrink-0" />
-            <span className="truncate">{concludeBlock}</span>
-          </span>
-        )}
-    </div>
-  )
-}
-
-interface MenuItem {
-  key: string
-  label: ReactNode
-  onSelect: () => void
-  danger?: boolean
-}
-
-/** Botão que abre um menu suspenso de ações (fecha ao clicar fora). */
-function MenuDropdown({
-  label,
-  icon,
-  loading,
-  disabled,
-  title,
-  ariaLabel,
-  className,
-  items
-}: {
-  label?: string
-  icon?: ReactNode
-  loading?: boolean
-  disabled?: boolean
-  title?: string
-  ariaLabel?: string
-  className?: string
-  items: MenuItem[]
-}) {
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!open) return
-    const onDown = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
-  }, [open])
-  return (
-    <div ref={ref} className="relative">
-      <Button
-        icon={icon}
-        loading={loading}
-        disabled={disabled}
-        title={title}
-        aria-label={ariaLabel}
-        aria-expanded={open}
-        className={className}
-        onClick={() => setOpen((o) => !o)}
-      >
-        {label}
-      </Button>
-      {open && (
-        <div role="menu" className="absolute top-full right-0 z-20 mt-1 min-w-56 rounded-sm border border-border bg-surface py-1 shadow-[0_8px_24px_rgba(0,0,0,0.18)]">
-          {items.map((it) => (
-            <button
-              key={it.key}
-              role="menuitem"
-              type="button"
-              onClick={() => {
-                setOpen(false)
-                it.onSelect()
-              }}
-              className={cx('flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm whitespace-nowrap hover:bg-surface-2', it.danger && 'text-fail-ink')}
-            >
-              {it.label}
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   )
 }
