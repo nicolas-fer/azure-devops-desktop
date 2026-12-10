@@ -400,10 +400,6 @@ function TasksTab({
                     idx === selectedStepIdx && 'bg-row-selected font-semibold'
                   )}
                 >
-                  <span
-                    className={cx('h-6 w-1 shrink-0', step.enabled ? 'bg-zone-done' : 'bg-zone-idle')}
-                    aria-hidden
-                  />
                   <div className="min-w-0 flex-1">
                     <div className={cx('truncate text-sm', !step.enabled && 'text-muted line-through')}>{step.displayName || 'Task'}</div>
                     <div className="truncate font-mono text-[12px] text-muted">

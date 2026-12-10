@@ -2,7 +2,7 @@
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { AdoIcon } from '@/components/AdoIcon'
-import { Button, Empty, ErrorBox, Loading, PageHeader, StateLabel, Tabs, TimeAgo, formatDate, type Zone } from '@/components/ui'
+import { Button, Empty, ErrorBox, Loading, PageHeader, StateLabel, StatusIcon, Tabs, TimeAgo, formatDate, type Zone } from '@/components/ui'
 import { openExternal } from '@/lib/api'
 import { useScope } from '@/lib/context'
 import { pipelinesBase } from '../lib'
@@ -79,8 +79,8 @@ export function ReleaseDetailPage() {
         }
         actions={
           <>
-            <StateLabel zone={o.zone}>{o.label}</StateLabel>
-            <Button variant="ghost" size="sm" icon={<AdoIcon name="NavigateExternalInline" size={14} />} onClick={() => openExternal(portalRelease(org, project, id))}>
+            <StateLabel zone={o.zone} icon={<StatusIcon zone={o.zone} />}>{o.label}</StateLabel>
+            <Button variant="ghost" icon={<AdoIcon name="NavigateExternalInline" size={14} />} onClick={() => openExternal(portalRelease(org, project, id))}>
               Abrir no navegador
             </Button>
           </>

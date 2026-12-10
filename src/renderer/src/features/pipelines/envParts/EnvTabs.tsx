@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { AdoIcon } from '@/components/AdoIcon'
-import { Badge, Button, Empty, ErrorBox, IconButton, Input, Loading, Person, Select, StateLabel, Table, Toolbar, formatDate, type Column, type Zone } from '@/components/ui'
+import { Badge, Button, Empty, ErrorBox, IconButton, Input, Loading, Person, Select, StateLabel, StatusIcon, Table, Toolbar, formatDate, type Column, type Zone } from '@/components/ui'
 import { ado, seg } from '@/lib/api'
 import { ConfirmModal } from '../common'
 import { formatMs, runDurationMs } from '../lib'
@@ -122,7 +122,7 @@ export function DeployTable({ records }: { records: EnvDeploymentRecord[] }) {
       header: 'Stage / job',
       render: (r) => <span className="truncate text-muted">{[r.stageName, r.jobName].filter(Boolean).join(' · ') || '—'}</span>
     },
-    { key: 'status', header: 'Status', width: 140, render: (r) => <StateLabel zone={recZone(r)}>{ENV_LABEL[recZone(r)]}</StateLabel> },
+    { key: 'status', header: 'Status', width: 140, render: (r) => <StateLabel zone={recZone(r)} icon={<StatusIcon zone={recZone(r)} />}>{ENV_LABEL[recZone(r)]}</StateLabel> },
     {
       key: 'dur',
       header: 'Duração',

@@ -1,7 +1,6 @@
 // Modais de Environments: novo, editar, excluir, adicionar recurso; e o menu "…" do environment.
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { KeyRound } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 import { Button, ErrorBox, Field, Input, Modal, Select, Textarea } from '@/components/ui'
 import { ado, adoList, openExternal, seg } from '@/lib/api'
@@ -297,4 +296,4 @@ export function EnvMenu({ org, project, env, onDeleted, extra = [] }: { org: str
   )
 }
 
-export const ENV_EXTRA_ICONS = { checks: <AdoIcon name="Shield" size={14} />, perms: <KeyRound className="size-3.5" /> }
+export const ENV_EXTRA_ICONS = { checks: <AdoIcon name="Shield" size={14} />, perms: <AdoIcon name="Key" size={14} /> }
