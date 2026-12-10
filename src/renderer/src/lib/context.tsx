@@ -23,7 +23,9 @@ export function useProfile() {
   return useQuery({
     queryKey: ['profile'],
     queryFn: () => ado<Profile>({ host: 'app', path: '_apis/profile/profiles/me' }),
-    staleTime: Infinity
+    staleTime: Infinity,
+    // Com PAT restrito a uma organização o serviço global recusa; não vale insistir (o fallback é useCurrentUser)
+    retry: false
   })
 }
 
@@ -98,6 +100,19 @@ export function useMe(org: string) {
       }
     }
   })
+}
+
+/**
+ * Nome e e-mail do usuário para exibição: perfil global quando chega; senão a identidade autenticada na
+ * organização (connectionData), que funciona com PAT restrito a uma organização. Só leitura (GET).
+ */
+export function useCurrentUser(org: string): { name?: string; email?: string; loading: boolean } {
+  const profile = useProfile()
+  const me = useMe(org)
+  const name = profile.data?.displayName || me.data?.displayName || undefined
+  const email = profile.data?.emailAddress || me.data?.uniqueName || undefined
+  const loading = !name && (profile.isLoading || me.isLoading)
+  return { name, email, loading }
 }
 
 /** Testa se uma identidade é o usuário atual (por id ou e-mail). */

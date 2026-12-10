@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { AdoIcon } from '@/components/AdoIcon'
 import { Avatar, Button, Modal, cx } from '@/components/ui'
 import { openExternal, webUrl } from '@/lib/api'
-import { useAccounts, useProfile, useProjects } from '@/lib/context'
+import { useAccounts, useCurrentUser, useProjects } from '@/lib/context'
 import { userSettings } from '@/features/registry'
 import { useTabActive, useTabs } from '@/tabs/context'
 import { useTabHistory } from '@/tabs/history'
@@ -60,7 +60,7 @@ export function TopBar({ org }: { org: string }) {
   const navigate = useNavigate()
   const accounts = useAccounts()
   const projects = useProjects(org)
-  const profile = useProfile()
+  const user = useCurrentUser(org)
   const [text, setText] = useState('')
   const searchRef = useRef<HTMLInputElement>(null)
   const inProject = project !== undefined && !project.startsWith('_')
@@ -262,15 +262,29 @@ export function TopBar({ org }: { org: string }) {
       <HeaderMenu
         title="Conta"
         width={288}
-        icon={profile.data ? <Avatar name={profile.data.displayName} size={28} /> : <span className="block size-7 rounded-full bg-fill-active" />}
+        icon={
+          user.name ? (
+            <Avatar name={user.name} size={28} />
+          ) : (
+            <span className="flex size-7 items-center justify-center rounded-full bg-fill-active text-muted">
+              <AdoIcon name="Contact" size={18} />
+            </span>
+          )
+        }
       >
         {() => (
           <>
             <div className="flex items-center gap-3 px-2 pt-1 pb-3">
-              <Avatar name={profile.data?.displayName} size={40} />
+              {user.name ? (
+                <Avatar name={user.name} size={40} />
+              ) : (
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-fill-active text-muted">
+                  <AdoIcon name="Contact" size={24} />
+                </span>
+              )}
               <div className="min-w-0">
-                <div className="truncate text-sm font-semibold">{profile.data?.displayName ?? 'Carregando…'}</div>
-                <div className="truncate text-[12px] text-muted">{profile.data?.emailAddress ?? ''}</div>
+                <div className="truncate text-sm font-semibold">{user.name ?? (user.loading ? 'Carregando…' : 'Conta')}</div>
+                {user.email && <div className="truncate text-[12px] text-muted">{user.email}</div>}
               </div>
             </div>
             <MenuItem icon={<AdoIcon name="PlayerSettings" />} onSelect={() => navigate(settingsBase + '/profile')}>
