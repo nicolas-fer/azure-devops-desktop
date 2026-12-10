@@ -4,7 +4,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { GitFork, Hammer } from 'lucide-react'
 import { Button, Empty, ErrorBox, ExternalButton, Loading, PageHeader, Tabs } from '@/components/ui'
 import { ado, seg, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
@@ -140,13 +139,13 @@ function FilesView({ repo }: { repo: GitRepo }) {
         actions={
           <>
             <RepoSwitcher screen="files" repo={repo} />
-            <Button variant="ghost" size="sm" icon={<Hammer className="size-3.5" />} onClick={() => navigate(base.replace(/\/repos$/, '/pipelines'))}>
+            <Button variant="ghost" icon={<AdoIcon name="Hammer" size={16} />} onClick={() => navigate(base.replace(/\/repos$/, '/pipelines'))}>
               Configurar build
             </Button>
-            <Button variant="ghost" size="sm" icon={<AdoIcon name="Link" size={14} />} onClick={() => setCloneOpen(true)}>
+            <Button variant="ghost" icon={<AdoIcon name="Link" size={16} />} onClick={() => setCloneOpen(true)}>
               Clonar
             </Button>
-            <Button variant="ghost" size="sm" icon={<GitFork className="size-3.5" />} onClick={() => setForkOpen(true)}>
+            <Button variant="ghost" icon={<AdoIcon name="Fork" size={16} />} onClick={() => setForkOpen(true)}>
               Fork
             </Button>
             <ExternalButton url={portal} />
@@ -157,13 +156,12 @@ function FilesView({ repo }: { repo: GitRepo }) {
           <VersionSelect org={org} project={project} repo={repo.name} value={version} onChange={setVersion} />
           {!empty && (
             <>
-              <Button size="sm" variant="ghost" icon={<AdoIcon name="DocumentSearch" size={14} />} onClick={() => setGotoOpen(true)} title="Atalho: t">
+              <Button variant="ghost" icon={<AdoIcon name="DocumentSearch" size={16} />} onClick={() => setGotoOpen(true)} title="Atalho: t">
                 Ir para arquivo
               </Button>
               <Button
-                size="sm"
                 variant="ghost"
-                icon={<AdoIcon name="Copy" size={14} />}
+                icon={<AdoIcon name="Copy" size={16} />}
                 onClick={() => void copyText(itemPath).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) })}
               >
                 {copied ? 'Copiado' : 'Copiar caminho'}

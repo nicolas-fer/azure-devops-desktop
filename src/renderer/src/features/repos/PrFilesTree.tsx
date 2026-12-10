@@ -2,7 +2,6 @@
 // compactadas, como no ADO), filtro por trecho do caminho, navegação por ↑/↓/Enter e um painel
 // redimensionável cuja largura fica salva em localStorage.
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
-import { ChevronsDownUp, ChevronsUpDown } from 'lucide-react'
 import { IconButton, Input, cx } from '@/components/ui'
 import { AdoIcon } from '@/components/AdoIcon'
 
@@ -294,11 +293,11 @@ export function PrFilesPane({
             <AdoIcon name="Search" size={14} className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-muted" />
             <Input className="pl-7" type="search" placeholder="Filtrar arquivos…" aria-label="Filtrar arquivos" value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
-          <IconButton title="Expandir tudo" className="size-6" onClick={expandAll}>
-            <ChevronsUpDown className="size-3.5" />
+          <IconButton title="Expandir tudo" onClick={expandAll}>
+            <AdoIcon name="ChevronUnfold10" size={16} />
           </IconButton>
-          <IconButton title="Recolher tudo" className="size-6" onClick={collapseAll}>
-            <ChevronsDownUp className="size-3.5" />
+          <IconButton title="Recolher tudo" onClick={collapseAll}>
+            <AdoIcon name="ChevronFold10" size={16} />
           </IconButton>
         </div>
         <div

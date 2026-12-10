@@ -311,10 +311,10 @@ function BranchesView({ repo }: { repo: GitRepo }) {
       </PageHeader>
       <Toolbar className="py-2">
         <div className="relative">
-          <AdoIcon name="Search" size={14} className="pointer-events-none absolute top-1.5 left-2 text-muted" />
-          <Input className="h-7 w-64 pl-7" placeholder="Buscar branch pelo nome" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <AdoIcon name="Search" size={14} className="pointer-events-none absolute top-[9px] left-2 text-muted" />
+          <Input className="w-64 pl-7" placeholder="Buscar branch pelo nome" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
-        <Button size="sm" variant="ghost" onClick={() => setDeletedOpen(true)}>
+        <Button variant="ghost" onClick={() => setDeletedOpen(true)}>
           Branch excluída…
         </Button>
         <Standings

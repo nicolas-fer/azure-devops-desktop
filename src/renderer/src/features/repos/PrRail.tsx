@@ -2,9 +2,8 @@
 // labels e opções de conclusão com as ações de estado (concluir, auto-complete, abandonar, rascunho).
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Ban, CheckCheck, Check, Clock, Circle, RotateCcw, X } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
-import { Badge, Button, Empty, ErrorBox, Field, Input, Loading, Modal, Section, Select, Textarea, ZoneStripe } from '@/components/ui'
+import { Badge, Button, Empty, ErrorBox, Field, Input, Loading, Modal, Section, Select, StatusIcon, Textarea } from '@/components/ui'
 import { ado, adoList } from '@/lib/api'
 import { isMe, useMe } from '@/lib/context'
 import { voteLabel, voteZone, type Zone } from '@/lib/zones'
@@ -89,7 +88,6 @@ function ReviewersSection({ org, project, pr }: { org: string; project: string; 
                 <ReviewerRow
                   key={r.id}
                   r={r}
-                  mine={isMe(me.data, r)}
                   onRemove={() => remove.mutate(r.id, { onError: (e) => setErr(errMsg(e)) })}
                   onToggleRequired={() => toggle.mutate(r, { onError: (e) => setErr(errMsg(e)) })}
                 />
@@ -118,17 +116,16 @@ function ReviewersSection({ org, project, pr }: { org: string; project: string; 
   )
 }
 
-function ReviewerRow({ r, mine, onRemove, onToggleRequired }: { r: PrReviewer; mine: boolean; onRemove: () => void; onToggleRequired: () => void }) {
+function ReviewerRow({ r, onRemove, onToggleRequired }: { r: PrReviewer; onRemove: () => void; onToggleRequired: () => void }) {
   const z: Zone = voteZone(r.vote)
   return (
-    <div className="flex items-center border-b border-border last:border-b-0">
-      <ZoneStripe zone={z} mine={mine} />
+    <div className="flex items-center border-b border-grid-line last:border-b-0">
       <div className="flex min-w-0 flex-1 items-center gap-2 px-3 py-1.5">
+        <StatusIcon zone={z} title={voteLabel(r.vote)} />
         <span className="truncate font-medium">{r.displayName}</span>
         {r.isRequired && <Badge>obrigatório</Badge>}
       </div>
       <span className="flex items-center gap-1 px-3 text-[12px] text-muted whitespace-nowrap">
-        {r.vote === 10 ? <Check className="size-3.5" /> : r.vote === 5 ? <CheckCheck className="size-3.5" /> : r.vote === -5 ? <Clock className="size-3.5" /> : r.vote === -10 ? <X className="size-3.5" /> : <Circle className="size-3.5" />}
         {voteLabel(r.vote)}
       </span>
       <button type="button" title={r.isRequired ? 'Tornar opcional' : 'Tornar obrigatório'} className="px-1 text-[12px] text-muted hover:text-fg" onClick={onToggleRequired}>
@@ -251,7 +248,7 @@ function CompletionSection({ org, project, pr }: { org: string; project: string;
             loading={act.isPending}
             onClick={() => run({ status: 'completed', lastMergeSourceCommit: pr.lastMergeSourceCommit, completionOptions: completion })}
           >
-            <Check className="size-3.5" /> Concluir
+            <AdoIcon name="CheckMark" size={16} /> Concluir
           </Button>
           <Button
             disabled={!active || blocked}
@@ -261,11 +258,11 @@ function CompletionSection({ org, project, pr }: { org: string; project: string;
           </Button>
           {active && (
             <Button variant="danger" onClick={() => run({ status: 'abandoned' })}>
-              <Ban className="size-3.5" /> Abandonar
+              <AdoIcon name="Blocked" size={16} /> Abandonar
             </Button>
           )}
           {!active && pr.status === 'abandoned' && (
-            <Button icon={<RotateCcw className="size-3.5" />} onClick={() => run({ status: 'active' })}>
+            <Button icon={<AdoIcon name="ArrowCounterclockwise" size={16} />} onClick={() => run({ status: 'active' })}>
               Reativar
             </Button>
           )}

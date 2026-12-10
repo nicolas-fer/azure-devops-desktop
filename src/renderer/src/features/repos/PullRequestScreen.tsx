@@ -303,7 +303,7 @@ function FilesTab({
         <label className="flex items-center gap-2 text-[12px] text-muted">
           Versão
           <select
-            className="h-7 rounded-sm border border-field-border bg-field px-2 text-sm"
+            className="h-8 rounded-sm border border-field-border bg-field px-2 text-sm"
             value={!cmp && iter?.id === list[list.length - 1]?.id ? 'all' : cmp && iter && cmp.id === iter.id - 1 ? 'u' + iter.id : !cmp && iter ? 'u' + iter.id : 'custom'}
             onChange={(e) => {
               const v = e.target.value
@@ -331,7 +331,7 @@ function FilesTab({
         </label>
         <label className="flex items-center gap-2 text-[12px] text-muted">
           Comparar com
-          <select className="h-7 rounded-sm border border-field-border bg-field px-2 text-sm" value={cmp?.id ?? ''} onChange={(e) => setParam('cmp', e.target.value || null)}>
+          <select className="h-8 rounded-sm border border-field-border bg-field px-2 text-sm" value={cmp?.id ?? ''} onChange={(e) => setParam('cmp', e.target.value || null)}>
             <option value="">Base do PR</option>
             {list.filter((i) => i.id !== iter?.id).map((i) => (
               <option key={i.id} value={i.id}>
@@ -341,7 +341,7 @@ function FilesTab({
           </select>
         </label>
         <div className="flex-1" />
-        <Button size="sm" variant="ghost" onClick={() => setSide((s) => !s)}>
+        <Button variant="ghost" onClick={() => setSide((s) => !s)}>
           {side ? 'Diff inline' : 'Lado a lado'}
         </Button>
       </div>
@@ -421,11 +421,11 @@ function FilesTab({
                   <div className="flex flex-wrap items-center gap-3 text-[12px] text-muted">
                     <label className="flex items-center gap-2">
                       Linha inicial (lado novo)
-                      <Input className="h-7 w-24" type="number" min={1} value={line} onChange={(e) => setLine(e.target.value)} />
+                      <Input className="w-24" type="number" min={1} value={line} onChange={(e) => setLine(e.target.value)} />
                     </label>
                     <label className="flex items-center gap-2">
                       Linha final
-                      <Input className="h-7 w-24" type="number" min={Number(line) || 1} value={lineEnd} disabled={!line} onChange={(e) => setLineEnd(e.target.value)} />
+                      <Input className="w-24" type="number" min={Number(line) || 1} value={lineEnd} disabled={!line} onChange={(e) => setLineEnd(e.target.value)} />
                     </label>
                     <span>Sem linha, o comentário vale para o arquivo inteiro.</span>
                   </div>
@@ -517,7 +517,7 @@ function UpdatesTab({
     <div className="scroll flex-1 overflow-auto p-4">
       <ul className="flex flex-col">
         {list.map((i) => (
-          <li key={i.id} className="flex items-center gap-3 border-b border-border py-2">
+          <li key={i.id} className="flex items-center gap-3 border-b border-grid-line py-2">
             <IdCell className="w-14 text-right">#{i.id}</IdCell>
             <Avatar identity={i.author} size={22} />
             <div className="min-w-0 flex-1">
@@ -546,8 +546,8 @@ function CommitsTab({ commits }: { commits: { data?: { commitId: string; comment
     <div className="scroll flex-1 overflow-auto p-4">
       <ul className="flex flex-col">
         {list.map((c) => (
-          <li key={c.commitId} className="flex items-center gap-3 border-b border-border py-2">
-            <GitCommitHorizontal className="size-4 text-muted" />
+          <li key={c.commitId} className="flex items-center gap-3 border-b border-grid-line py-2">
+            <AdoIcon name="Commit" size={16} className="text-muted" />
             <Code>{shortHash(c.commitId)}</Code>
             <span className="min-w-0 flex-1 truncate">{c.comment.split('\n')[0]}</span>
             <span className="text-[12px] text-muted">{c.author.name}</span>

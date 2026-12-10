@@ -77,14 +77,14 @@ function PushesView({ repo }: { repo: GitRepo }) {
       />
       <Toolbar className="py-2">
         <Input
-          className="h-7 w-56 font-mono text-[12px]"
+          className="w-56 font-mono text-[12px]"
           placeholder="Branch (ex.: develop)"
           value={branch}
           onChange={(e) => setBranch(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && apply()}
         />
         <Field label="Enviado por" className="flex-row items-center gap-2">
-          <Select className="h-7 w-52" value={pusher} onChange={(e) => setPusher(e.target.value)}>
+          <Select className="w-52" value={pusher} onChange={(e) => setPusher(e.target.value)}>
             <option value="">Todos</option>
             {me.data && <option value={me.data.id}>Eu ({me.data.displayName})</option>}
             {people
@@ -97,16 +97,15 @@ function PushesView({ repo }: { repo: GitRepo }) {
           </Select>
         </Field>
         <Field label="De" className="flex-row items-center gap-2">
-          <Input type="date" className="h-7 w-36" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <Input type="date" className="w-36" value={from} onChange={(e) => setFrom(e.target.value)} />
         </Field>
         <Field label="Até" className="flex-row items-center gap-2">
-          <Input type="date" className="h-7 w-36" value={to} onChange={(e) => setTo(e.target.value)} />
+          <Input type="date" className="w-36" value={to} onChange={(e) => setTo(e.target.value)} />
         </Field>
-        <Button size="sm" variant="primary" onClick={apply}>
+        <Button variant="primary" onClick={apply}>
           Filtrar
         </Button>
         <Button
-          size="sm"
           variant="ghost"
           onClick={() => {
             setBranch('')
@@ -156,10 +155,10 @@ function PushesView({ repo }: { repo: GitRepo }) {
       </div>
       <div className="flex items-center justify-end gap-2 border-t border-border bg-surface px-4 py-2">
         <span className="narrow text-[12px] text-muted">Página {page + 1}</span>
-        <Button size="sm" variant="ghost" disabled={page === 0 || pushes.isFetching} onClick={() => setPage((p) => p - 1)}>
+        <Button variant="ghost" disabled={page === 0 || pushes.isFetching} onClick={() => setPage((p) => p - 1)}>
           Anterior
         </Button>
-        <Button size="sm" variant="ghost" disabled={!pushes.data || pushes.data.length < PAGE || pushes.isFetching} onClick={() => setPage((p) => p + 1)}>
+        <Button variant="ghost" disabled={!pushes.data || pushes.data.length < PAGE || pushes.isFetching} onClick={() => setPage((p) => p + 1)}>
           Próxima
         </Button>
       </div>

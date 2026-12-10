@@ -2,8 +2,7 @@
 // seletor de branch/tag (versão) e diálogo de clone.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Check, GitBranch, GitCommit as GitCommitIcon, Tag } from 'lucide-react'
-import { AdoIcon } from '@/components/AdoIcon'
+import { AdoIcon, type AdoIconName } from '@/components/AdoIcon'
 import { Button, Empty, ErrorBox, Loading, Modal, Tabs, Field, Input, cx } from '@/components/ui'
 import { useScope } from '@/lib/context'
 import { openExternal, seg, webUrl } from '@/lib/api'
@@ -97,13 +96,13 @@ export function RepoSwitcher({ screen, repo }: { screen: string; repo: GitRepo }
         ref={ref}
         type="button"
         aria-label="Repositório"
-        className="flex h-7 w-56 items-center gap-2 rounded-sm bg-fill px-2 text-[12px] hover:bg-fill-hover"
+        className="flex h-8 w-56 items-center gap-2 rounded-sm bg-fill px-2 text-[12px] hover:bg-fill-hover"
         onClick={() => {
           setTerm('')
           setOpen((o) => !o)
         }}
       >
-        <GitBranch className="size-3.5 shrink-0 text-muted" />
+        <AdoIcon name="Branch" size={16} className="shrink-0 text-muted" />
         <span className="flex-1 truncate text-left">{repo.name}</span>
         <AdoIcon name="ChevronDown" size={14} className="shrink-0 text-muted" />
       </button>
@@ -124,7 +123,7 @@ export function RepoSwitcher({ screen, repo }: { screen: string; repo: GitRepo }
                   if (r.name !== repo.name) go(r.name)
                 }}
               >
-                <span className="w-4 shrink-0">{r.name === repo.name && <Check className="size-3.5" />}</span>
+                <span className="w-4 shrink-0">{r.name === repo.name && <AdoIcon name="CheckMark" size={16} />}</span>
                 <span className="truncate">{r.name}</span>
               </button>
             </li>
@@ -195,7 +194,7 @@ export function VersionSelect({
   const names = (list: GitRef[] | undefined) => (list ?? []).map((r) => r.name.replace(/^refs\/(heads|tags)\//, ''))
   const branchNames = names(heads.data)
   const shown = (tab === 'branches' ? branchNames : names(tags.data)).filter((n) => n.toLowerCase().includes(term.trim().toLowerCase()))
-  const Icon = value.type === 'tag' ? Tag : value.type === 'commit' ? GitCommitIcon : GitBranch
+  const iconName: AdoIconName = value.type === 'tag' ? 'Tag' : value.type === 'commit' ? 'Commit' : 'Branch'
   const label = value.type === 'commit' ? value.name.slice(0, 8) : value.name
   const pick = (v: Version) => {
     setOpen(false)
@@ -207,14 +206,14 @@ export function VersionSelect({
         ref={ref}
         type="button"
         aria-label="Branch ou tag"
-        className={cx('flex h-7 w-64 items-center gap-2 rounded-sm bg-fill px-2 font-mono text-[12px] hover:bg-fill-hover', className)}
+        className={cx('flex h-8 w-64 items-center gap-2 rounded-sm bg-fill px-2 font-mono text-[12px] hover:bg-fill-hover', className)}
         onClick={() => {
           setTerm('')
           setTab(value.type === 'tag' ? 'tags' : 'branches')
           setOpen((o) => !o)
         }}
       >
-        <Icon className="size-3.5 shrink-0 text-muted" />
+        <AdoIcon name={iconName} size={16} className="shrink-0 text-muted" />
         <span className="flex-1 truncate text-left">{label}</span>
         <AdoIcon name="ChevronDown" size={14} className="shrink-0 text-muted" />
       </button>
@@ -245,7 +244,7 @@ export function VersionSelect({
                   className={cx('flex h-8 w-full items-center gap-2 px-3 text-left font-mono text-[12px] hover:bg-fill', current && 'bg-row-selected font-semibold')}
                   onClick={() => pick({ type, name: n })}
                 >
-                  <span className="w-4 shrink-0">{current && <Check className="size-3.5" />}</span>
+                  <span className="w-4 shrink-0">{current && <AdoIcon name="CheckMark" size={16} />}</span>
                   <span className="truncate">{n}</span>
                 </button>
               </li>
@@ -292,7 +291,7 @@ function CopyField({ label, value }: { label: string; value: string }) {
       <div className="flex items-center gap-2">
         <Input readOnly value={value} className="font-mono text-[12px]" onFocus={(e) => e.currentTarget.select()} />
         <Button
-          icon={ok ? <Check className="size-3.5" /> : <AdoIcon name="Copy" size={14} />}
+          icon={ok ? <AdoIcon name="CheckMark" size={16} /> : <AdoIcon name="Copy" size={16} />}
           onClick={async () => {
             await navigator.clipboard.writeText(value).catch(() => undefined)
             setOk(true)

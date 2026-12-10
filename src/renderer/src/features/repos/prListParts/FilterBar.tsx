@@ -1,5 +1,5 @@
 // Barra de filtros da lista: palavra-chave, Criado por, Atribuído a, Branch de destino, Tags e Rascunho.
-import { Button, Input, Select, Toolbar } from '@/components/ui'
+import { Button, Input, Select, Toolbar, cx, filterTriggerCls } from '@/components/ui'
 import { AdoIcon } from '@/components/AdoIcon'
 import type { IdentityRef } from '@/lib/api'
 import { EMPTY_FILTERS, hasFilters, type DraftFilter, type PrFilters } from './prTypes'
@@ -8,7 +8,7 @@ import { EMPTY_FILTERS, hasFilters, type DraftFilter, type PrFilters } from './p
 function TagsMenu({ options, value, onChange }: { options: string[]; value: string[]; onChange: (v: string[]) => void }) {
   return (
     <details className="relative">
-      <summary className="inline-flex h-7 cursor-pointer list-none items-center gap-1 rounded-sm bg-fill px-2 text-sm hover:bg-fill-hover">
+      <summary className={cx(filterTriggerCls, 'inline-flex cursor-pointer list-none items-center gap-1')}>
         Tags{value.length > 0 && <span className="narrow font-semibold">({value.length})</span>}
       </summary>
       <div className="absolute z-20 mt-1 max-h-64 min-w-44 overflow-auto rounded-md bg-surface p-1 shadow-callout">
@@ -45,7 +45,7 @@ export function FilterBar({
   return (
     <Toolbar className="gap-2">
       <div className="relative w-56">
-        <AdoIcon name="Search" size={14} className="pointer-events-none absolute top-2 left-2 text-muted" />
+        <AdoIcon name="Search" size={14} className="pointer-events-none absolute top-[9px] left-2 text-muted" />
         <Input className="pl-7" placeholder="Filtrar por palavra-chave" aria-label="Palavra-chave" value={filters.keyword} onChange={(e) => set({ keyword: e.target.value })} />
       </div>
       <Select aria-label="Criado por" value={filters.createdBy} onChange={(e) => set({ createdBy: e.target.value })}>
@@ -92,7 +92,7 @@ export function FilterBar({
         <option value="normal">Sem rascunhos</option>
       </Select>
       {hasFilters(filters) && (
-        <Button variant="ghost" size="sm" onClick={() => onChange(EMPTY_FILTERS)}>
+        <Button variant="ghost" onClick={() => onChange(EMPTY_FILTERS)}>
           Limpar
         </Button>
       )}

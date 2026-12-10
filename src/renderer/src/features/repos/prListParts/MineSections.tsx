@@ -2,7 +2,6 @@
 // e seções personalizadas ("Personalizar exibição"), salvas localmente.
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { SlidersHorizontal } from 'lucide-react'
 import { Button, ErrorBox, Field, IconButton, Input, Loading, Modal, Select, cx } from '@/components/ui'
 import { AdoIcon } from '@/components/AdoIcon'
 import { isMe } from '@/lib/context'
@@ -181,7 +180,7 @@ export function MineSections({
   return (
     <div className={cx('flex flex-col')}>
       <div className="flex items-center justify-end border-b border-border px-6 py-1.5">
-        <Button variant="ghost" size="sm" icon={<SlidersHorizontal className="size-3.5" />} onClick={() => setDialog(true)}>
+        <Button variant="ghost" icon={<AdoIcon name="Equalizer" size={16} />} onClick={() => setDialog(true)}>
           Personalizar exibição
         </Button>
       </div>

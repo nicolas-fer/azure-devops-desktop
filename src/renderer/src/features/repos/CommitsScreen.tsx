@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Network } from 'lucide-react'
 import {
   Avatar,
   Button,
@@ -16,6 +15,7 @@ import {
   Loading,
   PageHeader,
   Select,
+  StatusIcon,
   Toolbar,
   TimeAgo,
   cx,
@@ -40,9 +40,9 @@ type HistoryMode = 'fullHistory' | 'simplifiedHistory' | 'firstParent'
 const EMPTY = { author: '', itemPath: '', from: '', to: '' }
 
 function BuildIcon({ state }: { state?: BuildState }) {
-  if (state === 'done') return <AdoIcon name="StatusCircleCheckmark" size={14} className="shrink-0 text-done-ink" title="Build com sucesso" />
-  if (state === 'fail') return <AdoIcon name="StatusCircleErrorX" size={14} className="shrink-0 text-fail-ink" title="Build com falha" />
-  if (state === 'progress') return <AdoIcon name="StatusCircleRing" size={14} className="shrink-0 text-progress-ink" title="Build em andamento" />
+  if (state === 'done') return <StatusIcon zone="done" size={14} title="Build com sucesso" />
+  if (state === 'fail') return <StatusIcon zone="fail" size={14} title="Build com falha" />
+  if (state === 'progress') return <StatusIcon zone="progress" size={14} title="Build em andamento" />
   return null
 }
 
@@ -151,7 +151,7 @@ function CommitsView({ repo }: { repo: GitRepo }) {
           <Select
             aria-label="Modo de histórico"
             title="Modo de histórico (a API aplica o modo junto do filtro de caminho)"
-            className="h-7 w-48 text-[12px]"
+            className="w-48"
             value={mode}
             onChange={(e) => { setMode(e.target.value as HistoryMode); setPage(0) }}
           >
@@ -160,9 +160,8 @@ function CommitsView({ repo }: { repo: GitRepo }) {
             <option value="firstParent">Primeiro pai</option>
           </Select>
           <Button
-            size="sm"
             variant={showGraph ? 'primary' : 'default'}
-            icon={<Network className="size-3.5" />}
+            icon={<AdoIcon name="Network" size={16} />}
             onClick={() => {
               localStorage.setItem(GRAPH_KEY, showGraph ? '0' : '1')
               setShowGraph(!showGraph)
@@ -172,13 +171,13 @@ function CommitsView({ repo }: { repo: GitRepo }) {
           </Button>
           <div className="flex items-center gap-1">
             <Input
-              className="h-7 w-52 font-mono text-[12px]"
+              className="w-52 font-mono text-[12px]"
               placeholder="Buscar por ID do commit"
               value={idText}
               onChange={(e) => { setIdText(e.target.value); setIdErr(null) }}
               onKeyDown={(e) => e.key === 'Enter' && void searchId()}
             />
-            <Button size="sm" icon={<AdoIcon name="Search" size={14} />} loading={searching} onClick={() => void searchId()}>
+            <Button icon={<AdoIcon name="Search" size={16} />} loading={searching} onClick={() => void searchId()}>
               Buscar
             </Button>
           </div>
@@ -186,20 +185,19 @@ function CommitsView({ repo }: { repo: GitRepo }) {
         </div>
       </PageHeader>
       <Toolbar className="py-2">
-        <Input className="h-7 w-44" placeholder="Autor" value={author} onChange={(e) => setAuthor(e.target.value)} />
-        <Input className="h-7 w-56 font-mono text-[12px]" placeholder="Caminho (ex.: /src)" value={itemPath} onChange={(e) => setItemPath(e.target.value)} />
+        <Input className="w-44" placeholder="Autor" value={author} onChange={(e) => setAuthor(e.target.value)} />
+        <Input className="w-56 font-mono text-[12px]" placeholder="Caminho (ex.: /src)" value={itemPath} onChange={(e) => setItemPath(e.target.value)} />
         <Field label="De" className="flex-row items-center gap-2">
-          <Input type="date" className="h-7 w-36" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <Input type="date" className="w-36" value={from} onChange={(e) => setFrom(e.target.value)} />
         </Field>
         <Field label="Até" className="flex-row items-center gap-2">
-          <Input type="date" className="h-7 w-36" value={to} onChange={(e) => setTo(e.target.value)} />
+          <Input type="date" className="w-36" value={to} onChange={(e) => setTo(e.target.value)} />
         </Field>
-        <Button variant="primary" size="sm" onClick={apply}>
+        <Button variant="primary" onClick={apply}>
           Filtrar
         </Button>
         <Button
           variant="ghost"
-          size="sm"
           onClick={() => {
             setAuthor('')
             setItemPath('')
@@ -301,11 +299,11 @@ function CommitsView({ repo }: { repo: GitRepo }) {
           </div>
           <div className="flex items-center justify-end gap-2 border-t border-border bg-surface px-4 py-2">
             <span className="narrow text-[12px] text-muted">Página {page + 1}</span>
-            <Button size="sm" variant="ghost" icon={<AdoIcon name="ChevronLeft" size={14} />} disabled={page === 0 || commits.isFetching} onClick={() => setPage((p) => p - 1)}>
+            <Button variant="ghost" icon={<AdoIcon name="ChevronLeft" size={16} />} disabled={page === 0 || commits.isFetching} onClick={() => setPage((p) => p - 1)}>
               Anterior
             </Button>
-            <Button size="sm" variant="ghost" disabled={!commits.data || commits.data.length < PAGE || commits.isFetching} onClick={() => setPage((p) => p + 1)}>
-              Próxima <AdoIcon name="ChevronRight" size={14} />
+            <Button variant="ghost" disabled={!commits.data || commits.data.length < PAGE || commits.isFetching} onClick={() => setPage((p) => p + 1)}>
+              Próxima <AdoIcon name="ChevronRight" size={16} />
             </Button>
           </div>
         </div>
