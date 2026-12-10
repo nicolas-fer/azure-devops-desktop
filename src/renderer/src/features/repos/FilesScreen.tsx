@@ -135,7 +135,7 @@ function FilesView({ repo }: { repo: GitRepo }) {
       <PageHeader
         title="Arquivos"
         subtitle={repo.name}
-        breadcrumb={<Crumbs repo={repo.name} path={itemPath} onOpen={(p) => openPath(p)} />}
+        breadcrumb={normPath(itemPath).split('/').some(Boolean) ? <Crumbs repo={repo.name} path={itemPath} onOpen={(p) => openPath(p)} /> : undefined}
         actions={
           <>
             <RepoSwitcher screen="files" repo={repo} />

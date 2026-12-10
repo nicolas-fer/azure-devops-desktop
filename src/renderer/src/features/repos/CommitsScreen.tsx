@@ -17,6 +17,8 @@ import {
   Select,
   StatusIcon,
   Toolbar,
+  ToolbarGroup,
+  ToolbarSearch,
   TimeAgo,
   cx,
   useResizableColumns
@@ -29,6 +31,7 @@ import { firstLine, repoKey, repoPath, shortHash, versionQuery, versionToStr, ty
 import { GraphCell, buildGraph, graphWidth } from './historyParts/CommitGraph'
 import { CommitDetail } from './historyParts/CommitDetail'
 import { CommitMenu } from './historyParts/CommitMenu'
+import { EmptyRepoGate } from './historyParts/EmptyRepoGate'
 import { findCommit, useBuildStates, usePrsByCommit, useRefBadges, type BuildState } from './historyParts/commitData'
 
 // Mantido aqui para quem já importa de './CommitsScreen' (PullRequestScreen).
@@ -47,7 +50,15 @@ function BuildIcon({ state }: { state?: BuildState }) {
 }
 
 export function CommitsScreen() {
-  return <RepoGate>{(repo) => <CommitsView repo={repo} />}</RepoGate>
+  return (
+    <RepoGate>
+      {(repo) => (
+        <EmptyRepoGate repo={repo} title="Commits" screen="commits">
+          <CommitsView repo={repo} />
+        </EmptyRepoGate>
+      )}
+    </RepoGate>
+  )
 }
 
 function CommitsView({ repo }: { repo: GitRepo }) {
@@ -145,13 +156,26 @@ function CommitsView({ repo }: { repo: GitRepo }) {
             <ExternalButton url={webUrl(org, `${seg(project)}/_git/${seg(repo.name)}/commits`)} />
           </>
         }
-      >
-        <div className="flex flex-wrap items-center gap-3 pb-2">
+      />
+      <Toolbar>
+        <div className="flex min-w-72 flex-1 items-center gap-1">
+          <ToolbarSearch
+            placeholder="Buscar por ID do commit"
+            aria-label="Buscar por ID do commit"
+            value={idText}
+            onChange={(e) => { setIdText(e.target.value); setIdErr(null) }}
+            onKeyDown={(e) => e.key === 'Enter' && void searchId()}
+          />
+          <Button icon={<AdoIcon name="Search" size={16} />} loading={searching} onClick={() => void searchId()}>
+            Buscar
+          </Button>
+        </div>
+        <ToolbarGroup>
           <VersionSelect org={org} project={project} repo={repo.name} value={version} onChange={(v: Version) => { setVersion(v); setPage(0) }} />
           <Select
             aria-label="Modo de histórico"
             title="Modo de histórico (a API aplica o modo junto do filtro de caminho)"
-            className="w-48"
+            className="w-44"
             value={mode}
             onChange={(e) => { setMode(e.target.value as HistoryMode); setPage(0) }}
           >
@@ -160,7 +184,9 @@ function CommitsView({ repo }: { repo: GitRepo }) {
             <option value="firstParent">Primeiro pai</option>
           </Select>
           <Button
-            variant={showGraph ? 'primary' : 'default'}
+            variant="ghost"
+            aria-pressed={showGraph}
+            className={cx(showGraph && 'bg-tint!')}
             icon={<AdoIcon name="Network" size={16} />}
             onClick={() => {
               localStorage.setItem(GRAPH_KEY, showGraph ? '0' : '1')
@@ -169,47 +195,35 @@ function CommitsView({ repo }: { repo: GitRepo }) {
           >
             Grafo
           </Button>
-          <div className="flex items-center gap-1">
-            <Input
-              className="w-52 font-mono text-[12px]"
-              placeholder="Buscar por ID do commit"
-              value={idText}
-              onChange={(e) => { setIdText(e.target.value); setIdErr(null) }}
-              onKeyDown={(e) => e.key === 'Enter' && void searchId()}
-            />
-            <Button icon={<AdoIcon name="Search" size={16} />} loading={searching} onClick={() => void searchId()}>
-              Buscar
-            </Button>
-          </div>
-          {idErr && <span className="text-[12px] text-fail-ink">{idErr}</span>}
-        </div>
-      </PageHeader>
-      <Toolbar className="py-2">
-        <Input className="w-44" placeholder="Autor" value={author} onChange={(e) => setAuthor(e.target.value)} />
-        <Input className="w-56 font-mono text-[12px]" placeholder="Caminho (ex.: /src)" value={itemPath} onChange={(e) => setItemPath(e.target.value)} />
-        <Field label="De" className="flex-row items-center gap-2">
-          <Input type="date" className="w-36" value={from} onChange={(e) => setFrom(e.target.value)} />
-        </Field>
-        <Field label="Até" className="flex-row items-center gap-2">
-          <Input type="date" className="w-36" value={to} onChange={(e) => setTo(e.target.value)} />
-        </Field>
-        <Button variant="primary" onClick={apply}>
-          Filtrar
-        </Button>
-        <Button
-          variant="ghost"
-          onClick={() => {
-            setAuthor('')
-            setItemPath('')
-            setFrom('')
-            setTo('')
-            setPage(0)
-            setApplied(EMPTY)
-          }}
-        >
-          Limpar
-        </Button>
+        </ToolbarGroup>
+        <ToolbarGroup>
+          <Input className="w-36" placeholder="Autor" value={author} onChange={(e) => setAuthor(e.target.value)} />
+          <Input className="w-48" placeholder="Caminho (ex.: /src)" value={itemPath} onChange={(e) => setItemPath(e.target.value)} />
+        </ToolbarGroup>
+        <ToolbarGroup>
+          <Field label="De" className="flex-row items-center gap-2">
+            <Input type="date" className="w-36" value={from} onChange={(e) => setFrom(e.target.value)} />
+          </Field>
+          <Field label="Até" className="flex-row items-center gap-2">
+            <Input type="date" className="w-36" value={to} onChange={(e) => setTo(e.target.value)} />
+          </Field>
+          <Button onClick={apply}>Filtrar</Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setAuthor('')
+              setItemPath('')
+              setFrom('')
+              setTo('')
+              setPage(0)
+              setApplied(EMPTY)
+            }}
+          >
+            Limpar
+          </Button>
+        </ToolbarGroup>
       </Toolbar>
+      {idErr && <div className="px-6 pb-1 text-[12px] text-fail-ink">{idErr}</div>}
       <div className="flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="scroll min-h-0 flex-1 overflow-auto bg-surface">

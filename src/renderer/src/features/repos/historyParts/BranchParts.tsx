@@ -233,7 +233,7 @@ export function DeletedBranchDialog({ open, onClose, org, project, repo }: { ope
       <div className="flex flex-col gap-3">
         <Field label="Nome da branch" hint="A busca usa o histórico de pushes: o nome precisa ser exato.">
           <div className="flex gap-2">
-            <Input value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && name.trim() && void search()} className="font-mono text-[12px]" placeholder="feature/minha-branch" autoFocus />
+            <Input value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && name.trim() && void search()} className="text-[12px]" placeholder="feature/minha-branch" autoFocus />
             <Button variant="primary" loading={busy} disabled={!name.trim()} onClick={() => void search()}>
               Pesquisar
             </Button>

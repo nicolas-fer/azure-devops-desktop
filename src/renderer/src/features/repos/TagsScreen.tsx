@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueries } from '@tanstack/react-query'
-import { Badge, Button, Code, Empty, ErrorBox, ExternalButton, Field, Input, Loading, Modal, PageHeader, Select, Table, TimeAgo, Toolbar, type Column } from '@/components/ui'
+import { Badge, Button, Code, Empty, ErrorBox, ExternalButton, Field, Input, Loading, Modal, PageHeader, Select, Table, TimeAgo, Toolbar, ToolbarSearch, type Column } from '@/components/ui'
 import { ado, adoRaw, saveBase64, seg, webUrl } from '@/lib/api'
 import { AdoIcon } from '@/components/AdoIcon'
 import { useScope } from '@/lib/context'
@@ -25,6 +25,7 @@ import {
 } from './repoApi'
 import { ActionMenu, NewBranchDialog, errMsg, useFilesLink, useHistoryLink } from './historyParts/common'
 import { flattenTree, type TreeItem } from './historyParts/tree'
+import { EmptyRepoGate } from './historyParts/EmptyRepoGate'
 
 interface TagRow {
   name: string
@@ -37,7 +38,15 @@ interface TagRow {
 }
 
 export function TagsScreen() {
-  return <RepoGate>{(repo) => <TagsView repo={repo} />}</RepoGate>
+  return (
+    <RepoGate>
+      {(repo) => (
+        <EmptyRepoGate repo={repo} title="Tags" screen="tags">
+          <TagsView repo={repo} />
+        </EmptyRepoGate>
+      )}
+    </RepoGate>
+  )
 }
 
 function TagsView({ repo }: { repo: GitRepo }) {
@@ -208,11 +217,8 @@ function TagsView({ repo }: { repo: GitRepo }) {
           </>
         }
       />
-      <Toolbar className="py-2">
-        <div className="relative">
-          <AdoIcon name="Search" size={14} className="pointer-events-none absolute top-[9px] left-2 text-muted" />
-          <Input className="w-64 pl-7" placeholder="Buscar tag pelo nome" value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
+      <Toolbar>
+        <ToolbarSearch placeholder="Buscar tag pelo nome" aria-label="Buscar tag pelo nome" value={search} onChange={(e) => setSearch(e.target.value)} />
         {zipErr && <span className="text-[12px] text-fail-ink">{zipErr}</span>}
       </Toolbar>
       <div className="scroll min-h-0 flex-1 overflow-auto">
