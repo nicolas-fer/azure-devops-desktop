@@ -4,6 +4,7 @@ import { useDroppable } from '@dnd-kit/core'
 import { Empty, Input, Loading, ZoneSquare, cx } from '@/components/ui'
 import { shortDate, typeIcon, type TeamIteration, type WorkItem } from '../lib'
 import { pointsOf } from './model'
+import { AdoIcon } from '@/components/AdoIcon'
 
 function SprintDrop({ it, items }: { it: TeamIteration; items: WorkItem[] }) {
   const { setNodeRef, isOver } = useDroppable({ id: `sp-${it.id}`, data: { kind: 'sprint', path: it.path } })
@@ -40,10 +41,9 @@ export function PlanningPanel({ iterations, items, loading }: { iterations: Team
 function ParentDrop({ w, count }: { w: WorkItem; count: number }) {
   const { setNodeRef, isOver } = useDroppable({ id: `mp-${w.id}`, data: { kind: 'parent', id: w.id } })
   const ico = typeIcon(w.fields['System.WorkItemType'])
-  const Icon = ico.icon
   return (
     <div ref={setNodeRef} className={cx('flex items-center gap-2 border-b border-border px-3 py-2 text-sm', isOver && 'bg-surface-2 shadow-[inset_0_0_0_2px_var(--color-focus)]')}>
-      <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
+      <AdoIcon name={ico.icon} size={14} className="shrink-0" style={{ color: ico.color }} />
       <span className="narrow text-muted">#{w.id}</span>
       <span className="min-w-0 flex-1 truncate" title={w.fields['System.Title']}>
         {w.fields['System.Title']}

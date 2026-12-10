@@ -95,11 +95,11 @@ export function MyWorkItemsTab({ org }: { org: string }) {
       sortValue: (w) => String(w.fields['System.Title'] ?? ''),
       render: (w) => {
         const type = String(w.fields['System.WorkItemType'] ?? '')
-        const { icon: Icon, color } = typeIcon(type)
+        const { icon, color } = typeIcon(type)
         return (
           <span className="flex min-w-0 items-center gap-2">
             <span title={type} className="shrink-0">
-              <Icon className="size-4" style={{ color }} />
+              <AdoIcon name={icon} size={16} style={{ color }} />
             </span>
             <span className="truncate font-medium">{String(w.fields['System.Title'] ?? '')}</span>
           </span>

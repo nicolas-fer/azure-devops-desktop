@@ -1,5 +1,4 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { Settings } from 'lucide-react'
 import type { FeatureModule } from '../types'
 import { useScope } from '@/lib/context'
 import { WebOnlyPage } from '@/components/WebOnlyPage'
@@ -43,7 +42,7 @@ const nav = [
 export const projectSettingsFeature: FeatureModule = {
   id: 'projectSettings',
   label: 'Configurações do projeto',
-  icon: Settings,
+  icon: 'Settings',
   scope: 'project',
   path: '_settings',
   nav,

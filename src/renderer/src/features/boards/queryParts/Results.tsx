@@ -114,10 +114,9 @@ function Cell({ w, refName, zones }: { w: WorkItem; refName: string; zones: Retu
   const v = w.fields[refName]
   if (refName === 'System.Title') {
     const t = typeIcon(w.fields['System.WorkItemType'])
-    const Icon = t.icon
     return (
       <span className="flex min-w-0 items-center gap-2">
-        <Icon className="size-3.5 shrink-0" style={{ color: t.color }} />
+        <AdoIcon name={t.icon} size={14} className="shrink-0" style={{ color: t.color }} />
         <span className="truncate">{String(v ?? '')}</span>
       </span>
     )
@@ -125,10 +124,9 @@ function Cell({ w, refName, zones }: { w: WorkItem; refName: string; zones: Retu
   if (refName === 'System.State') return <StateLabel zone={zones.zone(w.fields['System.WorkItemType'], v)}>{String(v ?? '')}</StateLabel>
   if (refName === 'System.WorkItemType') {
     const t = typeIcon(String(v ?? ''))
-    const Icon = t.icon
     return (
       <span className="flex items-center gap-1.5">
-        <Icon className="size-3.5" style={{ color: t.color }} />
+        <AdoIcon name={t.icon} size={14} style={{ color: t.color }} />
         {String(v ?? '')}
       </span>
     )

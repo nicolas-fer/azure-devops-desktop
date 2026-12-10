@@ -1,6 +1,5 @@
 // Feature Boards: work items, quadros, backlogs, sprints e queries (API REST 7.1 do Azure DevOps).
 import { Routes, Route, Navigate } from 'react-router-dom'
-import { SquareKanban } from 'lucide-react'
 import type { FeatureModule } from '../types'
 import { WorkItemsPage, WorkItemRoute } from './WorkItemsPage'
 import { BoardPage } from './BoardPage'
@@ -29,7 +28,7 @@ function BoardsRoutes() {
 export const boardsFeature: FeatureModule = {
   id: 'boards',
   label: 'Boards',
-  icon: SquareKanban,
+  icon: 'BacklogBoard',
   scope: 'project',
   path: 'boards',
   nav: [

@@ -78,7 +78,6 @@ function Editor({
   const f = wi.fields
   const type: string = f['System.WorkItemType']
   const ico = typeIcon(type)
-  const Icon = ico.icon
   const zones = useStateZones(org, project, [type])
   const areas = useClassification(org, project, 'Areas')
   const iters = useClassification(org, project, 'Iterations')
@@ -321,7 +320,7 @@ function Editor({
       <div className="border-b border-border bg-surface px-5 pt-3 pb-3">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <div className="flex min-w-0 flex-1 basis-80 items-center gap-2">
-            <Icon className="size-4 shrink-0" style={{ color: ico.color }} aria-label={type} />
+            <AdoIcon name={ico.icon} size={16} className="shrink-0" style={{ color: ico.color }} title={type} />
             <span className="narrow shrink-0 text-base text-muted">#{wi.id}</span>
             <input
               value={val('System.Title') ?? ''}

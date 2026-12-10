@@ -203,7 +203,6 @@ export function BoardCard({
   const f = w.fields
   const type = f['System.WorkItemType']
   const ico = typeIcon(type)
-  const Icon = ico.icon
   const configured = (cardSettings?.cards?.[type] ?? []).map((x) => x.fieldIdentifier)
   const shownFields = configured.length ? configured : DEFAULT_CARD_FIELDS
   const has = (ref: string) => shownFields.includes(ref)
@@ -253,7 +252,7 @@ export function BoardCard({
       <TypeBar color={ico.color} />
       <div className="min-w-0 flex-1 p-2">
         <div className="mb-1 flex items-center gap-1.5">
-          <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
+          <AdoIcon name={ico.icon} size={14} className="shrink-0" style={{ color: ico.color }} />
           {display.id && has('System.Id') && <IdCell className="text-sm">#{w.id}</IdCell>}
           <span className="flex-1" />
           {isBlocked(f) && <StateLabel zone="fail">Bloqueado</StateLabel>}

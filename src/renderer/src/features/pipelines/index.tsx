@@ -1,6 +1,5 @@
 // Feature Pipelines: Pipelines, Execuções, Run, Editar YAML, Environments, Releases e Library.
 import { Routes, Route, Navigate } from 'react-router-dom'
-import { Rocket } from 'lucide-react'
 import { PipelinesList } from './PipelinesList'
 import { RunsPage } from './RunsPage'
 import { RunDetail } from './RunDetail'
@@ -35,7 +34,7 @@ function PipelinesRoutes() {
 export const pipelinesFeature: FeatureModule = {
   id: 'pipelines',
   label: 'Pipelines',
-  icon: Rocket,
+  icon: 'Rocket',
   scope: 'project',
   path: 'pipelines',
   nav: [

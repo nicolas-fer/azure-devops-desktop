@@ -84,7 +84,6 @@ export function BacklogRow({ node, zone, mine, cols, selected, canDrag, hint, it
     setDropRef(el)
   }
   const ico = typeIcon(f['System.WorkItemType'])
-  const Icon = ico.icon
   const who = asIdentity(f['System.AssignedTo'])
   const sp = f['Microsoft.VSTS.Scheduling.StoryPoints'] ?? f['Microsoft.VSTS.Scheduling.Effort']
   const iterPath = String(f['System.IterationPath'] ?? '')
@@ -110,7 +109,7 @@ export function BacklogRow({ node, zone, mine, cols, selected, canDrag, hint, it
             ) : (
               <span className="w-3.5 shrink-0" />
             )}
-            <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
+            <AdoIcon name={ico.icon} size={14} className="shrink-0" style={{ color: ico.color }} />
             <button type="button" onClick={(e) => (e.stopPropagation(), onOpen(w.id))} className={cx('truncate text-left hover:underline', muted && 'font-semibold')}>
               {f['System.Title']}
             </button>

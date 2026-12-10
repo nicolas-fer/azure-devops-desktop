@@ -146,7 +146,6 @@ function TaskCard({
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: `task-${w.id}`, data: { item: w } })
   const f = w.fields
   const ico = typeIcon(f['System.WorkItemType'])
-  const Icon = ico.icon
   const who = asIdentity(f['System.AssignedTo'])
   const [editRem, setEditRem] = useState<string | null>(null)
   const [editWho, setEditWho] = useState(false)
@@ -174,7 +173,7 @@ function TaskCard({
       <TypeBar color={ico.color} />
       <div className="min-w-0 flex-1 p-2">
         <div className="mb-1 flex items-center gap-1.5">
-          <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
+          <AdoIcon name={ico.icon} size={14} className="shrink-0" style={{ color: ico.color }} />
           <IdCell className="text-[12px]">#{w.id}</IdCell>
           <span className="flex-1" />
           {editRem !== null ? (
@@ -457,7 +456,6 @@ export function Taskboard({
                   const laneTasks = shown(l)
                   const remaining = laneTasks.reduce((s, t) => s + remainingOf(t), 0)
                   const ico = l.parent ? typeIcon(l.parent.fields['System.WorkItemType']) : null
-                  const Ico = ico?.icon
                   return (
                     <div key={l.key} className="flex gap-3 border-b border-border py-2">
                       <div className="w-[240px] shrink-0">
@@ -467,7 +465,7 @@ export function Taskboard({
                           </button>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5">
-                              {Ico && ico && <Ico className="size-3.5 shrink-0" style={{ color: ico.color }} />}
+                              {ico && <AdoIcon name={ico.icon} size={14} className="shrink-0" style={{ color: ico.color }} />}
                               {l.parent && <IdCell className="text-[12px]">#{l.parent.id}</IdCell>}
                             </div>
                             {l.parent ? (

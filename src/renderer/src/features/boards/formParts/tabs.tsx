@@ -154,7 +154,6 @@ export function LinksTab({ org, project, wi, onOpen }: { org: string; project: s
             const item = wid ? linked.data?.get(wid) : undefined
             const art = r.rel === 'ArtifactLink' ? parseArtifact(r.url) : null
             const ico = typeIcon(item?.fields['System.WorkItemType'])
-            const Icon = ico.icon
             const state: string | undefined = item?.fields['System.State']
             return (
               <tr key={i + r.url} className="border-b border-grid-line align-top hover:bg-row-hover">
@@ -164,7 +163,7 @@ export function LinksTab({ org, project, wi, onOpen }: { org: string; project: s
                 <td className="px-2 py-1.5">
                   {wid ? (
                     <button type="button" onClick={() => onOpen?.(wid)} className="flex items-center gap-1.5 text-left text-link hover:text-link-hover hover:underline">
-                      <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
+                      <AdoIcon name={ico.icon} size={14} className="shrink-0" style={{ color: ico.color }} />
                       <span className="narrow text-muted">#{wid}</span>
                       <span className="truncate">{item?.fields['System.Title']}</span>
                     </button>

@@ -71,7 +71,7 @@ function TimelineCard({
 
   const matchedStyle = cardStyles.find((s) => s.isEnabled && matchesClauses(item.fields, s.clauses))
   const bgStyle = matchedStyle?.settings?.['background-color']
-  const { icon: Icon, color } = typeIcon(item.workItemType)
+  const { icon, color } = typeIcon(item.workItemType)
 
   return (
     <div
@@ -90,7 +90,7 @@ function TimelineCard({
       <TypeBar color={color} />
       <div className="flex min-w-0 flex-1 flex-col gap-1 p-2">
         <div className="flex items-start gap-1.5">
-          <Icon className="mt-0.5 size-3.5 shrink-0" style={{ color }} />
+          <AdoIcon name={icon} size={14} className="mt-0.5 shrink-0" style={{ color }} />
           <div className="min-w-0 flex-1 text-[12px] leading-4 font-medium">
             {cardFields.showId !== false && <IdCell className="mr-1 text-muted">#{item.id}</IdCell>}
             <span className="break-words">{item.title}</span>

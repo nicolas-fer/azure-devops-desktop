@@ -85,10 +85,9 @@ export function ParentDialog({
               {!loading && list.length === 0 && <div className="px-3 py-2 text-[12px] text-muted">Nenhum item encontrado</div>}
               {list.map((c) => {
                 const ico = typeIcon(c.fields['System.WorkItemType'])
-                const Icon = ico.icon
                 return (
                   <button key={c.id} type="button" onClick={() => onPick(c.id)} className="flex h-8 items-center gap-2 border-b border-grid-line px-3 text-left text-sm last:border-b-0 hover:bg-row-hover">
-                    <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
+                    <AdoIcon name={ico.icon} size={14} className="shrink-0" style={{ color: ico.color }} />
                     <span className="narrow text-muted">#{c.id}</span>
                     <span className="truncate">{c.fields['System.Title']}</span>
                   </button>

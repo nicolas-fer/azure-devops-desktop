@@ -24,8 +24,7 @@ const Marker = ({ strong }: { strong: boolean }) => (
 function HubGlyph({ f }: { f: FeatureModule }) {
   const src = HUB_ICONS[f.id]
   if (src) return <img src={src} alt="" draggable={false} className="size-6" />
-  const Icon = f.icon
-  return <Icon className="size-4" />
+  return <AdoIcon name={f.icon} size={16} />
 }
 
 /** Páginas de um hub: linhas de 40px com o ícone do portal; a atual em semibold com a barra azul. */
