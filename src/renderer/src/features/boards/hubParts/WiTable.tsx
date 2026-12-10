@@ -37,7 +37,12 @@ export function WiTable({
   persistKey: string
 }) {
   const defs = columns.map((k) => columnByKey(k)).filter((c): c is NonNullable<ReturnType<typeof columnByKey>> => !!c)
-  const resize = useResizableColumns(persistKey, [...defs.map((c) => ({ key: c.key, width: c.width })), { key: '__more', width: MORE_W }])
+  // Larguras são preferência: se a soma passa do contêiner as colunas encolhem na proporção até o mínimo de cada uma, e a
+  // sobra vai para o Título (texto principal), nunca para uma coluna vazia à direita. A coluna de ações é fixa.
+  const resize = useResizableColumns(persistKey, [
+    ...defs.map((c) => ({ key: c.key, width: c.width, flex: c.key === 'title' })),
+    { key: '__more', width: MORE_W, minWidth: MORE_W }
+  ])
 
   return (
     <div className="overflow-auto bg-surface select-none">

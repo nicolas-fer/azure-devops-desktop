@@ -7,12 +7,14 @@ import { asIdentity, isBlocked, typeIcon, type TeamIteration } from '../lib'
 import { assignedLabel, colDef, tagsOf, type BNode } from './model'
 
 export const rowTemplate = (cols: string[]) => `52px ${cols.map((k) => colDef(k)?.width ?? '120px').join(' ')} 36px`
+// A tela define --bl-cols (larguras ajustadas ao contêiner, veja fit.ts); sem ela vale a grade original.
+const tpl = (cols: string[]) => `var(--bl-cols, ${rowTemplate(cols)})`
 
 export type DropHint = { id: number; mode: 'before' | 'into' } | null
 
 export function HeaderRow({ cols, allSelected, onToggleAll }: { cols: string[]; allSelected: boolean; onToggleAll: () => void }) {
   return (
-    <div style={{ gridTemplateColumns: rowTemplate(cols) }} className="sticky top-0 z-[1] grid h-8 items-center border-b border-border bg-surface colhead">
+    <div style={{ gridTemplateColumns: tpl(cols) }} className="sticky top-0 z-[1] grid h-8 items-center border-b border-border bg-surface colhead">
       <span className="flex justify-end pr-2">
         <input type="checkbox" aria-label="Selecionar todos" checked={allSelected} onChange={onToggleAll} />
       </span>
@@ -31,7 +33,7 @@ export function HeaderRow({ cols, allSelected, onToggleAll }: { cols: string[]; 
 
 export function GroupRow({ label, count, open, cols, onToggle }: { label: string; count: number; open: boolean; cols: string[]; onToggle: () => void }) {
   return (
-    <div style={{ gridTemplateColumns: rowTemplate(cols) }} className="grid h-8 items-center border-b border-border bg-surface-2">
+    <div style={{ gridTemplateColumns: tpl(cols) }} className="grid h-8 items-center border-b border-border bg-surface-2">
       <span />
       <button type="button" onClick={onToggle} className="col-span-full flex items-center gap-1.5 px-3 text-left font-semibold" style={{ gridColumn: '2 / -1' }}>
         {open ? <AdoIcon name="ChevronDown" size={14} /> : <AdoIcon name="ChevronRight" size={14} />}
@@ -44,7 +46,7 @@ export function GroupRow({ label, count, open, cols, onToggle }: { label: string
 
 export function ForecastRow({ label, dates, pts, velocity, cols }: { label: string; dates: string; pts: number; velocity: number; cols: string[] }) {
   return (
-    <div style={{ gridTemplateColumns: rowTemplate(cols) }} className="grid h-7 items-center border-y border-dashed border-border bg-surface-2">
+    <div style={{ gridTemplateColumns: tpl(cols) }} className="grid h-7 items-center border-y border-dashed border-border bg-surface-2">
       <span />
       <span className="flex items-center gap-3 px-3 text-[12px] font-semibold" style={{ gridColumn: '2 / -1' }}>
         <span>Previsão · {label}</span>
@@ -172,7 +174,7 @@ export function BacklogRow({ node, zone, mine, cols, selected, canDrag, hint, it
     <div
       ref={setRef}
       data-row-id={w.id}
-      style={{ gridTemplateColumns: rowTemplate(cols), transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined, opacity: isDragging ? 0.5 : 1 }}
+      style={{ gridTemplateColumns: tpl(cols), transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined, opacity: isDragging ? 0.5 : 1 }}
       onClick={(e) => {
         if ((e.target as HTMLElement).closest('button,select,input,a')) return
         onSelect(e)

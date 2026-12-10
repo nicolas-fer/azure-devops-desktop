@@ -545,8 +545,9 @@ export function BoardPage() {
     <PageHeader
       title="Quadro"
       subtitle={
-        <span className="flex flex-wrap items-center gap-3">
-          <Select value={teamName} onChange={(e) => setTeam(e.target.value)} className="h-8 w-auto min-w-44 font-semibold" aria-label="Time">
+        // Seletor de time nunca encolhe nem quebra (sempre visível); o sprint atual é o que cede, com reticências
+        <span className="flex min-w-0 flex-nowrap items-center gap-3">
+          <Select value={teamName} onChange={(e) => setTeam(e.target.value)} className="h-8 w-auto min-w-44 shrink-0 font-semibold" aria-label="Time">
             {(teams.data ?? []).map((t) => (
               <option key={t.id} value={t.name}>
                 {t.name}
@@ -559,7 +560,7 @@ export function BoardPage() {
               aria-pressed={sprintOnly}
               title="Mostrar só o sprint atual"
               onClick={() => setSprintOnly((v) => !v)}
-              className={`colhead rounded-sm px-1 whitespace-nowrap hover:text-fg ${sprintOnly ? 'text-fg underline decoration-2 underline-offset-4' : ''}`}
+              className={`colhead min-w-0 truncate rounded-sm px-1 hover:text-fg ${sprintOnly ? 'text-fg underline decoration-2 underline-offset-4' : ''}`}
             >
               {curIter.name}
               {fmtRange(curIter.attributes?.startDate, curIter.attributes?.finishDate) && ` · ${fmtRange(curIter.attributes?.startDate, curIter.attributes?.finishDate)}`}
@@ -628,14 +629,14 @@ export function BoardPage() {
     <div ref={rootRef} className={`flex min-h-0 flex-1 flex-col ${full ? 'bg-surface' : ''}`}>
       {header}
       <Toolbar>
-        <ToolbarGroup>
-          <QueryView query={items}>{() => <Standings items={standings} value={colF} onSelect={(k) => setColF(k)} />}</QueryView>
+        {/* Contadores direto na Toolbar: ocupam uma linha própria que quebra; o resto fica na linha de baixo */}
+        <QueryView query={items}>{() => <Standings items={standings} value={colF} onSelect={(k) => setColF(k)} />}</QueryView>
+        <ToolbarGroup wrap>
           {colF && (
             <Button variant="ghost" onClick={() => setColF(null)}>
               Mostrar todas as colunas
             </Button>
           )}
-          <span className="h-5 w-px bg-border" />
           <MineToggle active={mineOnly} onChange={setMineOnly} count={all.filter(isMineW).length} />
         </ToolbarGroup>
         <BoardFilterBar filters={filters} onChange={setFilters} options={options} />

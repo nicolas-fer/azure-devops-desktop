@@ -32,12 +32,13 @@ export function DropMenuShell({
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className={cx(
-          'flex h-7 w-full min-w-0 items-center justify-between gap-1 rounded-sm border border-field-border bg-field px-2 text-left text-sm outline-none focus:border-accent focus:shadow-[0_0_0_3px_var(--color-focus-halo),0_0_0_1px_var(--color-focus)] disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-disabled',
-          invalid ? 'border-zone-fail' : 'border-border'
+          // Mesmo desenho do Select da base: 32px, sem borda, fundo bg-fill, hover bg-fill-hover, chevron à direita e valor com reticências
+          'flex h-8 w-full min-w-0 items-center justify-between gap-1 rounded-sm border-0 bg-fill px-2 text-left text-sm text-fg hover:bg-fill-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--focus-border-color)] disabled:cursor-default disabled:bg-fill disabled:text-disabled',
+          invalid && 'shadow-[inset_0_0_0_1px_var(--color-zone-fail)]'
         )}
       >
         <span className="min-w-0 flex-1 truncate">{trigger}</span>
-        {!disabled && <AdoIcon name="ChevronDown" className="size-3.5 shrink-0 text-muted" />}
+        <AdoIcon name="ChevronDown" className="size-4 shrink-0" />
       </button>
       {open && <div className="absolute top-full left-0 z-40 mt-1 rounded-md bg-surface shadow-callout">{children(close)}</div>}
     </div>
