@@ -1,17 +1,25 @@
-// Editar YAML (rota edit/:definitionId): carrega o arquivo do repositório, prévia com a API e salva por commit (push).
-import { useEffect, useState } from 'react'
+// Editar YAML (rota edit/:definitionId): carrega o arquivo do repositório, prévia com a API e salva por commit (push) ou nova branch com pull request.
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Eye, Save, Undo2 } from 'lucide-react'
-import { Button, Empty, ErrorBox, Input, Loading, PageHeader, Section, Select, Toolbar, Field } from '@/components/ui'
+import { Blocks, Download, ExternalLink, Eye, Play, Save, Undo2, Variable, Zap } from 'lucide-react'
+import { Button, Empty, ErrorBox, Field, Input, Loading, PageHeader, Section, Select, Toolbar } from '@/components/ui'
 import { CodeEditor } from '@/components/CodeEditor'
-import { ado, adoList, seg, type ListResponse } from '@/lib/api'
+import { ado, adoList, openExternal, seg, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
-import { InlineNote } from './common'
+import { ConfirmModal, InlineNote } from './common'
 import { errorText } from './errors'
 import { ZERO_SHA, folderLabel, pipelinesBase, shortRef } from './lib'
 import { useDefinition, useRepoFile, useRepoRefs } from './queries'
+import { RunPipelineModal } from './RunPipelineModal'
 import type { GitRef } from './types'
+import { MoreMenu, type MenuItem } from './definitionParts/yaml/MoreMenu'
+import { SaveDialog, type SaveOptions } from './definitionParts/yaml/SaveDialog'
+import { TaskAssistant } from './definitionParts/yaml/TaskAssistant'
+import { TriggersDialog } from './definitionParts/yaml/TriggersDialog'
+import { VariablesDialog } from './definitionParts/yaml/VariablesDialog'
+import { YamlEditor } from './definitionParts/yaml/YamlEditor'
+import { downloadText, insertSnippet, type YamlEditorRef } from './definitionParts/yaml/model'
 
 export function EditYaml() {
   const { definitionId } = useParams()
@@ -23,22 +31,34 @@ export function EditYaml() {
 
   const def = useDefinition(org, project, id)
   const repoId = def.data?.repository?.id
+  const repoName = def.data?.repository?.name
   const yamlFile = def.data?.process?.yamlFilename
   const heads = useRepoRefs(org, project, repoId, 'heads')
 
   const [branch, setBranch] = useState<string>('')
-  const [newBranch, setNewBranch] = useState('')
-  const [message, setMessage] = useState('Atualiza pipeline YAML pelo DevOps Desktop')
+  const [path, setPath] = useState<string>('')
   const [text, setText] = useState('')
   const [original, setOriginal] = useState('')
   const [preview, setPreview] = useState<string | null>(null)
-  const [note, setNote] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
+  const [note, setNote] = useState<{ kind: 'ok' | 'err'; text: string; link?: string } | null>(null)
+  const [assistantOpen, setAssistantOpen] = useState(false)
+  const [varsOpen, setVarsOpen] = useState(false)
+  const [triggersOpen, setTriggersOpen] = useState(false)
+  const [saveOpen, setSaveOpen] = useState(false)
+  const [runOpen, setRunOpen] = useState(false)
+  const [confirmRunOpen, setConfirmRunOpen] = useState(false)
+  const editorRef = useRef<YamlEditorRef | null>(null)
 
   useEffect(() => {
     if (!branch && def.data) setBranch(shortRef(def.data.repository?.defaultBranch) || 'main')
   }, [def.data, branch])
 
-  const file = useRepoFile(org, project, repoId, branch || undefined, yamlFile)
+  useEffect(() => {
+    if (yamlFile) setPath(yamlFile)
+  }, [yamlFile])
+
+  const filePath = path.trim()
+  const file = useRepoFile(org, project, repoId, branch || undefined, filePath || undefined)
   useEffect(() => {
     if (file.data !== undefined) {
       setText(file.data)
@@ -62,10 +82,10 @@ export function EditYaml() {
   })
 
   const save = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (opts: SaveOptions) => {
       const repo = repoId!
       let target = branch
-      if (newBranch.trim()) {
+      if (opts.newBranch) {
         const src = (heads.data ?? []).find((r) => r.name === `refs/heads/${branch}`)
         if (!src) throw new Error(`Branch de origem ${branch} não encontrada`)
         // Cria a branch nova apontando para o commit atual da origem.
@@ -73,9 +93,9 @@ export function EditYaml() {
           org,
           path: `${seg(project)}/_apis/git/repositories/${repo}/refs`,
           method: 'POST',
-          body: [{ name: `refs/heads/${newBranch.trim()}`, oldObjectId: ZERO_SHA, newObjectId: src.objectId }]
+          body: [{ name: `refs/heads/${opts.newBranch}`, oldObjectId: ZERO_SHA, newObjectId: src.objectId }]
         })
-        target = newBranch.trim()
+        target = opts.newBranch
       }
       const found = await adoList<GitRef>({
         org,
@@ -92,23 +112,36 @@ export function EditYaml() {
           refUpdates: [{ name: `refs/heads/${target}`, oldObjectId: ref.objectId }],
           commits: [
             {
-              comment: message.trim() || 'Atualiza pipeline YAML',
-              changes: [{ changeType: 'edit', item: { path: `/${yamlFile}` }, newContent: { content: text, contentType: 'rawtext' } }]
+              comment: opts.message || 'Atualiza pipeline YAML',
+              changes: [{ changeType: 'edit', item: { path: `/${filePath}` }, newContent: { content: text, contentType: 'rawtext' } }]
             }
           ]
         }
       })
-      return target
+      let prUrl: string | undefined
+      if (opts.openPr && target !== branch && repoName) {
+        const pr = await ado<{ pullRequestId: number }>({
+          org,
+          path: `${seg(project)}/_apis/git/repositories/${repo}/pullrequests`,
+          method: 'POST',
+          body: { sourceRefName: `refs/heads/${target}`, targetRefName: `refs/heads/${branch}`, title: opts.prTitle, description: opts.prDescription }
+        })
+        prUrl = webUrl(org, `${project}/_git/${repoName}/pullrequest/${pr.pullRequestId}`)
+      }
+      return { target, prUrl }
     },
-    onSuccess: (target) => {
-      setNote({ kind: 'ok', text: `Commit feito na branch ${target}.` })
-      setNewBranch('')
+    onSuccess: ({ target, prUrl }) => {
+      setSaveOpen(false)
+      setNote({
+        kind: 'ok',
+        text: prUrl ? `Commit feito na branch ${target} e pull request criada.` : `Commit feito na branch ${target}.`,
+        link: prUrl
+      })
       if (target !== branch) setBranch(target)
       setOriginal(text)
       qc.invalidateQueries({ queryKey: [org, project, 'pipelines', 'file'] })
       qc.invalidateQueries({ queryKey: [org, project, 'pipelines', 'refs'] })
-    },
-    onError: (e) => setNote({ kind: 'err', text: errorText(e) })
+    }
   })
 
   if (def.isLoading) return <Loading label="Carregando pipeline…" />
@@ -125,12 +158,24 @@ export function EditYaml() {
   }
 
   const branchOptions = (heads.data ?? []).map((r: GitRef) => shortRef(r.name))
+  const fileName = filePath.split('/').pop() || 'pipeline.yml'
+
+  const validate = () =>
+    runPreview.mutate(undefined, { onSuccess: () => setNote({ kind: 'ok', text: 'YAML válido. Prévia atualizada.' }) })
+
+  const download = () => runPreview.mutate(undefined, { onSuccess: (r) => downloadText(r.finalYaml ?? text, fileName) })
+
+  const menuItems: MenuItem[] = [
+    { key: 'triggers', label: 'Triggers', icon: <Zap className="size-3.5" />, onSelect: () => setTriggersOpen(true) },
+    { key: 'validate', label: 'Validar', icon: <Eye className="size-3.5" />, onSelect: validate },
+    { key: 'download', label: 'Baixar YAML completo', icon: <Download className="size-3.5" />, onSelect: download }
+  ]
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <PageHeader
         title="Editar YAML"
-        subtitle={yamlFile}
+        subtitle={filePath || yamlFile}
         breadcrumb={
           <>
             <Link className="hover:text-fg" to={base}>Pipelines</Link>
@@ -152,8 +197,11 @@ export function EditYaml() {
             <Button variant="ghost" icon={<Undo2 className="size-3.5" />} disabled={!dirty} onClick={() => setText(original)}>
               Descartar
             </Button>
-            <Button variant="primary" icon={<Save className="size-3.5" />} loading={save.isPending} disabled={!dirty || !repoId} onClick={() => save.mutate()}>
-              Salvar (commit)
+            <Button variant="primary" icon={<Save className="size-3.5" />} disabled={!dirty || !repoId} onClick={() => setSaveOpen(true)}>
+              Salvar
+            </Button>
+            <Button icon={<Play className="size-3.5" />} disabled={!def.data} onClick={() => (dirty ? setConfirmRunOpen(true) : setRunOpen(true))}>
+              Executar
             </Button>
           </>
         }
@@ -170,18 +218,31 @@ export function EditYaml() {
             ))}
           </Select>
         </Field>
-        <Field label="Nova branch (opcional)">
-          <Input className="w-56" placeholder="feature/ajuste-yaml" value={newBranch} onChange={(e) => setNewBranch(e.target.value)} />
+        <Field label="Caminho do arquivo">
+          <Input className="w-64" placeholder={yamlFile} value={path} onChange={(e) => setPath(e.target.value)} />
         </Field>
-        <Field label="Mensagem do commit">
-          <Input className="w-96" value={message} onChange={(e) => setMessage(e.target.value)} />
-        </Field>
-        {dirty && <span className="text-[12px] font-semibold text-progress-ink">Alterações não salvas</span>}
+        <Button icon={<Variable className="size-3.5" />} onClick={() => setVarsOpen(true)}>
+          Variáveis
+        </Button>
+        <Button icon={<Blocks className="size-3.5" />} variant={assistantOpen ? 'primary' : 'default'} onClick={() => setAssistantOpen((o) => !o)}>
+          {assistantOpen ? 'Ocultar assistente' : 'Mostrar assistente'}
+        </Button>
+        <div className="ml-auto flex items-center gap-3">
+          {dirty && <span className="text-[12px] font-semibold text-progress-ink">Alterações não salvas</span>}
+          <MoreMenu items={menuItems} title="Mais ações" />
+        </div>
       </Toolbar>
 
       {note && (
         <div className="px-6 pt-3">
-          <InlineNote kind={note.kind}>{note.text}</InlineNote>
+          <InlineNote kind={note.kind}>
+            {note.text}
+            {note.link && (
+              <Button size="sm" variant="ghost" icon={<ExternalLink className="size-3.5" />} onClick={() => openExternal(note.link ?? '')}>
+                Abrir pull request
+              </Button>
+            )}
+          </InlineNote>
         </div>
       )}
       {runPreview.isError && (
@@ -192,18 +253,27 @@ export function EditYaml() {
 
       <div className="flex min-h-[480px] flex-1 gap-0">
         <div className="min-w-0 flex-1 border-r border-border">
-          {file.isLoading && <Loading label={`Carregando ${yamlFile}…`} />}
+          {file.isLoading && <Loading label={`Carregando ${filePath}…`} />}
           {file.isError && (
             <div className="p-6">
-              <ErrorBox error={`Não foi possível ler ${yamlFile} na branch ${branch}: ${errorText(file.error)}`} onRetry={() => file.refetch()} />
+              <ErrorBox error={`Não foi possível ler ${filePath} na branch ${branch}: ${errorText(file.error)}`} onRetry={() => file.refetch()} />
             </div>
           )}
           {file.data !== undefined && (
             <div className="h-full min-h-[480px]">
-              <CodeEditor value={text} onChange={setText} language="yaml" height="100%" />
+              <YamlEditor value={text} onChange={setText} editorRef={editorRef} />
             </div>
           )}
         </div>
+        {assistantOpen && (
+          <TaskAssistant
+            onClose={() => setAssistantOpen(false)}
+            onInsert={(snippet) => {
+              if (editorRef.current) insertSnippet(editorRef.current, snippet)
+              else setText((t) => `${t}\n${snippet}\n`)
+            }}
+          />
+        )}
         {preview !== null && (
           <aside className="flex w-[420px] shrink-0 flex-col bg-surface">
             <Section title="YAML final (prévia)" className="m-3 flex-1 border-0" actions={<Button size="sm" variant="ghost" onClick={() => setPreview(null)}>Fechar</Button>}>
@@ -214,6 +284,39 @@ export function EditYaml() {
           </aside>
         )}
       </div>
+
+      <VariablesDialog open={varsOpen} onClose={() => setVarsOpen(false)} id={id} def={def.data} />
+      <TriggersDialog open={triggersOpen} onClose={() => setTriggersOpen(false)} id={id} def={def.data} />
+      <SaveDialog
+        open={saveOpen}
+        onClose={() => setSaveOpen(false)}
+        branch={branch}
+        defaultMessage="Atualiza pipeline YAML pelo DevOps Desktop"
+        pending={save.isPending}
+        error={save.isError ? save.error : null}
+        onSave={(opts) => save.mutate(opts)}
+      />
+      <ConfirmModal
+        open={confirmRunOpen}
+        title="Executar pipeline"
+        message={`Há alterações não salvas. A execução usa o arquivo salvo na branch ${branch}. Executar mesmo assim?`}
+        confirmLabel="Executar mesmo assim"
+        onClose={() => setConfirmRunOpen(false)}
+        onConfirm={() => {
+          setConfirmRunOpen(false)
+          setRunOpen(true)
+        }}
+      />
+      <RunPipelineModal
+        open={runOpen}
+        definitionId={id}
+        definitionName={def.data?.name ?? ''}
+        onClose={() => setRunOpen(false)}
+        onStarted={(buildId) => {
+          setRunOpen(false)
+          navigate(`${base}/run/${buildId}`)
+        }}
+      />
     </div>
   )
 }
