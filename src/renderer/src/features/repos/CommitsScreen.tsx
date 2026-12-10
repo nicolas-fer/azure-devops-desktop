@@ -107,13 +107,14 @@ function CommitsView({ repo }: { repo: GitRepo }) {
   const badges = useRefBadges(org, project, repo.name)
   const target = version.type === 'branch' ? version.name : defaultBranch
 
-  const cols: { key: string; width?: number }[] = [
-    ...(showGraph ? [{ key: 'graph', width: graphWidth(graph.lanes) + 8 }] : []),
-    { key: 'hash', width: 96 },
-    { key: 'message' },
-    { key: 'author', width: 192 },
-    { key: 'date', width: 160 },
-    { key: 'changes', width: 112 },
+  // Larguras são preferência: encolhem na proporção até o mínimo; a sobra vai para a Mensagem (texto principal)
+  const cols: { key: string; width?: number; flex?: boolean; minWidth?: number }[] = [
+    ...(showGraph ? [{ key: 'graph', width: graphWidth(graph.lanes) + 8, minWidth: graphWidth(graph.lanes) + 8 }] : []),
+    { key: 'hash', width: 96, minWidth: 88 },
+    { key: 'message', flex: true, minWidth: 200 },
+    { key: 'author', width: 192, minWidth: 120 },
+    { key: 'date', width: 160, minWidth: 112 },
+    { key: 'changes', width: 112, minWidth: 96 },
     { key: 'actions', width: 44 }
   ]
   const rz = useResizableColumns('repos.commits', cols)

@@ -28,7 +28,7 @@ export function PushesScreen() {
 function PushesView({ repo }: { repo: GitRepo }) {
   const { org, project } = useScope()
   const me = useMe(org)
-  const rz = useResizableColumns('repos.pushes', [{ key: 'id', width: 80 }, { key: 'who' }, { key: 'hashes', width: 220 }, { key: 'when', width: 140 }], 32)
+  const rz = useResizableColumns('repos.pushes', [{ key: 'id', width: 80, minWidth: 72 }, { key: 'who', flex: true, minWidth: 200 }, { key: 'hashes', width: 220, minWidth: 176 }, { key: 'when', width: 140, minWidth: 112 }], 32)
   const [branch, setBranch] = useState('')
   const [pusher, setPusher] = useState('')
   const [from, setFrom] = useState('')

@@ -128,6 +128,9 @@ function TagsView({ repo }: { repo: GitRepo }) {
     {
       key: 'name',
       header: 'Tag',
+      // Texto principal: absorve a sobra de largura
+      flex: true,
+      minWidth: 180,
       render: (it) => {
         if (it.kind === 'folder') {
           return (
@@ -147,7 +150,7 @@ function TagsView({ repo }: { repo: GitRepo }) {
               {r.annotated && <Badge>anotada</Badge>}
             </span>
             {r.detail?.message && (
-              <div className="max-w-[420px] truncate text-[12px] text-muted" title={r.detail.message}>
+              <div className="truncate text-[12px] text-muted" title={r.detail.message}>
                 {firstLine(r.detail.message)}
               </div>
             )}
@@ -158,17 +161,21 @@ function TagsView({ repo }: { repo: GitRepo }) {
     {
       key: 'commit',
       header: 'Commit',
+      width: 360,
+      minWidth: 200,
       render: (it) =>
         it.kind === 'leaf' ? (
-          <span className="inline-flex items-center gap-2">
+          <span className="flex min-w-0 items-center gap-2">
             <Code>{shortHash(it.row.commitId)}</Code>
-            <span className="max-w-[360px] truncate text-muted">{firstLine(it.row.commit?.comment)}</span>
+            <span className="min-w-0 truncate text-muted">{firstLine(it.row.commit?.comment)}</span>
           </span>
         ) : null
     },
     {
       key: 'tagger',
       header: 'Tagger',
+      width: 160,
+      minWidth: 100,
       render: (it) =>
         it.kind === 'leaf' ? (
           <span className="text-muted">{it.row.detail?.taggedBy?.name ?? it.row.creator ?? it.row.commit?.committer.name ?? ''}</span>
@@ -177,6 +184,8 @@ function TagsView({ repo }: { repo: GitRepo }) {
     {
       key: 'date',
       header: 'Data de criação',
+      width: 150,
+      minWidth: 140,
       render: (it) =>
         it.kind === 'leaf' ? (
           <span className="whitespace-nowrap text-muted">
