@@ -204,7 +204,7 @@ export function AiReviewTab({ pr }: { org: string; project: string; pr: GitPullR
         <span className="flex shrink-0 items-center gap-1.5 text-[12px] text-muted">
           <span
             className={cx(
-              'inline-block size-2',
+              'inline-block size-2 rounded-full',
               status.kind === 'running' && 'bg-zone-done',
               status.kind === 'starting' && 'bg-zone-progress',
               status.kind === 'exited' && 'bg-zone-idle'
@@ -214,10 +214,10 @@ export function AiReviewTab({ pr }: { org: string; project: string; pr: GitPullR
           {status.kind === 'starting' && 'Iniciando…'}
           {status.kind === 'exited' && `Encerrado (código ${status.code})`}
         </span>
-        <Button size="sm" variant="ghost" icon={<AdoIcon name="FabricFolder" size={14} />} onClick={chooseFolder}>
+        <Button variant="ghost" icon={<AdoIcon name="FabricFolder" size={16} />} onClick={chooseFolder}>
           Trocar pasta
         </Button>
-        <Button size="sm" icon={<AdoIcon name="Refresh" size={14} />} onClick={() => setRunKey((k) => k + 1)}>
+        <Button icon={<AdoIcon name="Refresh" size={16} />} onClick={() => setRunKey((k) => k + 1)}>
           Reiniciar sessão
         </Button>
       </div>

@@ -38,7 +38,7 @@ export function RecentPushBanner({ push, showRepo, onCreate }: { push: RecentPus
         Você atualizou a branch <span className="font-mono font-semibold">{push.branch}</span>
         {showRepo && <> em {push.repo}</>} há {formatDistanceToNow(push.date, { locale: ptBR })}.
       </span>
-      <Button variant="primary" size="sm" onClick={() => onCreate(push)}>
+      <Button variant="primary" onClick={() => onCreate(push)}>
         Criar pull request
       </Button>
       <IconButton title="Dispensar" onClick={close}>

@@ -1,6 +1,5 @@
 // Revisores obrigatórios e opcionais, com busca de pessoas e grupos.
 import { useEffect, useState } from 'react'
-import { X } from 'lucide-react'
 import { Avatar, Button, Input, Spinner, cx } from '@/components/ui'
 import { AdoIcon } from '@/components/AdoIcon'
 import { useIdentitySearch, type IdentityHit } from './prCreateQueries'
@@ -78,7 +77,7 @@ export function PeoplePicker({ org, project, value, onChange }: { org: string; p
                       {req ? 'Tornar opcional' : 'Tornar obrigatório'}
                     </button>
                     <button type="button" aria-label={`Remover ${r.name}`} title="Remover" className="text-muted hover:text-fg" onClick={() => onChange(value.filter((v) => v.id !== r.id))}>
-                      <X className="size-3.5" />
+                      <AdoIcon name="Cancel" size={16} />
                     </button>
                   </li>
                 ))}

@@ -3,7 +3,6 @@
 // obrigatórios/opcionais, work items, tags, botão dividido Criar / Criar como rascunho e abas Arquivos e Commits.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowLeftRight, ListPlus } from 'lucide-react'
 import { Button, Empty, ErrorBox, ExternalButton, Field, IconButton, Input, Loading, PageHeader, Section, cx } from '@/components/ui'
 import { seg, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
@@ -150,7 +149,7 @@ export function PrCreateView({ repo }: { repo: GitRepo }) {
               setTarget(source)
             }}
           >
-            <ArrowLeftRight className="size-4" />
+            <AdoIcon name="ArrowSwap" size={16} />
           </IconButton>
           <BranchCombo label="Destino" value={target} onChange={setTarget} options={branches} placeholder="Escolher branch de destino" />
         </div>
@@ -161,7 +160,7 @@ export function PrCreateView({ repo }: { repo: GitRepo }) {
             <span className="min-w-0 flex-1">
               Já existe uma pull request ativa para estas branches: <span className="font-semibold">!{pair.data.pullRequestId} {pair.data.title}</span>
             </span>
-            <Button size="sm" onClick={() => navigate(`${base}/pullrequest/${seg(repo.name)}/${pair.data!.pullRequestId}`)}>
+            <Button onClick={() => navigate(`${base}/pullrequest/${seg(repo.name)}/${pair.data!.pullRequestId}`)}>
               Abrir
             </Button>
           </div>
@@ -198,7 +197,7 @@ export function PrCreateView({ repo }: { repo: GitRepo }) {
                   }}
                 />
                 <div>
-                  <Button size="sm" variant="ghost" icon={<ListPlus className="size-3.5" />} disabled={commitList.length === 0} onClick={addCommitMessages}>
+                  <Button variant="ghost" icon={<AdoIcon name="ListAdd" size={16} />} disabled={commitList.length === 0} onClick={addCommitMessages}>
                     Adicionar mensagens de commit
                   </Button>
                 </div>

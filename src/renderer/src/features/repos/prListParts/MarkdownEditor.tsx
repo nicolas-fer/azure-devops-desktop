@@ -1,6 +1,5 @@
 // Descrição em Markdown com barra de formatação e pré-visualização.
 import { useRef, useState, type ReactNode } from 'react'
-import { Heading2, Quote } from 'lucide-react'
 import { IconButton, Markdown, Textarea, cx } from '@/components/ui'
 import { AdoIcon } from '@/components/AdoIcon'
 
@@ -46,14 +45,14 @@ export function MarkdownEditor({ value, onChange, rows = 8 }: { value: string; o
     })
 
   const tools: { title: string; icon: ReactNode; run: () => void }[] = [
-    { title: 'Título', icon: <Heading2 className="size-3.5" />, run: line('## ', 'Título') },
+    { title: 'Título', icon: <AdoIcon name="TextHeader2" size={16} />, run: line('## ', 'Título') },
     { title: 'Negrito', icon: <AdoIcon name="Bold" size={14} />, run: wrap('**') },
     { title: 'Itálico', icon: <AdoIcon name="Italic" size={14} />, run: wrap('_') },
     { title: 'Código', icon: <AdoIcon name="Code" size={14} />, run: wrap('`') },
     { title: 'Link', icon: <AdoIcon name="Link" size={14} />, run: link },
     { title: 'Lista', icon: <AdoIcon name="BulletedList" size={14} />, run: line('- ', 'item') },
     { title: 'Lista numerada', icon: <AdoIcon name="NumberedList" size={14} />, run: line('1. ', 'item') },
-    { title: 'Citação', icon: <Quote className="size-3.5" />, run: line('> ', 'citação') }
+    { title: 'Citação', icon: <AdoIcon name="Quote" size={16} />, run: line('> ', 'citação') }
   ]
 
   return (
