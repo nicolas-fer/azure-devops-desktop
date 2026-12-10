@@ -16,6 +16,7 @@ import {
   Select,
   Standings,
   StateLabel,
+  StatusIcon,
   Table,
   Tabs,
   Toolbar,
@@ -132,7 +133,13 @@ export function RunsPage() {
       align: 'center',
       render: (b) => <Avatar identity={b.requestedFor ?? b.requestedBy ?? null} size={20} />
     },
-    { key: 'number', header: 'Execução', width: 120, render: (b) => <IdCell>#{b.buildNumber}</IdCell> },
+    { key: 'number', header: 'Execução', width: 120, render: (b) => (
+        <span className="inline-flex items-center gap-2">
+          <StatusIcon zone={runZone(b)} />
+          <IdCell>#{b.buildNumber}</IdCell>
+        </span>
+      )
+    },
     {
       key: 'commit',
       header: 'Commit',
@@ -242,7 +249,7 @@ export function RunsPage() {
 
       {def.data && tab === 'runs' && (
         <>
-          <Toolbar className="bg-bg">
+          <Toolbar>
             <Standings
               items={(Object.keys(STATUS_LABEL) as Exclude<StatusKey, ''>[])
                 .filter((k) => counts[k])
@@ -293,7 +300,6 @@ export function RunsPage() {
                 columns={columns}
                 rowKey={(b) => b.id}
                 className="[&>table]:table-fixed"
-                zone={runZone}
                 mine={(b) => isMe(me.data, b.requestedFor)}
                 onRowClick={(b) => navigate(`${base}/run/${b.id}`)}
               />
@@ -410,10 +416,15 @@ function BranchesTab({
       persistKey="pipelines.runs.branches"
       rows={last}
       rowKey={([k]) => k}
-      zone={([, b]) => runZone(b)}
       onRowClick={([k]) => onPick(k)}
       columns={[
-        { key: 'branch', header: 'Branch', width: '40%', render: ([k]) => <Code><AdoIcon name="OpenSource" size={12} className="mr-1 inline" />{k}</Code> },
+        { key: 'branch', header: 'Branch', width: '40%', render: ([k, b]) => (
+            <span className="inline-flex items-center gap-2">
+              <StatusIcon zone={runZone(b)} />
+              <Code><AdoIcon name="OpenSource" size={12} className="mr-1 inline" />{k}</Code>
+            </span>
+          )
+        },
         { key: 'run', header: 'Último run', width: 130, render: ([, b]) => <IdCell>#{b.buildNumber}</IdCell> },
         { key: 'status', header: 'Status', width: 130, render: ([, b]) => <StateLabel zone={runZone(b)}>{runStateLabel(b)}</StateLabel> },
         { key: 'when', header: 'Quando', width: 120, render: ([, b]) => <span className="text-[12px] text-muted"><TimeAgo date={b.queueTime} /></span> },

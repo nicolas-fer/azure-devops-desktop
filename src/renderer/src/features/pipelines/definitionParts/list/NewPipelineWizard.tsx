@@ -244,7 +244,7 @@ export function NewPipelineWizard({ open, onClose }: { open: boolean; onClose: (
                   role="option"
                   aria-selected={r.id === repoId}
                   onClick={() => setRepoId(r.id)}
-                  className={cx('flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-fill', r.id === repoId && 'bg-row-selected font-semibold')}
+                  className={cx('flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-row-hover', r.id === repoId && 'bg-row-selected font-semibold')}
                 >
                   <span>{r.name}</span>
                   <span className="text-[12px] text-muted">{shortRef(r.defaultBranch)}</span>

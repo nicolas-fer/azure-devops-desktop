@@ -110,7 +110,7 @@ export function TaskAssistant({ onInsert, onClose }: { onInsert: (snippet: strin
                 key={t.id ?? t.name}
                 type="button"
                 onClick={() => choose(t)}
-                className="flex w-full flex-col items-start gap-0.5 rounded-sm px-2 py-1.5 text-left hover:bg-fill"
+                className="flex w-full flex-col items-start gap-0.5 rounded-sm px-2 py-1.5 text-left hover:bg-row-hover"
               >
                 <span className="text-sm font-medium text-fg">{titleOf(t)}</span>
                 <span className="text-[12px] text-muted">

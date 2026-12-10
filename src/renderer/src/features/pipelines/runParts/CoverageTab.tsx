@@ -73,7 +73,7 @@ export function CoverageTab({ org, project, buildId, onNote }: { org: string; pr
                 {(d.coverageStats ?? []).map((s) => {
                   const p = pct(s.covered, s.total)
                   return (
-                    <tr key={s.label} className="border-t border-border">
+                    <tr key={s.label} className="border-t border-grid-line">
                       <td className="px-3 py-1.5">{s.label}</td>
                       <td className="narrow px-3 py-1.5 text-right">{s.covered}</td>
                       <td className="narrow px-3 py-1.5 text-right">{s.total}</td>

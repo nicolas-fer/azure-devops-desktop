@@ -59,7 +59,7 @@ export function EnvironmentsTab({ org, project, buildId }: { org: string; projec
             </thead>
             <tbody>
               {rows.map(({ env, rec }) => (
-                <tr key={`${env.id}-${rec.id}`} className="border-t border-border">
+                <tr key={`${env.id}-${rec.id}`} className="border-t border-grid-line">
                   <td className="px-3 py-1.5">
                     <Link className="text-link hover:underline" to={`${base}/environments/${env.id}`}>
                       {env.name}

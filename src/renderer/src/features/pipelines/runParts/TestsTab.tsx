@@ -143,7 +143,7 @@ function RunGroup({ org, project, run, filter, defaultOpen, onPick }: { org: str
   const rows = (res.data ?? []).filter((r) => matches(filter, r.outcome))
   return (
     <div className="border-b border-border last:border-b-0">
-      <button type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-fill" onClick={() => setOpen((o) => !o)}>
+      <button type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-row-hover" onClick={() => setOpen((o) => !o)}>
         {open ? <AdoIcon name="ChevronDown" size={16} /> : <AdoIcon name="ChevronRight" size={16} />}
         <span className="min-w-0 flex-1 truncate font-medium">{run.name}</span>
         <span className="narrow text-[12px] text-muted">
@@ -159,7 +159,7 @@ function RunGroup({ org, project, run, filter, defaultOpen, onPick }: { org: str
           <ul>
             {rows.map((r) => (
               <li key={r.id}>
-                <button type="button" onClick={() => onPick(run.id, r)} className="flex w-full items-center gap-3 py-1.5 pr-3 pl-9 text-left text-sm hover:bg-fill">
+                <button type="button" onClick={() => onPick(run.id, r)} className="flex w-full items-center gap-3 py-1.5 pr-3 pl-9 text-left text-sm hover:bg-row-hover">
                   <StateLabel zone={outcomeZone(r.outcome)}>{outcomeLabel(r.outcome)}</StateLabel>
                   <span className="min-w-0 flex-1 truncate" title={r.automatedTestName}>
                     {r.testCaseTitle || r.testCase?.name || r.automatedTestName}
@@ -228,7 +228,7 @@ export function TestsTab({ org, project, buildId, onNote }: { org: string; proje
             type="button"
             aria-pressed={filter === k}
             onClick={() => setFilter(k)}
-            className={cx('rounded-full px-3 py-1 text-[12px]', filter === k ? 'bg-tint font-semibold' : 'bg-fill text-muted hover:text-fg')}
+            className={cx('rounded-full px-2 py-1 text-[12px]', filter === k ? 'bg-tint font-semibold' : 'bg-fill text-muted hover:text-fg')}
           >
             {l}
           </button>

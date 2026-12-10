@@ -47,7 +47,7 @@ export function RetentionsModal({ open, onClose, org, project, build }: { open: 
             </thead>
             <tbody>
               {leases.data.map((l) => (
-                <tr key={l.leaseId} className="border-t border-border">
+                <tr key={l.leaseId} className="border-t border-grid-line">
                   <td className="py-1.5">{l.ownerId ?? '—'}</td>
                   <td className="py-1.5">{l.createdOn ? formatDate(l.createdOn) : '—'}</td>
                   <td className="py-1.5">{l.validUntil ? formatDate(l.validUntil) : '—'}</td>
