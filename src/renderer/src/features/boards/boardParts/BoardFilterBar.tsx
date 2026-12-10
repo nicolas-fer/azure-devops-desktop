@@ -1,6 +1,6 @@
 // Barra de filtros do quadro (igual à do portal): palavra-chave, Tipos, Atribuído a, Tags, Iteração, Área e Item pai.
 import { AdoIcon } from '@/components/AdoIcon'
-import { Button, Input, filterTriggerCls } from '@/components/ui'
+import { Button, ToolbarGroup, ToolbarSearch, filterTriggerCls } from '@/components/ui'
 import { Popover } from './Popover'
 
 export interface BoardFilters {
@@ -71,22 +71,22 @@ export function BoardFilterBar({
   const set = (patch: Partial<BoardFilters>) => onChange({ ...filters, ...patch })
   const active = filters.text || filters.types.length || filters.assignees.length || filters.tags.length || filters.iterations.length || filters.areas.length || filters.parents.length
   return (
-    <>
-      <div className="relative">
-        <AdoIcon name="Search" size={14} className="pointer-events-none absolute top-2 left-2 text-muted" />
-        <Input value={filters.text} onChange={(e) => set({ text: e.target.value })} placeholder="Filtrar por palavra-chave" className="w-52 pl-7" aria-label="Filtrar por palavra-chave" />
-      </div>
-      <MultiFilter label="Tipos" options={options.types} value={filters.types} onChange={(types) => set({ types })} />
-      <MultiFilter label="Atribuído a" options={options.assignees} value={filters.assignees} onChange={(assignees) => set({ assignees })} />
-      <MultiFilter label="Tags" options={options.tags} value={filters.tags} onChange={(tags) => set({ tags })} />
-      <MultiFilter label="Iteração" options={options.iterations} value={filters.iterations} onChange={(iterations) => set({ iterations })} />
-      <MultiFilter label="Área" options={options.areas} value={filters.areas} onChange={(areas) => set({ areas })} />
-      <MultiFilter label="Item pai" options={options.parents} value={filters.parents} onChange={(parents) => set({ parents })} />
-      {active ? (
-        <Button variant="ghost" icon={<AdoIcon name="Cancel" size={14} />} onClick={() => onChange(EMPTY_FILTERS)}>
-          Limpar filtros
-        </Button>
-      ) : null}
-    </>
+    // Busca e dropdowns andam juntos: se não couberem ao lado dos contadores, descem como um bloco só
+    <div className="flex flex-1 basis-[52rem] items-center gap-2">
+      <ToolbarSearch value={filters.text} onChange={(e) => set({ text: e.target.value })} placeholder="Filtrar por palavra-chave" aria-label="Filtrar por palavra-chave" />
+      <ToolbarGroup end>
+        <MultiFilter label="Tipos" options={options.types} value={filters.types} onChange={(types) => set({ types })} />
+        <MultiFilter label="Atribuído a" options={options.assignees} value={filters.assignees} onChange={(assignees) => set({ assignees })} />
+        <MultiFilter label="Tags" options={options.tags} value={filters.tags} onChange={(tags) => set({ tags })} />
+        <MultiFilter label="Iteração" options={options.iterations} value={filters.iterations} onChange={(iterations) => set({ iterations })} />
+        <MultiFilter label="Área" options={options.areas} value={filters.areas} onChange={(areas) => set({ areas })} />
+        <MultiFilter label="Item pai" options={options.parents} value={filters.parents} onChange={(parents) => set({ parents })} />
+        {active ? (
+          <Button variant="ghost" icon={<AdoIcon name="Cancel" size={14} />} onClick={() => onChange(EMPTY_FILTERS)}>
+            Limpar filtros
+          </Button>
+        ) : null}
+      </ToolbarGroup>
+    </div>
   )
 }

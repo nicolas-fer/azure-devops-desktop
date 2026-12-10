@@ -396,10 +396,10 @@ export function BoardCard({
   )
 }
 
-export function CompactRow({ w, zone, mine, onOpen }: { w: WorkItem; zone: Zone; mine: boolean; onOpen: (id: number) => void }) {
+export function CompactRow({ w, zone, onOpen }: { w: WorkItem; zone: Zone; mine: boolean; onOpen: (id: number) => void }) {
   return (
     <button type="button" onClick={() => onOpen(w.id)} className="flex h-8 items-center gap-2 border-b border-grid-line text-left text-muted hover:bg-row-hover">
-      <ZoneSquare zone={mine ? 'mine' : zone} className="ml-2" />
+      <ZoneSquare zone={zone} className="ml-2" />
       <span className="narrow w-12 shrink-0 text-right text-muted">#{w.id}</span>
       <span className="truncate pr-2 text-[12px]">{w.fields['System.Title']}</span>
     </button>

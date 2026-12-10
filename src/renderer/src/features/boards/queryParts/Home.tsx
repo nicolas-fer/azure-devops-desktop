@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useMutation, useQueryClient, type UseQueryResult } from '@tanstack/react-query'
 import { AdoIcon } from '@/components/AdoIcon'
 import { ado, seg } from '@/lib/api'
-import { Button, Empty, ErrorBox, Field, Input, Loading, Modal, Select, Table, Tabs, Toolbar, formatDate } from '@/components/ui'
+import { Button, Empty, ErrorBox, Field, Input, Loading, Modal, PageHeader, Select, Table, Tabs, Toolbar, ToolbarSearch, formatDate } from '@/components/ui'
 import { flattenTree, queryTreeKey, type FlatQuery, type QNode } from './hooks'
 import type { QueryTab } from './QueryView'
 
@@ -87,15 +87,19 @@ export function QueriesHome({ org, project, tree, favs, onToggleFav, onOpen, onN
   }
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-3 px-6 pb-2 pt-4">
-        <h1 className="flex-1 text-xl font-semibold">Queries</h1>
-        <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={16} />} onClick={onNew}>
-          Nova query
-        </Button>
-        <Button icon={<AdoIcon name="FolderAdd" size={16} />} onClick={() => (setName(''), setParent('Shared Queries'), setErr(null), setDialog({ kind: 'folder' }))}>
-          Nova pasta
-        </Button>
-      </div>
+      <PageHeader
+        title="Queries"
+        actions={
+          <>
+            <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={16} />} onClick={onNew}>
+              Nova query
+            </Button>
+            <Button icon={<AdoIcon name="FolderAdd" size={16} />} onClick={() => (setName(''), setParent('Shared Queries'), setErr(null), setDialog({ kind: 'folder' }))}>
+              Nova pasta
+            </Button>
+          </>
+        }
+      />
       <div className="px-6">
         <Tabs
           tabs={[
@@ -107,10 +111,7 @@ export function QueriesHome({ org, project, tree, favs, onToggleFav, onOpen, onN
         />
       </div>
       <Toolbar>
-        <div className="relative w-72">
-          <AdoIcon name="Search" size={14} className="pointer-events-none absolute left-2 top-2 text-muted" />
-          <Input aria-label="Buscar queries" className="pl-7" placeholder="Filtrar por título ou pasta" value={text} onChange={(e) => setText(e.target.value)} />
-        </div>
+        <ToolbarSearch aria-label="Buscar queries" placeholder="Filtrar por título ou pasta" value={text} onChange={(e) => setText(e.target.value)} />
       </Toolbar>
       {err && <ErrorBox error={err} onRetry={() => setErr(null)} />}
       <div className="min-h-0 flex-1 overflow-auto">

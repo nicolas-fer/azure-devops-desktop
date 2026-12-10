@@ -1,5 +1,4 @@
 import { useId, useState } from 'react'
-import { Ungroup } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 import { Button, Field, Input, Select } from '@/components/ui'
 import { flattenClauseOps, MACROS, MODES, newClause, newDef, QUERY_TYPES, type Clause, type FieldInfo, type QueryDef, type QueryType } from './model'
@@ -55,7 +54,7 @@ function ClauseGrid({ title, clauses, onChange, fields, fieldList, suggest, pref
         <Button icon={<AdoIcon name="Group" size={16} />} disabled={!selected.length} onClick={group}>
           Agrupar
         </Button>
-        <Button icon={<Ungroup className="size-3.5" />} disabled={!selected.some((c) => c.indent > 0)} onClick={ungroup}>
+        <Button icon={<AdoIcon name="GroupDismiss" size={16} />} disabled={!selected.some((c) => c.indent > 0)} onClick={ungroup}>
           Desagrupar
         </Button>
         <Button icon={<AdoIcon name="CalculatorAddition" size={16} />} onClick={() => onChange([...clauses, newClause({ indent: clauses[clauses.length - 1]?.indent ?? 0 })])}>

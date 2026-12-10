@@ -378,7 +378,7 @@ export function PlanTimelineView() {
         }
       />
 
-      <Toolbar>
+      <Toolbar variant="command">
         <div className="flex items-center gap-1">
           <IconButton title="Período anterior" onClick={() => shiftWindow(-14)}>
             <AdoIcon name="ChevronLeft" size={16} />
@@ -395,9 +395,7 @@ export function PlanTimelineView() {
           {format(windowStart, 'dd MMM yyyy', { locale: ptBR })} – {format(windowEnd, 'dd MMM yyyy', { locale: ptBR })}
         </span>
 
-        <div className="flex-1" />
-
-        <div className="flex items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-1">
           <IconButton title="Diminuir zoom" disabled={zoomIdx === 0} onClick={() => setZoomIdx((z) => Math.max(0, z - 1))}>
             <AdoIcon name="ZoomOut" size={16} />
           </IconButton>
@@ -488,8 +486,8 @@ export function PlanTimelineView() {
                   return (
                     <div
                       key={idx}
-                      style={{ left: 224 + diff * pxPerDay, borderColor: mk.color || 'var(--color-accent)' }}
-                      className="pointer-events-none absolute top-0 bottom-0 z-10 border-l-2 border-dashed opacity-60"
+                      style={{ left: 224 + diff * pxPerDay, ...(mk.color ? { borderColor: mk.color } : {}) }}
+                      className="pointer-events-none absolute top-0 bottom-0 z-10 border-l-2 border-dashed border-rule-strong"
                     />
                   )
                 })}

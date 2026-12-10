@@ -9,7 +9,6 @@ import {
   ErrorBox,
   ExternalButton,
   IconButton,
-  Input,
   Loading,
   PageHeader,
   Person,
@@ -17,6 +16,7 @@ import {
   Tabs,
   TimeAgo,
   Toolbar,
+  ToolbarSearch,
   type Column
 } from '@/components/ui'
 import { useDeliveryPlans, usePlanFavorites, type DeliveryPlan } from './planParts/plansApi'
@@ -189,15 +189,7 @@ function PlansListView() {
       </PageHeader>
 
       <Toolbar>
-        <div className="relative w-72">
-          <AdoIcon name="Search" className="pointer-events-none absolute top-1.5 left-2 size-4 text-muted" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filtrar planos…"
-            className="pl-7"
-          />
-        </div>
+        <ToolbarSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Filtrar planos…" aria-label="Filtrar planos" />
       </Toolbar>
       {plansQ.isLoading && <Loading label="Carregando planos…" />}
       {plansQ.isError && <ErrorBox error={plansQ.error} onRetry={() => plansQ.refetch()} />}

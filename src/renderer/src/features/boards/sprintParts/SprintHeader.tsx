@@ -203,7 +203,7 @@ export function SprintHeaderActions({
       {sprint && hasDates && left !== null && (
         <span className="narrow text-sm text-muted">{left === 0 ? 'Sprint encerrado' : `${left} ${left === 1 ? 'dia restante' : 'dias restantes'}`}</span>
       )}
-      {spark.length > 1 && <Sparkline values={spark} className="text-new-ink" />}
+      {spark.length > 1 && <Sparkline values={spark} className="text-accent" />}
       {sprint && !hasDates && (
         <Button onClick={() => setDatesOpen(true)}>
           Definir datas
