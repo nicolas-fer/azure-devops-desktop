@@ -1,275 +1,263 @@
-// Criar pull request: origem/destino, título, descrição (preenchida a partir dos commits),
-// revisores, work items, rascunho e prévia de arquivos alterados (diffs/commits).
-import { useEffect, useState } from 'react'
+// Criação de pull request, como no portal: origem e destino com busca e inversão, avisos (PR ativa para o par,
+// sem diferenças), título e descrição pré-preenchidos (commits e template do repositório), revisores
+// obrigatórios/opcionais, work items, tags, botão dividido Criar / Criar como rascunho e abas Arquivos e Commits.
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, UserPlus, X } from 'lucide-react'
-import { Button, Code, Empty, ErrorBox, Field, Input, Loading, PageHeader, Section, Select, Textarea, ExternalButton, cx } from '@/components/ui'
-import { ado, adoList, seg, webUrl } from '@/lib/api'
+import { ArrowLeftRight, ChevronDown, ListPlus } from 'lucide-react'
+import { Button, Empty, ErrorBox, ExternalButton, Field, IconButton, Input, Loading, PageHeader, Section, cx } from '@/components/ui'
+import { seg, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
 import { RepoGate, RepoSwitcher, useRefs, useReposBase } from './repoParts'
-import { changePath, refName, repoKey, repoPath, shortRef, useRepoMutation, type GitChange, type GitCommit, type GitRepo } from './repoApi'
-
-interface Hit {
-  id: string
-  providerDisplayName: string
-}
+import { firstLine, shortRef, useRepoMutation, type GitCommit, type GitRepo } from './repoApi'
+import { BranchCombo } from './prListParts/BranchCombo'
+import { CreateTabs } from './prListParts/CreateTabs'
+import { DESCRIPTION_MAX, MarkdownEditor } from './prListParts/MarkdownEditor'
+import { PeoplePicker, type PickedReviewer } from './prListParts/PeoplePicker'
+import { TagsInput } from './prListParts/TagsInput'
+import { WorkItemPicker, type PickedWorkItem } from './prListParts/WorkItemPicker'
+import { createPullRequest, useActivePrForPair, usePrPreview, usePrTemplate } from './prListParts/prCreateQueries'
 
 export function PrCreateScreen() {
   return <RepoGate>{(repo) => <PrCreateView repo={repo} />}</RepoGate>
 }
 
-function PrCreateView({ repo }: { repo: GitRepo }) {
+const titleFromBranch = (b: string) => {
+  const t = (b.split('/').pop() ?? b).replace(/[-_]+/g, ' ').trim()
+  return t ? t[0]!.toUpperCase() + t.slice(1) : b
+}
+
+const bullets = (commits: GitCommit[]) =>
+  [...commits]
+    .reverse()
+    .map((c) => `- ${firstLine(c.comment)}`)
+    .join('\n')
+
+export function PrCreateView({ repo }: { repo: GitRepo }) {
   const { org, project } = useScope()
-  const navigate = useNavigate()
   const base = useReposBase()
+  const navigate = useNavigate()
   const [params] = useSearchParams()
   const heads = useRefs(org, project, repo.name, 'heads')
-  const defaultTarget = shortRef(repo.defaultBranch ?? 'refs/heads/main')
+  const branches = useMemo(() => (heads.data ?? []).map((r) => shortRef(r.name)).sort((a, b) => a.localeCompare(b)), [heads.data])
+  const defaultBranch = repo.defaultBranch ? shortRef(repo.defaultBranch) : ''
+
   const [source, setSource] = useState(params.get('source') ?? '')
-  const [target, setTarget] = useState(defaultTarget)
+  const [target, setTarget] = useState(params.get('target') ?? defaultBranch)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
-  const [draft, setDraft] = useState(false)
-  const [wi, setWi] = useState('')
-  const [reviewers, setReviewers] = useState<Hit[]>([])
-  const [requiredIds, setRequiredIds] = useState<string[]>([])
-  const [who, setWho] = useState('')
-  const [err, setErr] = useState<string | null>(null)
+  const [titleTouched, setTitleTouched] = useState(false)
+  const [descTouched, setDescTouched] = useState(false)
+  const [reviewers, setReviewers] = useState<PickedReviewer[]>([])
+  const [workItems, setWorkItems] = useState<PickedWorkItem[]>([])
+  const [tags, setTags] = useState<string[]>([])
+  const [menu, setMenu] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!source && heads.data) {
-      const first = heads.data.find((r) => shortRef(r.name) !== target)
-      if (first) setSource(shortRef(first.name))
-    }
-  }, [heads.data, source, target])
+    if (!target && defaultBranch) setTarget(defaultBranch)
+  }, [defaultBranch, target])
 
-  const valid = !!source && !!target && source !== target
-  const preview = useQuery({
-    queryKey: repoKey(org, project, 'pr-preview', repo.name, source, target),
-    enabled: valid,
-    queryFn: async () => {
-      const [diff, commits] = await Promise.all([
-        ado<{ changes: GitChange[]; aheadCount: number; behindCount: number; changeCounts: Record<string, number> }>({
-          org,
-          path: `${repoPath(project, repo.name)}/diffs/commits`,
-          query: { baseVersion: target, baseVersionType: 'branch', targetVersion: source, targetVersionType: 'branch', $top: 500 }
-        }),
-        adoList<GitCommit>({
-          org,
-          path: `${repoPath(project, repo.name)}/commits`,
-          query: {
-            'searchCriteria.itemVersion.version': source,
-            'searchCriteria.itemVersion.versionType': 'branch',
-            'searchCriteria.compareVersion.version': target,
-            'searchCriteria.compareVersion.versionType': 'branch',
-            $top: 100
-          }
-        })
-      ])
-      return { diff, commits }
-    }
-  })
+  const { diff, commits } = usePrPreview(org, project, repo.name, source, target)
+  const pair = useActivePrForPair(org, project, repo.name, source, target)
+  const template = usePrTemplate(org, project, repo.name, target)
+  const commitList = commits.data ?? []
+  const changes = diff.data?.changes ?? []
+  const same = !!source && source === target
+  const noDiff = !!source && !!target && !same && diff.isSuccess && changes.length === 0 && (diff.data?.aheadCount ?? 0) === 0
 
-  // Descrição preenchida a partir dos commits (só quando o campo ainda está vazio).
+  // Nova origem/destino: o preenchimento automático volta a valer.
   useEffect(() => {
-    if (!preview.data || description.trim()) return
-    const lines = preview.data.commits.map((c) => `- ${c.comment.split('\n')[0]}`)
-    if (lines.length) setDescription(lines.join('\n'))
+    setTitleTouched(false)
+    setDescTouched(false)
+  }, [source, target])
+
+  useEffect(() => {
+    if (!source || !target || same || !commits.isSuccess) return
+    if (!titleTouched) {
+      const first = commitList.length === 1 ? firstLine(commitList[0]!.comment) : ''
+      setTitle(first || titleFromBranch(source))
+    }
+    if (!descTouched && !template.isLoading) {
+      if (template.data) setDescription(template.data.text.slice(0, DESCRIPTION_MAX))
+      else if (commitList.length === 1) setDescription(commitList[0]!.comment.split('\n').slice(1).join('\n').trim().slice(0, DESCRIPTION_MAX))
+      else setDescription(bullets(commitList).slice(0, DESCRIPTION_MAX))
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [preview.data])
+  }, [source, target, commits.data, template.data, template.isLoading])
 
   useEffect(() => {
-    if (!title && preview.data?.commits[0]) setTitle(preview.data.commits[0].comment.split('\n')[0] ?? '')
-  }, [preview.data, title])
+    if (!menu) return
+    const close = (e: MouseEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) setMenu(false)
+    }
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [menu])
 
-  const search = useQuery({
-    queryKey: repoKey(org, project, 'pr-who', who),
-    enabled: who.length >= 2,
-    queryFn: () =>
-      adoList<{ id: string; providerDisplayName: string }>({ org, host: 'vssps', path: '_apis/identities', query: { searchFilter: 'General', filterValue: who, queryMembership: 'None' } })
-  })
-
-  const create = useRepoMutation(org, project, () =>
-    ado<{ pullRequestId: number }>({
-      org,
-      method: 'POST',
-      path: `${repoPath(project, repo.name)}/pullrequests`,
-      body: {
-        sourceRefName: refName(source),
-        targetRefName: refName(target),
-        title: title.trim(),
-        description: description.trim(),
-        isDraft: draft,
-        reviewers: reviewers.map((r) => ({ id: r.id, isRequired: requiredIds.includes(r.id) })),
-        workItemRefs: wi
-          .split(/[\s,;]+/)
-          .map((s) => s.replace(/^#/, '').trim())
-          .filter(Boolean)
-          .map((id) => ({ id }))
-      }
+  const create = useRepoMutation(org, project, (isDraft: boolean) =>
+    createPullRequest(org, project, repo, {
+      source,
+      target,
+      title,
+      description,
+      isDraft,
+      reviewers: reviewers.map((r) => ({ id: r.id, isRequired: r.isRequired })),
+      workItems: workItems.map((w) => w.id),
+      tags
     })
   )
 
+  const addCommitMessages = () => {
+    const lines = bullets(commitList)
+    if (!lines) return
+    const missing = lines.split('\n').filter((l) => !description.includes(l))
+    if (!missing.length) return
+    setDescTouched(true)
+    setDescription((d) => (d.trim() ? d.replace(/\s+$/, '') + '\n\n' : '') + missing.join('\n'))
+  }
+
+  const blocked = !source || !target || same || noDiff || !!pair.data || !title.trim() || create.isPending
+  const submit = (draft: boolean) => {
+    setMenu(false)
+    create.mutate(draft, { onSuccess: (pr) => navigate(`${base}/pullrequest/${seg(repo.name)}/${pr.pullRequestId}`) })
+  }
+
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex h-full min-h-0 flex-col overflow-auto">
       <PageHeader
         title="Nova pull request"
         subtitle={repo.name}
-        breadcrumb={
-          <button className="hover:text-fg" onClick={() => navigate(`${base}/pullrequests/${seg(repo.name)}`)}>
-            {repo.name} / Pull requests
-          </button>
-        }
         actions={
           <>
             <RepoSwitcher screen="pullrequests" repo={repo} />
-            <ExternalButton url={webUrl(org, `${seg(project)}/_git/${seg(repo.name)}/pullrequestcreate`)} />
+            <ExternalButton url={webUrl(org, `${seg(project)}/_git/${seg(repo.name)}/pullrequestcreate${source ? `?sourceRef=${encodeURIComponent(source)}&targetRef=${encodeURIComponent(target)}` : ''}`)} />
           </>
         }
       />
-      <div className="scroll grid min-h-0 flex-1 grid-cols-[1fr_360px] items-start gap-4 overflow-auto p-4">
-        <div className="flex min-w-0 flex-col gap-4">
-          <Section title="Branches">
-            <div className="flex flex-wrap items-end gap-3 p-3">
-              {heads.isLoading && <Loading label="Carregando branches…" />}
-              {heads.isError && <ErrorBox error={heads.error} onRetry={() => heads.refetch()} />}
-              <Field label="Origem">
-                <Select value={source} onChange={(e) => setSource(e.target.value)} className="w-64 font-mono text-[12px]">
-                  <option value="">Escolha…</option>
-                  {heads.data?.map((r) => (
-                    <option key={r.name} value={shortRef(r.name)}>
-                      {shortRef(r.name)}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <ArrowRight className="mb-2 size-4 text-muted" />
-              <Field label="Destino">
-                <Select value={target} onChange={(e) => setTarget(e.target.value)} className="w-64 font-mono text-[12px]">
-                  {heads.data?.map((r) => (
-                    <option key={r.name} value={shortRef(r.name)}>
-                      {shortRef(r.name)}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              {source && source === target && <span className="text-[12px] text-fail-ink">Origem e destino precisam ser diferentes.</span>}
-            </div>
-          </Section>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-6 py-4">
+        {heads.isLoading && <Loading label="Carregando branches…" />}
+        {heads.isError && <ErrorBox error={heads.error} onRetry={() => heads.refetch()} />}
+        {heads.isSuccess && branches.length === 0 && <Empty title="Repositório sem branches">Envie um commit para criar a primeira branch.</Empty>}
 
-          <Section title="Detalhes">
-            <div className="flex flex-col gap-3 p-3">
-              <Field label="Título">
-                <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Descreva a mudança" />
-              </Field>
-              <Field label="Descrição" hint="Preenchida com os commits da origem que ainda não estão no destino.">
-                <Textarea className="min-h-40 font-mono text-[12px]" value={description} onChange={(e) => setDescription(e.target.value)} />
-              </Field>
-              <Field label="Work items" hint="IDs separados por vírgula (ex.: 4790, 4791).">
-                <Input value={wi} onChange={(e) => setWi(e.target.value)} />
-              </Field>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" checked={draft} onChange={(e) => setDraft(e.target.checked)} className="accent-[var(--color-accent)]" />
-                Criar como rascunho
-              </label>
-            </div>
-          </Section>
-
-          <Section title="Revisores">
-            <div className="flex flex-col gap-2 p-3">
-              <div className="flex gap-2">
-                <Input value={who} onChange={(e) => setWho(e.target.value)} placeholder="Buscar pessoa (mín. 2 letras)" />
-              </div>
-              {search.isLoading && <Loading label="Buscando…" />}
-              {search.data && search.data.length > 0 && (
-                <ul className="max-h-40 overflow-auto rounded-sm border border-border">
-                  {search.data.map((h) => (
-                    <li key={h.id} className="flex items-center gap-2 border-b border-border px-3 py-1.5 last:border-b-0">
-                      <span className="flex-1 truncate">{h.providerDisplayName}</span>
-                      <Button
-                        size="sm"
-                        icon={<UserPlus className="size-3.5" />}
-                        disabled={reviewers.some((r) => r.id === h.id)}
-                        onClick={() => setReviewers((rs) => [...rs, h])}
-                      >
-                        Adicionar
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {reviewers.map((r) => (
-                <div key={r.id} className="flex items-center gap-2">
-                  <span className="flex-1 truncate">{r.providerDisplayName}</span>
-                  <label className="flex items-center gap-1 text-[12px] text-muted">
-                    <input
-                      type="checkbox"
-                      checked={requiredIds.includes(r.id)}
-                      onChange={(e) => setRequiredIds((ids) => (e.target.checked ? [...ids, r.id] : ids.filter((x) => x !== r.id)))}
-                      className="accent-[var(--color-accent)]"
-                    />
-                    obrigatório
-                  </label>
-                  <button type="button" className="text-muted hover:text-fg" onClick={() => setReviewers((rs) => rs.filter((x) => x.id !== r.id))} title="Remover">
-                    <X className="size-3.5" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </Section>
+        <div className="flex items-end gap-2">
+          <BranchCombo label="Origem" value={source} onChange={setSource} options={branches} placeholder="Escolher branch de origem" />
+          <IconButton
+            title="Inverter origem e destino"
+            className="mb-0.5 border border-border"
+            onClick={() => {
+              setSource(target)
+              setTarget(source)
+            }}
+          >
+            <ArrowLeftRight className="size-4" />
+          </IconButton>
+          <BranchCombo label="Destino" value={target} onChange={setTarget} options={branches} placeholder="Escolher branch de destino" />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-4">
-          <Section title="Prévia">
-            {!valid ? (
-              <div className="p-3 text-muted">Escolha origem e destino diferentes para ver a prévia.</div>
-            ) : preview.isLoading ? (
-              <Loading label="Calculando prévia…" />
-            ) : preview.isError ? (
-              <ErrorBox error={preview.error} onRetry={() => preview.refetch()} />
-            ) : preview.data ? (
-              <div className="flex flex-col gap-2 p-3">
-                <div className="narrow text-[12px] text-muted">
-                  <span className="text-done-ink">+{preview.data.diff.aheadCount} à frente</span> ·{' '}
-                  <span className="text-fail-ink">−{preview.data.diff.behindCount} atrás</span> · {preview.data.diff.changes.length} arquivos
-                </div>
-                <ul className="max-h-72 overflow-auto rounded-sm border border-border">
-                  {preview.data.diff.changes.length === 0 && <Empty title="Nenhuma diferença" />}
-                  {preview.data.diff.changes.map((c) => (
-                    <li key={changePath(c)} className="flex items-center gap-2 border-b border-border px-3 py-1 last:border-b-0">
-                      <span className={cx('narrow w-4 text-[12px] font-bold', c.changeType.includes('add') ? 'text-done-ink' : c.changeType.includes('delete') ? 'text-fail-ink' : 'text-progress-ink')}>
-                        {c.changeType.includes('add') ? 'A' : c.changeType.includes('delete') ? 'D' : 'M'}
-                      </span>
-                      <span className="truncate font-mono text-[12px]">{changePath(c)}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="text-[12px] text-muted">
-                  Commits: {preview.data.commits.length} · <Code>{source}</Code> → <Code>{target}</Code>
-                </div>
-              </div>
-            ) : null}
-          </Section>
-          {err && <div className="text-[12px] text-fail-ink">{err}</div>}
-          <div className="flex justify-end gap-2">
-            <Button onClick={() => navigate(`${base}/pullrequests/${seg(repo.name)}`)}>Cancelar</Button>
-            <Button
-              variant="primary"
-              loading={create.isPending}
-              disabled={!valid || !title.trim()}
-              onClick={() => {
-                setErr(null)
-                create.mutate(undefined, {
-                  onSuccess: (data) => navigate(`${base}/pullrequest/${seg(repo.name)}/${data.pullRequestId}`),
-                  onError: (e) => setErr(e instanceof Error ? e.message : String(e))
-                })
-              }}
-            >
-              Criar pull request
+        {same && <ErrorBox error={new Error('Origem e destino são a mesma branch.')} copy={{ title: 'Escolha branches diferentes', hint: 'A pull request precisa de uma origem diferente do destino.' }} />}
+        {pair.data && (
+          <div role="alert" className="flex items-center gap-3 rounded-sm border border-progress-ink/40 bg-surface px-3 py-2 text-sm">
+            <span className="min-w-0 flex-1">
+              Já existe uma pull request ativa para estas branches: <span className="font-semibold">!{pair.data.pullRequestId} {pair.data.title}</span>
+            </span>
+            <Button size="sm" onClick={() => navigate(`${base}/pullrequest/${seg(repo.name)}/${pair.data!.pullRequestId}`)}>
+              Abrir
             </Button>
           </div>
+        )}
+        {noDiff && (
+          <div role="alert" className="rounded-sm border border-border bg-surface-2 px-3 py-2 text-sm">
+            Não há diferenças entre <span className="font-mono">{source}</span> e <span className="font-mono">{target}</span>. Não é possível criar a pull request.
+          </div>
+        )}
+
+        <Section title="Detalhes">
+          <div className="flex flex-col gap-3 p-3">
+            <Field label="Título">
+              <Input
+                maxLength={400}
+                placeholder="Título (obrigatório)"
+                value={title}
+                onChange={(e) => {
+                  setTitle(e.target.value)
+                  setTitleTouched(true)
+                }}
+              />
+            </Field>
+            <Field
+              label="Descrição"
+              hint={template.data && !descTouched ? `Preenchida pelo template do repositório (${template.data.path}).` : undefined}
+            >
+              <div className="flex flex-col gap-1">
+                <MarkdownEditor
+                  value={description}
+                  onChange={(v) => {
+                    setDescription(v)
+                    setDescTouched(true)
+                  }}
+                />
+                <div>
+                  <Button size="sm" variant="ghost" icon={<ListPlus className="size-3.5" />} disabled={commitList.length === 0} onClick={addCommitMessages}>
+                    Adicionar mensagens de commit
+                  </Button>
+                </div>
+              </div>
+            </Field>
+          </div>
+        </Section>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          <Section title="Revisores">
+            <div className="p-3">
+              <PeoplePicker org={org} project={project} value={reviewers} onChange={setReviewers} />
+              <p className="mt-2 text-[12px] text-muted">Revisores padrão das políticas da branch são adicionados pelo Azure DevOps ao criar.</p>
+            </div>
+          </Section>
+          <Section title="Work items">
+            <div className="p-3">
+              <WorkItemPicker org={org} project={project} value={workItems} onChange={setWorkItems} />
+            </div>
+          </Section>
+          <Section title="Tags">
+            <div className="p-3">
+              <TagsInput value={tags} onChange={setTags} />
+            </div>
+          </Section>
         </div>
+
+        {create.isError && <ErrorBox error={create.error} className="mx-0 my-0" />}
+        <div className="flex items-center justify-end gap-2">
+          <Button variant="ghost" onClick={() => navigate(`${base}/pullrequests/${seg(repo.name)}`)}>
+            Cancelar
+          </Button>
+          <div ref={menuRef} className="relative inline-flex">
+            <Button variant="primary" className="rounded-r-none" disabled={blocked} loading={create.isPending} onClick={() => submit(false)}>
+              Criar
+            </Button>
+            <Button variant="primary" aria-label="Mais opções de criação" aria-haspopup="menu" aria-expanded={menu} className={cx('rounded-l-none border-l-white/30 px-1.5')} disabled={blocked} onClick={() => setMenu((m) => !m)}>
+              <ChevronDown className="size-3.5" />
+            </Button>
+            {menu && (
+              <div role="menu" className="absolute right-0 bottom-full z-30 mb-1 min-w-48 rounded-sm border border-border bg-surface p-1 shadow-md">
+                <button type="button" role="menuitem" className="block w-full rounded-sm px-2 py-1.5 text-left text-sm hover:bg-surface-2" onClick={() => submit(true)}>
+                  Criar como rascunho
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <CreateTabs
+          org={org}
+          project={project}
+          repo={repo.name}
+          source={source}
+          target={target}
+          changes={changes}
+          commits={commitList}
+          loading={!!source && !same && (diff.isLoading || commits.isLoading)}
+        />
+        {(diff.isError || commits.isError) && <ErrorBox error={diff.error ?? commits.error} className="mx-0" />}
       </div>
     </div>
   )

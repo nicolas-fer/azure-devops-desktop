@@ -1,395 +1,342 @@
-// Tela Pull requests: lista do projeto ou de um repositório. Abas Meus/Ativos/Concluídos/Abandonados,
-// faixa de zona por status (prZone), roxo para PR meu ou revisão pedida a mim, revisores com marca de voto.
-import { useId, useState } from 'react'
+// Lista de pull requests do hub Repos > Pull requests, como no portal: abas Meus (seções recolhíveis e
+// personalizáveis), Ativos, Concluídos e Abandonados, filtros, faixa de push recente e visão por repositório
+// ou de todo o projeto. A visão em tabela (colunas) continua disponível.
+import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
-import clsx from 'clsx'
-import { Plus } from 'lucide-react'
+import { useQueries } from '@tanstack/react-query'
+import { List, Plus, Table2 } from 'lucide-react'
 import {
   Avatar,
-  Badge,
-  Button,
-  Code,
   Empty,
   ErrorBox,
   ExternalButton,
+  IconButton,
   IdCell,
-  Input,
   Loading,
   PageHeader,
   Select,
   Standings,
   Tabs,
   TimeAgo,
+  Button,
+  Code,
   Toolbar,
-  ZoneStripe,
-  useResizableColumns,
+  cx,
   type Column,
   type Zone
 } from '@/components/ui'
-import { adoList, seg, webUrl } from '@/lib/api'
 import { isMe, useMe, useScope } from '@/lib/context'
-import { prZone, voteLabel, voteZone } from '@/lib/zones'
-import { useRepos, repoKey, repoPath, shortRef, type GitPullRequest, type PrReviewer } from './repoApi'
+import { seg, webUrl, type IdentityRef } from '@/lib/api'
+import { prZone } from '@/lib/zones'
+import { useRepos, shortRef, type GitPullRequest } from './repoApi'
 import { useReposBase } from './repoParts'
+import { FixedTable } from './prListParts/FixedTable'
+import { FilterBar } from './prListParts/FilterBar'
+import { MineSections } from './prListParts/MineSections'
+import { PrRow, ReviewerDot } from './prListParts/PrRow'
+import { RecentPushBanner } from './prListParts/RecentPushBanner'
+import { sectionOptions, useMyTeams, usePrTabList, useRecentPush, type ListScope, type MineCtx, TOP_DEFAULT } from './prListParts/prQueries'
+import {
+  BUILTIN_SECTIONS,
+  EMPTY_FILTERS,
+  TAB_STATUS,
+  applySectionFilter,
+  loadCollapsed,
+  loadSections,
+  matchesFilters,
+  saveCollapsed,
+  saveSections,
+  sortRecent,
+  uniqueBy,
+  type PrFilters,
+  type PrTab,
+  type SectionSpec
+} from './prListParts/prTypes'
 
-type Tab = 'meus' | 'ativos' | 'concluidos' | 'abandonados'
+export { FixedTable, ReviewerDot }
 
-const TABS: { key: Tab; label: string }[] = [
+const TABS: { key: PrTab; label: string }[] = [
   { key: 'meus', label: 'Meus' },
   { key: 'ativos', label: 'Ativos' },
   { key: 'concluidos', label: 'Concluídos' },
   { key: 'abandonados', label: 'Abandonados' }
 ]
 
-const STATUS_OF: Record<Exclude<Tab, 'meus'>, string> = { ativos: 'active', concluidos: 'completed', abandonados: 'abandoned' }
+const ZONE_LABEL: Partial<Record<Zone, string>> = {
+  progress: 'Em revisão',
+  new: 'Rascunhos',
+  fail: 'Com conflito',
+  done: 'Concluídas',
+  idle: 'Abandonadas'
+}
 
-const zoneOf = (p: GitPullRequest): Zone => prZone(p.status, p.isDraft, p.mergeStatus)
+const VIEW_KEY = 'devops-desktop:prlist:view'
 
 export function PullRequestsScreen() {
   const { org, project } = useScope()
   const { repo } = useParams()
-  const base = useReposBase()
   const navigate = useNavigate()
+  const base = useReposBase()
   const me = useMe(org)
   const repos = useRepos(org, project)
-  const [tab, setTab] = useState<Tab>('meus')
+  const teams = useMyTeams(org, project)
+  const scope: ListScope = useMemo(() => ({ org, project, repo }), [org, project, repo])
+
+  const [tab, setTab] = useState<PrTab>('meus')
+  const [filters, setFilters] = useState<PrFilters>(EMPTY_FILTERS)
   const [zoneFilter, setZoneFilter] = useState<Zone | null>(null)
-  const [srcFilter, setSrcFilter] = useState('')
-  const [dstFilter, setDstFilter] = useState('')
-  const listId = useId()
+  const [view, setView] = useState<'linhas' | 'tabela'>(() => (localStorage.getItem(VIEW_KEY) === 'tabela' ? 'tabela' : 'linhas'))
+  const [custom, setCustom] = useState<SectionSpec[]>(() => loadSections(org, project))
+  const [collapsed, setCollapsed] = useState<string[]>(() => loadCollapsed(org, project))
 
-  const scopePath = repo ? repoPath(project, repo) : seg(project) + '/_apis/git'
-  const meId = me.data?.id
-
-  const prs = useQuery({
-    queryKey: repoKey(org, project, 'prs', repo ?? 'all', tab, meId ?? ''),
-    enabled: !!meId || tab !== 'meus',
-    queryFn: async () => {
-      const fetchPrs = (query: Record<string, string | number>) =>
-        adoList<GitPullRequest>({ org, path: `${scopePath}/pullrequests`, query: { $top: 300, ...query } })
-      if (tab === 'meus') {
-        const [created, reviewing] = await Promise.all([
-          fetchPrs({ 'searchCriteria.status': 'active', 'searchCriteria.creatorId': meId! }),
-          fetchPrs({ 'searchCriteria.status': 'active', 'searchCriteria.reviewerId': meId! })
-        ])
-        const seen = new Set<number>()
-        return [...created, ...reviewing].filter((p) => (seen.has(p.pullRequestId) ? false : (seen.add(p.pullRequestId), true)))
-      }
-      return fetchPrs({ 'searchCriteria.status': STATUS_OF[tab] })
-    }
-  })
-
-  const all = prs.data ?? []
-  const mineOf = (p: GitPullRequest) => isMe(me.data, p.createdBy) || p.reviewers.some((r) => isMe(me.data, r))
-  // Filtro por branch: trecho do nome, sem diferenciar maiúsculas (ex.: "staging", "CS_BS20896")
-  const srcTerm = srcFilter.trim().toLowerCase()
-  const dstTerm = dstFilter.trim().toLowerCase()
-  const rows = all.filter(
-    (p) =>
-      (!srcTerm || shortRef(p.sourceRefName).toLowerCase().includes(srcTerm)) &&
-      (!dstTerm || shortRef(p.targetRefName).toLowerCase().includes(dstTerm))
+  const sections = useMemo(() => [...BUILTIN_SECTIONS, ...custom], [custom])
+  const mineCtx: MineCtx = useMemo(
+    () => ({ scope, meId: me.data?.id, teamIds: (teams.data ?? []).map((t) => t.id) }),
+    [scope, me.data?.id, teams.data]
   )
-  const shown = rows.filter((p) => !zoneFilter || zoneOf(p) === zoneFilter)
-  const counts = (z: Zone) => rows.filter((p) => zoneOf(p) === z).length
-  // Sugestões dos campos: branches presentes na lista carregada, mais usadas primeiro
-  const branchOptions = (pick: (p: GitPullRequest) => string) => {
-    const freq = new Map<string, number>()
-    for (const p of all) freq.set(shortRef(pick(p)), (freq.get(shortRef(pick(p))) ?? 0) + 1)
-    return [...freq.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([b]) => b)
+
+  const ativos = usePrTabList(scope, TAB_STATUS.ativos)
+  const concluidos = usePrTabList(scope, TAB_STATUS.concluidos)
+  const abandonados = usePrTabList(scope, TAB_STATUS.abandonados)
+  const mineQs = useQueries({ queries: sections.map((s) => sectionOptions(mineCtx, s)) })
+  const push = useRecentPush(scope, repos.data, me.data?.id)
+
+  const mineRows = useMemo(() => {
+    const all: GitPullRequest[] = []
+    sections.forEach((s, i) => all.push(...applySectionFilter(mineQs[i]?.data, s)))
+    return uniqueBy(all, (p) => String(p.pullRequestId))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sections, ...mineQs.map((q) => q.data)])
+
+  const tabQuery = tab === 'ativos' ? ativos : tab === 'concluidos' ? concluidos : tab === 'abandonados' ? abandonados : null
+  const pool: GitPullRequest[] = tab === 'meus' ? mineRows : (tabQuery?.data ?? [])
+
+  const counts: Record<PrTab, number> = {
+    meus: mineRows.filter((p) => matchesFilters(p, filters)).length,
+    ativos: (ativos.data ?? []).filter((p) => matchesFilters(p, filters)).length,
+    concluidos: (concluidos.data ?? []).filter((p) => matchesFilters(p, filters)).length,
+    abandonados: (abandonados.data ?? []).filter((p) => matchesFilters(p, filters)).length
   }
-  const branchFiltered = srcTerm !== '' || dstTerm !== ''
+
+  const options = useMemo(() => {
+    const everything = uniqueBy(
+      [...mineRows, ...(ativos.data ?? []), ...(concluidos.data ?? []), ...(abandonados.data ?? [])],
+      (p) => String(p.pullRequestId)
+    )
+    const authors = uniqueBy(everything.map((p) => p.createdBy).filter(Boolean) as IdentityRef[], (a) => a.id)
+    const reviewers = uniqueBy(everything.flatMap((p) => p.reviewers ?? []) as IdentityRef[], (a) => a.id)
+    const by = (a: IdentityRef, b: IdentityRef) => a.displayName.localeCompare(b.displayName, 'pt-BR')
+    return {
+      authors: authors.sort(by),
+      reviewers: reviewers.sort(by),
+      targets: [...new Set(everything.map((p) => shortRef(p.targetRefName)))].sort(),
+      sources: [...new Set(everything.map((p) => shortRef(p.sourceRefName)))].sort(),
+      tags: [...new Set(everything.flatMap((p) => (p.labels ?? []).map((l) => l.name)))].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+    }
+  }, [mineRows, ativos.data, concluidos.data, abandonados.data])
+
+  const filteredPool = useMemo(() => pool.filter((p) => matchesFilters(p, filters)).sort(sortRecent), [pool, filters])
+  const rows = zoneFilter ? filteredPool.filter((p) => prZone(p.status, p.isDraft, p.mergeStatus) === zoneFilter) : filteredPool
+  const zoneItems = (Object.keys(ZONE_LABEL) as Zone[])
+    .map((z) => ({ key: z, label: ZONE_LABEL[z]!, zone: z, count: filteredPool.filter((p) => prZone(p.status, p.isDraft, p.mergeStatus) === z).length }))
+    .filter((i) => i.count > 0)
+
+  const openPr = (p: GitPullRequest) => navigate(`${base}/pullrequest/${seg(p.repository.name)}/${p.pullRequestId}`)
+  const defaultRepo = repo ?? repos.data?.find((r) => !r.isDisabled)?.name
+  const newPr = (r?: string, source?: string) => {
+    const target = r ?? defaultRepo
+    if (!target) return
+    navigate(`${base}/pullrequest/${seg(target)}/new${source ? `?source=${encodeURIComponent(source)}` : ''}`)
+  }
+
+  const setCustomSections = (next: SectionSpec[]) => {
+    setCustom(next)
+    saveSections(org, project, next)
+  }
+  const toggleSection = (id: string) => {
+    const next = collapsed.includes(id) ? collapsed.filter((x) => x !== id) : [...collapsed, id]
+    setCollapsed(next)
+    saveCollapsed(org, project, next)
+  }
+  const pickView = (v: 'linhas' | 'tabela') => {
+    setView(v)
+    try {
+      localStorage.setItem(VIEW_KEY, v)
+    } catch {
+      /* ignora */
+    }
+  }
 
   const columns: Column<GitPullRequest>[] = [
-    {
-      key: 'id',
-      header: '!ID',
-      align: 'right',
-      width: 72,
-      sortValue: (p) => p.pullRequestId,
-      render: (p) => <IdCell>!{p.pullRequestId}</IdCell>
-    },
+    { key: 'id', header: 'ID', width: 72, render: (r) => <IdCell>!{r.pullRequestId}</IdCell>, sortValue: (r) => r.pullRequestId },
     {
       key: 'title',
       header: 'Título',
-      sortValue: (p) => p.title,
-      render: (p) => (
+      render: (r) => (
         <span className="flex min-w-0 items-center gap-2">
-          {p.isDraft && <Badge>rascunho</Badge>}
-          <span className="truncate font-medium">{p.title}</span>
+          <span className="truncate">{r.title}</span>
+          {r.isDraft && <Code>Rascunho</Code>}
         </span>
-      )
+      ),
+      sortValue: (r) => r.title
     },
-    {
-      key: 'repo',
-      header: 'Repositório',
-      width: 120,
-      sortValue: (p) => p.repository.name,
-      render: (p) => (
-        <span className="block max-w-[120px] truncate text-muted" title={p.repository.name}>
-          {p.repository.name}
-        </span>
-      )
-    },
+    { key: 'repo', header: 'Repositório', width: 160, render: (r) => r.repository?.name, sortValue: (r) => r.repository?.name },
     {
       key: 'branches',
       header: 'Branches',
-      // Fração da largura: cresce com a janela para mostrar nomes completos (ex.: feature/minha-equipe/ajuste-relatorio)
-      width: '32%',
-      render: (p) => {
-        const src = shortRef(p.sourceRefName)
-        const dst = shortRef(p.targetRefName)
-        return (
-          <span className="flex min-w-0 max-w-full items-center gap-1.5" title={`${src} → ${dst}`}>
-            {/* Só encolhem quando falta espaço; a origem absorve quase todo o corte e o destino (curto, ex.: staging) fica inteiro */}
-            <Code className="min-w-0 shrink truncate">{src}</Code>
-            <span className="shrink-0 text-muted">→</span>
-            <Code className="max-w-[60%] shrink-0 truncate">{dst}</Code>
-          </span>
-        )
-      }
+      width: 260,
+      render: (r) => (
+        <span className="truncate font-mono text-[12px]">
+          {shortRef(r.sourceRefName)} → {shortRef(r.targetRefName)}
+        </span>
+      )
     },
     {
       key: 'author',
       header: 'Autor',
-      width: 170,
-      sortValue: (p) => p.createdBy.displayName,
-      render: (p) => (
-        <span className="inline-flex min-w-0 items-center gap-1.5">
-          <Avatar identity={p.createdBy} size={20} />
-          <span className="truncate">{p.createdBy.displayName}</span>
+      width: 160,
+      render: (r) => (
+        <span className="flex min-w-0 items-center gap-1.5">
+          <Avatar identity={r.createdBy} size={20} />
+          <span className="truncate">{r.createdBy?.displayName}</span>
         </span>
-      )
+      ),
+      sortValue: (r) => r.createdBy?.displayName
     },
     {
       key: 'reviewers',
       header: 'Revisores',
-      width: 96,
-      render: (p) => {
-        const visible = p.reviewers.slice(0, 4)
-        const extra = p.reviewers.length - visible.length
-        return (
-          <span className="inline-flex items-center">
-            <span className="inline-flex -space-x-1.5">
-              {visible.map((r) => (
-                <ReviewerDot key={r.id} r={r} />
-              ))}
-            </span>
-            {extra > 0 && <span className="narrow ml-1.5 text-[12px] text-muted">+{extra}</span>}
-          </span>
-        )
-      }
-    },
-    {
-      key: 'updated',
-      header: 'Atualizado',
-      width: 112,
-      sortValue: (p) => p.closedDate ?? p.creationDate,
-      render: (p) => (
-        <span className="narrow whitespace-nowrap text-muted">
-          <TimeAgo date={p.closedDate ?? p.creationDate} />
+      width: 140,
+      render: (r) => (
+        <span className="flex items-center -space-x-1">
+          {(r.reviewers ?? []).slice(0, 5).map((v) => (
+            <ReviewerDot key={v.id} r={v} size={20} />
+          ))}
         </span>
       )
-    }
+    },
+    { key: 'updated', header: 'Atualizado', width: 140, render: (r) => <TimeAgo date={r.closedDate ?? r.creationDate} />, sortValue: (r) => new Date(r.closedDate ?? r.creationDate).getTime() }
   ]
+
+  const common = { org, project, me: me.data, showRepo: !repo, onOpen: openPr }
+  const portalUrl = repo ? webUrl(org, `${seg(project)}/_git/${seg(repo)}/pullrequests`) : webUrl(org, `${seg(project)}/_pulls`)
+  const loadingTab = tabQuery?.isLoading
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <PageHeader
         title="Pull requests"
-        subtitle={repo ?? 'Todos os repositórios'}
+        subtitle={repo ?? 'Todos os repositórios do projeto'}
         actions={
           <>
             <Select
               aria-label="Repositório"
-              className="h-6 w-56 text-[12px]"
               value={repo ?? ''}
               onChange={(e) => navigate(e.target.value ? `${base}/pullrequests/${seg(e.target.value)}` : `${base}/pullrequests`)}
             >
               <option value="">Todos os repositórios</option>
-              {repos.data?.map((r) => (
+              {(repos.data ?? []).map((r) => (
                 <option key={r.id} value={r.name}>
                   {r.name}
                 </option>
               ))}
             </Select>
-            <Button
-              variant="primary"
-              icon={<Plus className="size-3.5" />}
-              disabled={!repo}
-              title={repo ? undefined : 'Escolha um repositório para criar a PR'}
-              onClick={() => navigate(`${base}/pullrequest/${seg(repo!)}/new`)}
-            >
-              Nova PR
+            <div className="flex items-center" role="group" aria-label="Visualização">
+              <IconButton title="Linhas" aria-pressed={view === 'linhas'} className={cx(view === 'linhas' && 'bg-surface-2 text-fg')} onClick={() => pickView('linhas')}>
+                <List className="size-4" />
+              </IconButton>
+              <IconButton title="Tabela" aria-pressed={view === 'tabela'} className={cx(view === 'tabela' && 'bg-surface-2 text-fg')} onClick={() => pickView('tabela')}>
+                <Table2 className="size-4" />
+              </IconButton>
+            </div>
+            <ExternalButton url={portalUrl} />
+            <Button variant="primary" icon={<Plus className="size-3.5" />} disabled={!defaultRepo} onClick={() => newPr()}>
+              Nova pull request
             </Button>
-            <ExternalButton url={webUrl(org, `${seg(project)}/_git/${repo ? seg(repo) : ''}/pullrequests`)} />
           </>
         }
       >
-        <Tabs
-          value={tab}
-          onChange={(k) => {
-            setTab(k)
-            setZoneFilter(null)
-          }}
-          tabs={TABS.map((t) => ({ key: t.key, label: t.label, count: t.key === tab && prs.data ? shown.length : undefined }))}
-        />
+        <Tabs tabs={TABS.map((t) => ({ ...t, count: counts[t.key] }))} value={tab} onChange={(k) => { setTab(k); setZoneFilter(null) }} />
       </PageHeader>
-      <Toolbar className="py-2">
-        <Standings
-          items={[
-            { key: 'progress', label: 'Ativos', zone: 'progress', count: counts('progress') },
-            { key: 'fail', label: 'Conflito / falha', zone: 'fail', count: counts('fail') },
-            { key: 'new', label: 'Rascunho', zone: 'new', count: counts('new') },
-            { key: 'done', label: 'Concluídos', zone: 'done', count: counts('done') },
-            { key: 'idle', label: 'Abandonados', zone: 'idle', count: counts('idle') }
-          ]}
-          value={zoneFilter}
-          onSelect={setZoneFilter}
-        />
-        <span className="flex-1" />
-        <div className="flex items-center gap-1.5">
-          <span className="colhead">Origem</span>
-          <Input
-            value={srcFilter}
-            onChange={(e) => setSrcFilter(e.target.value)}
-            list={`${listId}-src`}
-            placeholder="ex.: feature/…"
-            className="w-56 font-mono text-[12px]"
-            aria-label="Filtrar pela branch de origem"
-          />
-          <datalist id={`${listId}-src`}>
-            {branchOptions((p) => p.sourceRefName).map((b) => (
-              <option key={b} value={b} />
+
+      <RecentPushBanner push={push.data} showRepo={!repo} onCreate={(p) => newPr(p.repo, p.branch)} />
+      <FilterBar
+        filters={filters}
+        onChange={setFilters}
+        authors={options.authors}
+        reviewers={options.reviewers}
+        targets={options.targets}
+        tags={options.tags}
+        branchSuggestions={options.sources}
+      />
+      {tab !== 'meus' && zoneItems.length > 1 && (
+        <Toolbar className="py-2">
+          <Standings items={zoneItems} value={zoneFilter} onSelect={(k) => setZoneFilter(k)} />
+        </Toolbar>
+      )}
+
+      <div className="min-h-0 flex-1 overflow-auto">
+        {tab === 'meus' ? (
+          view === 'linhas' ? (
+            <MineSections
+              ctx={mineCtx}
+              filters={filters}
+              sections={sections}
+              collapsed={collapsed}
+              onToggle={toggleSection}
+              onAdd={(s) => setCustomSections([...custom, s])}
+              onRemove={(id) => setCustomSections(custom.filter((s) => s.id !== id))}
+              common={common}
+            />
+          ) : mineQs.some((q) => q.isLoading) && rows.length === 0 ? (
+            <Loading />
+          ) : (
+            <FlatView rows={rows} columns={columns} org={org} me={me.data} onOpen={openPr} />
+          )
+        ) : loadingTab ? (
+          <Loading label="Carregando pull requests…" />
+        ) : tabQuery?.isError ? (
+          <ErrorBox error={tabQuery.error} onRetry={() => tabQuery.refetch()} />
+        ) : rows.length === 0 ? (
+          <Empty title="Nenhuma pull request">Nada encontrado com esta aba e estes filtros.</Empty>
+        ) : view === 'tabela' ? (
+          <FlatView rows={rows} columns={columns} org={org} me={me.data} onOpen={openPr} />
+        ) : (
+          <div role="rowgroup">
+            {rows.map((p) => (
+              <PrRow key={p.pullRequestId} pr={p} org={org} project={project} mine={isMe(me.data, p.createdBy)} showRepo={!repo} onOpen={openPr} />
             ))}
-          </datalist>
-        </div>
-        <span className="text-muted">→</span>
-        <div className="flex items-center gap-1.5">
-          <span className="colhead">Destino</span>
-          <Input
-            value={dstFilter}
-            onChange={(e) => setDstFilter(e.target.value)}
-            list={`${listId}-dst`}
-            placeholder="ex.: staging"
-            className="w-44 font-mono text-[12px]"
-            aria-label="Filtrar pela branch de destino"
-          />
-          <datalist id={`${listId}-dst`}>
-            {branchOptions((p) => p.targetRefName).map((b) => (
-              <option key={b} value={b} />
-            ))}
-          </datalist>
-        </div>
-        {branchFiltered && (
-          <Button variant="ghost" size="sm" onClick={() => (setSrcFilter(''), setDstFilter(''))}>
-            Limpar
-          </Button>
-        )}
-      </Toolbar>
-      <div className="scroll min-h-0 flex-1 overflow-auto">
-        {(prs.isLoading || me.isLoading) && <Loading label="Carregando pull requests…" />}
-        {prs.isError && <ErrorBox error={prs.error} onRetry={() => prs.refetch()} />}
-        {me.isError && <ErrorBox error={me.error} onRetry={() => me.refetch()} />}
-        {prs.data && shown.length === 0 && (
-          <Empty
-            title={
-              branchFiltered
-                ? 'Nenhuma pull request com essas branches'
-                : tab === 'meus'
-                  ? 'Nenhuma PR sua ou pedindo sua revisão'
-                  : 'Nenhuma pull request aqui'
-            }
-          />
-        )}
-        {prs.data && shown.length > 0 && (
-          <FixedTable
-            rows={shown}
-            columns={columns}
-            rowKey={(p) => `${p.repository.id}-${p.pullRequestId}`}
-            zone={zoneOf}
-            mine={mineOf}
-            onRowClick={(p) => navigate(`${base}/pullrequest/${seg(p.repository.name)}/${p.pullRequestId}`)}
-          />
+            {(tabQuery?.data?.length ?? 0) >= TOP_DEFAULT && (
+              <div className="px-6 py-3 text-[12px] text-muted">Mostrando as {TOP_DEFAULT} mais recentes. Refine pelos filtros ou abra o portal para ver o restante.</div>
+            )}
+          </div>
         )}
       </div>
     </div>
   )
 }
 
-/**
- * Tabela com layout fixo (table-fixed): só a coluna de título ocupa a sobra e as demais têm largura enxuta,
- * então a lista nunca rola na horizontal. Mesmo visual da Table de ui.tsx (faixa de zona, linha de 32px).
- */
-function FixedTable({
+function FlatView({
   rows,
   columns,
-  rowKey,
-  zone,
-  mine,
-  onRowClick
+  me,
+  onOpen
 }: {
   rows: GitPullRequest[]
   columns: Column<GitPullRequest>[]
-  rowKey: (r: GitPullRequest) => string | number
-  zone: (r: GitPullRequest) => Zone
-  mine: (r: GitPullRequest) => boolean
-  onRowClick: (r: GitPullRequest) => void
+  org: string
+  me: { id: string; uniqueName: string } | undefined
+  onOpen: (p: GitPullRequest) => void
 }) {
-  const rz = useResizableColumns('repos.pullrequests', columns, 6)
+  if (rows.length === 0) return <Empty title="Nenhuma pull request">Nada encontrado com estes filtros.</Empty>
   return (
-    <div className={clsx('bg-surface', rz.custom ? 'overflow-x-auto' : 'overflow-x-hidden')}>
-      <table className={clsx('w-full table-fixed border-collapse text-sm', rz.custom && '[&_td]:overflow-hidden')} style={rz.tableStyle}>
-        <thead className="sticky top-0 z-[1] bg-surface">
-          <tr className="border-b-2 border-rule-strong">
-            <th className="w-1.5 p-0" />
-            {columns.map((c) => (
-              <th
-                key={c.key}
-                data-col={c.key}
-                style={{ width: rz.width(c.key) }}
-                className={clsx('colhead relative h-8 overflow-visible px-3 font-semibold', c.align === 'right' ? 'text-right' : 'text-left')}
-              >
-                {c.header}
-                {rz.handle(c.key)}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr
-              key={rowKey(r)}
-              onClick={() => onRowClick(r)}
-              className="h-8 cursor-pointer border-b border-border transition-colors duration-100 hover:bg-surface-2"
-            >
-              <td className="w-1.5 p-0">
-                <span className="flex h-8">
-                  <ZoneStripe zone={zone(r)} mine={mine(r)} />
-                </span>
-              </td>
-              {columns.map((c) => (
-                <td key={c.key} className={clsx('overflow-hidden px-3 py-1 align-middle', c.align === 'right' && 'text-right')}>
-                  {c.render(r)}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
-
-/** Revisor: avatar com marca de voto (faixa de zona pequena na base). */
-export function ReviewerDot({ r, size = 20 }: { r: PrReviewer; size?: number }) {
-  const z = voteZone(r.vote)
-  return (
-    <span className="relative inline-flex" title={`${r.displayName} · ${voteLabel(r.vote)}${r.isRequired ? ' · obrigatório' : ''}`}>
-      <Avatar identity={r} size={size} />
-      <span className="absolute -bottom-0.5 -right-0.5 flex">
-        <ZoneStripe zone={z} />
-      </span>
-    </span>
+    <FixedTable
+      rows={rows}
+      columns={columns}
+      rowKey={(r) => r.pullRequestId}
+      zone={(r) => prZone(r.status, r.isDraft, r.mergeStatus)}
+      mine={(r) => isMe(me, r.createdBy)}
+      onRowClick={onOpen}
+    />
   )
 }
