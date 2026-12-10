@@ -354,7 +354,9 @@ export function Tabs<K extends string>({
     <div
       ref={listRef}
       role="tablist"
-      className={clsx('flex max-w-full min-w-0 overflow-x-auto overflow-y-hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', className)}
+      // Inline: o scrollbar-width: thin do index.css (fora de camada) vence as utilidades do Tailwind
+      style={{ scrollbarWidth: 'none' }}
+      className={clsx('flex max-w-full min-w-0 overflow-x-auto overflow-y-hidden [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden', className)}
     >
       {tabs.map((t) => {
         const selected = value === t.key
@@ -822,6 +824,8 @@ const subscribeColWidths = (l: () => void) => {
 // cada uma (só abaixo disso a tabela rola na horizontal); a sobra vai para a coluna flexível (texto principal).
 const COLW_FLEX_PREF = 240
 const COLW_FLEX_MIN = 120
+// Coluna leading (seleção, expansão, ações): checkbox de 16px + padding horizontal de 12px de cada lado da célula
+const COLW_LEADING_MIN = 40
 
 export interface FitColumn {
   key: string
@@ -831,6 +835,8 @@ export interface FitColumn {
   flex?: boolean
   /** Largura mínima em px antes de a tabela passar a rolar (padrão: 60% da preferida, no mínimo 48px). */
   minWidth?: number
+  /** Coluna de seleção, expansão ou ações: nunca encolhe abaixo do necessário para um checkbox inteiro (veja COLW_LEADING_MIN). */
+  leading?: boolean
 }
 
 /** A coluna que absorve a sobra: a marcada com flex, senão a primeira sem largura numérica, senão a de maior largura. */
@@ -874,8 +880,11 @@ export function fitColumnWidths(
       }
       pref = est
     }
-    const p = pref ?? COLW_FLEX_PREF
-    const min = isFlex ? Math.min(p, c.minWidth ?? COLW_FLEX_MIN) : Math.min(p, c.minWidth ?? Math.max(COLW_MIN, Math.round(p * 0.6)))
+    const leading = isLeadingColumn(c)
+    const p = leading ? Math.max(pref ?? COLW_FLEX_PREF, COLW_LEADING_MIN) : (pref ?? COLW_FLEX_PREF)
+    let min = isFlex ? Math.min(p, c.minWidth ?? COLW_FLEX_MIN) : Math.min(p, c.minWidth ?? Math.max(COLW_MIN, Math.round(p * 0.6)))
+    // Uma coluna leading nunca encolhe abaixo do necessário para o checkbox inteiro
+    if (leading) min = Math.max(min, COLW_LEADING_MIN)
     items.push({ key: c.key, pref: p, min, flex: isFlex })
   }
   const room = avail - reserved
@@ -1010,7 +1019,7 @@ export function useResizableColumns(persistKey: string, cols: FitColumn[], extra
         e.stopPropagation()
         reset(k)
       }}
-      className="absolute top-0 -right-1 z-[2] h-full w-2.5 cursor-col-resize touch-none select-none after:absolute after:inset-y-2 after:left-1 after:w-px after:bg-border hover:after:w-0.5 hover:after:bg-focus"
+      className="absolute top-0 -right-1 [th:last-child>&]:right-0 z-[2] h-full w-2.5 cursor-col-resize touch-none select-none after:absolute after:inset-y-2 after:left-1 after:w-px after:bg-border hover:after:w-0.5 hover:after:bg-focus"
     />
   )
 
@@ -1030,8 +1039,9 @@ export interface Column<T> {
   minWidth?: number
   /**
    * Coluna de seleção (checkbox), de expansão ou de ações: não é "conteúdo real", então a bolinha de estado (zone) vai para
-   * a primeira coluna que não é leading. As chaves select, selection, check, checkbox, expand, expander, toggle e chevron
-   * já contam como leading sem precisar marcar.
+   * a primeira coluna que não é leading, e a coluna nunca encolhe abaixo do necessário para um checkbox inteiro. As chaves
+   * select, selection, sel, check, checkbox, expand, expander, toggle, chevron, drag, handle, actions e more já contam
+   * como leading sem precisar marcar; leading: false desfaz o reconhecimento pela chave.
    */
   leading?: boolean
   /**
@@ -1045,8 +1055,10 @@ export interface Column<T> {
   sortValue?: (row: T) => string | number | null | undefined
 }
 
-const LEADING_KEYS = /^(select|selection|check|checkbox|expand|expander|toggle|chevron)$/i
-const isLeadingColumn = (c: { key: string; leading?: boolean }) => c.leading ?? LEADING_KEYS.test(c.key)
+const LEADING_KEYS = /^(select|selection|sel|check|checkbox|expand|expander|toggle|chevron|drag|handle|actions|more)$/i
+function isLeadingColumn(c: { key: string; leading?: boolean }): boolean {
+  return c.leading ?? LEADING_KEYS.test(c.key)
+}
 
 const RowZoneContext = createContext<Zone | null | undefined>(undefined)
 
