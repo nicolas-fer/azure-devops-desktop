@@ -20,7 +20,7 @@ export function SecureFilesList({ org, project, search, onOpen }: { org: string;
   const q = search.trim().toLowerCase()
   const shown = (files.data ?? []).filter((f) => !q || f.name.toLowerCase().includes(q))
   const cols: Column<SecureFile>[] = [
-    { key: 'name', header: 'Nome', width: '40%', sortValue: (f) => f.name.toLowerCase(), render: (f) => <span className="block truncate font-medium">{f.name}</span> },
+    { key: 'name', header: 'Nome', width: '40%', flex: true, sortValue: (f) => f.name.toLowerCase(), render: (f) => <span className="block truncate font-medium">{f.name}</span> },
     {
       key: 'modified',
       header: 'Data de modificação',

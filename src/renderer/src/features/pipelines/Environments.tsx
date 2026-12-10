@@ -45,6 +45,7 @@ export function EnvironmentsList() {
       key: 'name',
       header: 'Environment',
       width: '32%',
+      flex: true,
       sortValue: (r) => r.env.name.toLowerCase(),
       render: (r) => (
         <div className="min-w-0">
@@ -114,14 +115,12 @@ export function EnvironmentsList() {
       />
       {envs.data && list.length > 0 && (
         <Toolbar>
+          <Standings
+            items={ZONE_ORDER.filter((z) => counts[z]).map((z) => ({ key: z, label: ENV_LABEL[z], zone: z, count: counts[z]! }))}
+            value={zone}
+            onSelect={setZone}
+          />
           <ToolbarSearch placeholder="Filtrar environments" aria-label="Filtrar environments" value={search} onChange={(e) => setSearch(e.target.value)} />
-          <ToolbarGroup end>
-            <Standings
-              items={ZONE_ORDER.filter((z) => counts[z]).map((z) => ({ key: z, label: ENV_LABEL[z], zone: z, count: counts[z]! }))}
-              value={zone}
-              onSelect={setZone}
-            />
-          </ToolbarGroup>
         </Toolbar>
       )}
       {envs.isLoading && <Loading label="Carregando environments…" />}

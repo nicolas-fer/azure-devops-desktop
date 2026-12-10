@@ -64,6 +64,7 @@ export function ReleasesTable({ org, project, base, definitionId }: { org: strin
       key: 'name',
       header: 'Release',
       width: '20%',
+      flex: true,
       render: (r) => (
         <span className="flex min-w-0 items-center gap-1.5">
           <span className="truncate font-semibold">{r.name}</span>

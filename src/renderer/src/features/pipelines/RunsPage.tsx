@@ -145,6 +145,7 @@ export function RunsPage() {
     {
       key: 'commit',
       header: 'Commit',
+      flex: true,
       render: (b) => (
         <span className="block truncate" title={commitMessage(b)}>
           {commitMessage(b) || (b.triggerInfo?.['ci.sourceSha'] ? sha7(b.triggerInfo['ci.sourceSha']) : sha7(b.sourceVersion)) || '—'}
@@ -252,14 +253,14 @@ export function RunsPage() {
       {def.data && tab === 'runs' && (
         <>
           <Toolbar>
+            <Standings
+              items={(Object.keys(STATUS_LABEL) as Exclude<StatusKey, ''>[])
+                .filter((k) => counts[k])
+                .map((k) => ({ key: k, label: STATUS_LABEL[k], zone: STATUS_ZONE[k], count: counts[k]! }))}
+              value={status || null}
+              onSelect={(k) => setStatus((k ?? '') as StatusKey)}
+            />
             <ToolbarGroup>
-              <Standings
-                items={(Object.keys(STATUS_LABEL) as Exclude<StatusKey, ''>[])
-                  .filter((k) => counts[k])
-                  .map((k) => ({ key: k, label: STATUS_LABEL[k], zone: STATUS_ZONE[k], count: counts[k]! }))}
-                value={status || null}
-                onSelect={(k) => setStatus((k ?? '') as StatusKey)}
-              />
               <span className="text-base font-semibold whitespace-nowrap">
                 Sucesso 7d <b className="narrow text-sm text-fg">{week.rate === null ? '—' : `${week.rate}%`}</b> · Mediana{' '}
                 <b className="narrow text-sm text-fg">{formatMs(week.dur)}</b>
@@ -423,7 +424,7 @@ function BranchesTab({
       rowKey={([k]) => k}
       onRowClick={([k]) => onPick(k)}
       columns={[
-        { key: 'branch', header: 'Branch', width: '40%', render: ([k, b]) => (
+        { key: 'branch', header: 'Branch', width: '40%', flex: true, render: ([k, b]) => (
             <span className="inline-flex items-center gap-2">
               <StatusIcon zone={runZone(b)} />
               <Code><AdoIcon name="OpenSource" size={12} className="mr-1 inline" />{k}</Code>

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AdoIcon } from '@/components/AdoIcon'
-import { Button, Empty, ErrorBox, Field, Input, Loading, Modal, Person, Section, StateLabel, Table, Tabs, TimeAgo, cx, type Column } from '@/components/ui'
+import { Button, Empty, ErrorBox, Field, Input, Loading, Modal, Person, Section, Select, StateLabel, Table, Tabs, TimeAgo, cx, type Column } from '@/components/ui'
 import { ado, openExternal, adoList, type IdentityRef } from '@/lib/api'
 import { InlineNote } from '../common'
 import { errorText } from '../errors'
@@ -216,9 +216,8 @@ function PipelineTab({ org, draft, update }: { org: string; draft: RDef; update:
             <div className="flex flex-col gap-3 px-3 py-3 text-sm">
               <div className="flex items-center gap-3">
                 <span className="w-44 shrink-0 text-muted">Gatilho do stage</span>
-                <select
+                <Select
                   aria-label={`Gatilho do stage ${e.name}`}
-                  className="h-7 rounded-sm border border-field-border bg-field px-2 text-sm focus:border-accent focus:shadow-[0_0_0_3px_var(--color-focus-halo),0_0_0_1px_var(--color-focus)]"
                   value={triggerValue(e)}
                   onChange={(ev) => setTrigger(e.id, ev.target.value)}
                 >
@@ -227,7 +226,7 @@ function PipelineTab({ org, draft, update }: { org: string; draft: RDef; update:
                     <option key={x.id} value={`stage:${x.name}`}>Após o stage {x.name}</option>
                   ))}
                   <option value="manual">Somente manual</option>
-                </select>
+                </Select>
               </div>
               {(['pre', 'post'] as const).map((kind) => {
                 const list = approversOf(kind === 'pre' ? e.preDeployApprovals : e.postDeployApprovals)

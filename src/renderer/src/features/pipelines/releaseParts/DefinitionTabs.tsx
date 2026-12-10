@@ -13,7 +13,7 @@ export function DefinitionDeployments({ org, project, base, definitionId }: { or
   const q = useDeployments(org, project, definitionId, status, env)
 
   const columns: Column<RDeployment>[] = [
-    { key: 'release', header: 'Release', width: '22%', render: (d) => <span className="truncate font-semibold">{d.release?.name ?? '—'}</span> },
+    { key: 'release', header: 'Release', width: '22%', flex: true, render: (d) => <span className="truncate font-semibold">{d.release?.name ?? '—'}</span> },
     { key: 'stage', header: 'Stage', width: '18%', render: (d) => <span className="truncate">{d.releaseEnvironment?.name ?? '—'}</span> },
     {
       key: 'status',

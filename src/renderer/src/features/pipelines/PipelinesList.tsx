@@ -192,6 +192,7 @@ export function PipelinesList() {
     {
       key: 'name',
       header: 'Pipeline',
+      flex: true,
       render: (d) => (
         <div className="min-w-0 truncate" style={{ paddingLeft: tab === 'all' ? pathDepth(d.path) * 16 : 0 }}>
           <StatusIcon zone={defZone(d)} className="mr-2 inline-block align-middle" />
@@ -333,13 +334,13 @@ export function PipelinesList() {
             </Toolbar>
           )}
           <Toolbar>
+            <Standings
+              items={ZONE_ORDER.filter((z) => counts[z]).map((z) => ({ key: z, label: ZONE_LABEL[z], zone: z, count: counts[z]! }))}
+              value={zone}
+              onSelect={setZone}
+            />
             <ToolbarSearch placeholder="Filtrar pipelines" aria-label="Filtrar pipelines" value={search} onChange={(e) => setSearch(e.target.value)} />
             <ToolbarGroup end>
-              <Standings
-                items={ZONE_ORDER.filter((z) => counts[z]).map((z) => ({ key: z, label: ZONE_LABEL[z], zone: z, count: counts[z]! }))}
-                value={zone}
-                onSelect={setZone}
-              />
               <Button variant={favOnly ? 'primary' : 'default'} aria-pressed={favOnly} icon={<AdoIcon name="FavoriteStar" size={14} />} onClick={() => setFavOnly((v) => !v)}>
                 Favoritos
               </Button>

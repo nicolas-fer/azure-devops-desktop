@@ -96,6 +96,7 @@ function DeploymentGroupsList() {
       key: 'name',
       header: 'Nome',
       width: '40%',
+      flex: true,
       sortValue: (r) => r.name,
       render: (r) => (
         <div className="min-w-0">
@@ -142,6 +143,7 @@ function DeploymentGroupsList() {
       key: 'name',
       header: 'Pool',
       width: '45%',
+      flex: true,
       sortValue: (r) => r.name,
       render: (r) => <span className="font-medium">{r.name}</span>
     },
