@@ -40,7 +40,7 @@ function PolicyRow({ org, project, pr, p }: { org: string; project: string; pr: 
     <div className="flex border-b border-border last:border-b-0">
       <StatusIcon zone={policyZone(p.status)} className="mt-2.5 ml-3" />
       <div className="min-w-0 flex-1 py-1.5 pr-3 pl-2">
-        <div className="truncate font-medium">{p.configuration.type.displayName}</div>
+        <div className="truncate font-medium" title={p.configuration.type.displayName}>{p.configuration.type.displayName}</div>
         <div className="truncate text-[12px] text-muted">
           {STATUS_TEXT[p.status] ?? p.status}
           {p.configuration.isBlocking ? ' · obrigatório' : ' · opcional'}
@@ -83,7 +83,7 @@ export function ChecksSection({ org, project, pr }: { org: string; project: stri
   const total = evaluations.length + stats.length
   const hasData = !!policies.data && !!statuses.data
   return (
-    <Section title="Políticas e checks" actions={hasData ? <span className="narrow font-semibold">{done}/{total}</span> : undefined}>
+    <Section title="Políticas e checks" actions={hasData ? <span className="narrow shrink-0 font-semibold">{done}/{total}</span> : undefined}>
       {(policies.isLoading || statuses.isLoading) && <Loading label="Carregando checks…" />}
       {statuses.isError && <ErrorBox className="!mx-2 !my-2" error={statuses.error} onRetry={() => statuses.refetch()} />}
       {hasData && total === 0 && <div className="px-3 py-2 text-[12px] text-muted">Nenhuma política ou check para este PR.</div>}
@@ -94,7 +94,7 @@ export function ChecksSection({ org, project, pr }: { org: string; project: stri
         <div key={`s${s.id}`} className="flex border-b border-border last:border-b-0">
           <StatusIcon zone={statusZone(s.state)} className="mt-2.5 ml-3" />
           <div className="min-w-0 flex-1 py-1.5 pr-3 pl-2">
-            <div className="truncate font-medium">{s.context?.name ?? 'Status'}</div>
+            <div className="truncate font-medium" title={s.context?.name ?? 'Status'}>{s.context?.name ?? 'Status'}</div>
             <div className="truncate text-[12px] text-muted">{s.description ?? s.state}</div>
             {(s as { targetUrl?: string }).targetUrl && (
               <Button size="sm" variant="ghost" icon={<AdoIcon name="NavigateExternalInline" className="size-3.5" />} onClick={() => openExternal((s as { targetUrl?: string }).targetUrl!)}>

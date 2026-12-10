@@ -16,6 +16,7 @@ import {
   Markdown,
   PageHeader,
   Section,
+  Select,
   StateLabel,
   Tabs,
   Textarea,
@@ -163,7 +164,7 @@ function PrView({ org, project, repo, id }: { org: string; project: string; repo
             </div>
           )}
         </div>
-        {tab !== 'ia' && <PrRail org={org} project={project} pr={p} />}
+        {tab === 'visao' && <PrRail org={org} project={project} pr={p} />}
       </div>
     </div>
   )
@@ -298,11 +299,12 @@ function FilesTab({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b border-border bg-surface px-4 py-2">
+      <FilesControls
+        leading={
+          <>
         <label className="flex items-center gap-2 text-[12px] text-muted">
           Versão
-          <select
-            className="h-8 rounded-sm border border-field-border bg-field px-2 text-sm"
+          <Select
             value={!cmp && iter?.id === list[list.length - 1]?.id ? 'all' : cmp && iter && cmp.id === iter.id - 1 ? 'u' + iter.id : !cmp && iter ? 'u' + iter.id : 'custom'}
             onChange={(e) => {
               const v = e.target.value
@@ -326,25 +328,26 @@ function FilesTab({
               </option>
             ))}
             {!!cmp && !!iter && cmp.id !== iter.id - 1 && <option value="custom">Personalizado ({cmp.id} → {iter.id})</option>}
-          </select>
+          </Select>
         </label>
         <label className="flex items-center gap-2 text-[12px] text-muted">
           Comparar com
-          <select className="h-8 rounded-sm border border-field-border bg-field px-2 text-sm" value={cmp?.id ?? ''} onChange={(e) => setParam('cmp', e.target.value || null)}>
+          <Select value={cmp?.id ?? ''} onChange={(e) => setParam('cmp', e.target.value || null)}>
             <option value="">Base do PR</option>
             {list.filter((i) => i.id !== iter?.id).map((i) => (
               <option key={i.id} value={i.id}>
                 #{i.id}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
-        <div className="flex-1" />
-        <Button variant="ghost" onClick={() => setSide((s) => !s)}>
-          {side ? 'Diff inline' : 'Lado a lado'}
-        </Button>
-      </div>
-      <FilesControls
+          </>
+        }
+        trailing={
+          <Button size="sm" variant="ghost" onClick={() => setSide((s) => !s)}>
+            {side ? 'Diff inline' : 'Lado a lado'}
+          </Button>
+        }
         viewedCount={viewedSet.size}
         total={entries.length}
         filter={filter}

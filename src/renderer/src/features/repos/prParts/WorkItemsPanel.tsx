@@ -109,8 +109,8 @@ export function WorkItemsSection({ org, project, pr }: { org: string; project: s
         <div key={w.id} className="flex items-center border-b border-border last:border-b-0">
           <ZoneSquare zone={wiZone(w)} className="ml-3" />
           <span className="narrow w-14 shrink-0 pr-2 text-right text-muted">#{w.id}</span>
-          <span className="min-w-0 flex-1 truncate px-2 py-1.5">{String(w.fields['System.Title'] ?? '')}</span>
-          <button type="button" title="Remover vínculo" aria-label={`Remover vínculo do work item ${w.id}`} className="px-2 text-muted hover:text-fg" onClick={() => remove.mutate(w.id, { onError: (e) => setErr(errMsg(e)) })}>
+          <span className="min-w-0 flex-1 truncate px-2 py-1.5" title={String(w.fields['System.Title'] ?? '')}>{String(w.fields['System.Title'] ?? '')}</span>
+          <button type="button" title="Remover vínculo" aria-label={`Remover vínculo do work item ${w.id}`} className="shrink-0 px-2 text-muted hover:text-fg" onClick={() => remove.mutate(w.id, { onError: (e) => setErr(errMsg(e)) })}>
             <AdoIcon name="RemoveLink" size={16} />
           </button>
         </div>

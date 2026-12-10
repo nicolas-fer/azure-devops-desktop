@@ -1,7 +1,8 @@
+import type { ReactNode } from 'react'
 import { AdoIcon } from '@/components/AdoIcon'
-// Barra extra da aba Arquivos: contador de vistos, filtro por tipo de alteração, mostrar/ocultar
-// comentários, navegação entre comentários e recolher o arquivo.
-import { Button, Select } from '@/components/ui'
+// Barra de comandos única da aba Arquivos: à esquerda os seletores (versão, comparar com, tipo de alteração) e o contador
+// de vistos; à direita a navegação entre comentários, mostrar/ocultar comentários e recolher o arquivo.
+import { Button, Select, Toolbar, ToolbarGroup } from '@/components/ui'
 
 export type ChangeFilter = 'all' | 'add' | 'edit' | 'delete' | 'rename'
 
@@ -15,6 +16,8 @@ export const matchesChangeFilter = (type: string, f: ChangeFilter) => {
 }
 
 export function FilesControls({
+  leading,
+  trailing,
   viewedCount,
   total,
   filter,
@@ -27,6 +30,10 @@ export function FilesControls({
   collapsed,
   onToggleCollapsed
 }: {
+  /** Seletores de versão e "comparar com" (ficam à esquerda, antes do filtro de tipo). */
+  leading?: ReactNode
+  /** Ações extras à direita (ex.: alternar diff inline/lado a lado). */
+  trailing?: ReactNode
   viewedCount: number
   total: number
   filter: ChangeFilter
@@ -40,21 +47,24 @@ export function FilesControls({
   onToggleCollapsed: () => void
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-border bg-surface px-4 py-1.5 text-[12px] text-muted">
-      <span className="narrow font-semibold text-fg" title="Arquivos marcados como vistos">
-        {viewedCount}/{total} vistos
-      </span>
-      <label className="flex items-center gap-2">
-        Tipo de alteração
-        <Select aria-label="Filtrar por tipo de alteração" className="h-7 w-36 text-sm" value={filter} onChange={(e) => onFilter(e.target.value as ChangeFilter)}>
-          <option value="all">Todos</option>
-          <option value="add">Adicionados</option>
-          <option value="edit">Editados</option>
-          <option value="delete">Excluídos</option>
-          <option value="rename">Renomeados</option>
-        </Select>
-      </label>
-      <div className="flex-1" />
+    <Toolbar variant="command" className="text-[12px] text-muted">
+      <ToolbarGroup>
+        {leading}
+        <label className="flex items-center gap-2">
+          Tipo de alteração
+          <Select aria-label="Filtrar por tipo de alteração" className="w-36 text-sm" value={filter} onChange={(e) => onFilter(e.target.value as ChangeFilter)}>
+            <option value="all">Todos</option>
+            <option value="add">Adicionados</option>
+            <option value="edit">Editados</option>
+            <option value="delete">Excluídos</option>
+            <option value="rename">Renomeados</option>
+          </Select>
+        </label>
+        <span className="narrow font-semibold text-fg" title="Arquivos marcados como vistos">
+          {viewedCount}/{total} vistos
+        </span>
+      </ToolbarGroup>
+      <ToolbarGroup end className="gap-1">
       <Button size="sm" variant="ghost" icon={<AdoIcon name="ChevronLeft" className="size-3.5" />} disabled={commentCount === 0} title="Comentário anterior" onClick={onPrev}>
         Anterior
       </Button>
@@ -68,9 +78,11 @@ export function FilesControls({
       <Button size="sm" variant="ghost" icon={showComments ? <AdoIcon name="EyeHide" className="size-3.5" /> : <AdoIcon name="EyeShow" className="size-3.5" />} onClick={onToggleComments}>
         {showComments ? 'Ocultar comentários' : 'Mostrar comentários'}
       </Button>
+      {trailing}
       <Button size="sm" variant="ghost" icon={collapsed ? <AdoIcon name="ChevronDown" className="size-3.5" /> : <AdoIcon name="ChevronUp" className="size-3.5" />} onClick={onToggleCollapsed}>
         {collapsed ? 'Expandir arquivo' : 'Recolher arquivo'}
       </Button>
-    </div>
+      </ToolbarGroup>
+    </Toolbar>
   )
 }
