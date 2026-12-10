@@ -124,7 +124,7 @@ export function ActionMenu({ items, title = 'Mais ações', className }: { items
                   it.onClick()
                 }}
                 className={cx(
-                  'flex h-7 w-full items-center gap-2 px-3 text-left text-sm hover:bg-fill disabled:cursor-not-allowed disabled:opacity-50',
+                  'flex h-7 w-full items-center gap-2 px-3 text-left text-sm hover:bg-fill disabled:cursor-not-allowed disabled:text-disabled',
                   it.danger && 'text-fail-ink'
                 )}
               >

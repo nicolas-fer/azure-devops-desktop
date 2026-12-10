@@ -1,7 +1,7 @@
 // Caixa de comentário com barra de formatação, @menção, #work item, !PR e imagem colada.
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { AtSign, Bold, Code, Hash, Italic, Link2, List, Quote, Replace } from 'lucide-react'
+import { AdoIcon, type AdoIconName } from '@/components/AdoIcon'
 import { Textarea, cx } from '@/components/ui'
 import { ado, adoList, seg } from '@/lib/api'
 import { repoKey, repoPath, type GitPullRequest } from '../repoApi'
@@ -76,13 +76,13 @@ function useSuggestions(org: string, project: string, pr: GitPullRequest, trigge
   })
 }
 
-const TOOLS: { key: string; title: string; icon: typeof Bold; before: string; after: string; placeholder: string }[] = [
-  { key: 'bold', title: 'Negrito', icon: Bold, before: '**', after: '**', placeholder: 'texto' },
-  { key: 'italic', title: 'Itálico', icon: Italic, before: '_', after: '_', placeholder: 'texto' },
-  { key: 'code', title: 'Código', icon: Code, before: '`', after: '`', placeholder: 'código' },
-  { key: 'link', title: 'Link', icon: Link2, before: '[', after: '](https://)', placeholder: 'texto' },
-  { key: 'list', title: 'Lista', icon: List, before: '- ', after: '', placeholder: 'item' },
-  { key: 'quote', title: 'Citação', icon: Quote, before: '> ', after: '', placeholder: 'citação' }
+const TOOLS: { key: string; title: string; icon: AdoIconName; before: string; after: string; placeholder: string }[] = [
+  { key: 'bold', title: 'Negrito', icon: 'Bold', before: '**', after: '**', placeholder: 'texto' },
+  { key: 'italic', title: 'Itálico', icon: 'Italic', before: '_', after: '_', placeholder: 'texto' },
+  { key: 'code', title: 'Código', icon: 'Code', before: '`', after: '`', placeholder: 'código' },
+  { key: 'link', title: 'Link', icon: 'Link', before: '[', after: '](https://)', placeholder: 'texto' },
+  { key: 'list', title: 'Lista', icon: 'List', before: '- ', after: '', placeholder: 'item' },
+  { key: 'quote', title: 'Citação', icon: 'Quote', before: '> ', after: '', placeholder: 'citação' }
 ]
 
 export function CommentBox({
@@ -187,19 +187,20 @@ export function CommentBox({
       <div className="flex flex-wrap items-center gap-0.5" role="toolbar" aria-label="Formatação">
         {TOOLS.map((t) => (
           <button key={t.key} type="button" title={t.title} aria-label={t.title} className={btn} onClick={() => wrapSelection(t.before, t.after, t.placeholder)}>
-            <t.icon className="size-3.5" />
+            <AdoIcon name={t.icon} size={16} />
           </button>
         ))}
         {allowSuggestion && (
           <button type="button" title="Sugerir alteração de código" aria-label="Sugerir alteração de código" className={btn} onClick={() => insertAtCaret('\n```suggestion\n\n```\n')}>
-            <Replace className="size-3.5" />
+            <AdoIcon name="DiffInline" size={16} />
           </button>
         )}
         <span className="mx-1 h-4 border-l border-border" />
         <button type="button" title="Mencionar pessoa (@)" aria-label="Mencionar pessoa" className={btn} onClick={() => insertAtCaret('@')}>
-          <AtSign className="size-3.5" />        </button>
+          <AdoIcon name="Mention" size={16} />
+        </button>
         <button type="button" title="Vincular work item (#)" aria-label="Vincular work item" className={btn} onClick={() => insertAtCaret('#')}>
-          <Hash className="size-3.5" />
+          <AdoIcon name="Hash" size={16} />
         </button>
         <button type="button" title="Vincular pull request (!)" aria-label="Vincular pull request" className={cx(btn, 'text-sm font-semibold')} onClick={() => insertAtCaret('!')}>
           !

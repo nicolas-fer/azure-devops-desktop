@@ -1,4 +1,3 @@
-import { File, FilePlus, FileArchive, FolderPlus, Upload } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 // Conteúdo de uma pasta: colunas Nome / Última alteração / Commits, README renderizado e menu "…" por linha.
 import { useQuery } from '@tanstack/react-query'
@@ -98,16 +97,16 @@ export function FolderPane({
     <div className="scroll flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4">
       <div className="flex items-center gap-2">
         <span className="text-base font-semibold flex-1">Conteúdo da pasta</span>
-        <Button size="sm" icon={<FilePlus className="size-3.5" />} onClick={actions.newFile}>
+        <Button size="sm" icon={<AdoIcon name="DocumentAdd" size={16} />} onClick={actions.newFile}>
           Novo arquivo
         </Button>
-        <Button size="sm" icon={<FolderPlus className="size-3.5" />} onClick={actions.newFolder}>
+        <Button size="sm" icon={<AdoIcon name="FolderAdd" size={16} />} onClick={actions.newFolder}>
           Nova pasta
         </Button>
-        <Button size="sm" icon={<Upload className="size-3.5" />} onClick={actions.upload}>
+        <Button size="sm" icon={<AdoIcon name="Upload" size={16} />} onClick={actions.upload}>
           Upload
         </Button>
-        <Button size="sm" variant="ghost" loading={actions.busy} icon={<FileArchive className="size-3.5" />} onClick={actions.zip}>
+        <Button size="sm" variant="ghost" loading={actions.busy} icon={<AdoIcon name="FolderZip" size={16} />} onClick={actions.zip}>
           Baixar como Zip
         </Button>
         <DotsMenu entries={folderMenu} title="Ações da pasta" />
@@ -134,7 +133,7 @@ export function FolderPane({
               <tr key={it.path} className="group h-8 cursor-pointer border-b border-grid-line hover:bg-row-hover" onClick={() => onOpen(it.path)}>
                 <td className="px-2 py-1">
                   <span className="inline-flex items-center gap-2">
-                    {it.isFolder ? <AdoIcon name="Folder" className="size-4 text-muted" /> : <File className="size-4 text-muted" />}
+                    {it.isFolder ? <AdoIcon name="Folder" className="size-4 text-muted" /> : <AdoIcon name="Document" size={16} className="text-muted" />}
                     <span className="truncate">{baseName(it.path)}</span>
                   </span>
                 </td>

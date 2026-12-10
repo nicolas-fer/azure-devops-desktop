@@ -3,8 +3,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Check, CheckCheck, Circle, Clock, GitCommitHorizontal, GitMerge, MessageSquare, UserPlus, X, type LucideIcon } from 'lucide-react'
-import { AdoIcon } from '@/components/AdoIcon'
+import { AdoIcon, type AdoIconName } from '@/components/AdoIcon'
 import {
   Avatar,
   Badge,
@@ -578,18 +577,18 @@ function voteVerb(v: number): string | null {
   }
 }
 
-function voteIcon(v: number): LucideIcon {
+function voteIcon(v: number): AdoIconName {
   switch (v) {
     case 10:
-      return Check
+      return 'CheckMark'
     case 5:
-      return CheckCheck
+      return 'CheckList'
     case -5:
-      return Clock
+      return 'Clock'
     case -10:
-      return X
+      return 'Cancel'
     default:
-      return Circle
+      return 'Circle'
   }
 }
 
@@ -631,7 +630,7 @@ const STATUS_VERB: Record<string, string> = {
 }
 
 /** Traduz um evento de sistema da PR para pt-BR, com ícone por tipo. Desconhecido: conteúdo original com prefixo neutro. */
-function describeActivity(t: PrThread, pr: GitPullRequest): { icon: LucideIcon; text: ReactNode } {
+function describeActivity(t: PrThread, pr: GitPullRequest): { icon: AdoIconName; text: ReactNode } {
   const c = t.comments[0]!
 
   const voteVal = findProp(t, (k) => /vote/i.test(k) && !/ident/i.test(k), isNum)
@@ -650,25 +649,25 @@ function describeActivity(t: PrThread, pr: GitPullRequest): { icon: LucideIcon; 
   if (added !== undefined) {
     const target = identityName(t, pr, added) ?? 'um revisor'
     const by = findProp(t, (k) => /reviewer/i.test(k) && /updatedby/i.test(k) && /ident/i.test(k))
-    return { icon: UserPlus, text: <><b>{actorOf(c, t, pr, by)}</b> adicionou {target} como revisor</> }
+    return { icon: 'AddFriend', text: <><b>{actorOf(c, t, pr, by)}</b> adicionou {target} como revisor</> }
   }
 
   const commits = findProp(t, (k) => /commit/i.test(k), isNum)
   if (commits !== undefined) {
     const n = Number(commits)
-    return { icon: GitCommitHorizontal, text: <><b>{actorOf(c, t, pr)}</b> enviou {n} {n === 1 ? 'commit' : 'commits'}</> }
+    return { icon: 'Commit', text: <><b>{actorOf(c, t, pr)}</b> enviou {n} {n === 1 ? 'commit' : 'commits'}</> }
   }
 
   const refBy = findProp(t, (k) => /ref/i.test(k) && /ident/i.test(k))
   if (refBy !== undefined) {
-    return { icon: GitCommitHorizontal, text: <><b>{actorOf(c, t, pr, refBy)}</b> atualizou a branch de origem</> }
+    return { icon: 'Commit', text: <><b>{actorOf(c, t, pr, refBy)}</b> atualizou a branch de origem</> }
   }
 
   const st = findProp(t, (k) => /status|complet|abandon|reactiv|merge|draft/i.test(k) && !/ident/i.test(k))
   const stVerb = st === undefined ? undefined : STATUS_VERB[String(st).toLowerCase()]
   if (stVerb) {
-    return { icon: GitMerge, text: <><b>{actorOf(c, t, pr)}</b> {stVerb}</> }
+    return { icon: 'Merge', text: <><b>{actorOf(c, t, pr)}</b> {stVerb}</> }
   }
 
-  return { icon: MessageSquare, text: <><span className="text-muted">Evento:</span> {c.content ?? '—'}</> }
+  return { icon: 'Comment', text: <><span className="text-muted">Evento:</span> {c.content ?? '—'}</> }
 }

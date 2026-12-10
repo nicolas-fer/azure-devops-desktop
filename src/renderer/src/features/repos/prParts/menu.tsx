@@ -48,7 +48,7 @@ function MenuList({ items, onPick }: { items: MenuItem[]; onPick: () => void }) 
               it.onSelect()
             }}
             className={cx(
-              'flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm whitespace-nowrap hover:bg-fill disabled:cursor-not-allowed disabled:opacity-50',
+              'flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm whitespace-nowrap hover:bg-fill disabled:cursor-not-allowed disabled:text-disabled',
               it.danger && 'text-fail-ink'
             )}
           >

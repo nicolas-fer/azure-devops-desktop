@@ -2,7 +2,7 @@ import { AdoIcon } from '@/components/AdoIcon'
 // Painel "Políticas e checks": validação de build (link para a execução e Reenfileirar), revisores mínimos,
 // comentários resolvidos, work items vinculados e status checks externos, cada um com seu detalhe.
 import { useState } from 'react'
-import { Button, ErrorBox, Loading, Section, ZoneStripe } from '@/components/ui'
+import { Button, ErrorBox, Loading, Section, StatusIcon } from '@/components/ui'
 import { ado, openExternal, seg, webUrl } from '@/lib/api'
 import { useRepoMutation, type GitPullRequest, type PrPolicyEvaluation } from '../repoApi'
 import { policyZone, statusZone, usePrPolicies, usePrStatuses } from '../prData'
@@ -38,8 +38,8 @@ function PolicyRow({ org, project, pr, p }: { org: string; project: string; pr: 
   const canRequeue = isBuild && pr.status === 'active' && p.status !== 'running' && p.status !== 'queued'
   return (
     <div className="flex border-b border-border last:border-b-0">
-      <ZoneStripe zone={policyZone(p.status)} />
-      <div className="min-w-0 flex-1 px-3 py-1.5">
+      <StatusIcon zone={policyZone(p.status)} className="mt-2.5 ml-3" />
+      <div className="min-w-0 flex-1 py-1.5 pr-3 pl-2">
         <div className="truncate font-medium">{p.configuration.type.displayName}</div>
         <div className="truncate text-[12px] text-muted">
           {STATUS_TEXT[p.status] ?? p.status}
@@ -92,8 +92,8 @@ export function ChecksSection({ org, project, pr }: { org: string; project: stri
       ))}
       {stats.map((s) => (
         <div key={`s${s.id}`} className="flex border-b border-border last:border-b-0">
-          <ZoneStripe zone={statusZone(s.state)} />
-          <div className="min-w-0 flex-1 px-3 py-1.5">
+          <StatusIcon zone={statusZone(s.state)} className="mt-2.5 ml-3" />
+          <div className="min-w-0 flex-1 py-1.5 pr-3 pl-2">
             <div className="truncate font-medium">{s.context?.name ?? 'Status'}</div>
             <div className="truncate text-[12px] text-muted">{s.description ?? s.state}</div>
             {(s as { targetUrl?: string }).targetUrl && (

@@ -1,4 +1,3 @@
-import { Circle, FolderSearch } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 // Detalhe do commit: mensagem, autor e committer, pais, pull request, estado do build, árvore dos arquivos alterados e diff.
 import { useState } from 'react'
@@ -17,7 +16,7 @@ import { usePrsByCommit } from './commitData'
 function StatusIcon({ state }: { state: string }) {
   if (state === 'succeeded') return <AdoIcon name="StatusCircleCheckmark" className="size-3.5 text-done-ink" />
   if (state === 'failure' || state === 'error') return <AdoIcon name="StatusCircleErrorX" className="size-3.5 text-fail-ink" />
-  return <Circle className="size-3.5 text-progress-ink" />
+  return <AdoIcon name="Circle" size={16} className="text-progress-ink" />
 }
 
 const PR_STATUS: Record<string, string> = { active: 'Ativa', completed: 'Concluída', abandoned: 'Abandonada' }
@@ -67,7 +66,7 @@ export function CommitDetail({
     >
       <div className="flex items-center gap-2 border-b border-border px-4 py-2">
         <span className="text-base font-semibold flex-1">Commit</span>
-        <Button size="sm" variant="ghost" icon={<FolderSearch className="size-3.5" />} onClick={() => navigate(filesLink(commitVersion(sha)))}>
+        <Button size="sm" variant="ghost" icon={<AdoIcon name="FolderSearch" size={16} />} onClick={() => navigate(filesLink(commitVersion(sha)))}>
           Procurar arquivos
         </Button>
         <CommitMenu org={org} project={project} repo={repo} commitId={sha} defaultTarget={defaultTarget} />

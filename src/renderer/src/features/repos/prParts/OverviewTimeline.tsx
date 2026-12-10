@@ -2,7 +2,7 @@
 // revisores) em ordem cronológica, com filtro (Mostrar tudo, Comentários ativos, Resolvidos, Meus
 // comentários e Novidades) e caixa de novo comentário.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { LucideIcon } from 'lucide-react'
+import { AdoIcon, type AdoIconName } from '@/components/AdoIcon'
 import { Button, ErrorBox, Loading, Section, Select, TimeAgo } from '@/components/ui'
 import { isMe, useMe } from '@/lib/context'
 import type { GitPullRequest, PrThread } from '../repoApi'
@@ -33,7 +33,7 @@ export function OverviewTimeline({
   project: string
   pr: GitPullRequest
   threads: { data?: PrThread[]; isLoading: boolean; isError: boolean; error: unknown; refetch: () => unknown }
-  describe: (t: PrThread) => { icon: LucideIcon; text: ReactNode }
+  describe: (t: PrThread) => { icon: AdoIconName; text: ReactNode }
 }) {
   const me = useMe(org)
   const [filter, setFilter] = useState<TimelineFilter>('all')
@@ -99,10 +99,9 @@ export function OverviewTimeline({
             const c = t.comments[0]
             if (!c) return null
             const ev = describe(t)
-            const Icon = ev.icon
             return (
               <div key={t.id} className="flex items-start gap-2 border-b border-border px-1 py-1.5 last:border-b-0">
-                <Icon className="mt-0.5 size-4 shrink-0 text-muted" />
+                <AdoIcon name={ev.icon} size={16} className="mt-0.5 shrink-0 text-muted" />
                 <div className="min-w-0 flex-1">{ev.text}</div>
                 <span className="text-[12px] text-muted whitespace-nowrap">
                   <TimeAgo date={c.publishedDate} />

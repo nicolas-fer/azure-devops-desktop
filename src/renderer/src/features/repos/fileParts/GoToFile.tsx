@@ -1,4 +1,3 @@
-import { File } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 // "Ir para arquivo" (atalho t): busca por nome em todos os arquivos da versão atual.
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -80,7 +79,7 @@ export function GoToFile({ open, onClose, org, project, repo, version, onPick }:
                   onClose()
                 }}
               >
-                <File className="size-3.5 shrink-0 text-muted" />
+                <AdoIcon name="Document" size={16} className="shrink-0 text-muted" />
                 <span className="truncate">{p}</span>
               </button>
             </li>

@@ -1,4 +1,3 @@
-import { Check } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 // Repositório vazio: tela do portal com instruções de clone, push de repositório existente, importar e inicializar.
 import { useState } from 'react'
@@ -11,10 +10,10 @@ function CopyBlock({ text }: { text: string }) {
   const [ok, setOk] = useState(false)
   return (
     <div className="flex items-start gap-2 rounded-sm border border-border bg-surface-2 p-2">
-      <pre className="min-w-0 flex-1 overflow-auto whitespace-pre font-mono text-[12.5px] leading-5">{text}</pre>
+      <pre className="min-w-0 flex-1 overflow-auto whitespace-pre font-mono text-sm leading-5">{text}</pre>
       <Button
         size="sm"
-        icon={ok ? <Check className="size-3.5" /> : <AdoIcon name="Copy" className="size-3.5" />}
+        icon={ok ? <AdoIcon name="CheckMark" size={16} /> : <AdoIcon name="Copy" className="size-3.5" />}
         onClick={async () => {
           await navigator.clipboard.writeText(text).catch(() => undefined)
           setOk(true)

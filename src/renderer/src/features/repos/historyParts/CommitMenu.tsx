@@ -1,4 +1,3 @@
-import { FolderSearch, GitBranchPlus, GitCommitHorizontal } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 // Menu "…" do commit: copiar SHA, procurar arquivos, nova branch, criar tag, cherry-pick e reverter.
 import { useState } from 'react'
@@ -33,12 +32,12 @@ export function CommitMenu({
           {
             key: 'files',
             label: 'Procurar arquivos',
-            icon: <FolderSearch className="size-3.5" />,
+            icon: <AdoIcon name="FolderSearch" size={16} />,
             onClick: () => navigate(filesLink(commitVersion(commitId)))
           },
-          { key: 'branch', label: 'Nova branch', icon: <GitBranchPlus className="size-3.5" />, divider: true, onClick: () => setDlg('branch') },
+          { key: 'branch', label: 'Nova branch', icon: <AdoIcon name="BranchAdd" size={16} />, divider: true, onClick: () => setDlg('branch') },
           { key: 'tag', label: 'Criar tag', icon: <AdoIcon name="Tag" className="size-3.5" />, onClick: () => setDlg('tag') },
-          { key: 'cherry', label: 'Cherry-pick', icon: <GitCommitHorizontal className="size-3.5" />, divider: true, onClick: () => setDlg('cherry-pick') },
+          { key: 'cherry', label: 'Cherry-pick', icon: <AdoIcon name="Commit" size={16} />, divider: true, onClick: () => setDlg('cherry-pick') },
           { key: 'revert', label: 'Reverter', icon: <AdoIcon name="Undo" className="size-3.5" />, onClick: () => setDlg('revert') }
         ]}
       />

@@ -1,4 +1,3 @@
-import { Check, ThumbsUp } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 // Ações do cabeçalho da pull request: Aprovar (botão dividido com todos os votos), Concluir (botão dividido com
 // auto-complete) e menu "…" com as ações do portal.
@@ -42,7 +41,7 @@ export function PrHeaderBar({ org, project, pr, url }: { org: string; project: s
     key: String(v.value),
     label: (
       <>
-        <span className="inline-flex w-3.5 justify-center">{myVote === v.value && <Check className="size-3.5" />}</span>
+        <span className="inline-flex w-3.5 justify-center">{myVote === v.value && <AdoIcon name="CheckMark" size={16} />}</span>
         {v.label}
       </>
     ),
@@ -115,7 +114,7 @@ export function PrHeaderBar({ org, project, pr, url }: { org: string; project: s
       <div className="flex items-center gap-2">
         <SplitButton
           label="Aprovar"
-          icon={<ThumbsUp className="size-3.5" />}
+          icon={<AdoIcon name="Like" size={16} />}
           loading={vote.isPending}
           disabled={!active}
           title={active ? 'Aprovar esta pull request' : 'Pull request não está ativa'}

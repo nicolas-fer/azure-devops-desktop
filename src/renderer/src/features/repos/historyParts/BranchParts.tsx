@@ -1,4 +1,3 @@
-import { ArrowLeftRight, FilePlus2, FolderOpen, GitBranchPlus, History, ShieldCheck, Scale } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 // Peças da tela Branches: branch de comparação, favoritos no servidor, barra atrás | à frente,
 // menu "…" da branch, definir padrão e busca de branch excluída com restauração.
@@ -138,7 +137,7 @@ export function BranchMenu({
     <ActionMenu
       title="Mais ações da branch"
       items={[
-        { key: 'new', label: 'Nova branch', icon: <GitBranchPlus className="size-3.5" />, onClick: onNewBranch },
+        { key: 'new', label: 'Nova branch', icon: <AdoIcon name="BranchAdd" size={16} />, onClick: onNewBranch },
         {
           key: 'pr',
           label: 'Nova pull request',
@@ -147,13 +146,13 @@ export function BranchMenu({
           onClick: () => navigate(`${base}/pullrequest/${seg(repo.name)}/new?source=${encodeURIComponent(row.name)}`)
         },
         { key: 'del', label: 'Excluir', icon: <AdoIcon name="Delete" className="size-3.5" />, danger: true, disabled: row.isDefault, onClick: onDelete },
-        { key: 'files', label: 'Ver arquivos', icon: <FolderOpen className="size-3.5" />, divider: true, onClick: () => navigate(files(v)) },
-        { key: 'hist', label: 'Ver histórico', icon: <History className="size-3.5" />, onClick: () => navigate(history(v)) },
-        { key: 'cmp', label: 'Comparar branches', icon: <ArrowLeftRight className="size-3.5" />, disabled: isCompare, onClick: onCompare },
-        { key: 'setcmp', label: 'Definir como branch de comparação', icon: <Scale className="size-3.5" />, disabled: isCompare, onClick: onSetCompare },
-        { key: 'setdef', label: 'Definir como padrão', icon: <FilePlus2 className="size-3.5" />, disabled: row.isDefault, onClick: onSetDefault },
+        { key: 'files', label: 'Ver arquivos', icon: <AdoIcon name="FolderOpen" size={16} />, divider: true, onClick: () => navigate(files(v)) },
+        { key: 'hist', label: 'Ver histórico', icon: <AdoIcon name="History" size={16} />, onClick: () => navigate(history(v)) },
+        { key: 'cmp', label: 'Comparar branches', icon: <AdoIcon name="ArrowSwap" size={16} />, disabled: isCompare, onClick: onCompare },
+        { key: 'setcmp', label: 'Definir como branch de comparação', icon: <AdoIcon name="Scales" size={16} />, disabled: isCompare, onClick: onSetCompare },
+        { key: 'setdef', label: 'Definir como padrão', icon: <AdoIcon name="Pin" size={16} />, disabled: row.isDefault, onClick: onSetDefault },
         { key: 'lock', label: row.locked ? 'Desbloquear' : 'Bloquear', icon: row.locked ? <AdoIcon name="Unlock" className="size-3.5" /> : <AdoIcon name="Lock" className="size-3.5" />, divider: true, onClick: onLock },
-        { key: 'pol', label: 'Políticas da branch', icon: <ShieldCheck className="size-3.5" />, onClick: () => settings('policiesMid') },
+        { key: 'pol', label: 'Políticas da branch', icon: <AdoIcon name="ShieldCheckmark" size={16} />, onClick: () => settings('policiesMid') },
         { key: 'sec', label: 'Segurança', icon: <AdoIcon name="EyeShow" className="size-3.5" />, onClick: () => settings('permissionsMid') }
       ]}
     />
