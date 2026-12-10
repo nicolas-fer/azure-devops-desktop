@@ -2,8 +2,8 @@
 // labels e opções de conclusão com as ações de estado (concluir, auto-complete, abandonar, rascunho).
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Ban, CheckCheck, Check, Clock, Circle, RotateCcw, UserPlus, UserMinus, X } from 'lucide-react'
-import { Badge, Button, Empty, ErrorBox, Field, Input, Loading, Modal, Section, Select, Textarea, ZoneStripe } from '@/components/ui'
+import { AdoIcon } from '@/components/AdoIcon'
+import { Button, Empty, ErrorBox, Field, Input, Loading, Modal, Persona, Section, Select, StatusIcon, Textarea } from '@/components/ui'
 import { ado, adoList } from '@/lib/api'
 import { isMe, useMe } from '@/lib/context'
 import { voteLabel, voteZone, type Zone } from '@/lib/zones'
@@ -70,7 +70,7 @@ function ReviewersSection({ org, project, pr }: { org: string; project: string; 
     <Section
       title="Revisores"
       actions={
-        <Button size="sm" variant="ghost" icon={<UserPlus className="size-3.5" />} onClick={() => setAdding(true)}>
+        <Button size="sm" variant="ghost" icon={<AdoIcon name="PeopleAdd" size={14} />} onClick={() => setAdding(true)}>
           Adicionar
         </Button>
       }
@@ -83,12 +83,11 @@ function ReviewersSection({ org, project, pr }: { org: string; project: string; 
         (g) =>
           g.list.length > 0 && (
             <div key={g.title}>
-              <div className="border-b border-border bg-surface-2 px-3 py-1 text-[11px] font-semibold tracking-wide text-muted uppercase">{g.title}</div>
+              <div className="border-b border-border bg-surface-2 px-3 py-1 text-[12px] font-semibold text-muted">{g.title}</div>
               {g.list.map((r) => (
                 <ReviewerRow
                   key={r.id}
                   r={r}
-                  mine={isMe(me.data, r)}
                   onRemove={() => remove.mutate(r.id, { onError: (e) => setErr(errMsg(e)) })}
                   onToggleRequired={() => toggle.mutate(r, { onError: (e) => setErr(errMsg(e)) })}
                 />
@@ -117,25 +116,26 @@ function ReviewersSection({ org, project, pr }: { org: string; project: string; 
   )
 }
 
-function ReviewerRow({ r, mine, onRemove, onToggleRequired }: { r: PrReviewer; mine: boolean; onRemove: () => void; onToggleRequired: () => void }) {
+function ReviewerRow({ r, onRemove, onToggleRequired }: { r: PrReviewer; onRemove: () => void; onToggleRequired: () => void }) {
   const z: Zone = voteZone(r.vote)
+  const toggleLabel = r.isRequired ? 'Tornar opcional' : 'Tornar obrigatório'
+  // Ações só no hover ou foco da linha (focus-within mantém acessível por teclado); o grupo já diz se é obrigatório.
+  const actionCls =
+    'inline-flex size-6 items-center justify-center rounded-sm text-muted outline-none hover:bg-fill hover:text-fg focus-visible:bg-fill focus-visible:text-fg focus-visible:shadow-[0_0_0_2px_var(--color-focus)]'
   return (
-    <div className="flex items-center border-b border-border last:border-b-0">
-      <ZoneStripe zone={z} mine={mine} />
-      <div className="flex min-w-0 flex-1 items-center gap-2 px-3 py-1.5">
-        <span className="truncate font-medium">{r.displayName}</span>
-        {r.isRequired && <Badge>obrigatório</Badge>}
+    <div className="group flex items-center gap-2 border-b border-grid-line px-3 py-1.5 last:border-b-0">
+      <div className="min-w-0 flex-1">
+        <Persona name={r.displayName} secondary={voteLabel(r.vote)} imageUrl={r.imageUrl} />
       </div>
-      <span className="flex items-center gap-1 px-3 text-[12px] text-muted whitespace-nowrap">
-        {r.vote === 10 ? <Check className="size-3.5" /> : r.vote === 5 ? <CheckCheck className="size-3.5" /> : r.vote === -5 ? <Clock className="size-3.5" /> : r.vote === -10 ? <X className="size-3.5" /> : <Circle className="size-3.5" />}
-        {voteLabel(r.vote)}
-      </span>
-      <button type="button" title={r.isRequired ? 'Tornar opcional' : 'Tornar obrigatório'} className="px-1 text-[11px] text-muted hover:text-fg" onClick={onToggleRequired}>
-        {r.isRequired ? 'Opcional' : 'Obrigatório'}
-      </button>
-      <button type="button" title="Remover revisor" className="px-2 text-muted hover:text-fg" onClick={onRemove}>
-        <UserMinus className="size-3.5" />
-      </button>
+      <StatusIcon zone={z} title={voteLabel(r.vote)} className="shrink-0" />
+      <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+        <button type="button" title={toggleLabel} aria-label={toggleLabel} className={actionCls} onClick={onToggleRequired}>
+          <AdoIcon name="AsteriskSolid" size={14} />
+        </button>
+        <button type="button" title="Remover revisor" aria-label="Remover revisor" className={actionCls} onClick={onRemove}>
+          <AdoIcon name="UserRemove" size={14} />
+        </button>
+      </div>
     </div>
   )
 }
@@ -175,7 +175,7 @@ function AddReviewerModal({ open, onClose, org, project, pr }: { open: boolean; 
         {hits.isLoading && <Loading label="Buscando…" />}
         {hits.isError && <ErrorBox error={hits.error} />}
         {hits.data && hits.data.length === 0 && <Empty title="Ninguém encontrado" />}
-        <ul className="max-h-64 overflow-auto rounded-sm border border-border">
+        <ul className="max-h-64 overflow-auto rounded-md bg-surface-2">
           {hits.data?.map((h) => (
             <li key={h.id} className="flex items-center gap-2 border-b border-border px-3 py-1.5 last:border-b-0">
               <span className="flex-1 truncate">{h.providerDisplayName}</span>
@@ -250,7 +250,7 @@ function CompletionSection({ org, project, pr }: { org: string; project: string;
             loading={act.isPending}
             onClick={() => run({ status: 'completed', lastMergeSourceCommit: pr.lastMergeSourceCommit, completionOptions: completion })}
           >
-            <Check className="size-3.5" /> Concluir
+            <AdoIcon name="CheckMark" size={16} /> Concluir
           </Button>
           <Button
             disabled={!active || blocked}
@@ -260,11 +260,11 @@ function CompletionSection({ org, project, pr }: { org: string; project: string;
           </Button>
           {active && (
             <Button variant="danger" onClick={() => run({ status: 'abandoned' })}>
-              <Ban className="size-3.5" /> Abandonar
+              <AdoIcon name="Blocked" size={16} /> Abandonar
             </Button>
           )}
           {!active && pr.status === 'abandoned' && (
-            <Button icon={<RotateCcw className="size-3.5" />} onClick={() => run({ status: 'active' })}>
+            <Button icon={<AdoIcon name="ArrowCounterclockwise" size={16} />} onClick={() => run({ status: 'active' })}>
               Reativar
             </Button>
           )}

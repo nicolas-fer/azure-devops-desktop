@@ -1,7 +1,7 @@
 // Configurações > Cartões: Campos por tipo (cardsettings), Estilos e Cores de tag (cardrulesettings).
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { ado } from '@/lib/api'
 import { Button, ErrorBox, IconButton, Input, Loading, Select } from '@/components/ui'
 import {
@@ -60,13 +60,13 @@ function FieldsEditor({ ctx, initial }: { ctx: SettingsCtx; initial: CardSetting
             <span className="min-w-0 flex-1 truncate">{nameOf(f.fieldIdentifier)}</span>
             <span className="text-[12px] text-muted">{f.fieldIdentifier}</span>
             <IconButton title="Subir" onClick={() => move(i, -1)} disabled={i === 0}>
-              <ArrowUp className="size-3.5" />
+              <AdoIcon name="ArrowUp" size={14} />
             </IconButton>
             <IconButton title="Descer" onClick={() => move(i, 1)} disabled={i === list.length - 1}>
-              <ArrowDown className="size-3.5" />
+              <AdoIcon name="ArrowDown" size={14} />
             </IconButton>
             <IconButton title="Remover campo" onClick={() => setList(list.filter((_, k) => k !== i))}>
-              <Trash2 className="size-3.5" />
+              <AdoIcon name="Delete" size={14} />
             </IconButton>
           </li>
         ))}
@@ -81,7 +81,7 @@ function FieldsEditor({ ctx, initial }: { ctx: SettingsCtx; initial: CardSetting
           ))}
         </Select>
         <Button
-          icon={<Plus className="size-3.5" />}
+          icon={<AdoIcon name="CalculatorAddition" size={14} />}
           disabled={!add}
           onClick={() => {
             setList([...list, { fieldIdentifier: add }])
@@ -151,13 +151,13 @@ function StylesEditor({ ctx, initial }: { ctx: SettingsCtx; initial: CardRuleSet
               {r.filter ?? r.clauses?.map((c) => `${c.fieldName} ${c.operator} ${c.value}`).join(' e ')}
             </span>
             <IconButton title="Subir" onClick={() => move(i, -1)} disabled={i === 0}>
-              <ArrowUp className="size-3.5" />
+              <AdoIcon name="ArrowUp" size={14} />
             </IconButton>
             <IconButton title="Descer" onClick={() => move(i, 1)} disabled={i === fill.length - 1}>
-              <ArrowDown className="size-3.5" />
+              <AdoIcon name="ArrowDown" size={14} />
             </IconButton>
             <IconButton title="Excluir regra" onClick={() => setFill(fill.filter((_, k) => k !== i))}>
-              <Trash2 className="size-3.5" />
+              <AdoIcon name="Delete" size={14} />
             </IconButton>
           </li>
         ))}
@@ -178,7 +178,7 @@ function StylesEditor({ ctx, initial }: { ctx: SettingsCtx; initial: CardRuleSet
         </Select>
         <Input value={nf.value} onChange={(e) => setNf({ ...nf, value: e.target.value })} placeholder="Valor" className="w-32" aria-label="Valor do critério" />
         <Button
-          icon={<Plus className="size-3.5" />}
+          icon={<AdoIcon name="CalculatorAddition" size={14} />}
           disabled={!nf.name.trim() || !nf.value.trim()}
           onClick={() => {
             setFill([
@@ -225,7 +225,7 @@ function TagsEditor({ ctx, initial }: { ctx: SettingsCtx; initial: CardRuleSetti
               className="h-7 w-9 cursor-pointer rounded-sm border border-border bg-surface"
             />
             <IconButton title="Remover cor da tag" onClick={() => setTags(tags.filter((_, k) => k !== i))}>
-              <Trash2 className="size-3.5" />
+              <AdoIcon name="Delete" size={14} />
             </IconButton>
           </li>
         ))}
@@ -233,7 +233,7 @@ function TagsEditor({ ctx, initial }: { ctx: SettingsCtx; initial: CardRuleSetti
       <div className="flex items-center gap-2">
         <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome da tag" className="w-56" aria-label="Nome da tag" />
         <Button
-          icon={<Plus className="size-3.5" />}
+          icon={<AdoIcon name="CalculatorAddition" size={14} />}
           disabled={!name.trim() || tags.some((t) => t.name.toLowerCase() === name.trim().toLowerCase())}
           onClick={() => {
             setTags([...tags, { name: name.trim(), isEnabled: true, settings: { 'background-color': '#2f6fde' } }])

@@ -1,7 +1,7 @@
+import { AdoIcon } from '@/components/AdoIcon'
 // "Ir para arquivo" (atalho t): busca por nome em todos os arquivos da versão atual.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { File, Search } from 'lucide-react'
 import { Input, Loading, Modal, cx } from '@/components/ui'
 import { adoList } from '@/lib/api'
 import { repoKey, repoPath, versionQuery, versionToStr, type GitItem, type Version } from '../repoApi'
@@ -61,7 +61,7 @@ export function GoToFile({ open, onClose, org, project, repo, version, onPick }:
         }}
       >
         <div className="relative">
-          <Search className="pointer-events-none absolute left-2 top-2 size-3.5 text-muted" />
+          <AdoIcon name="Search" className="pointer-events-none absolute left-2 top-2 size-3.5 text-muted" />
           <Input autoFocus className="pl-7" placeholder="Buscar arquivo por nome" value={term} onChange={(e) => setTerm(e.target.value)} />
         </div>
         {all.isLoading && <Loading label="Listando arquivos…" />}
@@ -72,20 +72,20 @@ export function GoToFile({ open, onClose, org, project, repo, version, onPick }:
             <li key={p}>
               <button
                 type="button"
-                className={cx('flex h-8 w-full items-center gap-2 px-2 text-left text-[13px] hover:bg-surface-2', i === sel && 'bg-surface-2')}
+                className={cx('flex h-8 w-full items-center gap-2 px-2 text-left text-sm hover:bg-row-hover', i === sel && 'bg-row-selected')}
                 onMouseEnter={() => setSel(i)}
                 onClick={() => {
                   onPick(p)
                   onClose()
                 }}
               >
-                <File className="size-3.5 shrink-0 text-muted" />
+                <AdoIcon name="Document" size={16} className="shrink-0 text-muted" />
                 <span className="truncate">{p}</span>
               </button>
             </li>
           ))}
         </ul>
-        <div className="text-[11px] text-muted">↑ ↓ para navegar · Enter para abrir · atalho: t</div>
+        <div className="text-[12px] text-muted">↑ ↓ para navegar · Enter para abrir · atalho: t</div>
       </div>
     </Modal>
   )

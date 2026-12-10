@@ -3,7 +3,7 @@ import { Link, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ado, adoList, seg } from '@/lib/api'
 import { useScope } from '@/lib/context'
-import { Badge, Button, Empty, ErrorBox, Field, Input, Loading, Modal, PageHeader, Section, Select, Table, Tabs, Textarea } from '@/components/ui'
+import { Badge, Button, Empty, ErrorBox, Field, Input, Loading, Modal, PageHeader, Section, Select, Table, Tabs, Textarea, Toolbar, ToolbarSearch } from '@/components/ui'
 
 interface GraphSubject {
   displayName: string
@@ -128,13 +128,14 @@ function GroupsHome() {
         />
       </PageHeader>
       <div className="flex flex-col gap-4 p-6">
-        <Input
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder={tab === 'groups' ? 'Filtrar grupos' : 'Filtrar usuários'}
-          className="w-72"
-          aria-label="Filtrar"
-        />
+        <Toolbar className="mx-0! my-0!">
+          <ToolbarSearch
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={tab === 'groups' ? 'Filtrar grupos' : 'Filtrar usuários'}
+            aria-label="Filtrar"
+          />
+        </Toolbar>
         {error && <ErrorBox error={error} />}
         {tab === 'groups' && (
           <>

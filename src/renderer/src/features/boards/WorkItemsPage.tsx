@@ -2,10 +2,10 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Columns3, Copy, ExternalLink, FolderInput, ListChecks, Plus, Repeat, Search, Star, Trash2, Upload, UserPlus } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { ado, adoList, openExternal, seg, type Team } from '@/lib/api'
 import { useMe, isMe, useScope } from '@/lib/context'
-import { Button, Empty, ExternalButton, Input, MineToggle, PageHeader, QueryView, SidePanel, Standings, Tabs, Toolbar } from '@/components/ui'
+import { Button, Empty, ExternalButton, MineToggle, PageHeader, QueryView, SidePanel, Standings, Tabs, Toolbar, ToolbarGroup, ToolbarSearch } from '@/components/ui'
 import { areaClause, asIdentity, teamPath, useStateZones, useWiqlItems, useWorkItemTypes, webItemUrl, wiKey, WI_FIELDS, type TeamAreas, type WorkItem } from './lib'
 import { WorkItemForm } from './WorkItemForm'
 import { NewWorkItemModal } from './NewWorkItemModal'
@@ -200,14 +200,14 @@ export function WorkItemsPage() {
     const n = ids.length
     const sfx = n > 1 ? ` (${n})` : ''
     return [
-      { key: 'open', label: 'Abrir', icon: <ExternalLink className="size-3.5" />, onClick: () => setOpenId(ids[0] ?? null) },
-      { key: 'assign', label: `Atribuir a…${sfx}`, icon: <UserPlus className="size-3.5" />, onClick: () => setDialog({ kind: 'assign', ids }) },
-      { key: 'copy', label: `Copiar para a área de transferência${sfx}`, icon: <Copy className="size-3.5" />, onClick: () => copy(ids) },
-      { key: 'follow', label: `Seguir (abre o portal)${sfx}`, icon: <Star className="size-3.5" />, onClick: () => follow(ids) },
-      { key: 'type', label: `Mudar tipo…${sfx}`, icon: <Repeat className="size-3.5" />, onClick: () => setDialog({ kind: 'type', ids }) },
-      { key: 'move', label: `Mover para outro projeto…${sfx}`, icon: <FolderInput className="size-3.5" />, onClick: () => setDialog({ kind: 'move', ids }) },
+      { key: 'open', label: 'Abrir', icon: <AdoIcon name="NavigateExternalInline" className="size-3.5" />, onClick: () => setOpenId(ids[0] ?? null) },
+      { key: 'assign', label: `Atribuir a…${sfx}`, icon: <AdoIcon name="PersonAdd" size={16} />, onClick: () => setDialog({ kind: 'assign', ids }) },
+      { key: 'copy', label: `Copiar para a área de transferência${sfx}`, icon: <AdoIcon name="Copy" className="size-3.5" />, onClick: () => copy(ids) },
+      { key: 'follow', label: `Seguir (abre o portal)${sfx}`, icon: <AdoIcon name="FavoriteStar" className="size-3.5" />, onClick: () => follow(ids) },
+      { key: 'type', label: `Mudar tipo…${sfx}`, icon: <AdoIcon name="ArrowRepeat" size={16} />, onClick: () => setDialog({ kind: 'type', ids }) },
+      { key: 'move', label: `Mover para outro projeto…${sfx}`, icon: <AdoIcon name="FolderArrowRight" size={16} />, onClick: () => setDialog({ kind: 'move', ids }) },
       { key: 'sep', separator: true },
-      { key: 'delete', label: `Excluir…${sfx}`, icon: <Trash2 className="size-3.5" />, danger: true, onClick: () => setDialog({ kind: 'delete', ids }) }
+      { key: 'delete', label: `Excluir…${sfx}`, icon: <AdoIcon name="Delete" className="size-3.5" />, danger: true, onClick: () => setDialog({ kind: 'delete', ids }) }
     ]
   }
 
@@ -272,66 +272,66 @@ export function WorkItemsPage() {
       </PageHeader>
 
       {/* Barra de comandos */}
-      <Toolbar>
-        <MenuButton variant="primary" label="Novo work item" icon={<Plus className="size-3.5" />} items={newMenu} disabled={newMenu.length === 0} />
+      <Toolbar variant="command">
+        <MenuButton variant="primary" label="Novo work item" icon={<AdoIcon name="CalculatorAddition" className="size-3.5" />} items={newMenu} disabled={newMenu.length === 0} />
         <Button
           disabled={!wiql}
-          icon={<ExternalLink className="size-3.5" />}
+          icon={<AdoIcon name="NavigateExternalInline" className="size-3.5" />}
           onClick={() => wiql && navigate(`../queries?wiql=${encodeURIComponent(wiql)}`)}
         >
           Abrir em Queries
         </Button>
-        <Button icon={<Columns3 className="size-3.5" />} onClick={() => setColumnsOpen(true)}>
+        <Button icon={<AdoIcon name="Columns" size={16} />} onClick={() => setColumnsOpen(true)}>
           Opções de coluna
         </Button>
-        <Button icon={<Upload className="size-3.5" />} onClick={() => setImportOpen(true)}>
+        <Button icon={<AdoIcon name="Upload" className="size-3.5" />} onClick={() => setImportOpen(true)}>
           Importar work items
         </Button>
-        <Button icon={<Trash2 className="size-3.5" />} onClick={() => setBinOpen(true)}>
+        <Button icon={<AdoIcon name="Delete" className="size-3.5" />} onClick={() => setBinOpen(true)}>
           Lixeira
         </Button>
         {selectedIds.length > 0 && (
           <>
             <span className="h-5 w-px bg-border" />
-            <MenuButton label={`Ações (${selectedIds.length})`} icon={<ListChecks className="size-3.5" />} items={menuFor(selectedIds)} />
+            <MenuButton label={`Ações (${selectedIds.length})`} icon={<AdoIcon name="CheckList" size={16} />} items={menuFor(selectedIds)} />
           </>
         )}
-        <span className="flex-1" />
         {notice && (
-          <span role="status" className="text-[12px] text-muted">
-            {notice}
-          </span>
+          <ToolbarGroup end>
+            <span role="status" className="text-[12px] text-muted">
+              {notice}
+            </span>
+          </ToolbarGroup>
         )}
       </Toolbar>
 
       {/* Barra de filtros */}
       <Toolbar>
+        {/* Contadores direto na Toolbar: ocupam uma linha própria que quebra; o resto fica na linha de baixo */}
         {items.isSuccess && standings.length > 0 && (
-          <>
-            <Standings items={standings} value={filters.states.length === 1 ? (filters.states[0] ?? null) : null} onSelect={(k) => patchFilters({ states: k ? [String(k)] : [] })} />
-            <span className="h-5 w-px bg-border" />
-          </>
+          <Standings items={standings} value={filters.states.length === 1 ? (filters.states[0] ?? null) : null} onSelect={(k) => patchFilters({ states: k ? [String(k)] : [] })} />
         )}
         <MineToggle active={filters.mineOnly} onChange={(v) => patchFilters({ mineOnly: v })} count={data.filter(isMine).length} />
-        <span className="flex-1" />
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1.5 left-2 size-3.5 text-muted" />
-          <Input value={filters.text} onChange={(e) => patchFilters({ text: e.target.value })} placeholder="Filtrar por palavra-chave" className="w-56 pl-7" aria-label="Filtrar por palavra-chave" />
+        {/* Busca e dropdowns andam juntos: se não couberem ao lado dos contadores, descem como um bloco só */}
+        <div className="flex min-w-0 flex-1 basis-[56rem] flex-wrap items-center gap-2">
+          <ToolbarSearch value={filters.text} onChange={(e) => patchFilters({ text: e.target.value })} placeholder="Filtrar por palavra-chave" aria-label="Filtrar por palavra-chave" />
+          <ToolbarGroup end wrap>
+            <MultiSelect label="Tipos" options={opts.types} value={filters.types} onChange={(v) => patchFilters({ types: v })} />
+            <MultiSelect label="Atribuído a" options={opts.assignees} value={filters.assignees} onChange={(v) => patchFilters({ assignees: v })} />
+            <MultiSelect label="Estados" options={opts.states} value={filters.states} onChange={(v) => patchFilters({ states: v })} />
+            <MultiSelect label="Área" options={opts.areas} value={filters.areas} onChange={(v) => patchFilters({ areas: v })} width={340} />
+            <MultiSelect label="Tags" options={opts.tags} value={filters.tags} onChange={(v) => patchFilters({ tags: v })} />
+            <label className="flex h-8 cursor-pointer items-center gap-1.5 text-sm whitespace-nowrap">
+              <input type="checkbox" className="size-3.5 accent-accent" checked={filters.showDone} disabled={view === 'completed'} onChange={(e) => patchFilters({ showDone: e.target.checked })} />
+              Exibir itens concluídos
+            </label>
+            {filtersOn && (
+              <Button variant="ghost" onClick={() => setFilters(EMPTY_FILTERS)}>
+                Limpar filtros
+              </Button>
+            )}
+          </ToolbarGroup>
         </div>
-        <MultiSelect label="Tipos" options={opts.types} value={filters.types} onChange={(v) => patchFilters({ types: v })} />
-        <MultiSelect label="Atribuído a" options={opts.assignees} value={filters.assignees} onChange={(v) => patchFilters({ assignees: v })} />
-        <MultiSelect label="Estados" options={opts.states} value={filters.states} onChange={(v) => patchFilters({ states: v })} />
-        <MultiSelect label="Área" options={opts.areas} value={filters.areas} onChange={(v) => patchFilters({ areas: v })} width={340} />
-        <MultiSelect label="Tags" options={opts.tags} value={filters.tags} onChange={(v) => patchFilters({ tags: v })} />
-        <label className="flex h-8 cursor-pointer items-center gap-1.5 text-sm">
-          <input type="checkbox" className="size-3.5 accent-accent" checked={filters.showDone} disabled={view === 'completed'} onChange={(e) => patchFilters({ showDone: e.target.checked })} />
-          Exibir itens concluídos
-        </label>
-        {filtersOn && (
-          <Button size="sm" variant="ghost" onClick={() => setFilters(EMPTY_FILTERS)}>
-            Limpar filtros
-          </Button>
-        )}
       </Toolbar>
 
       <div className="min-h-0 flex-1 overflow-auto">
@@ -421,7 +421,7 @@ export function WorkItemRoute() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="px-5 pt-3">
-        <Button variant="ghost" size="sm" icon={<ArrowLeft className="size-3.5" />} onClick={() => navigate(-1)}>
+        <Button variant="ghost" size="sm" icon={<AdoIcon name="ArrowLeft" size={16} />} onClick={() => navigate(-1)}>
           Voltar
         </Button>
       </div>
@@ -431,4 +431,3 @@ export function WorkItemRoute() {
     </div>
   )
 }
-

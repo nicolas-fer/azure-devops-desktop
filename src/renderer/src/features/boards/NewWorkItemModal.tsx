@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ado, seg } from '@/lib/api'
 import { Button, Field, Input, Loading, Modal, ErrorBox } from '@/components/ui'
 import { typeIcon, useWorkItemTypes, wiKey } from './lib'
+import { AdoIcon } from '@/components/AdoIcon'
 
 export function NewWorkItemModal({
   org,
@@ -96,8 +97,7 @@ export function NewWorkItemModal({
           <div className="flex items-center gap-2 text-sm font-semibold">
             {(() => {
               const ico = typeIcon(defaultType)
-              const Icon = ico.icon
-              return <Icon className="size-4 shrink-0" style={{ color: ico.color }} />
+              return <AdoIcon name={ico.icon} size={16} className="shrink-0" style={{ color: ico.color }} />
             })()}
             {defaultType}
           </div>
@@ -107,7 +107,6 @@ export function NewWorkItemModal({
             <div className="grid grid-cols-2 gap-1.5">
               {types.data.map((t) => {
                 const ico = typeIcon(t.name)
-                const Icon = ico.icon
                 const on = chosen === t.name
                 return (
                   <button
@@ -115,9 +114,9 @@ export function NewWorkItemModal({
                     type="button"
                     aria-pressed={on}
                     onClick={() => setType(t.name)}
-                    className={`flex h-8 items-center gap-2 rounded-sm border px-2 text-left text-sm ${on ? 'border-rule-strong bg-surface-2 font-semibold' : 'border-border bg-surface hover:bg-surface-2'}`}
+                    className={`flex h-8 items-center gap-2 rounded-sm border px-2 text-left text-sm ${on ? 'border-transparent bg-tint font-semibold' : 'border-border bg-surface hover:bg-fill'}`}
                   >
-                    <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
+                    <AdoIcon name={ico.icon} size={14} className="shrink-0" style={{ color: ico.color }} />
                     <span className="truncate">{t.name}</span>
                   </button>
                 )

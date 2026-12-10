@@ -3,7 +3,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueries, useQuery } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight, Folder, GitPullRequest as PrIcon, Lock, Plus, Search } from 'lucide-react'
 import {
   Avatar,
   Badge,
@@ -23,13 +22,17 @@ import {
   Table,
   Tabs,
   Toolbar,
+  ToolbarGroup,
+  ToolbarSearch,
   TimeAgo,
+  ZoneSquare,
   type Column,
   type Zone
 } from '@/components/ui'
 import { ado, adoList, seg, webUrl } from '@/lib/api'
 import { isMe, useMe, useScope } from '@/lib/context'
 import { RepoGate, RepoSwitcher, useRefs, useReposBase } from './repoParts'
+import { AdoIcon } from '@/components/AdoIcon'
 import {
   ZERO,
   branchHead,
@@ -52,6 +55,7 @@ import {
 } from './repoApi'
 import { AheadBehindBar, BranchMenu, DeletedBranchDialog, FavStar, SetDefaultDialog, useBranchFavorites, useCompareBranch } from './historyParts/BranchParts'
 import { NewBranchDialog } from './historyParts/common'
+import { EmptyRepoGate } from './historyParts/EmptyRepoGate'
 import { flattenTree, type TreeItem } from './historyParts/tree'
 
 const OBSOLETE_DAYS = 90
@@ -73,7 +77,15 @@ interface BranchRow {
 }
 
 export function BranchesScreen() {
-  return <RepoGate>{(repo) => <BranchesView repo={repo} />}</RepoGate>
+  return (
+    <RepoGate>
+      {(repo) => (
+        <EmptyRepoGate repo={repo} title="Branches" screen="branches">
+          <BranchesView repo={repo} />
+        </EmptyRepoGate>
+      )}
+    </RepoGate>
+  )
 }
 
 function BranchesView({ repo }: { repo: GitRepo }) {
@@ -180,14 +192,16 @@ function BranchesView({ repo }: { repo: GitRepo }) {
     {
       key: 'name',
       header: 'Branch',
+      width: 300,
+      minWidth: 180,
       render: (it) => {
         if (it.kind === 'folder') {
           return (
             <span className="inline-flex min-w-0 items-center gap-1.5 font-semibold" style={{ paddingLeft: it.depth * 16 }}>
-              {it.closed ? <ChevronRight className="size-3.5 text-muted" /> : <ChevronDown className="size-3.5 text-muted" />}
-              <Folder className="size-3.5 text-muted" />
+              {it.closed ? <AdoIcon name="ChevronRight" size={14} className="text-muted" /> : <AdoIcon name="ChevronDown" size={14} className="text-muted" />}
+              <AdoIcon name="FabricFolder" size={14} className="text-muted" />
               {it.name}
-              <span className="text-[11px] font-normal text-muted">{it.count}</span>
+              <span className="text-[12px] text-muted">{it.count}</span>
             </span>
           )
         }
@@ -195,10 +209,11 @@ function BranchesView({ repo }: { repo: GitRepo }) {
         return (
           <span className="inline-flex min-w-0 items-center gap-2" style={{ paddingLeft: it.depth * 16 + (q ? 0 : 18) }}>
             <FavStar on={fav.favs.has(r.name)} onClick={() => fav.toggle(r.name)} />
+            <ZoneSquare zone={r.zone} />
             <Code>{it.label}</Code>
             {r.isDefault && <Badge>Padrão</Badge>}
             {r.name === compareBranch && <Badge>Comparação</Badge>}
-            {r.locked && <Lock className="size-3 text-muted" aria-label="Bloqueada" />}
+            {r.locked && <AdoIcon name="Lock" size={12} className="text-muted" title="Bloqueada" />}
           </span>
         )
       }
@@ -206,9 +221,12 @@ function BranchesView({ repo }: { repo: GitRepo }) {
     {
       key: 'last',
       header: 'Último commit',
+      // Texto principal: absorve a sobra de largura
+      flex: true,
+      minWidth: 160,
       render: (it) =>
         it.kind === 'leaf' ? (
-          <span className="block max-w-[320px] truncate text-muted" title={it.row.stat?.commit.comment}>
+          <span className="block truncate text-muted" title={it.row.stat?.commit.comment}>
             {firstLine(it.row.stat?.commit.comment) || shortHash(it.row.objectId)}
           </span>
         ) : null
@@ -216,9 +234,11 @@ function BranchesView({ repo }: { repo: GitRepo }) {
     {
       key: 'author',
       header: 'Autor',
+      width: 180,
+      minWidth: 120,
       render: (it) =>
         it.kind === 'leaf' && it.row.stat ? (
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+          <span className="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
             <Avatar name={it.row.stat.commit.author.name} size={18} />
             {it.row.stat.commit.author.name}
           </span>
@@ -227,11 +247,16 @@ function BranchesView({ repo }: { repo: GitRepo }) {
     {
       key: 'date',
       header: 'Atualizada',
-      render: (it) => (it.kind === 'leaf' ? <span className="narrow whitespace-nowrap text-muted"><TimeAgo date={it.row.lastDate} /></span> : null)
+      width: 130,
+      minWidth: 110,
+      render: (it) => (it.kind === 'leaf' ? <span className="whitespace-nowrap text-muted"><TimeAgo date={it.row.lastDate} /></span> : null)
     },
     {
       key: 'ahead',
       header: <span title={`Contra ${compareBranch}`}>Atrás | À frente</span>,
+      // O gráfico tem 180px; com o respiro da célula a coluna não encolhe abaixo disso (senão o cabeçalho e a barra cortam)
+      width: 208,
+      minWidth: 208,
       render: (it) => {
         if (it.kind !== 'leaf') return null
         const r = it.row
@@ -247,14 +272,16 @@ function BranchesView({ repo }: { repo: GitRepo }) {
     {
       key: 'pr',
       header: 'PR',
+      width: 80,
+      minWidth: 72,
       render: (it) =>
         it.kind === 'leaf' && it.row.pr ? (
           <button
             type="button"
-            className="narrow inline-flex items-center gap-1 font-semibold hover:underline"
+            className="narrow inline-flex items-center gap-1 text-link hover:text-link-hover hover:underline"
             onClick={(e) => { e.stopPropagation(); navigate(`${base}/pullrequest/${seg(repo.name)}/${it.row.pr!.pullRequestId}`) }}
           >
-            <PrIcon className="size-3.5" />!{it.row.pr.pullRequestId}
+            <AdoIcon name="BranchPullRequest" size={14} />!{it.row.pr.pullRequestId}
           </button>
         ) : it.kind === 'leaf' ? (
           <span className="text-muted">—</span>
@@ -292,9 +319,10 @@ function BranchesView({ repo }: { repo: GitRepo }) {
         actions={
           <>
             <RepoSwitcher screen="branches" repo={repo} />
-            <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setCreateOpen(true)}>
+            <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setCreateOpen(true)}>
               Nova branch
             </Button>
+            <Button onClick={() => setDeletedOpen(true)}>Branch excluída…</Button>
             <ExternalButton url={webUrl(org, `${seg(project)}/_git/${seg(repo.name)}/branches`)} />
           </>
         }
@@ -309,14 +337,15 @@ function BranchesView({ repo }: { repo: GitRepo }) {
           ]}
         />
       </PageHeader>
-      <Toolbar className="py-2">
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1.5 left-2 size-3.5 text-muted" />
-          <Input className="h-7 w-64 pl-7" placeholder="Buscar branch pelo nome" value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
-        <Button size="sm" variant="ghost" onClick={() => setDeletedOpen(true)}>
-          Branch excluída…
-        </Button>
+      <Toolbar>
+        <ToolbarSearch placeholder="Buscar branch pelo nome" aria-label="Buscar branch pelo nome" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <ToolbarGroup>
+          <span className="text-[12px] whitespace-nowrap text-muted">
+            Comparação: <Code>{compareBranch}</Code>
+          </span>
+          <MineToggle active={mineOnly} onChange={setMineOnly} label="Minhas" count={tabRows.filter((r) => r.mine).length} />
+        </ToolbarGroup>
+        {/* Contadores direto na Toolbar: ocupam uma linha própria, que quebra em várias */}
         <Standings
           items={[
             { key: 'fail', label: 'Build com falha', zone: 'fail', count: counts.fail },
@@ -327,11 +356,6 @@ function BranchesView({ repo }: { repo: GitRepo }) {
           value={zoneFilter}
           onSelect={(k) => setZoneFilter(k)}
         />
-        <div className="flex-1" />
-        <span className="text-[12px] text-muted">
-          Comparação: <Code>{compareBranch}</Code>
-        </span>
-        <MineToggle active={mineOnly} onChange={setMineOnly} label="Minhas" count={tabRows.filter((r) => r.mine).length} />
       </Toolbar>
       {fav.error && <div className="border-b border-border px-4 py-1 text-[12px] text-fail-ink">Favoritos: {fav.error instanceof Error ? fav.error.message : String(fav.error)}</div>}
       <div className="scroll min-h-0 flex-1 overflow-auto">
@@ -349,7 +373,6 @@ function BranchesView({ repo }: { repo: GitRepo }) {
             columns={columns}
             rowKey={(it) => (it.kind === 'folder' ? `d:${it.path}` : it.row.name)}
             onRowClick={(it) => it.kind === 'folder' && toggleFolder(it.path)}
-            zone={(it) => (it.kind === 'leaf' ? it.row.zone : 'idle')}
             mine={(it) => it.kind === 'leaf' && it.row.mine}
             persistKey="repos.branches"
             className="h-full"
@@ -504,11 +527,11 @@ function CompareModal({
               <span className="text-done-ink">+{diff.data.aheadCount} commits à frente</span> ·{' '}
               <span className="text-fail-ink">−{diff.data.behindCount} atrás</span>
             </div>
-            <ul className="max-h-80 overflow-auto rounded-sm border border-border">
+            <ul className="max-h-80 overflow-auto rounded-md bg-surface-2">
               {diff.data.changes.length === 0 && <li className="px-3 py-2 text-muted">Nenhuma diferença.</li>}
               {diff.data.changes.map((c) => (
                 <li key={changePath(c)} className="flex items-center gap-2 border-b border-border px-3 py-1 last:border-b-0">
-                  <span className="narrow w-16 text-[11px] uppercase text-muted">{c.changeType}</span>
+                  <span className="w-16 text-[12px] text-muted">{c.changeType}</span>
                   <span className="truncate font-mono text-[12px]">{changePath(c)}</span>
                 </li>
               ))}

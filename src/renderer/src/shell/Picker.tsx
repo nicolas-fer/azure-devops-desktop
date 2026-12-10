@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { useEffect, useState, type CSSProperties } from 'react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { cx } from '@/components/ui'
 
 /** Seletor com filtro (organização ou projeto). Fecha com clique fora e Esc. */
@@ -9,8 +9,9 @@ export function Picker({
   onChange,
   onOpenNew,
   footer,
-  strong,
-  title
+  title,
+  className,
+  style
 }: {
   value: string
   options: string[]
@@ -18,8 +19,10 @@ export function Picker({
   /** Ctrl+clique ou clique do meio: abre a opção em nova aba. */
   onOpenNew?: (v: string) => void
   footer?: { label: string; onClick: () => void }
-  strong?: boolean
   title?: string
+  /** Classes e estilo do invólucro (o cabeçalho usa para encolher o seletor com reticências). */
+  className?: string
+  style?: CSSProperties
 }) {
   const [open, setOpen] = useState(false)
   const [filter, setFilter] = useState('')
@@ -34,31 +37,36 @@ export function Picker({
   }, [open])
 
   return (
-    <div className="relative">
+    <div className={cx('relative', className)} style={style}>
       <button
-        title={title}
+        title={title ? title + ': ' + current : undefined}
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => {
           setFilter('')
           setOpen((o) => !o)
         }}
-        className={cx('flex items-center gap-1 rounded-sm px-1.5 py-1 text-sm hover:bg-shell-hover', strong ? 'font-semibold text-white' : 'font-medium')}
+        className={cx(
+          'flex max-w-full items-center gap-1.5 rounded-sm px-2 py-1 text-sm whitespace-nowrap transition-[background-color] duration-75 hover:bg-fill hover:text-fg',
+          open && 'bg-fill text-fg'
+        )}
       >
-        {current} <ChevronDown className="size-3.5 text-shell-muted" />
+        <span className="min-w-0 truncate">{current}</span>
+        <AdoIcon name="ChevronDown" size={10} className="shrink-0" />
       </button>
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute top-full left-0 z-50 mt-1 flex max-h-96 w-72 flex-col rounded-sm border border-border bg-surface text-fg shadow-[0_8px_24px_rgba(0,0,0,0.18)]">
+          <div className="absolute top-full left-0 z-50 mt-1 flex max-h-96 w-72 flex-col rounded-md bg-surface text-fg shadow-callout">
             <input
               autoFocus
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               placeholder="Filtrar…"
-              className="m-2 h-7 rounded-sm border border-border bg-surface px-2 text-sm outline-none focus:border-focus"
+              aria-label="Filtrar"
+              className="m-2 h-8 shrink-0 rounded-sm border border-field-border bg-field px-[11px] text-sm outline-none placeholder:text-muted focus:border-accent focus:shadow-[0_0_0_3px_var(--color-focus-halo),0_0_0_1px_var(--color-focus)]"
             />
-            <div className="flex-1 overflow-auto">
+            <div className="flex-1 overflow-auto px-1 pb-1">
               {shown.map((o) => (
                 <button
                   key={o}
@@ -76,15 +84,12 @@ export function Picker({
                     setOpen(false)
                     onOpenNew(o)
                   }}
-                  className={cx(
-                    'flex h-8 w-full items-center truncate border-l-[3px] px-3 text-left text-sm hover:bg-surface-2',
-                    o === current ? 'border-shell-accent font-semibold' : 'border-transparent'
-                  )}
+                  className={cx('block h-8 w-full truncate rounded-sm px-2 text-left text-sm', o === current ? 'bg-row-selected font-semibold' : 'hover:bg-fill')}
                 >
                   {o}
                 </button>
               ))}
-              {shown.length === 0 && <div className="px-3 py-2 text-muted">Nenhum resultado</div>}
+              {shown.length === 0 && <div className="px-2 py-2 text-sm text-muted">Nenhum resultado</div>}
             </div>
             {footer && (
               <button
@@ -92,7 +97,7 @@ export function Picker({
                   setOpen(false)
                   footer.onClick()
                 }}
-                className="border-t border-border px-3 py-2 text-left text-sm font-medium text-new-ink hover:bg-surface-2"
+                className="shrink-0 rounded-b-md border-t border-border px-3 py-2.5 text-left text-sm text-link hover:bg-fill hover:text-link-hover"
               >
                 {footer.label}
               </button>

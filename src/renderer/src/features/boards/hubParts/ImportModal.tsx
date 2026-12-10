@@ -1,7 +1,7 @@
 // Importar work items de um CSV: lê o arquivo, mostra a prévia e só grava depois da confirmação.
 import { useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { Upload } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { ado, seg } from '@/lib/api'
 import { Button, Field, Modal, Select } from '@/components/ui'
 import { useWorkItemTypes, wiKey } from '../lib'
@@ -137,7 +137,7 @@ export function ImportModal({ org, project, open, onClose, onDone }: { org: stri
         </p>
         <div className="flex items-end gap-3">
           <input ref={input} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => load(e.target.files?.[0])} />
-          <Button icon={<Upload className="size-3.5" />} onClick={() => input.current?.click()} disabled={busy}>
+          <Button icon={<AdoIcon name="Upload" className="size-3.5" />} onClick={() => input.current?.click()} disabled={busy}>
             Escolher arquivo CSV
           </Button>
           {fileName && <span className="pb-1.5 text-sm">{fileName}</span>}
@@ -162,9 +162,9 @@ export function ImportModal({ org, project, open, onClose, onDone }: { org: stri
             <div className="max-h-72 overflow-auto rounded-sm border border-border">
               <table className="w-full border-collapse text-sm">
                 <thead className="sticky top-0 bg-surface">
-                  <tr className="border-b-2 border-rule-strong">
+                  <tr className="border-b border-border">
                     {['Linha', 'Tipo', 'Título', 'Estado', 'Atribuído a', 'Situação'].map((h) => (
-                      <th key={h} className="colhead h-8 px-2 text-left uppercase">
+                      <th key={h} className="colhead h-8 px-2 text-left">
                         {h}
                       </th>
                     ))}
@@ -172,7 +172,7 @@ export function ImportModal({ org, project, open, onClose, onDone }: { org: stri
                 </thead>
                 <tbody>
                   {rows.slice(0, PREVIEW_ROWS).map((r) => (
-                    <tr key={r.line} className="h-8 border-b border-border">
+                    <tr key={r.line} className="h-8 border-b border-grid-line">
                       <td className="px-2 text-muted">{r.line}</td>
                       <td className="px-2">{r.type}</td>
                       <td className="max-w-[260px] truncate px-2">{r.fields['System.Title']}</td>
@@ -197,5 +197,4 @@ export function ImportModal({ org, project, open, onClose, onDone }: { org: stri
         )}
       </div>
     </Modal>
-  )
-}
+  )}

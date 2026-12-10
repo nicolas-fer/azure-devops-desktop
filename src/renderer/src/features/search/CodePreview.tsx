@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, ChevronUp, FileCode2, FolderGit2 } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, Code, Empty, ErrorBox, ExternalButton, IconButton, Loading, cx } from '@/components/ui'
 import { ado, seg, webUrl } from '@/lib/api'
 import { useTabs } from '@/tabs/context'
@@ -135,7 +135,7 @@ export function CodePreview({ org, item, searchText }: { org: string; item: Code
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface">
       <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2.5">
-        <FileCode2 className="size-4 shrink-0 text-muted" />
+        <AdoIcon name="FileCode" size={16} className="shrink-0 text-muted" />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span className="truncate font-semibold">{item.fileName}</span>
@@ -155,22 +155,22 @@ export function CodePreview({ org, item, searchText }: { org: string; item: Code
         </div>
 
         {ranges.length > 0 && (
-          <div className="flex items-center gap-1 rounded-sm border border-border bg-bg px-1.5 py-0.5">
+          <div className="flex items-center gap-1 rounded-md bg-fill px-1.5 py-0.5">
             <span className="narrow px-1 text-[12px] font-semibold">
               {activeIdx + 1} / {ranges.length}
             </span>
             <IconButton title="Ocorrência anterior" onClick={prevMatch} className="size-6">
-              <ChevronUp className="size-3.5" />
+              <AdoIcon name="ChevronUp" size={14} />
             </IconButton>
             <IconButton title="Próxima ocorrência" onClick={nextMatch} className="size-6">
-              <ChevronDown className="size-3.5" />
+              <AdoIcon name="ChevronDown" size={14} />
             </IconButton>
           </div>
         )}
 
         <Button
           size="sm"
-          icon={<FolderGit2 className="size-3.5" />}
+          icon={<AdoIcon name="FabricFolder" size={14} />}
           onClick={(e) => {
             if (e.ctrlKey || e.metaKey) openTab(filesRoute, { background: true })
             else navigate(filesRoute)
@@ -191,11 +191,11 @@ export function CodePreview({ org, item, searchText }: { org: string; item: Code
         ) : !content ? (
           <Empty title="Arquivo vazio" />
         ) : (
-          <table className="w-full border-collapse font-mono text-[12.5px] leading-5">
+          <table className="w-full border-collapse font-mono text-sm leading-5">
             <tbody>
               {lines.map((line) => (
-                <tr key={line.num} className="hover:bg-surface-2">
-                  <td className="narrow w-12 select-none border-r border-border px-2 text-right align-top text-[11px] text-muted">
+                <tr key={line.num} className="hover:bg-row-hover">
+                  <td className="narrow w-12 select-none border-r border-border px-2 text-right align-top text-[12px] text-muted">
                     {line.num}
                   </td>
                   <td className="whitespace-pre px-3 align-top">{line.nodes}</td>

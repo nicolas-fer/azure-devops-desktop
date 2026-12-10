@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Button, Field, Input, SidePanel } from '@/components/ui'
 import { typeIcon, type WorkItem } from '../lib'
+import { AdoIcon } from '@/components/AdoIcon'
 
 export type Where = 'top' | 'end' | 'selection' | 'child'
 
@@ -47,14 +48,13 @@ export function NewItemPanel({
       >
         {parent && (
           <div className="text-[12px] text-muted">
-            Filho de <span className="narrow font-semibold">#{parent.id}</span> {parent.fields['System.Title']}
+            Filho de <span className="narrow">#{parent.id}</span> {parent.fields['System.Title']}
           </div>
         )}
         <Field label="Tipo">
           <div className="grid grid-cols-2 gap-1.5">
             {types.map((t) => {
               const ico = typeIcon(t)
-              const Icon = ico.icon
               const on = chosen === t
               return (
                 <button
@@ -62,9 +62,9 @@ export function NewItemPanel({
                   type="button"
                   aria-pressed={on}
                   onClick={() => setType(t)}
-                  className={`flex h-8 items-center gap-2 rounded-sm border px-2 text-left text-sm ${on ? 'border-rule-strong bg-surface-2 font-semibold' : 'border-border bg-surface hover:bg-surface-2'}`}
+                  className={`flex h-8 items-center gap-2 rounded-sm px-2 text-left text-sm ${on ? 'bg-tint font-semibold' : 'bg-fill hover:bg-fill-hover'}`}
                 >
-                  <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
+                  <AdoIcon name={ico.icon} size={14} className="shrink-0" style={{ color: ico.color }} />
                   <span className="truncate">{t}</span>
                 </button>
               )

@@ -2,7 +2,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
-import { Copy } from 'lucide-react'
 import { Button, Empty, ErrorBox, ExternalButton, Field, Input, Modal, Select } from '@/components/ui'
 import { seg, webUrl } from '@/lib/api'
 import { ConfirmModal } from '../../common'
@@ -10,6 +9,7 @@ import { definitionWebUrl, pipelinesBase } from '../../lib'
 import type { BuildDefinition } from '../../types'
 import { deleteDefinition, updateDefinition } from './api'
 import { useInvalidatePipelines } from './hooks'
+import { AdoIcon } from '@/components/AdoIcon'
 
 interface DialogProps {
   org: string
@@ -108,7 +108,7 @@ export function SchedulesModal({ org, project, def, onClose }: DialogProps) {
       ) : (
         <ul className="grid gap-2 text-sm">
           {schedules.map((s, i) => (
-            <li key={i} className="rounded-sm border border-rule px-3 py-2">
+            <li key={i} className="rounded-sm bg-surface-2 px-3 py-2">
               <span className="narrow font-medium">{s.cronExpression ?? `${pad(s.startHours)}:${pad(s.startMinutes)}`}</span>
               <span className="text-muted"> · {s.timeZoneId ?? 'UTC'}</span>
               <span className="block text-[12px] text-muted">
@@ -140,12 +140,12 @@ export function BadgeModal({ org, project, def, onClose }: DialogProps) {
         {copies.map((c) => (
           <div key={c.label} className="grid gap-1">
             <div className="flex items-center justify-between">
-              <span className="colhead">{c.label}</span>
-              <Button size="sm" variant="ghost" icon={<Copy className="size-3.5" />} onClick={() => navigator.clipboard.writeText(c.text)}>
+              <span className="text-base font-semibold">{c.label}</span>
+              <Button size="sm" variant="ghost" icon={<AdoIcon name="Copy" className="size-3.5" />} onClick={() => navigator.clipboard.writeText(c.text)}>
                 Copiar
               </Button>
             </div>
-            <pre className="overflow-x-auto rounded-sm border border-rule bg-surface-2 p-2 text-[12px] whitespace-pre-wrap break-all">
+            <pre className="overflow-x-auto rounded-sm bg-surface-2 p-2 text-[12px] whitespace-pre-wrap break-all">
               {c.text}
             </pre>
           </div>

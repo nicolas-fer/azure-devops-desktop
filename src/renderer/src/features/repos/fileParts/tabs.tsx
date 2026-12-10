@@ -51,7 +51,7 @@ export function HistoryTab({ scope, onCompare }: { scope: Scope; onCompare?: (co
         <>
           <table className={cx('w-full border-collapse text-sm', rz.custom && '[&_td]:overflow-hidden')} style={rz.tableStyle}>
             <thead className="sticky top-0 z-[1] bg-surface">
-              <tr className="border-b-2 border-rule-strong">
+              <tr className="border-b border-grid-line">
                 <th data-col="hash" style={{ width: rz.width('hash') }} className="colhead relative h-8 overflow-visible px-2 text-left">Hash{rz.handle('hash')}</th>
                 <th data-col="message" style={{ width: rz.width('message') }} className="colhead relative h-8 overflow-visible px-2 text-left">Mensagem{rz.handle('message')}</th>
                 <th data-col="author" style={{ width: rz.width('author') }} className="colhead relative h-8 overflow-visible px-2 text-left">Autor{rz.handle('author')}</th>
@@ -61,7 +61,7 @@ export function HistoryTab({ scope, onCompare }: { scope: Scope; onCompare?: (co
             </thead>
             <tbody>
               {commits.data.map((c) => (
-                <tr key={c.commitId} className="h-8 border-b border-border">
+                <tr key={c.commitId} className="h-8 border-b border-grid-line">
                   <td className="px-2">
                     <Code>{shortHash(c.commitId)}</Code>
                   </td>
@@ -72,7 +72,7 @@ export function HistoryTab({ scope, onCompare }: { scope: Scope; onCompare?: (co
                       {c.author.name}
                     </span>
                   </td>
-                  <td className="narrow px-2 text-right text-[12px] whitespace-nowrap text-muted">{formatDate(c.author.date)}</td>
+                  <td className="px-2 text-right text-[12px] whitespace-nowrap text-muted">{formatDate(c.author.date)}</td>
                   {onCompare && (
                     <td className="px-2 text-right">
                       <Button size="sm" variant="ghost" onClick={() => onCompare(c.commitId)}>
@@ -303,7 +303,7 @@ export function BlameTab({ scope, tip, binary, line, onLine, portalUrl }: { scop
   return (
     <div className="scroll min-h-0 flex-1 overflow-auto">
       {d.approx && <div className="border-b border-border bg-surface-2 px-4 py-1 text-[12px] text-muted">Histórico longo: as linhas mais antigas aparecem no commit mais antigo analisado.</div>}
-      <div className="font-mono text-[12.5px] leading-5">
+      <div className="font-mono text-sm leading-5">
         {d.lines.map((text, i) => {
           const c = d.owners[i]!
           const first = i === 0 || d.owners[i - 1]!.commitId !== c.commitId
@@ -330,4 +330,3 @@ export function BlameTab({ scope, tip, binary, line, onLine, portalUrl }: { scop
     </div>
   )
 }
-

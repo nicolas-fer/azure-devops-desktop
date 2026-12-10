@@ -42,14 +42,14 @@ export function BoardSettingsDialog({ open, onClose, ctx, reorder, onReorderChan
         <nav className="flex w-48 shrink-0 flex-col gap-3 border-r border-border pr-3" aria-label="Seções">
           {GROUPS.map((g) => (
             <div key={g.title}>
-              <div className="colhead mb-1">{g.title}</div>
+              <div className="text-base font-semibold mb-1">{g.title}</div>
               {g.items.map(([k, label]) => (
                 <button
                   key={k}
                   type="button"
                   aria-current={section === k}
                   onClick={() => setSection(k)}
-                  className={`flex h-7 w-full items-center rounded-sm px-2 text-left text-sm hover:bg-surface-2 ${section === k ? 'bg-surface-2 font-semibold' : ''}`}
+                  className={`flex h-7 w-full items-center rounded-sm px-2 text-left text-sm hover:bg-row-hover ${section === k ? 'bg-row-selected font-semibold' : ''}`}
                 >
                   {label}
                 </button>

@@ -47,21 +47,21 @@ export function EnvironmentsTab({ org, project, buildId }: { org: string; projec
         {envs.isError && <ErrorBox error={envs.error} onRetry={() => envs.refetch()} />}
         {!loading && rows.length === 0 && !envs.isError && <Empty title="Esta execução não implantou em nenhum environment" />}
         {rows.length > 0 && (
-          <table className="w-full text-[13px]">
+          <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-[12px] text-muted">
-                <th className="px-3 py-1 font-medium">Environment</th>
-                <th className="px-3 py-1 font-medium">Stage</th>
-                <th className="px-3 py-1 font-medium">Job</th>
-                <th className="px-3 py-1 font-medium">Estado</th>
-                <th className="px-3 py-1 font-medium">Duração</th>
+                <th className="colhead px-3 py-1">Environment</th>
+                <th className="colhead px-3 py-1">Stage</th>
+                <th className="colhead px-3 py-1">Job</th>
+                <th className="colhead px-3 py-1">Estado</th>
+                <th className="colhead px-3 py-1">Duração</th>
               </tr>
             </thead>
             <tbody>
               {rows.map(({ env, rec }) => (
-                <tr key={`${env.id}-${rec.id}`} className="border-t border-border">
+                <tr key={`${env.id}-${rec.id}`} className="border-t border-grid-line">
                   <td className="px-3 py-1.5">
-                    <Link className="text-accent hover:underline" to={`${base}/environments/${env.id}`}>
+                    <Link className="text-link hover:underline" to={`${base}/environments/${env.id}`}>
                       {env.name}
                     </Link>
                   </td>

@@ -1,13 +1,13 @@
 // Aba Execuções da lista: todas as execuções do projeto, com filtros do portal e paginação ("Carregar mais").
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { GitBranch } from 'lucide-react'
-import { Button, Code, Empty, ErrorBox, IdCell, Input, Loading, Select, StateLabel, Table, TimeAgo, Toolbar, type Column } from '@/components/ui'
+import { Button, Code, Empty, ErrorBox, IdCell, Input, Loading, Select, StateLabel, StatusIcon, Table, TimeAgo, Toolbar, ToolbarGroup, ToolbarSearch, type Column } from '@/components/ui'
 import { isMe, useMe, useScope } from '@/lib/context'
 import { commitMessage, formatMs, pipelinesBase, runDurationMs, runStateLabel, runZone, shortRef } from '../../lib'
 import { useDefinitions } from '../../queries'
 import type { Build } from '../../types'
 import { useBuildTags, useGitRepos, useProjectBuilds } from './queries'
+import { AdoIcon } from '@/components/AdoIcon'
 
 /** Filtro de estado: combina statusFilter (em andamento/na fila) e resultFilter (resultado final). */
 const STATE_OPTIONS: { value: string; label: string; status?: string; result?: string }[] = [
@@ -54,10 +54,13 @@ export function ExecutionsTab() {
       key: 'desc',
       header: 'Descrição',
       render: (b) => (
-        <div className="min-w-0">
-          <div className="truncate font-medium">{commitMessage(b) || b.definition?.name || 'Execução'}</div>
-          <div className="truncate text-[12px] text-muted">
-            <IdCell>#{b.buildNumber}</IdCell> · {b.definition?.name}
+        <div className="flex min-w-0 items-center gap-2">
+          <StatusIcon zone={runZone(b)} />
+          <div className="min-w-0">
+            <div className="truncate font-medium">{commitMessage(b) || b.definition?.name || 'Execução'}</div>
+            <div className="truncate text-[12px] text-muted">
+              <IdCell>#{b.buildNumber}</IdCell> · {b.definition?.name}
+            </div>
           </div>
         </div>
       )
@@ -71,7 +74,7 @@ export function ExecutionsTab() {
           <div className="flex min-w-0 items-center gap-2">
             {b.repository?.name && <span className="truncate text-[12px] text-muted">{b.repository.name}</span>}
             <Code className="max-w-[160px] truncate">
-              <GitBranch className="mr-1 inline size-3" />
+              <AdoIcon name="OpenSource" size={12} className="mr-1 inline" />
               {shortRef(b.sourceBranch)}
             </Code>
           </div>
@@ -106,43 +109,49 @@ export function ExecutionsTab() {
     }
   ]
 
+  // Sem nenhum filtro aplicado e sem execuções (projeto novo), só o estado vazio: a faixa de filtros some.
+  const hasFilter = !!(state || branch || requestedFor || repositoryId || tag || definitionId)
   return (
     <>
-      <Toolbar className="bg-bg">
-        <Select aria-label="Estado" value={state} onChange={(e) => setState(e.target.value)}>
-          {STATE_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </Select>
-        <Input aria-label="Branch" placeholder="Branch (ex.: main)" value={branch} onChange={(e) => setBranch(e.target.value)} className="w-44" />
-        <Input aria-label="Solicitante" placeholder="Solicitante" value={requestedFor} onChange={(e) => setRequestedFor(e.target.value)} className="w-44" />
-        <Select aria-label="Repositório" value={repositoryId} onChange={(e) => setRepositoryId(e.target.value)}>
-          <option value="">Todos os repositórios</option>
-          {(repos.data ?? []).map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.name}
-            </option>
-          ))}
-        </Select>
-        <Select aria-label="Tag" value={tag} onChange={(e) => setTag(e.target.value)}>
-          <option value="">Todas as tags</option>
-          {(tags.data ?? []).map((t) => (
-            <option key={t} value={t}>
-              {t}
-            </option>
-          ))}
-        </Select>
-        <Select aria-label="Pipeline" value={definitionId} onChange={(e) => setDefinitionId(e.target.value)}>
-          <option value="">Todos os pipelines</option>
-          {(defs.data ?? []).map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.name}
-            </option>
-          ))}
-        </Select>
-      </Toolbar>
+      {(hasFilter || builds.length > 0) && (
+        <Toolbar>
+          <ToolbarSearch aria-label="Branch" placeholder="Branch (ex.: main)" value={branch} onChange={(e) => setBranch(e.target.value)} />
+          <ToolbarGroup end>
+            <Input aria-label="Solicitante" placeholder="Solicitante" value={requestedFor} onChange={(e) => setRequestedFor(e.target.value)} className="w-40" />
+            <Select aria-label="Estado" value={state} onChange={(e) => setState(e.target.value)}>
+              {STATE_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </Select>
+            <Select className="max-w-48" aria-label="Repositório" value={repositoryId} onChange={(e) => setRepositoryId(e.target.value)}>
+              <option value="">Todos os repositórios</option>
+              {(repos.data ?? []).map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
+            </Select>
+            <Select className="max-w-40" aria-label="Tag" value={tag} onChange={(e) => setTag(e.target.value)}>
+              <option value="">Todas as tags</option>
+              {(tags.data ?? []).map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </Select>
+            <Select className="max-w-48" aria-label="Pipeline" value={definitionId} onChange={(e) => setDefinitionId(e.target.value)}>
+              <option value="">Todos os pipelines</option>
+              {(defs.data ?? []).map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </Select>
+          </ToolbarGroup>
+        </Toolbar>
+      )}
 
       {q.isLoading && <Loading label="Carregando execuções…" />}
       {q.isError && <ErrorBox error={q.error} onRetry={() => q.refetch()} />}
@@ -155,7 +164,6 @@ export function ExecutionsTab() {
             columns={columns}
             rowKey={(b) => b.id}
             className="[&>table]:table-fixed"
-            zone={(b) => runZone(b)}
             mine={(b) => isMe(me.data, b.requestedFor)}
             rowClassName={() => 'group'}
             onRowClick={(b) => navigate(`${base}/run/${b.id}`)}

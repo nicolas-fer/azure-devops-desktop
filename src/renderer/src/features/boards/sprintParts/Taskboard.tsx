@@ -3,10 +3,10 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { DndContext, PointerSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
-import { ChevronDown, ChevronRight, MoreHorizontal, PanelRight, Plus, Settings2 } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { ado, seg } from '@/lib/api'
 import type { Zone } from '@/lib/zones'
-import { Button, Empty, ErrorBox, IconButton, IdCell, Input, Person, Select, ZoneSquare, ZoneStripe } from '@/components/ui'
+import { Button, Empty, ErrorBox, IconButton, IdCell, Input, Person, Select, TypeBar, ZoneSquare } from '@/components/ui'
 import { asIdentity, patchWorkItem, typeIcon, wiKey, type TeamIteration, type WiState, type WorkItem } from '../lib'
 import { FilterBar, isFiltering, matchesFields, matchesText, type Filters } from './FilterBar'
 import { MenuItem, Popover } from './Popover'
@@ -73,7 +73,7 @@ function CardMenu({ w, iterations, current, onOpen, onMoveIteration, onDelete }:
           }}
           className="size-5"
         >
-          <MoreHorizontal className="size-3.5" />
+          <AdoIcon name="More" size={14} />
         </IconButton>
       )}
     >
@@ -146,7 +146,6 @@ function TaskCard({
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: `task-${w.id}`, data: { item: w } })
   const f = w.fields
   const ico = typeIcon(f['System.WorkItemType'])
-  const Icon = ico.icon
   const who = asIdentity(f['System.AssignedTo'])
   const [editRem, setEditRem] = useState<string | null>(null)
   const [editWho, setEditWho] = useState(false)
@@ -169,12 +168,12 @@ function TaskCard({
       tabIndex={0}
       onClick={() => onOpen(w.id)}
       style={{ transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined, opacity: isDragging ? 0.5 : 1 }}
-      className="relative flex cursor-pointer overflow-hidden rounded-sm border border-border bg-surface hover:border-[#b9bfb8] active:cursor-grabbing"
+      className="relative flex cursor-pointer overflow-hidden rounded-md bg-surface shadow-sm hover:bg-row-hover active:cursor-grabbing"
     >
-      <ZoneStripe zone={zone} mine={mine} />
+      <TypeBar color={ico.color} />
       <div className="min-w-0 flex-1 p-2">
         <div className="mb-1 flex items-center gap-1.5">
-          <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
+          <AdoIcon name={ico.icon} size={14} className="shrink-0" style={{ color: ico.color }} />
           <IdCell className="text-[12px]">#{w.id}</IdCell>
           <span className="flex-1" />
           {editRem !== null ? (
@@ -394,20 +393,20 @@ export function Taskboard({
               <option value="historias">Agrupar: Histórias</option>
               <option value="pessoas">Agrupar: Pessoas</option>
             </Select>
-            <Button size="sm" onClick={() => setCollapsed(new Set(lanes.map((l) => l.key)))}>Recolher tudo</Button>
-            <Button size="sm" onClick={() => setCollapsed(new Set())}>Expandir tudo</Button>
+            <Button onClick={() => setCollapsed(new Set(lanes.map((l) => l.key)))}>Recolher tudo</Button>
+            <Button onClick={() => setCollapsed(new Set())}>Expandir tudo</Button>
             <Popover
               align="right"
               width={240}
               trigger={({ toggle }) => (
-                <Button size="sm" icon={<Settings2 className="size-3.5" />} onClick={toggle}>
+                <Button icon={<AdoIcon name="Settings" size={16} />} onClick={toggle}>
                   Opções de coluna
                 </Button>
               )}
             >
               {() => (
                 <>
-                  <div className="colhead px-3 py-1">Colunas</div>
+                  <div className="text-sm font-semibold px-3 py-1">Colunas</div>
                   {states.map((s) => (
                     <label key={s.name} className="flex h-8 cursor-pointer items-center gap-2 px-3 hover:bg-surface-2">
                       <input type="checkbox" checked={!hiddenCols.includes(s.name)} onChange={(e) => setHiddenCols(e.target.checked ? hiddenCols.filter((c) => c !== s.name) : [...hiddenCols, s.name])} />
@@ -423,7 +422,7 @@ export function Taskboard({
                 </>
               )}
             </Popover>
-            <Button size="sm" variant={details ? 'primary' : 'default'} icon={<PanelRight className="size-3.5" />} onClick={() => setDetails((d) => !d)}>
+            <Button variant={details ? 'primary' : 'default'} icon={<AdoIcon name="DockRight" size={16} />} onClick={() => setDetails((d) => !d)}>
               Detalhes do trabalho
             </Button>
           </>
@@ -442,13 +441,13 @@ export function Taskboard({
             <DndContext sensors={sensors} onDragEnd={onDragEnd}>
               {/* Colunas de estado dividem a largura disponível; abaixo do mínimo a área rola na horizontal */}
               <div className="flex flex-col" style={{ minWidth: 240 + cols.length * (220 + 12) }}>
-                <div className="sticky top-0 z-20 flex gap-3 border-b-2 border-rule-strong bg-bg pt-4 pb-1">
+                <div className="sticky top-0 z-20 flex gap-3 border-b border-border bg-bg pt-4 pb-1">
                   <div className="w-[240px] shrink-0 colhead">{groupBy === 'pessoas' ? 'Pessoa' : 'Item'}</div>
                   {cols.map((s) => (
                     <div key={s.name} className="flex min-w-[220px] basis-0 items-center gap-2 colhead" style={{ flexGrow: grow[s.name] }}>
                       <ZoneSquare zone={stateZone(s.name)} />
                       <span>{s.name}</span>
-                      <span className="narrow text-[13px] font-bold text-fg">{lanes.reduce((n, l) => n + shown(l).filter((t) => t.fields['System.State'] === s.name).length, 0)}</span>
+                      <span className="narrow text-sm font-semibold text-fg">{lanes.reduce((n, l) => n + shown(l).filter((t) => t.fields['System.State'] === s.name).length, 0)}</span>
                     </div>
                   ))}
                 </div>
@@ -457,17 +456,16 @@ export function Taskboard({
                   const laneTasks = shown(l)
                   const remaining = laneTasks.reduce((s, t) => s + remainingOf(t), 0)
                   const ico = l.parent ? typeIcon(l.parent.fields['System.WorkItemType']) : null
-                  const Ico = ico?.icon
                   return (
                     <div key={l.key} className="flex gap-3 border-b border-border py-2">
                       <div className="w-[240px] shrink-0">
                         <div className="flex items-start gap-1">
                           <button type="button" aria-label={open ? 'Recolher linha' : 'Expandir linha'} aria-expanded={open} onClick={() => toggle(l.key)} className="mt-0.5 shrink-0 rounded-sm hover:bg-surface-2">
-                            {open ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
+                            {open ? <AdoIcon name="ChevronDown" size={16} /> : <AdoIcon name="ChevronRight" size={16} />}
                           </button>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5">
-                              {Ico && ico && <Ico className="size-3.5 shrink-0" style={{ color: ico.color }} />}
+                              {ico && <AdoIcon name={ico.icon} size={14} className="shrink-0" style={{ color: ico.color }} />}
                               {l.parent && <IdCell className="text-[12px]">#{l.parent.id}</IdCell>}
                             </div>
                             {l.parent ? (
@@ -483,7 +481,7 @@ export function Taskboard({
                           </div>
                           {l.parent && (
                             <IconButton title="Nova tarefa filha" className="size-6" onClick={() => { setAdding(l.key); setNewTitle('') }}>
-                              <Plus className="size-4" />
+                              <AdoIcon name="CalculatorAddition" size={16} />
                             </IconButton>
                           )}
                         </div>

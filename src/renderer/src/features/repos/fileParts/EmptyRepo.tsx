@@ -1,6 +1,6 @@
+import { AdoIcon } from '@/components/AdoIcon'
 // Repositório vazio: tela do portal com instruções de clone, push de repositório existente, importar e inicializar.
 import { useState } from 'react'
-import { Check, Copy } from 'lucide-react'
 import { Button, Select } from '@/components/ui'
 import { useRepoMutation, type GitRepo } from '../repoApi'
 import { GITIGNORES, initializeRepo } from './gitApi'
@@ -10,10 +10,10 @@ function CopyBlock({ text }: { text: string }) {
   const [ok, setOk] = useState(false)
   return (
     <div className="flex items-start gap-2 rounded-sm border border-border bg-surface-2 p-2">
-      <pre className="min-w-0 flex-1 overflow-auto whitespace-pre font-mono text-[12.5px] leading-5">{text}</pre>
+      <pre className="min-w-0 flex-1 overflow-auto whitespace-pre font-mono text-sm leading-5">{text}</pre>
       <Button
         size="sm"
-        icon={ok ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+        icon={ok ? <AdoIcon name="CheckMark" size={16} /> : <AdoIcon name="Copy" className="size-3.5" />}
         onClick={async () => {
           await navigator.clipboard.writeText(text).catch(() => undefined)
           setOk(true)
@@ -35,10 +35,10 @@ export function EmptyRepo({ org, project, repo, onImport, onClone, onInitialized
     <div className="scroll flex min-h-0 flex-1 flex-col gap-6 overflow-auto p-6">
       <div>
         <h2 className="text-[16px] font-semibold">{repo.name} está vazio. Adicione código!</h2>
-        <p className="text-[13px] text-muted">Clone o repositório, envie um repositório existente ou importe outro.</p>
+        <p className="text-sm text-muted">Clone o repositório, envie um repositório existente ou importe outro.</p>
       </div>
       <section className="flex flex-col gap-2">
-        <div className="colhead">Clonar para o computador</div>
+        <div className="text-base font-semibold">Clonar para o computador</div>
         <div className="flex items-center gap-2">
           <Button size="sm" onClick={onClone}>Clonar (HTTPS e SSH)</Button>
         </div>
@@ -46,20 +46,20 @@ export function EmptyRepo({ org, project, repo, onImport, onClone, onInitialized
         <CopyBlock text={repo.sshUrl} />
       </section>
       <section className="flex flex-col gap-2">
-        <div className="colhead">Ou enviar um repositório existente pela linha de comando</div>
+        <div className="text-base font-semibold">Ou enviar um repositório existente pela linha de comando</div>
         <CopyBlock text={'git remote add origin ' + repo.remoteUrl + '\ngit push -u origin --all'} />
         <p className="text-[12px] text-muted">Use o PAT como senha ao enviar por HTTPS.</p>
       </section>
       <section className="flex flex-col gap-2">
-        <div className="colhead">Ou importar de outro repositório</div>
+        <div className="text-base font-semibold">Ou importar de outro repositório</div>
         <div>
           <Button size="sm" onClick={onImport}>Importar</Button>
         </div>
       </section>
       <section className="flex flex-col gap-2">
-        <div className="colhead">Ou inicializar com um README ou .gitignore</div>
+        <div className="text-base font-semibold">Ou inicializar com um README ou .gitignore</div>
         <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 text-[13px]">
+          <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={readme} onChange={(e) => setReadme(e.target.checked)} />
             Adicionar um README
           </label>

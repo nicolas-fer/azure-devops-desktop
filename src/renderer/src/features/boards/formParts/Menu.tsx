@@ -1,6 +1,6 @@
 // Menu suspenso simples (clique fora e Esc fecham).
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { cx } from '@/components/ui'
 
 export function useDismiss(open: boolean, close: () => void) {
@@ -53,12 +53,12 @@ export function DropMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-6 items-center gap-1 rounded-sm border border-transparent px-2 text-[12px] font-medium text-fg hover:bg-surface-2"
+        className="inline-flex h-8 items-center gap-1 rounded-sm bg-transparent px-2 text-sm font-semibold text-fg hover:bg-fill"
       >
         {trigger}
       </button>
       {open && (
-        <div role="menu" className={cx('absolute z-40 mt-1 min-w-52 rounded-sm border border-border bg-surface py-1 shadow-[0_8px_24px_rgba(0,0,0,0.18)]', align === 'right' ? 'right-0' : 'left-0')}>
+        <div role="menu" className={cx('absolute z-40 mt-1 min-w-52 rounded-md bg-surface py-1 shadow-callout', align === 'right' ? 'right-0' : 'left-0')}>
           {items.map((it) => (
             <div key={it.key}>
               {it.separatorBefore && <div className="my-1 border-t border-border" />}
@@ -70,7 +70,7 @@ export function DropMenu({
                   setOpen(false)
                   it.onClick()
                 }}
-                className={cx('flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-surface-2 disabled:opacity-50', it.danger && 'text-fail-ink')}
+                className={cx('flex h-8 w-full items-center gap-2 px-3 text-left text-sm hover:bg-fill disabled:text-disabled', it.danger && 'text-fail-ink')}
               >
                 <span className="w-4 shrink-0">{it.icon}</span>
                 {it.label}
@@ -101,7 +101,7 @@ export function SplitButton({
 }) {
   const [open, setOpen] = useState(false)
   const ref = useDismiss(open, () => setOpen(false))
-  const base = 'inline-flex h-6 items-center gap-1.5 border border-accent bg-accent text-[12px] font-medium text-accent-fg hover:bg-shell-active disabled:cursor-not-allowed disabled:opacity-50'
+  const base = 'inline-flex h-8 items-center gap-1.5 bg-accent text-sm font-semibold text-accent-fg hover:bg-accent-hover disabled:cursor-not-allowed disabled:text-disabled'
   return (
     <div ref={ref} className="relative inline-flex">
       <button type="button" disabled={disabled || loading} onClick={onMain} className={cx(base, 'rounded-l-sm px-2')}>
@@ -109,10 +109,10 @@ export function SplitButton({
         {loading ? 'Salvando…' : label}
       </button>
       <button type="button" aria-label="Mais opções de salvar" aria-haspopup="menu" aria-expanded={open} disabled={disabled || loading} onClick={() => setOpen((o) => !o)} className={cx(base, 'rounded-r-sm border-l-white/30 px-1')}>
-        <ChevronDown className="size-3.5" />
+        <AdoIcon name="ChevronDown" className="size-3.5" />
       </button>
       {open && (
-        <div role="menu" className="absolute top-full right-0 z-40 mt-1 min-w-44 rounded-sm border border-border bg-surface py-1 text-fg shadow-[0_8px_24px_rgba(0,0,0,0.18)]">
+        <div role="menu" className="absolute top-full right-0 z-40 mt-1 min-w-44 rounded-md bg-surface py-1 text-fg shadow-callout">
           {items.map((it) => (
             <button
               key={it.key}
@@ -122,7 +122,7 @@ export function SplitButton({
                 setOpen(false)
                 it.onClick()
               }}
-              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-surface-2"
+              className="flex h-8 w-full items-center gap-2 px-3 text-left text-sm hover:bg-fill"
             >
               {it.label}
             </button>

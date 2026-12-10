@@ -1,7 +1,7 @@
 // Modais de Environments: novo, editar, excluir, adicionar recurso; e o menu "…" do environment.
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ExternalLink, Lock, Pencil, ShieldCheck, Trash2, KeyRound } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, ErrorBox, Field, Input, Modal, Select, Textarea } from '@/components/ui'
 import { ado, adoList, openExternal, seg } from '@/lib/api'
 import { ConfirmModal } from '../common'
@@ -190,7 +190,7 @@ export function AddResourceModal({ org, project, env, initialKind = 'kubernetes'
             Cancelar
           </Button>
           {isVm ? (
-            <Button variant="primary" icon={<ExternalLink className="size-3.5" />} onClick={() => openExternal(portalEnvUrl(org, project, env.id))}>
+            <Button variant="primary" icon={<AdoIcon name="NavigateExternalInline" size={14} />} onClick={() => openExternal(portalEnvUrl(org, project, env.id))}>
               Abrir no portal
             </Button>
           ) : (
@@ -271,10 +271,10 @@ export function EnvMenu({ org, project, env, onDeleted, extra = [] }: { org: str
     }
   })
   const items: MenuItem[] = [
-    { label: 'Editar', icon: <Pencil className="size-3.5" />, onClick: () => setMode('edit') },
+    { label: 'Editar', icon: <AdoIcon name="Edit" size={14} />, onClick: () => setMode('edit') },
     ...extra,
-    { label: 'Segurança', icon: <Lock className="size-3.5" />, onClick: () => setMode('security') },
-    { label: 'Excluir', icon: <Trash2 className="size-3.5" />, danger: true, separator: true, onClick: () => setMode('delete') }
+    { label: 'Segurança', icon: <AdoIcon name="Lock" size={14} />, onClick: () => setMode('security') },
+    { label: 'Excluir', icon: <AdoIcon name="Delete" size={14} />, danger: true, separator: true, onClick: () => setMode('delete') }
   ]
   return (
     <>
@@ -296,4 +296,4 @@ export function EnvMenu({ org, project, env, onDeleted, extra = [] }: { org: str
   )
 }
 
-export const ENV_EXTRA_ICONS = { checks: <ShieldCheck className="size-3.5" />, perms: <KeyRound className="size-3.5" /> }
+export const ENV_EXTRA_ICONS = { checks: <AdoIcon name="Shield" size={14} />, perms: <AdoIcon name="Key" size={14} /> }

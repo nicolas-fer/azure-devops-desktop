@@ -217,7 +217,7 @@ export function AddUsersModal({ org, projects, onDone, onClose }: { org: string;
     >
       <div className="flex flex-col gap-3">
         <Field label="E-mails" hint="Separe por vírgula, espaço ou linha.">
-          <textarea value={emails} onChange={(event) => setEmails(event.target.value)} rows={4} className="w-full rounded-sm border border-border bg-surface px-2 py-1 text-sm" aria-label="E-mails dos usuários" />
+          <textarea value={emails} onChange={(event) => setEmails(event.target.value)} rows={4} className="w-full rounded-sm border border-field-border bg-field px-2 py-1 text-sm" aria-label="E-mails dos usuários" />
         </Field>
         <Field label="Nível de acesso">
           <Select value={level} onChange={(event) => setLevel(event.target.value)} aria-label="Nível de acesso">

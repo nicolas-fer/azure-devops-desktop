@@ -201,15 +201,15 @@ export function SprintHeaderActions({
         })}
       </Select>
       {sprint && hasDates && left !== null && (
-        <span className="narrow text-[13px] text-muted">{left === 0 ? 'Sprint encerrado' : `${left} ${left === 1 ? 'dia restante' : 'dias restantes'}`}</span>
+        <span className="narrow text-sm text-muted">{left === 0 ? 'Sprint encerrado' : `${left} ${left === 1 ? 'dia restante' : 'dias restantes'}`}</span>
       )}
-      {spark.length > 1 && <Sparkline values={spark} className="text-new-ink" />}
+      {spark.length > 1 && <Sparkline values={spark} className="text-accent" />}
       {sprint && !hasDates && (
-        <Button size="sm" onClick={() => setDatesOpen(true)}>
+        <Button onClick={() => setDatesOpen(true)}>
           Definir datas
         </Button>
       )}
-      <Button size="sm" variant="primary" onClick={() => setNewOpen(true)}>
+      <Button variant="primary" onClick={() => setNewOpen(true)}>
         Novo sprint
       </Button>
       <ExternalButton url={webUrl(org, `${seg(project)}/${seg(team)}/_sprints/taskboard/${seg(team)}/${seg(sprint?.name ?? '')}`)} />

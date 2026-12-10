@@ -1,7 +1,7 @@
 // Página de um grupo de variáveis: Propriedades, grade de variáveis e barra de comandos (Salvar, Clonar, Segurança, Permissões, Checks, Excluir).
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Copy, KeyRound, Lock, Plus, Save, ShieldCheck, Trash2 } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, Empty, ErrorBox, Field, IconButton, Input, Loading, Modal, PageHeader, Section, Select, Textarea } from '@/components/ui'
 import { ado, adoList, seg } from '@/lib/api'
 import { useProject } from '@/lib/context'
@@ -140,28 +140,28 @@ function GroupEditor({ org, project, group, initial, fromClone, onBack, onOpen, 
         title={group ? group.name : 'Novo grupo de variáveis'}
         breadcrumb={
           <button type="button" className="inline-flex items-center gap-1 hover:text-fg" onClick={onBack}>
-            <ArrowLeft className="size-3.5" /> Library
+            <AdoIcon name="Back" size={14} /> Library
           </button>
         }
       >
         <div className="flex flex-wrap items-center gap-2 pb-3">
-          <Button variant="primary" icon={<Save className="size-3.5" />} loading={save.isPending} onClick={() => save.mutate()}>
+          <Button variant="primary" icon={<AdoIcon name="Save" size={14} />} loading={save.isPending} onClick={() => save.mutate()}>
             Salvar
           </Button>
-          <Button icon={<Copy className="size-3.5" />} disabled={!group} onClick={() => group && onClone(group)}>
+          <Button icon={<AdoIcon name="Copy" size={14} />} disabled={!group} onClick={() => group && onClone(group)}>
             Clonar
           </Button>
-          <Button icon={<Lock className="size-3.5" />} disabled={!group} onClick={() => setPanel('security')}>
+          <Button icon={<AdoIcon name="Lock" size={14} />} disabled={!group} onClick={() => setPanel('security')}>
             Segurança
           </Button>
-          <Button icon={<KeyRound className="size-3.5" />} disabled={!group} onClick={() => setPanel('perms')}>
+          <Button icon={<AdoIcon name="Key" size={14} />} disabled={!group} onClick={() => setPanel('perms')}>
             Permissões de pipeline
           </Button>
-          <Button icon={<ShieldCheck className="size-3.5" />} disabled={!group} onClick={() => setPanel('checks')}>
+          <Button icon={<AdoIcon name="Shield" size={14} />} disabled={!group} onClick={() => setPanel('checks')}>
             Aprovações e checks
           </Button>
           <div className="flex-1" />
-          <Button variant="danger" icon={<Trash2 className="size-3.5" />} disabled={!group} onClick={() => setPanel('delete')}>
+          <Button variant="danger" icon={<AdoIcon name="Delete" size={14} />} disabled={!group} onClick={() => setPanel('delete')}>
             Excluir
           </Button>
         </div>
@@ -210,7 +210,7 @@ function GroupEditor({ org, project, group, initial, fromClone, onBack, onOpen, 
         <Section
           title={d.isKv ? 'Segredos' : 'Variáveis'}
           actions={
-            <Button size="sm" icon={<Plus className="size-3.5" />} onClick={() => set({ rows: [...d.rows, newRow({ isSecret: d.isKv })] })}>
+            <Button size="sm" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => set({ rows: [...d.rows, newRow({ isSecret: d.isKv })] })}>
               {d.isKv ? 'Adicionar segredo' : 'Adicionar'}
             </Button>
           }
@@ -236,11 +236,11 @@ function GroupEditor({ org, project, group, initial, fromClone, onBack, onOpen, 
               <div className="flex w-16 items-center justify-end gap-1">
                 {!d.isKv && (
                   <IconButton title={r.isSecret ? 'Variável secreta (clique para tornar pública)' : 'Tornar secreta'} aria-pressed={r.isSecret} onClick={() => setRow(i, { isSecret: !r.isSecret, value: '', keepSecret: false })}>
-                    <Lock className={r.isSecret ? 'size-3.5 text-fg' : 'size-3.5 opacity-40'} />
+                    <AdoIcon name="Lock" size={14} className={r.isSecret ? 'text-fg' : 'text-disabled'} />
                   </IconButton>
                 )}
                 <IconButton title="Remover variável" onClick={() => set({ rows: d.rows.filter((_, j) => j !== i) })}>
-                  <Trash2 className="size-3.5" />
+                  <AdoIcon name="Delete" size={14} />
                 </IconButton>
               </div>
             </div>

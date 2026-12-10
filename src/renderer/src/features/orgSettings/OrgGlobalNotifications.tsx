@@ -126,7 +126,7 @@ function Defaults({ org, onChanged }: { org: string; onChanged: () => void }) {
                     aria-label={on ? 'Desligar assinatura' : 'Ligar assinatura'}
                     disabled={toggle.isPending}
                     onClick={() => toggle.mutate(item)}
-                    className={`relative h-5 w-9 rounded-full ${on ? 'bg-accent' : 'bg-surface-2 border border-border'}`}
+                    className={`relative h-5 w-9 rounded-full ${on ? 'bg-accent' : 'bg-surface-2'}`}
                   >
                     <span className={`absolute top-0.5 size-4 rounded-full bg-surface ${on ? 'right-0.5' : 'left-0.5'}`} />
                   </button>
@@ -157,10 +157,10 @@ function Subscribers({ org }: { org: string }) {
     <div className="flex flex-col gap-4">
       <Input value={text} onChange={(event) => setText(event.target.value)} placeholder="Buscar uma identidade" className="w-80" aria-label="Buscar assinante" />
       {hits.data && hits.data.length > 0 && (
-        <ul className="max-h-40 overflow-auto rounded-sm border border-border bg-surface">
+        <ul className="max-h-40 overflow-auto rounded-md bg-surface shadow-callout">
           {hits.data.slice(0, 12).map((hit) => (
             <li key={hit.id}>
-              <button type="button" className="w-full px-3 py-1.5 text-left text-sm hover:bg-surface-2" onClick={() => setPicked(hit)}>
+              <button type="button" className="w-full px-3 py-1.5 text-left text-sm hover:bg-row-hover" onClick={() => setPicked(hit)}>
                 {hit.providerDisplayName}
               </button>
             </li>

@@ -1,7 +1,7 @@
 // Menu "…" do cabeçalho da execução.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { MoreHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui'
+import { AdoIcon } from '@/components/AdoIcon'
 
 export interface MenuItem {
   key: string
@@ -31,9 +31,9 @@ export function MoreMenu({ items }: { items: MenuItem[] }) {
   }, [open])
   return (
     <div ref={ref} className="relative">
-      <Button aria-label="Mais ações" title="Mais ações" aria-haspopup="menu" aria-expanded={open} icon={<MoreHorizontal className="size-4" />} onClick={() => setOpen((o) => !o)} />
+      <Button aria-label="Mais ações" title="Mais ações" aria-haspopup="menu" aria-expanded={open} icon={<AdoIcon name="More" size={16} />} onClick={() => setOpen((o) => !o)} />
       {open && (
-        <div role="menu" className="absolute right-0 z-30 mt-1 min-w-56 border border-border bg-surface py-1 shadow-lg">
+        <div role="menu" className="absolute right-0 z-30 mt-1 min-w-56 rounded-md bg-surface py-1 shadow-callout">
           {items.map((it) => (
             <div key={it.key}>
               {it.separatorBefore && <div className="my-1 border-t border-border" />}
@@ -45,7 +45,7 @@ export function MoreMenu({ items }: { items: MenuItem[] }) {
                   setOpen(false)
                   it.onSelect()
                 }}
-                className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50 ${it.danger ? 'text-fail-ink' : ''}`}
+                className={`flex w-full items-center gap-2 h-8 px-3 text-left text-sm hover:bg-fill disabled:cursor-not-allowed disabled:text-disabled ${it.danger ? 'text-fail-ink' : ''}`}
               >
                 {it.icon}
                 {it.label}

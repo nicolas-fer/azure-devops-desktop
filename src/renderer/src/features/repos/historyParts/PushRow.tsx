@@ -1,6 +1,6 @@
+import { AdoIcon } from '@/components/AdoIcon'
 // Linha de push: "pessoa enviou N commits para a branch", hash antigo → novo, data, force push e commits expansíveis.
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight } from 'lucide-react'
 import { Avatar, Badge, Code, ErrorBox, Loading, TimeAgo, formatDate } from '@/components/ui'
 import { ado } from '@/lib/api'
 import { ZERO, firstLine, repoKey, repoPath, shortHash, shortRef, type GitCommit, type GitPush } from '../repoApi'
@@ -64,9 +64,9 @@ export function PushRow({
   const forced = !!detail.data && refs.some((r) => isForcePush(r, commits))
   return (
     <>
-      <tr className="cursor-pointer border-b border-border align-top hover:bg-surface-2" onClick={onToggle}>
-        <td className="pt-2 pl-2 text-muted">{expanded ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}</td>
-        <td className="narrow px-3 py-1.5 text-right font-semibold">#{push.pushId}</td>
+      <tr className="cursor-pointer border-b border-grid-line align-top hover:bg-row-hover" onClick={onToggle}>
+        <td className="pt-2 pl-2 text-muted">{expanded ? <AdoIcon name="ChevronDown" className="size-3.5" /> : <AdoIcon name="ChevronRight" className="size-3.5" />}</td>
+        <td className="narrow px-3 py-1.5 text-right text-muted">#{push.pushId}</td>
         <td className="px-3 py-1.5">
           <div className="flex gap-2">
             <Avatar identity={push.pushedBy} size={20} />
@@ -87,7 +87,7 @@ export function PushRow({
             ))}
           </div>
         </td>
-        <td className="narrow px-3 py-1.5 whitespace-nowrap text-muted" title={formatDate(push.date)}>
+        <td className="px-3 py-1.5 whitespace-nowrap text-muted" title={formatDate(push.date)}>
           <TimeAgo date={push.date} />
         </td>
       </tr>

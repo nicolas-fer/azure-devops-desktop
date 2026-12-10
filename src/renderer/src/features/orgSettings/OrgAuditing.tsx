@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Download } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { AdoError, ado, adoRaw, openExternal, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
-import { Button, Empty, ErrorBox, ExternalButton, Input, Loading, PageHeader, Section, Table, Tabs, formatDate } from '@/components/ui'
+import { Button, Empty, ErrorBox, ExternalButton, Input, Loading, PageHeader, Section, Table, Tabs, Toolbar, ToolbarGroup, ToolbarSearch, formatDate } from '@/components/ui'
 import { downloadText, toCsv } from './geralParts/download'
 
 interface AuditEntry {
@@ -192,25 +192,28 @@ export function OrgAuditing() {
       </PageHeader>
       {tab === 'logs' ? (
         <div className="flex flex-col gap-4 p-6">
-          <div className="flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-2 text-sm">
-              De
-              <Input type="date" value={start} onChange={(event) => setStart(event.target.value)} aria-label="Início do período" />
-            </label>
-            <label className="flex items-center gap-2 text-sm">
-              Até
-              <Input type="date" value={end} onChange={(event) => setEnd(event.target.value)} aria-label="Fim do período" />
-            </label>
-            <Button onClick={applyPeriod}>Aplicar período</Button>
-            <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar" className="w-56" aria-label="Buscar na auditoria" />
-            <div className="flex-1" />
-            <Button icon={<Download className="size-3.5" />} loading={exporting} onClick={() => exportFile('csv')}>
-              Exportar CSV
-            </Button>
-            <Button icon={<Download className="size-3.5" />} loading={exporting} onClick={() => exportFile('json')}>
-              Exportar JSON
-            </Button>
-          </div>
+          <Toolbar className="mx-0! my-0!">
+            <ToolbarGroup>
+              <label className="flex items-center gap-2 text-sm">
+                De
+                <Input type="date" value={start} onChange={(event) => setStart(event.target.value)} aria-label="Início do período" />
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                Até
+                <Input type="date" value={end} onChange={(event) => setEnd(event.target.value)} aria-label="Fim do período" />
+              </label>
+              <Button onClick={applyPeriod}>Aplicar período</Button>
+            </ToolbarGroup>
+            <ToolbarSearch value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar" aria-label="Buscar na auditoria" />
+            <ToolbarGroup>
+              <Button icon={<AdoIcon name="Download" size={14} />} loading={exporting} onClick={() => exportFile('csv')}>
+                Exportar CSV
+              </Button>
+              <Button icon={<AdoIcon name="Download" size={14} />} loading={exporting} onClick={() => exportFile('json')}>
+                Exportar JSON
+              </Button>
+            </ToolbarGroup>
+          </Toolbar>
           {exportError && <ErrorBox error={exportError} />}
           {logs.isLoading && <Loading label="Carregando logs…" />}
           {logs.isError && <ErrorBox error={logs.error} onRetry={() => logs.refetch()} />}

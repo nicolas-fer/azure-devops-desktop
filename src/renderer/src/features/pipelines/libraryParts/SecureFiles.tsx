@@ -1,7 +1,7 @@
 // Secure files: lista, upload, página do arquivo (propriedades, permissões de pipeline, segurança) e exclusão.
 import { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, FileKey, KeyRound, Lock, Save, ShieldCheck, Trash2, Upload } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, Empty, ErrorBox, Field, Input, Loading, Modal, PageHeader, Person, Section, Table, TimeAgo, formatDate, type Column } from '@/components/ui'
 import { ado, seg } from '@/lib/api'
 import { ConfirmModal, InlineNote } from '../common'
@@ -20,7 +20,7 @@ export function SecureFilesList({ org, project, search, onOpen }: { org: string;
   const q = search.trim().toLowerCase()
   const shown = (files.data ?? []).filter((f) => !q || f.name.toLowerCase().includes(q))
   const cols: Column<SecureFile>[] = [
-    { key: 'name', header: 'Nome', width: '40%', sortValue: (f) => f.name.toLowerCase(), render: (f) => <span className="block truncate font-medium">{f.name}</span> },
+    { key: 'name', header: 'Nome', width: '40%', flex: true, sortValue: (f) => f.name.toLowerCase(), render: (f) => <span className="block truncate font-medium">{f.name}</span> },
     {
       key: 'modified',
       header: 'Data de modificação',
@@ -42,7 +42,7 @@ export function SecureFilesList({ org, project, search, onOpen }: { org: string;
     <>
       {files.isLoading && <Loading label="Carregando secure files…" />}
       {files.isError && <ErrorBox error={files.error} onRetry={() => files.refetch()} />}
-      {files.data && files.data.length === 0 && <Empty title="Nenhum secure file" icon={<FileKey className="size-6" />}>Envie certificados, perfis e outros arquivos sensíveis para usar nos pipelines.</Empty>}
+      {files.data && files.data.length === 0 && <Empty title="Nenhum secure file" icon={<AdoIcon name="DocumentKey" size={24} />}>Envie certificados, perfis e outros arquivos sensíveis para usar nos pipelines.</Empty>}
       {files.data && files.data.length > 0 && (shown.length === 0 ? <Empty title="Nenhum arquivo corresponde à busca" /> : <Table persistKey="pipelines.library.securefiles" rows={shown} columns={cols} rowKey={(f) => f.id} onRowClick={(f) => onOpen(f.id)} />)}
     </>
   )
@@ -92,7 +92,7 @@ export function UploadSecureFileModal({ org, project, onClose, onDone }: { org: 
           <Button onClick={onClose} disabled={upload.isPending}>
             Cancelar
           </Button>
-          <Button variant="primary" icon={<Upload className="size-3.5" />} loading={upload.isPending} disabled={!file} onClick={() => upload.mutate()}>
+          <Button variant="primary" icon={<AdoIcon name="Upload" size={14} />} loading={upload.isPending} disabled={!file} onClick={() => upload.mutate()}>
             Enviar
           </Button>
         </>
@@ -162,25 +162,25 @@ export function SecureFilePage({ org, project, fileId, onBack }: { org: string; 
         title={f.name}
         breadcrumb={
           <button type="button" className="inline-flex items-center gap-1 hover:text-fg" onClick={onBack}>
-            <ArrowLeft className="size-3.5" /> Library
+            <AdoIcon name="Back" size={14} /> Library
           </button>
         }
       >
         <div className="flex flex-wrap items-center gap-2 pb-3">
-          <Button variant="primary" icon={<Save className="size-3.5" />} loading={save.isPending} disabled={!current.trim() || current === f.name} onClick={() => save.mutate()}>
+          <Button variant="primary" icon={<AdoIcon name="Save" size={14} />} loading={save.isPending} disabled={!current.trim() || current === f.name} onClick={() => save.mutate()}>
             Salvar
           </Button>
-          <Button icon={<Lock className="size-3.5" />} onClick={() => setPanel('security')}>
+          <Button icon={<AdoIcon name="Lock" size={14} />} onClick={() => setPanel('security')}>
             Segurança
           </Button>
-          <Button icon={<KeyRound className="size-3.5" />} onClick={() => setPanel('perms')}>
+          <Button icon={<AdoIcon name="Key" size={14} />} onClick={() => setPanel('perms')}>
             Permissões de pipeline
           </Button>
-          <Button icon={<ShieldCheck className="size-3.5" />} onClick={() => setPanel('checks')}>
+          <Button icon={<AdoIcon name="Shield" size={14} />} onClick={() => setPanel('checks')}>
             Aprovações e checks
           </Button>
           <div className="flex-1" />
-          <Button variant="danger" icon={<Trash2 className="size-3.5" />} onClick={() => setPanel('delete')}>
+          <Button variant="danger" icon={<AdoIcon name="Delete" size={14} />} onClick={() => setPanel('delete')}>
             Excluir
           </Button>
         </div>

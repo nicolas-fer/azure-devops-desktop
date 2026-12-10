@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
-import { Plus, Server } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import {
   Badge,
   Button,
@@ -18,6 +18,7 @@ import {
   Tabs,
   Textarea,
   Toolbar,
+  ToolbarSearch,
   ZoneSquare,
   type Column
 } from '@/components/ui'
@@ -95,6 +96,7 @@ function DeploymentGroupsList() {
       key: 'name',
       header: 'Nome',
       width: '40%',
+      flex: true,
       sortValue: (r) => r.name,
       render: (r) => (
         <div className="min-w-0">
@@ -141,6 +143,7 @@ function DeploymentGroupsList() {
       key: 'name',
       header: 'Pool',
       width: '45%',
+      flex: true,
       sortValue: (r) => r.name,
       render: (r) => <span className="font-medium">{r.name}</span>
     },
@@ -193,7 +196,7 @@ function DeploymentGroupsList() {
         subtitle={groupsQuery.data ? `${groups.length} grupo(s)` : undefined}
         actions={
           <>
-            <Button variant="primary" size="sm" icon={<Plus className="size-3.5" />} onClick={() => setCreating(true)}>
+            <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setCreating(true)}>
               Novo
             </Button>
             <ExternalButton url={deploymentGroupsWebUrl(org, project)} label="Segurança" />
@@ -210,23 +213,25 @@ function DeploymentGroupsList() {
         />
       </PageHeader>
 
-      <Toolbar className="bg-bg">
-        <Input
-          className="w-64"
-          placeholder={tab === 'groups' ? 'Filtrar deployment groups' : 'Filtrar pools'}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </Toolbar>
+      {(tab === 'groups' ? groupsQuery.data && groups.length > 0 : poolsQuery.data && pools.length > 0) && (
+        <Toolbar>
+          <ToolbarSearch
+            placeholder={tab === 'groups' ? 'Filtrar deployment groups' : 'Filtrar pools'}
+            aria-label={tab === 'groups' ? 'Filtrar deployment groups' : 'Filtrar pools'}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </Toolbar>
+      )}
 
       {tab === 'groups' && (
         <>
           {groupsQuery.isLoading && <Loading label="Carregando deployment groups…" />}
           {groupsQuery.isError && <ErrorBox error={groupsQuery.error} onRetry={() => groupsQuery.refetch()} />}
           {groupsQuery.data && groups.length === 0 && (
-            <Empty title="Nenhum deployment group neste projeto" icon={<Server className="size-6" />}>
+            <Empty title="Nenhum deployment group neste projeto" icon={<AdoIcon name="Server" size={24} />}>
               <div className="mt-2">
-                <Button variant="primary" size="sm" icon={<Plus className="size-3.5" />} onClick={() => setCreating(true)}>
+                <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setCreating(true)}>
                   Novo deployment group
                 </Button>
               </div>
@@ -241,7 +246,6 @@ function DeploymentGroupsList() {
                 rows={shownGroups}
                 columns={groupCols}
                 rowKey={(r) => r.id}
-                zone={(r) => deploymentGroupStats(r).deployZone}
                 sort={sort}
                 onSortChange={setSort}
                 onRowClick={(r) => navigate(`${base}/deploymentgroups/${r.id}`)}

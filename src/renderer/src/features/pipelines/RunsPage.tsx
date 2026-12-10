@@ -1,7 +1,6 @@
 // Execuções de um pipeline (rota list/:definitionId): abas Execuções, Branches e Análise, no layout da tabela de classificação.
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { GitBranch, Pencil, Play } from 'lucide-react'
 import {
   Avatar,
   Button,
@@ -17,9 +16,12 @@ import {
   Select,
   Standings,
   StateLabel,
+  StatusIcon,
   Table,
   Tabs,
   Toolbar,
+  ToolbarGroup,
+  ToolbarSearch,
   TimeAgo,
   cx,
   type Column,
@@ -51,6 +53,7 @@ import {
   zoneBgFor
 } from './lib'
 import type { Build, TimelineRecord } from './types'
+import { AdoIcon } from '@/components/AdoIcon'
 
 type MainTab = 'runs' | 'branches' | 'analytics' | 'portal'
 type StatusKey = '' | 'succeeded' | 'failed' | 'inProgress' | 'canceled'
@@ -132,10 +135,17 @@ export function RunsPage() {
       align: 'center',
       render: (b) => <Avatar identity={b.requestedFor ?? b.requestedBy ?? null} size={20} />
     },
-    { key: 'number', header: 'Execução', width: 120, render: (b) => <IdCell>#{b.buildNumber}</IdCell> },
+    { key: 'number', header: 'Execução', width: 120, render: (b) => (
+        <span className="inline-flex items-center gap-2">
+          <StatusIcon zone={runZone(b)} />
+          <IdCell>#{b.buildNumber}</IdCell>
+        </span>
+      )
+    },
     {
       key: 'commit',
       header: 'Commit',
+      flex: true,
       render: (b) => (
         <span className="block truncate" title={commitMessage(b)}>
           {commitMessage(b) || (b.triggerInfo?.['ci.sourceSha'] ? sha7(b.triggerInfo['ci.sourceSha']) : sha7(b.sourceVersion)) || '—'}
@@ -148,7 +158,7 @@ export function RunsPage() {
       width: 156,
       render: (b) => (
         <Code className="block max-w-full truncate">
-          <GitBranch className="mr-1 inline size-3" />
+          <AdoIcon name="OpenSource" size={12} className="mr-1 inline" />
           {shortRef(b.sourceBranch) || '—'}
         </Code>
       )
@@ -213,11 +223,11 @@ export function RunsPage() {
         actions={
           <>
             {yamlPipeline && (
-              <Button icon={<Pencil className="size-3.5" />} onClick={() => navigate(`${base}/edit/${id}`)}>
+              <Button icon={<AdoIcon name="Edit" size={14} />} onClick={() => navigate(`${base}/edit/${id}`)}>
                 Editar
               </Button>
             )}
-            <Button variant="primary" icon={<Play className="size-3.5" />} disabled={!def.data} onClick={() => setExecOpen(true)}>
+            <Button variant="primary" icon={<AdoIcon name="Play" size={14} />} disabled={!def.data} onClick={() => setExecOpen(true)}>
               Executar pipeline
             </Button>
             <ExternalButton url={definitionWebUrl(org, project, id)} />
@@ -242,7 +252,7 @@ export function RunsPage() {
 
       {def.data && tab === 'runs' && (
         <>
-          <Toolbar className="bg-bg">
+          <Toolbar>
             <Standings
               items={(Object.keys(STATUS_LABEL) as Exclude<StatusKey, ''>[])
                 .filter((k) => counts[k])
@@ -250,32 +260,35 @@ export function RunsPage() {
               value={status || null}
               onSelect={(k) => setStatus((k ?? '') as StatusKey)}
             />
-            <span className="colhead">
-              Sucesso 7d <b className="narrow text-[13px] text-fg">{week.rate === null ? '—' : `${week.rate}%`}</b> · Mediana{' '}
-              <b className="narrow text-[13px] text-fg">{formatMs(week.dur)}</b>
-            </span>
-            <div className="flex-1" />
-            <MineToggle active={mineOnly} onChange={setMineOnly} label="Minhas execuções" />
-            <Select className="w-44" aria-label="Branch" value={branch} onChange={(e) => setBranch(e.target.value)}>
-              <option value="">Todas as branches</option>
-              {branches.map((b) => (
-                <option key={b} value={b}>
-                  {b}
-                </option>
-              ))}
-            </Select>
-            <Input className="w-36" aria-label="Solicitante" placeholder="Solicitante" value={requester} onChange={(e) => setRequester(e.target.value)} />
-            <Input className="w-32" aria-label="Tags" placeholder="Tags" value={tags} onChange={(e) => setTags(e.target.value)} />
-            <Input className="w-36" type="date" aria-label="Data inicial" value={from} onChange={(e) => setFrom(e.target.value)} />
-            <Input className="w-36" type="date" aria-label="Data final" value={to} onChange={(e) => setTo(e.target.value)} />
-            <Select className="w-40" aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value as StatusKey)}>
-              <option value="">Qualquer status</option>
-              {(Object.keys(STATUS_LABEL) as Exclude<StatusKey, ''>[]).map((k) => (
-                <option key={k} value={k}>
-                  {STATUS_LABEL[k]}
-                </option>
-              ))}
-            </Select>
+            <ToolbarGroup>
+              <span className="text-base font-semibold whitespace-nowrap">
+                Sucesso 7d <b className="narrow text-sm text-fg">{week.rate === null ? '—' : `${week.rate}%`}</b> · Mediana{' '}
+                <b className="narrow text-sm text-fg">{formatMs(week.dur)}</b>
+              </span>
+            </ToolbarGroup>
+            <ToolbarSearch aria-label="Solicitante" placeholder="Solicitante" value={requester} onChange={(e) => setRequester(e.target.value)} />
+            <ToolbarGroup end>
+              <MineToggle active={mineOnly} onChange={setMineOnly} label="Minhas execuções" />
+              <Select className="w-44" aria-label="Branch" value={branch} onChange={(e) => setBranch(e.target.value)}>
+                <option value="">Todas as branches</option>
+                {branches.map((b) => (
+                  <option key={b} value={b}>
+                    {b}
+                  </option>
+                ))}
+              </Select>
+              <Input className="w-32" aria-label="Tags" placeholder="Tags" value={tags} onChange={(e) => setTags(e.target.value)} />
+              <Input className="w-36" type="date" aria-label="Data inicial" value={from} onChange={(e) => setFrom(e.target.value)} />
+              <Input className="w-36" type="date" aria-label="Data final" value={to} onChange={(e) => setTo(e.target.value)} />
+              <Select className="w-40" aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value as StatusKey)}>
+                <option value="">Qualquer status</option>
+                {(Object.keys(STATUS_LABEL) as Exclude<StatusKey, ''>[]).map((k) => (
+                  <option key={k} value={k}>
+                    {STATUS_LABEL[k]}
+                  </option>
+                ))}
+              </Select>
+            </ToolbarGroup>
           </Toolbar>
 
           {paged.isLoading && <Loading label="Carregando execuções…" />}
@@ -293,7 +306,6 @@ export function RunsPage() {
                 columns={columns}
                 rowKey={(b) => b.id}
                 className="[&>table]:table-fixed"
-                zone={runZone}
                 mine={(b) => isMe(me.data, b.requestedFor)}
                 onRowClick={(b) => navigate(`${base}/run/${b.id}`)}
               />
@@ -366,7 +378,7 @@ function StageBars({ build }: { build: Build }) {
             <span
               key={s.id}
               title={`${s.name}: ${recordStateLabel(s)}`}
-              className={cx('inline-block h-2 w-7', zoneBgFor(z), s.state === 'pending' && 'bg-transparent border border-rule')}
+              className={cx('inline-block h-2 w-7', zoneBgFor(z), s.state === 'pending' && 'bg-transparent border border-border')}
             />
           )
         })
@@ -410,10 +422,15 @@ function BranchesTab({
       persistKey="pipelines.runs.branches"
       rows={last}
       rowKey={([k]) => k}
-      zone={([, b]) => runZone(b)}
       onRowClick={([k]) => onPick(k)}
       columns={[
-        { key: 'branch', header: 'Branch', width: '40%', render: ([k]) => <Code><GitBranch className="mr-1 inline size-3" />{k}</Code> },
+        { key: 'branch', header: 'Branch', width: '40%', flex: true, render: ([k, b]) => (
+            <span className="inline-flex items-center gap-2">
+              <StatusIcon zone={runZone(b)} />
+              <Code><AdoIcon name="OpenSource" size={12} className="mr-1 inline" />{k}</Code>
+            </span>
+          )
+        },
         { key: 'run', header: 'Último run', width: 130, render: ([, b]) => <IdCell>#{b.buildNumber}</IdCell> },
         { key: 'status', header: 'Status', width: 130, render: ([, b]) => <StateLabel zone={runZone(b)}>{runStateLabel(b)}</StateLabel> },
         { key: 'when', header: 'Quando', width: 120, render: ([, b]) => <span className="text-[12px] text-muted"><TimeAgo date={b.queueTime} /></span> },
@@ -487,10 +504,10 @@ function AnalyticsTab({
     <div className="grid gap-6 p-6">
       <section>
         <div className="mb-2 flex items-baseline gap-3">
-          <span className="colhead">Taxa de sucesso por dia</span>
+          <span className="text-base font-semibold">Taxa de sucesso por dia</span>
           <span className="text-[12px] text-muted">{`últimos ${span} dias · verde ≥ 80% · âmbar ≥ 50% · vermelho abaixo`}</span>
         </div>
-        <div className="flex h-36 items-end gap-2 border-b-2 border-rule-strong pb-1">
+        <div className="flex h-36 items-end gap-2 border-b border-border pb-1">
           {days.map((d) => (
             <div key={d.key} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1">
               <span className="narrow text-center text-[12px] font-semibold">{d.rate === null ? '—' : `${d.rate}%`}</span>
@@ -504,7 +521,7 @@ function AnalyticsTab({
         </div>
         <div className="flex gap-2">
           {days.map((d) => (
-            <span key={d.key} className="narrow flex-1 text-center text-[11px] text-muted">
+            <span key={d.key} className="narrow flex-1 text-center text-[12px] text-muted">
               {d.label}
             </span>
           ))}
@@ -513,10 +530,10 @@ function AnalyticsTab({
 
       <section>
         <div className="mb-2 flex items-baseline gap-3">
-          <span className="colhead">Duração mediana por dia</span>
+          <span className="text-base font-semibold">Duração mediana por dia</span>
           <span className="text-[12px] text-muted">só execuções concluídas</span>
         </div>
-        <div className="flex h-36 items-end gap-2 border-b-2 border-rule-strong pb-1">
+        <div className="flex h-36 items-end gap-2 border-b border-border pb-1">
           {days.map((d) => (
             <div key={d.key} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1">
               <span className="narrow text-center text-[12px] font-semibold">{d.dur === null ? '—' : formatMs(d.dur)}</span>
@@ -530,7 +547,7 @@ function AnalyticsTab({
         </div>
         <div className="flex gap-2">
           {days.map((d) => (
-            <span key={d.key} className="narrow flex-1 text-center text-[11px] text-muted">
+            <span key={d.key} className="narrow flex-1 text-center text-[12px] text-muted">
               {d.label}
             </span>
           ))}

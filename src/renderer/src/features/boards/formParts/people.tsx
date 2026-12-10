@@ -1,7 +1,7 @@
 // Seletor de pessoas (IdentityPicker) e busca de work items, usados em campos, menções e links.
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { UserCheck, X } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { ado } from '@/lib/api'
 import { Avatar, Input, Loading, Person, cx } from '@/components/ui'
 import { fetchWorkItems, runWiql, idsOf, sq, type WorkItem } from '../lib'
@@ -90,11 +90,11 @@ export function PeopleResults({ org, text, onPick }: { org: string; text: string
   return (
     <>
       {found.data.map((i) => (
-        <button key={i.uniqueName} type="button" className="flex items-center gap-2 px-2 py-1 text-left hover:bg-surface-2" onMouseDown={(e) => e.preventDefault()} onClick={() => onPick(i)}>
+        <button key={i.uniqueName} type="button" className="flex items-center gap-2 px-2 py-1 text-left hover:bg-fill" onMouseDown={(e) => e.preventDefault()} onClick={() => onPick(i)}>
           <Avatar name={i.displayName} size={20} />
           <span className="flex min-w-0 flex-col">
-            <span className="truncate text-[12.5px]">{i.displayName}</span>
-            <span className="truncate text-[11px] text-muted">{i.uniqueName}</span>
+            <span className="truncate text-sm">{i.displayName}</span>
+            <span className="truncate text-[12px] text-muted">{i.uniqueName}</span>
           </span>
         </button>
       ))}
@@ -137,15 +137,15 @@ export function PeoplePicker({
           <Input autoFocus value={text} placeholder="Buscar pessoa…" aria-label="Buscar pessoa" onChange={(e) => setText(e.target.value)} />
           <div className="flex max-h-56 flex-col overflow-auto">
             {!text && me && (
-              <button type="button" className="flex items-center gap-2 px-2 py-1 text-left hover:bg-surface-2" onClick={() => (onPick(me.uniqueName || me.displayName), close())}>
-                <UserCheck className="size-4 text-new-ink" />
-                <span className="text-[12.5px]">{me.displayName} (eu)</span>
+              <button type="button" className="flex items-center gap-2 px-2 py-1 text-left hover:bg-fill" onClick={() => (onPick(me.uniqueName || me.displayName), close())}>
+                <AdoIcon name="PersonAvailable" size={16} className="text-link" />
+                <span className="text-sm">{me.displayName} (eu)</span>
               </button>
             )}
             {!text && value && (
-              <button type="button" className="flex items-center gap-2 px-2 py-1 text-left text-muted hover:bg-surface-2" onClick={() => (onPick(null), close())}>
-                <X className="size-4" />
-                <span className="text-[12.5px]">Remover atribuição</span>
+              <button type="button" className="flex items-center gap-2 px-2 py-1 text-left text-muted hover:bg-fill" onClick={() => (onPick(null), close())}>
+                <AdoIcon name="Cancel" className="size-4" />
+                <span className="text-sm">Remover atribuição</span>
               </button>
             )}
             {text && (

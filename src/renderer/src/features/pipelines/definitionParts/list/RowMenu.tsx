@@ -1,6 +1,6 @@
 // Menu "…" de linha: dropdown acessível (fecha ao clicar fora ou com Esc; setas movem o foco).
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { MoreHorizontal } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { cx } from '@/components/ui'
 
 export interface RowMenuItem {
@@ -57,16 +57,16 @@ export function RowMenu({ label, items, className }: { label: string; items: Row
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex size-7 items-center justify-center rounded-sm text-muted hover:bg-surface-2 hover:text-fg"
+        className="inline-flex size-7 items-center justify-center rounded-sm text-muted hover:bg-fill hover:text-fg"
       >
-        <MoreHorizontal className="size-4" />
+        <AdoIcon name="More" className="size-4" />
       </button>
       {open && (
         <div
           role="menu"
           aria-label={label}
           onKeyDown={onMenuKey}
-          className="absolute top-full right-0 z-20 mt-1 min-w-52 rounded-sm border border-border bg-surface py-1 text-left text-sm shadow-lg"
+          className="absolute top-full right-0 z-20 mt-1 min-w-52 rounded-md bg-surface py-1 text-left text-sm shadow-callout"
         >
           {items.map((it) => (
             <div key={it.key}>
@@ -79,7 +79,7 @@ export function RowMenu({ label, items, className }: { label: string; items: Row
                   it.onSelect()
                 }}
                 className={cx(
-                  'flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-surface-2 focus:bg-surface-2 focus:outline-none',
+                  'flex w-full items-center gap-2 h-8 px-3 text-left hover:bg-fill focus:bg-surface-2 focus:outline-none',
                   it.danger ? 'text-zone-fail' : 'text-fg'
                 )}
               >

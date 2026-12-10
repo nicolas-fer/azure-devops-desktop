@@ -3,9 +3,9 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueries } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight, Download, Folder, FolderOpen, GitBranchPlus, History, Plus, Search, Trash2 } from 'lucide-react'
-import { Badge, Button, Code, Empty, ErrorBox, ExternalButton, Field, Input, Loading, Modal, PageHeader, Select, Table, TimeAgo, Toolbar, type Column } from '@/components/ui'
+import { Badge, Button, Code, Empty, ErrorBox, ExternalButton, Field, Input, Loading, Modal, PageHeader, Select, Table, TimeAgo, Toolbar, ToolbarSearch, type Column } from '@/components/ui'
 import { ado, adoRaw, saveBase64, seg, webUrl } from '@/lib/api'
+import { AdoIcon } from '@/components/AdoIcon'
 import { useScope } from '@/lib/context'
 import { RepoGate, RepoSwitcher, useRefs } from './repoParts'
 import {
@@ -25,6 +25,7 @@ import {
 } from './repoApi'
 import { ActionMenu, NewBranchDialog, errMsg, useFilesLink, useHistoryLink } from './historyParts/common'
 import { flattenTree, type TreeItem } from './historyParts/tree'
+import { EmptyRepoGate } from './historyParts/EmptyRepoGate'
 
 interface TagRow {
   name: string
@@ -37,7 +38,15 @@ interface TagRow {
 }
 
 export function TagsScreen() {
-  return <RepoGate>{(repo) => <TagsView repo={repo} />}</RepoGate>
+  return (
+    <RepoGate>
+      {(repo) => (
+        <EmptyRepoGate repo={repo} title="Tags" screen="tags">
+          <TagsView repo={repo} />
+        </EmptyRepoGate>
+      )}
+    </RepoGate>
+  )
 }
 
 function TagsView({ repo }: { repo: GitRepo }) {
@@ -119,14 +128,17 @@ function TagsView({ repo }: { repo: GitRepo }) {
     {
       key: 'name',
       header: 'Tag',
+      // Texto principal: absorve a sobra de largura
+      flex: true,
+      minWidth: 180,
       render: (it) => {
         if (it.kind === 'folder') {
           return (
             <span className="inline-flex items-center gap-1.5 font-semibold" style={{ paddingLeft: it.depth * 16 }}>
-              {it.closed ? <ChevronRight className="size-3.5 text-muted" /> : <ChevronDown className="size-3.5 text-muted" />}
-              <Folder className="size-3.5 text-muted" />
+              {it.closed ? <AdoIcon name="ChevronRight" size={14} className="text-muted" /> : <AdoIcon name="ChevronDown" size={14} className="text-muted" />}
+              <AdoIcon name="FabricFolder" size={14} className="text-muted" />
               {it.name}
-              <span className="text-[11px] font-normal text-muted">{it.count}</span>
+              <span className="text-[12px] text-muted">{it.count}</span>
             </span>
           )
         }
@@ -138,7 +150,7 @@ function TagsView({ repo }: { repo: GitRepo }) {
               {r.annotated && <Badge>anotada</Badge>}
             </span>
             {r.detail?.message && (
-              <div className="max-w-[420px] truncate text-[12px] text-muted" title={r.detail.message}>
+              <div className="truncate text-[12px] text-muted" title={r.detail.message}>
                 {firstLine(r.detail.message)}
               </div>
             )}
@@ -149,17 +161,21 @@ function TagsView({ repo }: { repo: GitRepo }) {
     {
       key: 'commit',
       header: 'Commit',
+      width: 360,
+      minWidth: 200,
       render: (it) =>
         it.kind === 'leaf' ? (
-          <span className="inline-flex items-center gap-2">
+          <span className="flex min-w-0 items-center gap-2">
             <Code>{shortHash(it.row.commitId)}</Code>
-            <span className="max-w-[360px] truncate text-muted">{firstLine(it.row.commit?.comment)}</span>
+            <span className="min-w-0 truncate text-muted">{firstLine(it.row.commit?.comment)}</span>
           </span>
         ) : null
     },
     {
       key: 'tagger',
       header: 'Tagger',
+      width: 160,
+      minWidth: 100,
       render: (it) =>
         it.kind === 'leaf' ? (
           <span className="text-muted">{it.row.detail?.taggedBy?.name ?? it.row.creator ?? it.row.commit?.committer.name ?? ''}</span>
@@ -168,9 +184,11 @@ function TagsView({ repo }: { repo: GitRepo }) {
     {
       key: 'date',
       header: 'Data de criação',
+      width: 150,
+      minWidth: 140,
       render: (it) =>
         it.kind === 'leaf' ? (
-          <span className="narrow whitespace-nowrap text-muted">
+          <span className="whitespace-nowrap text-muted">
             <TimeAgo date={it.row.detail?.taggedBy?.date ?? it.row.commit?.committer.date} />
           </span>
         ) : null
@@ -201,18 +219,15 @@ function TagsView({ repo }: { repo: GitRepo }) {
         actions={
           <>
             <RepoSwitcher screen="tags" repo={repo} />
-            <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setCreateOpen(true)}>
+            <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setCreateOpen(true)}>
               Nova tag
             </Button>
             <ExternalButton url={webUrl(org, `${seg(project)}/_git/${seg(repo.name)}/tags`)} />
           </>
         }
       />
-      <Toolbar className="py-2">
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1.5 left-2 size-3.5 text-muted" />
-          <Input className="h-7 w-64 pl-7" placeholder="Buscar tag pelo nome" value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
+      <Toolbar>
+        <ToolbarSearch placeholder="Buscar tag pelo nome" aria-label="Buscar tag pelo nome" value={search} onChange={(e) => setSearch(e.target.value)} />
         {zipErr && <span className="text-[12px] text-fail-ink">{zipErr}</span>}
       </Toolbar>
       <div className="scroll min-h-0 flex-1 overflow-auto">
@@ -248,11 +263,11 @@ function TagMenu({ repo, row, onBranch, onZip, onDelete }: { repo: GitRepo; row:
     <ActionMenu
       title="Mais ações da tag"
       items={[
-        { key: 'branch', label: 'Nova branch', icon: <GitBranchPlus className="size-3.5" />, onClick: onBranch },
-        { key: 'files', label: 'Ver arquivos', icon: <FolderOpen className="size-3.5" />, onClick: () => navigate(files(v)) },
-        { key: 'hist', label: 'Ver histórico', icon: <History className="size-3.5" />, onClick: () => navigate(history(v)) },
-        { key: 'zip', label: 'Baixar como zip', icon: <Download className="size-3.5" />, onClick: onZip },
-        { key: 'del', label: 'Excluir', icon: <Trash2 className="size-3.5" />, danger: true, divider: true, onClick: onDelete }
+        { key: 'branch', label: 'Nova branch', icon: <AdoIcon name="OpenSource" size={14} />, onClick: onBranch },
+        { key: 'files', label: 'Ver arquivos', icon: <AdoIcon name="FabricFolder" size={14} />, onClick: () => navigate(files(v)) },
+        { key: 'hist', label: 'Ver histórico', icon: <AdoIcon name="FullHistory" size={14} />, onClick: () => navigate(history(v)) },
+        { key: 'zip', label: 'Baixar como zip', icon: <AdoIcon name="Download" size={14} />, onClick: onZip },
+        { key: 'del', label: 'Excluir', icon: <AdoIcon name="Delete" size={14} />, danger: true, divider: true, onClick: onDelete }
       ]}
     />
   )

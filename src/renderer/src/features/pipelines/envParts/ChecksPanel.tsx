@@ -1,7 +1,7 @@
 // Aprovações e checks de um recurso (environment, grupo de variáveis ou secure file) por _apis/pipelines/checks/configurations.
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Pencil, Plus, Trash2, X } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, Empty, ErrorBox, Field, IconButton, Input, Loading, Modal, Select, Textarea, TimeAgo, Table, Section, type Column } from '@/components/ui'
 import { ado, adoList, seg } from '@/lib/api'
 import { ConfirmModal } from '../common'
@@ -244,10 +244,10 @@ export function ChecksPanel({ org, project, resourceType, resourceId }: { org: s
       render: (c) => (
         <div className="flex">
           <IconButton title="Editar check" disabled={kindOf(c) === 'other'} onClick={() => setEditing({ kind: kindOf(c), check: c })}>
-            <Pencil className="size-3.5" />
+            <AdoIcon name="Edit" size={14} />
           </IconButton>
           <IconButton title="Remover check" onClick={() => setRemoving(c)}>
-            <Trash2 className="size-3.5" />
+            <AdoIcon name="Delete" size={14} />
           </IconButton>
         </div>
       )
@@ -258,7 +258,7 @@ export function ChecksPanel({ org, project, resourceType, resourceId }: { org: s
     <div className="p-6">
       <Section
         title="Aprovações e checks"
-        actions={<KebabMenu label="Adicionar check" icon={<Plus className="size-3.5" />} variant="primary" items={ADD_KINDS.map((k) => ({ label: KIND_LABEL[k], onClick: () => setEditing({ kind: k }) }))} />}
+        actions={<KebabMenu label="Adicionar check" icon={<AdoIcon name="CalculatorAddition" size={14} />} variant="primary" items={ADD_KINDS.map((k) => ({ label: KIND_LABEL[k], onClick: () => setEditing({ kind: k }) }))} />}
       >
         {checks.isLoading && <Loading label="Carregando checks…" />}
         {checks.isError && <ErrorBox error={checks.error} onRetry={() => checks.refetch()} />}
@@ -340,10 +340,10 @@ function CheckEditor({ org, project, kind, check, resource, onClose, onSaved }: 
             <Field label="Aprovadores">
               <div className="flex flex-col gap-1">
                 {f.approvers.map((a) => (
-                  <div key={a.id} className="flex items-center gap-2 rounded-sm border border-border px-2 py-1 text-sm">
+                  <div key={a.id} className="flex items-center gap-2 rounded-md bg-surface-2 px-2 py-1 text-sm">
                     <span className="min-w-0 flex-1 truncate">{a.displayName}</span>
                     <IconButton title="Remover aprovador" onClick={() => set({ approvers: f.approvers.filter((x) => x.id !== a.id) })}>
-                      <X className="size-3.5" />
+                      <AdoIcon name="Cancel" size={14} />
                     </IconButton>
                   </div>
                 ))}
@@ -433,7 +433,7 @@ function CheckEditor({ org, project, kind, check, resource, onClose, onSaved }: 
                     <Input value={t.repositoryName} placeholder="projeto/repositório" onChange={(e) => upd({ repositoryName: e.target.value })} />
                   </Field>
                   <IconButton title="Remover template" disabled={f.templates.length === 1} onClick={() => set({ templates: f.templates.filter((_, j) => j !== i) })}>
-                    <Trash2 className="size-3.5" />
+                    <AdoIcon name="Delete" size={14} />
                   </IconButton>
                   <Field label="Ref (branch ou tag)">
                     <Input value={t.repositoryRef} onChange={(e) => upd({ repositoryRef: e.target.value })} />
@@ -445,7 +445,7 @@ function CheckEditor({ org, project, kind, check, resource, onClose, onSaved }: 
               )
             })}
             <div>
-              <Button size="sm" icon={<Plus className="size-3.5" />} onClick={() => set({ templates: [...f.templates, { repositoryType: 'git', repositoryName: '', repositoryRef: 'refs/heads/main', templatePath: '' }] })}>
+              <Button size="sm" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => set({ templates: [...f.templates, { repositoryType: 'git', repositoryName: '', repositoryRef: 'refs/heads/main', templatePath: '' }] })}>
                 Outro template
               </Button>
             </div>

@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, CheckCircle2, Circle, GitBranch, GitPullRequest as PrIcon, Network, Search, Tag as TagIcon, XCircle } from 'lucide-react'
 import {
   Avatar,
   Button,
@@ -16,18 +15,23 @@ import {
   Loading,
   PageHeader,
   Select,
+  StatusIcon,
   Toolbar,
+  ToolbarGroup,
+  ToolbarSearch,
   TimeAgo,
   cx,
   useResizableColumns
 } from '@/components/ui'
 import { adoList, seg, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
+import { AdoIcon } from '@/components/AdoIcon'
 import { RepoGate, RepoSwitcher, VersionSelect, useReposBase, useVersion } from './repoParts'
 import { firstLine, repoKey, repoPath, shortHash, versionQuery, versionToStr, type GitCommit, type GitRepo, type Version } from './repoApi'
 import { GraphCell, buildGraph, graphWidth } from './historyParts/CommitGraph'
 import { CommitDetail } from './historyParts/CommitDetail'
 import { CommitMenu } from './historyParts/CommitMenu'
+import { EmptyRepoGate } from './historyParts/EmptyRepoGate'
 import { findCommit, useBuildStates, usePrsByCommit, useRefBadges, type BuildState } from './historyParts/commitData'
 
 // Mantido aqui para quem já importa de './CommitsScreen' (PullRequestScreen).
@@ -39,14 +43,22 @@ type HistoryMode = 'fullHistory' | 'simplifiedHistory' | 'firstParent'
 const EMPTY = { author: '', itemPath: '', from: '', to: '' }
 
 function BuildIcon({ state }: { state?: BuildState }) {
-  if (state === 'done') return <CheckCircle2 className="size-3.5 shrink-0 text-done-ink" aria-label="Build com sucesso" />
-  if (state === 'fail') return <XCircle className="size-3.5 shrink-0 text-fail-ink" aria-label="Build com falha" />
-  if (state === 'progress') return <Circle className="size-3.5 shrink-0 text-progress-ink" aria-label="Build em andamento" />
+  if (state === 'done') return <StatusIcon zone="done" size={14} title="Build com sucesso" />
+  if (state === 'fail') return <StatusIcon zone="fail" size={14} title="Build com falha" />
+  if (state === 'progress') return <StatusIcon zone="progress" size={14} title="Build em andamento" />
   return null
 }
 
 export function CommitsScreen() {
-  return <RepoGate>{(repo) => <CommitsView repo={repo} />}</RepoGate>
+  return (
+    <RepoGate>
+      {(repo) => (
+        <EmptyRepoGate repo={repo} title="Commits" screen="commits">
+          <CommitsView repo={repo} />
+        </EmptyRepoGate>
+      )}
+    </RepoGate>
+  )
 }
 
 function CommitsView({ repo }: { repo: GitRepo }) {
@@ -95,19 +107,20 @@ function CommitsView({ repo }: { repo: GitRepo }) {
   const badges = useRefBadges(org, project, repo.name)
   const target = version.type === 'branch' ? version.name : defaultBranch
 
-  const cols: { key: string; width?: number }[] = [
-    ...(showGraph ? [{ key: 'graph', width: graphWidth(graph.lanes) + 8 }] : []),
-    { key: 'hash', width: 96 },
-    { key: 'message' },
-    { key: 'author', width: 192 },
-    { key: 'date', width: 160 },
-    { key: 'changes', width: 112 },
+  // Larguras são preferência: encolhem na proporção até o mínimo; a sobra vai para a Mensagem (texto principal)
+  const cols: { key: string; width?: number; flex?: boolean; minWidth?: number }[] = [
+    ...(showGraph ? [{ key: 'graph', width: graphWidth(graph.lanes) + 8, minWidth: graphWidth(graph.lanes) + 8 }] : []),
+    { key: 'hash', width: 96, minWidth: 88 },
+    { key: 'message', flex: true, minWidth: 200 },
+    { key: 'author', width: 192, minWidth: 120 },
+    { key: 'date', width: 160, minWidth: 112 },
+    { key: 'changes', width: 112, minWidth: 96 },
     { key: 'actions', width: 44 }
   ]
   const rz = useResizableColumns('repos.commits', cols)
-  const th = (k: string, label: string, cls = 'text-left') => (
+  const th = (k: string, label: string, cls = 'text-left', hideLabel = false) => (
     <th data-col={k} style={{ width: rz.width(k) }} className={cx('colhead relative h-8 overflow-visible px-3', cls)}>
-      {label}
+      {hideLabel ? <span className="sr-only">{label}</span> : label}
       {rz.handle(k)}
     </th>
   )
@@ -144,13 +157,26 @@ function CommitsView({ repo }: { repo: GitRepo }) {
             <ExternalButton url={webUrl(org, `${seg(project)}/_git/${seg(repo.name)}/commits`)} />
           </>
         }
-      >
-        <div className="flex flex-wrap items-center gap-3 pb-2">
+      />
+      <Toolbar>
+        <div className="flex min-w-72 flex-1 items-center gap-1">
+          <ToolbarSearch
+            placeholder="Buscar por ID do commit"
+            aria-label="Buscar por ID do commit"
+            value={idText}
+            onChange={(e) => { setIdText(e.target.value); setIdErr(null) }}
+            onKeyDown={(e) => e.key === 'Enter' && void searchId()}
+          />
+          <Button icon={<AdoIcon name="Search" size={16} />} loading={searching} onClick={() => void searchId()}>
+            Buscar
+          </Button>
+        </div>
+        <ToolbarGroup>
           <VersionSelect org={org} project={project} repo={repo.name} value={version} onChange={(v: Version) => { setVersion(v); setPage(0) }} />
           <Select
             aria-label="Modo de histórico"
             title="Modo de histórico (a API aplica o modo junto do filtro de caminho)"
-            className="h-7 w-48 text-[12px]"
+            className="w-44"
             value={mode}
             onChange={(e) => { setMode(e.target.value as HistoryMode); setPage(0) }}
           >
@@ -159,9 +185,10 @@ function CommitsView({ repo }: { repo: GitRepo }) {
             <option value="firstParent">Primeiro pai</option>
           </Select>
           <Button
-            size="sm"
-            variant={showGraph ? 'primary' : 'default'}
-            icon={<Network className="size-3.5" />}
+            variant="ghost"
+            aria-pressed={showGraph}
+            className={cx(showGraph && 'bg-tint!')}
+            icon={<AdoIcon name="Network" size={16} />}
             onClick={() => {
               localStorage.setItem(GRAPH_KEY, showGraph ? '0' : '1')
               setShowGraph(!showGraph)
@@ -169,48 +196,35 @@ function CommitsView({ repo }: { repo: GitRepo }) {
           >
             Grafo
           </Button>
-          <div className="flex items-center gap-1">
-            <Input
-              className="h-7 w-52 font-mono text-[12px]"
-              placeholder="Buscar por ID do commit"
-              value={idText}
-              onChange={(e) => { setIdText(e.target.value); setIdErr(null) }}
-              onKeyDown={(e) => e.key === 'Enter' && void searchId()}
-            />
-            <Button size="sm" icon={<Search className="size-3.5" />} loading={searching} onClick={() => void searchId()}>
-              Buscar
-            </Button>
-          </div>
-          {idErr && <span className="text-[12px] text-fail-ink">{idErr}</span>}
-        </div>
-      </PageHeader>
-      <Toolbar className="py-2">
-        <Input className="h-7 w-44" placeholder="Autor" value={author} onChange={(e) => setAuthor(e.target.value)} />
-        <Input className="h-7 w-56 font-mono text-[12px]" placeholder="Caminho (ex.: /src)" value={itemPath} onChange={(e) => setItemPath(e.target.value)} />
-        <Field label="De" className="flex-row items-center gap-2">
-          <Input type="date" className="h-7 w-36" value={from} onChange={(e) => setFrom(e.target.value)} />
-        </Field>
-        <Field label="Até" className="flex-row items-center gap-2">
-          <Input type="date" className="h-7 w-36" value={to} onChange={(e) => setTo(e.target.value)} />
-        </Field>
-        <Button variant="primary" size="sm" onClick={apply}>
-          Filtrar
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            setAuthor('')
-            setItemPath('')
-            setFrom('')
-            setTo('')
-            setPage(0)
-            setApplied(EMPTY)
-          }}
-        >
-          Limpar
-        </Button>
+        </ToolbarGroup>
+        <ToolbarGroup>
+          <Input className="w-36" placeholder="Autor" value={author} onChange={(e) => setAuthor(e.target.value)} />
+          <Input className="w-48" placeholder="Caminho (ex.: /src)" value={itemPath} onChange={(e) => setItemPath(e.target.value)} />
+        </ToolbarGroup>
+        <ToolbarGroup>
+          <Field label="De" className="flex-row items-center gap-2">
+            <Input type="date" className="w-36" value={from} onChange={(e) => setFrom(e.target.value)} />
+          </Field>
+          <Field label="Até" className="flex-row items-center gap-2">
+            <Input type="date" className="w-36" value={to} onChange={(e) => setTo(e.target.value)} />
+          </Field>
+          <Button onClick={apply}>Filtrar</Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setAuthor('')
+              setItemPath('')
+              setFrom('')
+              setTo('')
+              setPage(0)
+              setApplied(EMPTY)
+            }}
+          >
+            Limpar
+          </Button>
+        </ToolbarGroup>
       </Toolbar>
+      {idErr && <div className="px-6 pb-1 text-[12px] text-fail-ink">{idErr}</div>}
       <div className="flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="scroll min-h-0 flex-1 overflow-auto bg-surface">
@@ -223,8 +237,8 @@ function CommitsView({ repo }: { repo: GitRepo }) {
             ) : (
               <table className={cx('w-full border-collapse text-sm', rz.custom && '[&_td]:overflow-hidden')} style={rz.tableStyle}>
                 <thead className="sticky top-0 z-[1] bg-surface">
-                  <tr className="border-b-2 border-rule-strong">
-                    {showGraph && th('graph', 'Grafo', 'px-0 text-left')}
+                  <tr className="border-b border-border">
+                    {showGraph && th('graph', 'Grafo', 'px-0 text-left', true)}
                     {th('hash', 'Hash')}
                     {th('message', 'Mensagem')}
                     {th('author', 'Autor')}
@@ -241,7 +255,7 @@ function CommitsView({ repo }: { repo: GitRepo }) {
                       <tr
                         key={c.commitId}
                         onClick={() => select(c.commitId)}
-                        className={cx('h-8 cursor-pointer border-b border-border hover:bg-surface-2', selected === c.commitId && 'bg-surface-2')}
+                        className={cx('h-8 cursor-pointer border-b border-grid-line hover:bg-row-hover', selected === c.commitId && 'bg-row-selected')}
                       >
                         {showGraph && (
                           <td className="p-0 pl-1">
@@ -255,20 +269,20 @@ function CommitsView({ repo }: { repo: GitRepo }) {
                           <div className="flex min-w-0 items-center gap-2">
                             <span className="truncate" title={c.comment}>{firstLine(c.comment)}</span>
                             {bs.slice(0, 3).map((b) => (
-                              <span key={b.kind + b.name} className="inline-flex shrink-0 items-center gap-1 rounded-sm border border-border px-1 text-[11px] text-muted">
-                                {b.kind === 'tag' ? <TagIcon className="size-3" /> : <GitBranch className="size-3" />}
+                              <span key={b.kind + b.name} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-fill px-2 text-[12px] text-muted">
+                                {b.kind === 'tag' ? <AdoIcon name="Tag" size={12} /> : <AdoIcon name="OpenSource" size={12} />}
                                 {b.name}
                               </span>
                             ))}
-                            {bs.length > 3 && <span className="shrink-0 text-[11px] text-muted">+{bs.length - 3}</span>}
+                            {bs.length > 3 && <span className="shrink-0 text-[12px] text-muted">+{bs.length - 3}</span>}
                             {pr && (
                               <button
                                 type="button"
-                                className="narrow inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold hover:underline"
+                                className="narrow inline-flex shrink-0 items-center gap-1 text-[12px] text-link hover:text-link-hover hover:underline"
                                 title={pr.title}
                                 onClick={(e) => { e.stopPropagation(); navigate(`${base}/pullrequest/${seg(repo.name)}/${pr.pullRequestId}`) }}
                               >
-                                <PrIcon className="size-3.5" />!{pr.pullRequestId}
+                                <AdoIcon name="BranchPullRequest" size={14} />!{pr.pullRequestId}
                               </button>
                             )}
                             <BuildIcon state={builds[c.commitId]} />
@@ -280,7 +294,7 @@ function CommitsView({ repo }: { repo: GitRepo }) {
                             <span className="truncate">{c.author.name}</span>
                           </span>
                         </td>
-                        <td className="narrow px-3 whitespace-nowrap text-muted">
+                        <td className="px-3 whitespace-nowrap text-muted">
                           <TimeAgo date={c.author.date} />
                         </td>
                         <td className="narrow px-3 text-right whitespace-nowrap text-[12px]">
@@ -300,11 +314,11 @@ function CommitsView({ repo }: { repo: GitRepo }) {
           </div>
           <div className="flex items-center justify-end gap-2 border-t border-border bg-surface px-4 py-2">
             <span className="narrow text-[12px] text-muted">Página {page + 1}</span>
-            <Button size="sm" variant="ghost" icon={<ChevronLeft className="size-3.5" />} disabled={page === 0 || commits.isFetching} onClick={() => setPage((p) => p - 1)}>
+            <Button variant="ghost" icon={<AdoIcon name="ChevronLeft" size={16} />} disabled={page === 0 || commits.isFetching} onClick={() => setPage((p) => p - 1)}>
               Anterior
             </Button>
-            <Button size="sm" variant="ghost" disabled={!commits.data || commits.data.length < PAGE || commits.isFetching} onClick={() => setPage((p) => p + 1)}>
-              Próxima <ChevronRight className="size-3.5" />
+            <Button variant="ghost" disabled={!commits.data || commits.data.length < PAGE || commits.isFetching} onClick={() => setPage((p) => p + 1)}>
+              Próxima <AdoIcon name="ChevronRight" size={16} />
             </Button>
           </div>
         </div>

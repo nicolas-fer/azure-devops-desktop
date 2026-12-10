@@ -1,10 +1,10 @@
+import { AdoIcon } from '@/components/AdoIcon'
 import { useMemo, useState } from 'react'
 import { Link, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Trash2 } from 'lucide-react'
 import { ado, seg, webUrl } from '@/lib/api'
 import { isMe, useMe, useScope } from '@/lib/context'
-import { Button, Empty, ErrorBox, ExternalButton, Field, IconButton, Input, Loading, MineToggle, Modal, PageHeader, Person, Section, Select, StateLabel, Table, Tabs, Standings, type Zone } from '@/components/ui'
+import { Button, Empty, ErrorBox, ExternalButton, Field, IconButton, Input, Loading, MineToggle, Modal, PageHeader, Person, Section, Select, StateLabel, Table, Tabs, Standings, Toolbar, ToolbarGroup, ToolbarSearch, type Zone } from '@/components/ui'
 import { ConfirmTyped, errMsg, useProjectDetail } from './shared'
 import { DynamicInputs, type InputDescriptor } from './pipelineParts/inputs'
 import { ChecksPanel } from './pipelineParts/checks'
@@ -89,9 +89,8 @@ function ServiceList() {
       <PageHeader
         title="Conexões de serviço"
         subtitle={endpoints.data ? `${endpoints.data.length} ${endpoints.data.length === 1 ? 'conexão' : 'conexões'}` : undefined}
-        breadcrumb={<span>Configurações do projeto · {project}</span>}
       >
-        <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setOpen(true)}>
+        <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />} onClick={() => setOpen(true)}>
           Nova conexão de serviço
         </Button>
       </PageHeader>
@@ -100,7 +99,7 @@ function ServiceList() {
         {endpoints.isError && <ErrorBox error={endpoints.error} onRetry={() => endpoints.refetch()} />}
         {endpoints.data && (
           <>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Toolbar className="mx-0! my-0!">
               <Standings
                 items={[
                   { key: 'ready', label: 'Prontas', zone: 'done', count: counts.ready },
@@ -109,10 +108,11 @@ function ServiceList() {
                 value={filter}
                 onSelect={setFilter}
               />
-              <div className="flex-1" />
-              <Input className="w-56" placeholder="Buscar" value={q} onChange={(e) => setQ(e.target.value)} />
-              <MineToggle active={onlyMine} onChange={setOnlyMine} label="Criadas por mim" />
-            </div>
+              <ToolbarSearch placeholder="Buscar" aria-label="Buscar conexões" value={q} onChange={(e) => setQ(e.target.value)} />
+              <ToolbarGroup>
+                <MineToggle active={onlyMine} onChange={setOnlyMine} label="Criadas por mim" />
+              </ToolbarGroup>
+            </Toolbar>
             {endpoints.data.length === 0 ? (
               <Empty title="Nenhuma conexão de serviço neste projeto">Conexões com Azure, GitHub, Docker e outros provedores aparecem aqui.</Empty>
             ) : rows.length === 0 ? (
@@ -123,7 +123,6 @@ function ServiceList() {
                   persistKey="projectSettings.services"
                   rows={rows}
                   rowKey={(e) => e.id}
-                  zone={(e) => readyInfo(e).zone}
                   mine={(e) => isMe(me.data, e.createdBy)}
                   onRowClick={(e) => navigate(e.id)}
                   columns={[

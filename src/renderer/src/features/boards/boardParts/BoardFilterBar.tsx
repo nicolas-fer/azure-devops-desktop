@@ -1,6 +1,6 @@
 // Barra de filtros do quadro (igual à do portal): palavra-chave, Tipos, Atribuído a, Tags, Iteração, Área e Item pai.
-import { ChevronDown, Search, X } from 'lucide-react'
-import { Button, Input } from '@/components/ui'
+import { AdoIcon } from '@/components/AdoIcon'
+import { Button, ToolbarGroup, ToolbarSearch, filterTriggerCls } from '@/components/ui'
 import { Popover } from './Popover'
 
 export interface BoardFilters {
@@ -28,11 +28,11 @@ function MultiFilter({ label, options, value, onChange }: { label: string; optio
           type="button"
           onClick={toggle}
           aria-label={`Filtrar por ${label}`}
-          className={`inline-flex h-7 items-center gap-1.5 rounded-sm border px-2 text-sm whitespace-nowrap hover:bg-surface-2 ${value.length ? 'border-rule-strong bg-surface-2 font-semibold' : 'border-border bg-surface'}`}
+          className={`${filterTriggerCls} inline-flex items-center gap-1.5 whitespace-nowrap ${value.length ? 'font-semibold' : ''}`}
         >
           {label}
-          {value.length > 0 && <span className="narrow rounded-sm bg-accent px-1 text-[12px] text-accent-fg">{value.length}</span>}
-          <ChevronDown className="size-3.5 text-muted" />
+          {value.length > 0 && <span className="narrow rounded-full bg-tint px-2 text-[12px] font-semibold">{value.length}</span>}
+          <AdoIcon name="ChevronDown" size={14} className="text-muted" />
         </button>
       )}
     >
@@ -71,22 +71,22 @@ export function BoardFilterBar({
   const set = (patch: Partial<BoardFilters>) => onChange({ ...filters, ...patch })
   const active = filters.text || filters.types.length || filters.assignees.length || filters.tags.length || filters.iterations.length || filters.areas.length || filters.parents.length
   return (
-    <>
-      <div className="relative">
-        <Search className="pointer-events-none absolute top-1.5 left-2 size-3.5 text-muted" />
-        <Input value={filters.text} onChange={(e) => set({ text: e.target.value })} placeholder="Filtrar por palavra-chave" className="w-52 pl-7" aria-label="Filtrar por palavra-chave" />
-      </div>
-      <MultiFilter label="Tipos" options={options.types} value={filters.types} onChange={(types) => set({ types })} />
-      <MultiFilter label="Atribuído a" options={options.assignees} value={filters.assignees} onChange={(assignees) => set({ assignees })} />
-      <MultiFilter label="Tags" options={options.tags} value={filters.tags} onChange={(tags) => set({ tags })} />
-      <MultiFilter label="Iteração" options={options.iterations} value={filters.iterations} onChange={(iterations) => set({ iterations })} />
-      <MultiFilter label="Área" options={options.areas} value={filters.areas} onChange={(areas) => set({ areas })} />
-      <MultiFilter label="Item pai" options={options.parents} value={filters.parents} onChange={(parents) => set({ parents })} />
-      {active ? (
-        <Button size="sm" variant="ghost" icon={<X className="size-3.5" />} onClick={() => onChange(EMPTY_FILTERS)}>
-          Limpar filtros
-        </Button>
-      ) : null}
-    </>
+    // Busca e dropdowns andam juntos: se não couberem ao lado dos contadores, descem como um bloco só
+    <div className="flex min-w-0 flex-1 basis-[52rem] flex-wrap items-center gap-2">
+      <ToolbarSearch value={filters.text} onChange={(e) => set({ text: e.target.value })} placeholder="Filtrar por palavra-chave" aria-label="Filtrar por palavra-chave" />
+      <ToolbarGroup end wrap>
+        <MultiFilter label="Tipos" options={options.types} value={filters.types} onChange={(types) => set({ types })} />
+        <MultiFilter label="Atribuído a" options={options.assignees} value={filters.assignees} onChange={(assignees) => set({ assignees })} />
+        <MultiFilter label="Tags" options={options.tags} value={filters.tags} onChange={(tags) => set({ tags })} />
+        <MultiFilter label="Iteração" options={options.iterations} value={filters.iterations} onChange={(iterations) => set({ iterations })} />
+        <MultiFilter label="Área" options={options.areas} value={filters.areas} onChange={(areas) => set({ areas })} />
+        <MultiFilter label="Item pai" options={options.parents} value={filters.parents} onChange={(parents) => set({ parents })} />
+        {active ? (
+          <Button variant="ghost" icon={<AdoIcon name="Cancel" size={14} />} onClick={() => onChange(EMPTY_FILTERS)}>
+            Limpar filtros
+          </Button>
+        ) : null}
+      </ToolbarGroup>
+    </div>
   )
 }

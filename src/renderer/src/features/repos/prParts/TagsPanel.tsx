@@ -1,6 +1,6 @@
+import { AdoIcon } from '@/components/AdoIcon'
 // Painel de tags da PR: lista, adiciona e remove (labels).
 import { useState } from 'react'
-import { Plus, X } from 'lucide-react'
 import { Badge, Button, Input, Section } from '@/components/ui'
 import type { GitPullRequest } from '../repoApi'
 import { errMsg, useAddLabel, useRemoveLabel } from './prApi'
@@ -21,7 +21,7 @@ export function TagsSection({ org, project, pr }: { org: string; project: string
     <Section
       title="Tags"
       actions={
-        <Button size="sm" variant="ghost" icon={<Plus className="size-3.5" />} onClick={() => setAdding((v) => !v)}>
+        <Button size="sm" variant="ghost" icon={<AdoIcon name="CalculatorAddition" className="size-3.5" />} onClick={() => setAdding((v) => !v)}>
           Adicionar
         </Button>
       }
@@ -33,7 +33,7 @@ export function TagsSection({ org, project, pr }: { org: string; project: string
             <span className="inline-flex items-center gap-1">
               {l.name}
               <button type="button" title={`Remover tag ${l.name}`} aria-label={`Remover tag ${l.name}`} className="text-muted hover:text-fg" onClick={() => remove.mutate(l.id, { onError: (e) => setErr(errMsg(e)) })}>
-                <X className="size-3" />
+                <AdoIcon name="Cancel" className="size-3" />
               </button>
             </span>
           </Badge>

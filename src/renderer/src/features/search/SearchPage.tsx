@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronLeft, ChevronRight, ExternalLink, FileCode2, Package, Search as SearchIcon, X } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { ado, seg, webUrl, type IdentityRef } from '@/lib/api'
 import { useOrg, useProjects } from '@/lib/context'
 import {
@@ -20,7 +20,8 @@ import {
   StateLabel,
   Tabs,
   Toolbar,
-  ZoneStripe,
+  ToolbarGroup,
+  ZoneSquare,
   cx
 } from '@/components/ui'
 import { workItemZone } from '@/lib/zones'
@@ -198,7 +199,6 @@ export function SearchPage() {
   const lastPage = Math.max(0, Math.ceil(total / PAGE) - 1)
   const safeIdx = results.length > 0 ? Math.min(selectedIdx, results.length - 1) : -1
   const currentResult = safeIdx >= 0 ? results[safeIdx] : undefined
-
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const t = draft.trim()
@@ -255,7 +255,7 @@ export function SearchPage() {
       <PageHeader title="Busca" subtitle={text ? `“${text}”${project ? ` em ${project}` : ''}` : undefined}>
         <form onSubmit={submit} className="relative flex min-w-0 flex-wrap items-center gap-2 pb-3">
           <div ref={searchBoxRef} className="relative w-[520px] min-w-0 max-w-full">
-            <SearchIcon className="absolute top-1.5 left-2 size-4 text-muted" />
+            <AdoIcon name="Search" size={16} className="absolute top-1.5 left-2 text-muted" />
             <Input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
@@ -271,24 +271,24 @@ export function SearchPage() {
             {showHelp && (
               <div
                 onMouseDown={(e) => e.preventDefault()}
-                className="absolute top-full left-0 z-30 mt-1 w-full rounded-sm border border-border bg-surface p-3 shadow-[0_8px_24px_rgba(0,0,0,0.16)]"
+                className="absolute top-full left-0 z-30 mt-1 w-full rounded-md bg-surface p-3 shadow-callout"
               >
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="colhead">Operadores de busca</span>
+                  <span className="text-sm font-semibold">Operadores de busca</span>
                   <button type="button" onClick={() => setShowHelp(false)} className="text-muted hover:text-fg" aria-label="Fechar ajuda">
-                    <X className="size-3.5" />
+                    <AdoIcon name="Cancel" size={14} />
                   </button>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-muted">Código</div>
+                    <div className="mb-1 text-[12px] font-semibold text-muted">Código</div>
                     <div className="flex flex-col gap-1">
                       {CODE_OPERATORS.map((item) => (
                         <button
                           key={item.op}
                           type="button"
                           onClick={() => insertOperator(item.op)}
-                          className="flex items-center gap-2 rounded-sm px-1.5 py-0.5 text-left text-[12px] hover:bg-surface-2"
+                          className="flex items-center gap-2 rounded-sm px-1.5 py-0.5 text-left text-[12px] hover:bg-row-hover"
                         >
                           <Code>{item.op}</Code>
                           <span className="truncate text-muted">{item.desc}</span>
@@ -297,14 +297,14 @@ export function SearchPage() {
                     </div>
                   </div>
                   <div>
-                    <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-muted">Work items</div>
+                    <div className="mb-1 text-[12px] font-semibold text-muted">Work items</div>
                     <div className="flex flex-col gap-1">
                       {WI_OPERATORS.map((item) => (
                         <button
                           key={item.op}
                           type="button"
                           onClick={() => insertOperator(item.op)}
-                          className="flex items-center gap-2 rounded-sm px-1.5 py-0.5 text-left text-[12px] hover:bg-surface-2"
+                          className="flex items-center gap-2 rounded-sm px-1.5 py-0.5 text-left text-[12px] hover:bg-row-hover"
                         >
                           <Code>{item.op}</Code>
                           <span className="truncate text-muted">{item.desc}</span>
@@ -347,78 +347,77 @@ export function SearchPage() {
       </PageHeader>
 
       {!text ? (
-        <Empty title="Digite um termo para buscar" icon={<SearchIcon className="size-6" />}>
+        <Empty title="Digite um termo para buscar" icon={<AdoIcon name="Search" size={24} />}>
           Busca em código, work items e pacotes da organização. Use #1234 para abrir um work item direto.
         </Empty>
       ) : (
         <>
-          <Toolbar className="bg-surface">
-            {FILTER_DEFS[kind].map((def) => {
-              if (def.key === PROJECT_FILTER[kind] && project) return null
-              const options: Facet[] = facets[def.key] ?? []
-              const current = selected[def.key]?.[0] ?? ''
-              return (
-                <Select
-                  key={def.key}
-                  aria-label={def.label}
-                  value={current}
-                  onChange={(e) => setFilterValue(def.key, e.target.value)}
-                  disabled={options.length === 0 && !current}
-                >
-                  <option value="">{def.label}: Todos</option>
-                  {options.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.name} ({f.resultCount})
+          <Toolbar>
+            <ToolbarGroup>
+              {FILTER_DEFS[kind].map((def) => {
+                if (def.key === PROJECT_FILTER[kind] && project) return null
+                const options: Facet[] = facets[def.key] ?? []
+                const current = selected[def.key]?.[0] ?? ''
+                return (
+                  <Select
+                    key={def.key}
+                    aria-label={def.label}
+                    value={current}
+                    onChange={(e) => setFilterValue(def.key, e.target.value)}
+                    disabled={options.length === 0 && !current}
+                  >
+                    <option value="">{def.label}: Todos</option>
+                    {options.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.name} ({f.resultCount})
+                      </option>
+                    ))}
+                  </Select>
+                )
+              })}
+
+              {kind === 'workitem' && (
+                <Select aria-label="Ordenar por" value={wiSort} onChange={(e) => { setPage(0); setWiSort(e.target.value) }}>
+                  {WI_SORT_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      Ordenar: {o.label}
                     </option>
                   ))}
                 </Select>
-              )
-            })}
+              )}
 
-            {kind === 'workitem' && (
-              <Select aria-label="Ordenar por" value={wiSort} onChange={(e) => { setPage(0); setWiSort(e.target.value) }}>
-                {WI_SORT_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    Ordenar: {o.label}
-                  </option>
-                ))}
-              </Select>
-            )}
+              {hasActiveFilters && (
+                <Button size="sm" variant="ghost" onClick={() => { setPage(0); setSelected({}) }}>
+                  Limpar filtros
+                </Button>
+              )}
 
-            {hasActiveFilters && (
-              <Button size="sm" variant="ghost" onClick={() => { setPage(0); setSelected({}) }}>
-                Limpar filtros
-              </Button>
-            )}
-
-            {kind === 'workitem' && wiId && (
-              <Button
-                size="sm"
-                variant="primary"
-                onClick={() => navigate(`/${org}/${seg(project || (projects.data?.[0]?.name ?? ''))}/boards/workitems/${wiId}`)}
-                disabled={!project && !projects.data?.length}
-              >
-                Abrir #{wiId}
-              </Button>
-            )}
-
-            <div className="flex-1" />
-
+              {kind === 'workitem' && wiId && (
+                <Button
+                  size="sm"
+                  variant="primary"
+                  onClick={() => navigate(`/${org}/${seg(project || (projects.data?.[0]?.name ?? ''))}/boards/workitems/${wiId}`)}
+                  disabled={!project && !projects.data?.length}
+                >
+                  Abrir #{wiId}
+                </Button>
+              )}
+            </ToolbarGroup>
             {active.data && (
-              <div className="flex items-center gap-2 text-sm text-muted">
+              <ToolbarGroup end className="text-sm text-muted">
                 <span>
                   {total} {total === 1 ? 'resultado' : 'resultados'}
                 </span>
-                <Button size="sm" icon={<ChevronLeft className="size-3.5" />} disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
+                <Button size="sm" icon={<AdoIcon name="ChevronLeft" size={14} />} disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
                   Anterior
                 </Button>
                 <span className="narrow">
                   {total ? page + 1 : 0} / {total ? lastPage + 1 : 0}
                 </span>
                 <Button size="sm" disabled={page >= lastPage} onClick={() => setPage((p) => p + 1)}>
-                  Próxima <ChevronRight className="size-3.5" />
+                  Próxima <AdoIcon name="ChevronRight" size={14} />
                 </Button>
-              </div>
+              </ToolbarGroup>
             )}
           </Toolbar>
 
@@ -445,12 +444,12 @@ export function SearchPage() {
                               if (e.button === 1) openFullResult('code', r as unknown as Record<string, unknown>, true)
                             }}
                             className={cx(
-                              'flex w-full min-w-0 flex-col gap-1 border-l-[3px] px-3 py-2 text-left transition-colors hover:bg-surface-2',
-                              isSel ? 'border-shell-accent bg-surface-2' : 'border-transparent'
+                              'flex w-full min-w-0 flex-col gap-1 border-l-[3px] px-3 py-2 text-left transition-colors hover:bg-row-hover',
+                              isSel ? 'border-accent bg-row-selected' : 'border-transparent'
                             )}
                           >
                             <span className="flex min-w-0 items-center gap-2">
-                              <FileCode2 className="size-4 shrink-0 text-muted" />
+                              <AdoIcon name="FileCode" size={16} className="shrink-0 text-muted" />
                               <span className="shrink-0 font-semibold">{r.fileName}</span>
                               <Code className="min-w-0 max-w-full truncate">{r.path}</Code>
                             </span>
@@ -479,7 +478,6 @@ export function SearchPage() {
                       const isSel = i === safeIdx
                       return (
                         <li key={`${f['system.id']}-${i}`} className="flex min-w-0">
-                          <ZoneStripe zone={zone} />
                           <button
                             type="button"
                             onClick={() => setSelectedIdx(i)}
@@ -488,11 +486,12 @@ export function SearchPage() {
                               if (e.button === 1) openFullResult('workitem', r as unknown as Record<string, unknown>, true)
                             }}
                             className={cx(
-                              'flex min-w-0 flex-1 flex-col gap-1 px-3 py-2 text-left transition-colors hover:bg-surface-2',
-                              isSel && 'bg-surface-2'
+                              'flex min-w-0 flex-1 flex-col gap-1 px-3 py-2 text-left transition-colors hover:bg-row-hover',
+                              isSel && 'bg-row-selected'
                             )}
                           >
                             <span className="flex min-w-0 items-center gap-2">
+                              <ZoneSquare zone={zone} />
                               <IdCell>#{f['system.id']}</IdCell>
                               <span className="min-w-0 truncate font-semibold">{f['system.title']}</span>
                             </span>
@@ -527,12 +526,12 @@ export function SearchPage() {
                             type="button"
                             onClick={() => setSelectedIdx(i)}
                             className={cx(
-                              'flex w-full min-w-0 flex-col gap-1 border-l-[3px] px-3 py-2 text-left transition-colors hover:bg-surface-2',
-                              isSel ? 'border-shell-accent bg-surface-2' : 'border-transparent'
+                              'flex w-full min-w-0 flex-col gap-1 border-l-[3px] px-3 py-2 text-left transition-colors hover:bg-row-hover',
+                              isSel ? 'border-accent bg-row-selected' : 'border-transparent'
                             )}
                           >
                             <span className="flex min-w-0 items-center gap-2">
-                              <Package className="size-4 shrink-0 text-muted" />
+                              <AdoIcon name="Package" size={16} className="shrink-0 text-muted" />
                               <span className="min-w-0 truncate font-semibold">{r.name}</span>
                               <Badge>{r.protocolType}</Badge>
                               {latest && <Code>{latest.version}</Code>}
@@ -585,7 +584,7 @@ function WorkItemPreview({ org, item, onOpen }: { org: string; item: WorkItemRes
           {project} · #{id}
         </span>
         <div className="flex items-center gap-2">
-          <Button size="sm" icon={<ExternalLink className="size-3.5" />} onClick={() => onOpen(id)}>
+          <Button size="sm" icon={<AdoIcon name="NavigateExternalInline" size={14} />} onClick={() => onOpen(id)}>
             Abrir em Boards
           </Button>
           <ExternalButton url={webUrl(org, `${seg(project)}/_workitems/edit/${id}`)} />
@@ -603,7 +602,6 @@ function countTypes(m: { type?: string }[]): string {
   const kinds = new Set(m.map((x) => x.type).filter(Boolean))
   return `${n} ${n === 1 ? 'ocorrência' : 'ocorrências'}${kinds.size ? ` (${[...kinds].join(', ')})` : ''}`
 }
-
 function assignee(raw?: string): IdentityRef | null {
   if (!raw) return null
   const name = raw.replace(/\s*<.*$/, '').trim()

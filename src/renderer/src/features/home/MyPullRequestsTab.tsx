@@ -1,14 +1,13 @@
 import { useMemo, useRef, useState, type MouseEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, Search as SearchIcon } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import {
   Badge,
   Code,
   Empty,
   ErrorBox,
   IdCell,
-  Input,
   Loading,
   Person,
   Section,
@@ -17,6 +16,8 @@ import {
   Table,
   TimeAgo,
   Toolbar,
+  ToolbarGroup,
+  ToolbarSearch,
   cx,
   type Column
 } from '@/components/ui'
@@ -133,7 +134,7 @@ export function MyPullRequestsTab({ org }: { org: string }) {
       render: (p) => (
         <span className="inline-flex max-w-full items-center gap-1 text-[12px]">
           <Code className="max-w-[96px] truncate">{shortRef(p.sourceRefName)}</Code>
-          <ArrowRight className="size-3 shrink-0 text-muted" />
+          <AdoIcon name="Forward" size={12} className="shrink-0 text-muted" />
           <Code className="max-w-[96px] truncate">{shortRef(p.targetRefName)}</Code>
         </span>
       )
@@ -166,34 +167,33 @@ export function MyPullRequestsTab({ org }: { org: string }) {
 
   return (
     <>
-      <Toolbar className="bg-surface">
-        <div className="flex flex-wrap items-center gap-1 rounded-sm border border-border bg-bg p-0.5">
+      <Toolbar>
+        <ToolbarGroup className="gap-1">
           {PIVOTS.map((p) => (
             <button
               key={p.key}
               type="button"
               onClick={() => setPivot(p.key)}
               className={cx(
-                'h-6 rounded-sm px-2.5 text-[12px] font-medium transition-colors',
-                pivot === p.key ? 'bg-surface font-semibold text-fg shadow-2xs' : 'text-muted hover:text-fg'
+                'h-8 rounded-sm px-3 text-sm transition-colors',
+                pivot === p.key ? 'bg-tint font-semibold text-fg' : 'text-muted hover:bg-fill hover:text-fg'
               )}
             >
               {p.label}
             </button>
           ))}
-        </div>
-        <div className="relative w-60">
-          <SearchIcon className="absolute top-1.5 left-2 size-4 text-muted" />
-          <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Filtrar pull requests" aria-label="Filtrar pull requests" className="pl-8" />
-        </div>
-        <Select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} aria-label="Filtrar por projeto">
-          <option value="">Todos os projetos</option>
-          {projectNames.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </Select>
+        </ToolbarGroup>
+        <ToolbarSearch value={text} onChange={(e) => setText(e.target.value)} placeholder="Filtrar pull requests" aria-label="Filtrar pull requests" />
+        <ToolbarGroup>
+          <Select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} aria-label="Filtrar por projeto">
+            <option value="">Todos os projetos</option>
+            {projectNames.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </Select>
+        </ToolbarGroup>
       </Toolbar>
 
       <div className="p-6">
@@ -219,7 +219,6 @@ export function MyPullRequestsTab({ org }: { org: string }) {
                 persistKey="home.myPullRequests"
                 rows={filtered}
                 rowKey={(p) => p.pullRequestId}
-                zone={(p) => prZone(p.status, p.isDraft, p.mergeStatus)}
                 mine={() => true}
                 sort={sort}
                 onSortChange={setSort}

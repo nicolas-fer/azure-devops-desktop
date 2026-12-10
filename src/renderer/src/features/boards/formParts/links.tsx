@@ -138,13 +138,13 @@ export function ArtifactLink({ org, project, artifact }: { org: string; project:
     staleTime: 60_000,
     queryFn: () => ado<{ buildNumber: string; status: string; result?: string; definition?: { name: string } }>({ org, path: seg(project) + '/_apis/build/builds/' + (artifact as { id: number }).id })
   })
-  const linkCls = 'min-w-0 truncate text-left text-new-ink hover:underline disabled:text-muted disabled:no-underline'
+  const linkCls = 'min-w-0 truncate text-left text-link hover:text-link-hover hover:underline disabled:text-disabled disabled:no-underline'
 
   if (artifact.kind === 'build')
     return (
       <span className="flex min-w-0 items-center gap-2">
         <button type="button" onClick={() => navigate('/' + org + '/' + seg(project) + '/pipelines/run/' + artifact.id)} className={linkCls}>
-          <span className="narrow mr-1.5 font-semibold">{build.data?.buildNumber ?? '#' + artifact.id}</span>
+          <span className="narrow mr-1.5 text-muted">{build.data?.buildNumber ?? '#' + artifact.id}</span>
           {build.data?.definition?.name}
         </button>
         {build.data && <StateLabel zone={buildZone(build.data.status, build.data.result)}>{(build.data.result ? RESULT_LABEL[build.data.result] : BUILD_LABEL[build.data.status]) ?? build.data.status}</StateLabel>}
@@ -169,7 +169,7 @@ export function ArtifactLink({ org, project, artifact }: { org: string; project:
   return (
     <span className="flex min-w-0 items-center gap-2">
       <button type="button" disabled={!base} onClick={() => go('/pullrequest/' + repoName + '/' + artifact.id)} className={linkCls} title={pr.data?.title}>
-        <span className="narrow mr-1.5 font-semibold">!{artifact.id}</span>
+        <span className="narrow mr-1.5 text-muted">!{artifact.id}</span>
         {pr.data?.title ?? (pr.isError ? '' : '…')}
       </button>
       {pr.data && <StateLabel zone={prZone(pr.data.status, pr.data.isDraft, pr.data.mergeStatus)}>{PR_STATUS_LABEL[pr.data.status] ?? pr.data.status}</StateLabel>}

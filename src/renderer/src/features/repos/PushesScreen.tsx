@@ -2,24 +2,33 @@
 // Filtros: branch, enviado por e período.
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Button, Empty, ErrorBox, ExternalButton, Field, Input, Loading, PageHeader, Select, Toolbar, cx, useResizableColumns } from '@/components/ui'
+import { Button, Empty, ErrorBox, ExternalButton, Field, Input, Loading, PageHeader, Select, Toolbar, ToolbarGroup, ToolbarSearch, cx, useResizableColumns } from '@/components/ui'
 import { adoList, seg, webUrl, type IdentityRef } from '@/lib/api'
 import { useMe, useScope } from '@/lib/context'
 import { RepoGate, RepoSwitcher } from './repoParts'
 import { repoKey, repoPath, type GitPush, type GitRepo } from './repoApi'
 import { PushRow } from './historyParts/PushRow'
+import { EmptyRepoGate } from './historyParts/EmptyRepoGate'
 
 const PAGE = 30
 const EMPTY = { branch: '', pusher: '', from: '', to: '' }
 
 export function PushesScreen() {
-  return <RepoGate>{(repo) => <PushesView repo={repo} />}</RepoGate>
+  return (
+    <RepoGate>
+      {(repo) => (
+        <EmptyRepoGate repo={repo} title="Pushes" screen="pushes">
+          <PushesView repo={repo} />
+        </EmptyRepoGate>
+      )}
+    </RepoGate>
+  )
 }
 
 function PushesView({ repo }: { repo: GitRepo }) {
   const { org, project } = useScope()
   const me = useMe(org)
-  const rz = useResizableColumns('repos.pushes', [{ key: 'id', width: 80 }, { key: 'who' }, { key: 'hashes', width: 220 }, { key: 'when', width: 140 }], 32)
+  const rz = useResizableColumns('repos.pushes', [{ key: 'id', width: 80, minWidth: 72 }, { key: 'who', flex: true, minWidth: 200 }, { key: 'hashes', width: 220, minWidth: 176 }, { key: 'when', width: 140, minWidth: 112 }], 32)
   const [branch, setBranch] = useState('')
   const [pusher, setPusher] = useState('')
   const [from, setFrom] = useState('')
@@ -75,50 +84,51 @@ function PushesView({ repo }: { repo: GitRepo }) {
           </>
         }
       />
-      <Toolbar className="py-2">
-        <Input
-          className="h-7 w-56 font-mono text-[12px]"
+      <Toolbar>
+        <ToolbarSearch
           placeholder="Branch (ex.: develop)"
+          aria-label="Branch"
           value={branch}
           onChange={(e) => setBranch(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && apply()}
         />
-        <Field label="Enviado por" className="flex-row items-center gap-2">
-          <Select className="h-7 w-52" value={pusher} onChange={(e) => setPusher(e.target.value)}>
-            <option value="">Todos</option>
-            {me.data && <option value={me.data.id}>Eu ({me.data.displayName})</option>}
-            {people
-              .filter((p) => p.id !== me.data?.id)
-              .map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.displayName}
-                </option>
-              ))}
-          </Select>
-        </Field>
-        <Field label="De" className="flex-row items-center gap-2">
-          <Input type="date" className="h-7 w-36" value={from} onChange={(e) => setFrom(e.target.value)} />
-        </Field>
-        <Field label="Até" className="flex-row items-center gap-2">
-          <Input type="date" className="h-7 w-36" value={to} onChange={(e) => setTo(e.target.value)} />
-        </Field>
-        <Button size="sm" variant="primary" onClick={apply}>
-          Filtrar
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => {
-            setBranch('')
-            setPusher('')
-            setFrom('')
-            setTo('')
-            setPage(0)
-            setApplied(EMPTY)
-          }}
-        >
-          Limpar
-        </Button>
+        <ToolbarGroup>
+          <Field label="Enviado por" className="flex-row items-center gap-2">
+            <Select className="w-52" value={pusher} onChange={(e) => setPusher(e.target.value)}>
+              <option value="">Todos</option>
+              {me.data && <option value={me.data.id}>Eu ({me.data.displayName})</option>}
+              {people
+                .filter((p) => p.id !== me.data?.id)
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.displayName}
+                  </option>
+                ))}
+            </Select>
+          </Field>
+          <Field label="De" className="flex-row items-center gap-2">
+            <Input type="date" className="w-36" value={from} onChange={(e) => setFrom(e.target.value)} />
+          </Field>
+          <Field label="Até" className="flex-row items-center gap-2">
+            <Input type="date" className="w-36" value={to} onChange={(e) => setTo(e.target.value)} />
+          </Field>
+          <Button variant="primary" onClick={apply}>
+            Filtrar
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setBranch('')
+              setPusher('')
+              setFrom('')
+              setTo('')
+              setPage(0)
+              setApplied(EMPTY)
+            }}
+          >
+            Limpar
+          </Button>
+        </ToolbarGroup>
       </Toolbar>
       <div className="scroll min-h-0 flex-1 overflow-auto bg-surface">
         {pushes.isLoading ? (
@@ -130,7 +140,7 @@ function PushesView({ repo }: { repo: GitRepo }) {
         ) : (
           <table className={cx('w-full border-collapse text-sm', rz.custom && '[&_td]:overflow-hidden')} style={rz.tableStyle}>
             <thead className="sticky top-0 z-[1] bg-surface">
-              <tr className="border-b-2 border-rule-strong">
+              <tr className="border-b border-border">
                 <th className="w-8" />
                 <th data-col="id" style={{ width: rz.width('id') }} className="colhead relative h-8 overflow-visible w-20 px-3 text-right">ID{rz.handle('id')}</th>
                 <th data-col="who" style={{ width: rz.width('who') }} className="colhead relative h-8 overflow-visible px-3 text-left">Push{rz.handle('who')}</th>
@@ -156,10 +166,10 @@ function PushesView({ repo }: { repo: GitRepo }) {
       </div>
       <div className="flex items-center justify-end gap-2 border-t border-border bg-surface px-4 py-2">
         <span className="narrow text-[12px] text-muted">Página {page + 1}</span>
-        <Button size="sm" variant="ghost" disabled={page === 0 || pushes.isFetching} onClick={() => setPage((p) => p - 1)}>
+        <Button variant="ghost" disabled={page === 0 || pushes.isFetching} onClick={() => setPage((p) => p - 1)}>
           Anterior
         </Button>
-        <Button size="sm" variant="ghost" disabled={!pushes.data || pushes.data.length < PAGE || pushes.isFetching} onClick={() => setPage((p) => p + 1)}>
+        <Button variant="ghost" disabled={!pushes.data || pushes.data.length < PAGE || pushes.isFetching} onClick={() => setPage((p) => p + 1)}>
           Próxima
         </Button>
       </div>

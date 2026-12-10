@@ -1,7 +1,7 @@
 // Busca de pessoas e grupos pelo IdentityPicker (mesma API do seletor do portal).
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Users, User } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Input } from '@/components/ui'
 import { ado } from '@/lib/api'
 
@@ -65,7 +65,7 @@ export function PeoplePicker({ org, onPick, exclude = [], placeholder = 'Buscar 
     <div className="flex flex-col gap-1">
       <Input value={text} placeholder={placeholder} aria-label={placeholder} onChange={(e) => setText(e.target.value)} />
       {term.length >= 2 && (
-        <div className="max-h-40 overflow-auto rounded-sm border border-border bg-surface">
+        <div className="max-h-40 overflow-auto rounded-md bg-surface shadow-callout">
           {found.isLoading && <div className="px-2 py-1.5 text-[12px] text-muted">Buscando…</div>}
           {found.isError && <div className="px-2 py-1.5 text-[12px] text-fail-ink">Não foi possível buscar.</div>}
           {found.data && list.length === 0 && <div className="px-2 py-1.5 text-[12px] text-muted">Ninguém encontrado.</div>}
@@ -73,14 +73,14 @@ export function PeoplePicker({ org, onPick, exclude = [], placeholder = 'Buscar 
             <button
               key={p.id}
               type="button"
-              className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-sm hover:bg-surface-2"
+              className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-sm hover:bg-fill"
               onClick={() => {
                 onPick(p)
                 setText('')
                 setTerm('')
               }}
             >
-              {p.isGroup ? <Users className="size-3.5 text-muted" /> : <User className="size-3.5 text-muted" />}
+              {p.isGroup ? <AdoIcon name="People" size={14} className=" text-muted" /> : <AdoIcon name="Contact" size={14} className=" text-muted" />}
               <span className="min-w-0 flex-1 truncate">{p.displayName}</span>
               {p.uniqueName && <span className="truncate text-[12px] text-muted">{p.uniqueName}</span>}
             </button>

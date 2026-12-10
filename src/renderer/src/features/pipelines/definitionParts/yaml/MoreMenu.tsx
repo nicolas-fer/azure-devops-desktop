@@ -1,6 +1,6 @@
 // Menu "…" com ações da tela de YAML (fecha ao clicar fora ou com Esc).
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { MoreHorizontal } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { IconButton } from '@/components/ui'
 
 export interface MenuItem {
@@ -34,10 +34,10 @@ export function MoreMenu({ items, title = 'Mais ações' }: { items: MenuItem[];
   return (
     <div ref={ref} className="relative">
       <IconButton title={title} onClick={() => setOpen((o) => !o)}>
-        <MoreHorizontal className="size-4" />
+        <AdoIcon name="More" className="size-4" />
       </IconButton>
       {open && (
-        <div role="menu" className="absolute right-0 z-40 mt-1 min-w-[220px] rounded-sm border border-border bg-surface py-1 shadow-lg">
+        <div role="menu" className="absolute right-0 z-40 mt-1 min-w-[220px] rounded-md bg-surface py-1 shadow-callout">
           {items.map((it) => (
             <button
               key={it.key}
@@ -48,7 +48,7 @@ export function MoreMenu({ items, title = 'Mais ações' }: { items: MenuItem[];
                 setOpen(false)
                 it.onSelect()
               }}
-              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[13px] text-fg hover:bg-border/40 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex w-full items-center gap-2 h-8 px-3 text-left text-sm text-fg hover:bg-fill disabled:cursor-not-allowed disabled:text-disabled"
             >
               {it.icon}
               {it.label}

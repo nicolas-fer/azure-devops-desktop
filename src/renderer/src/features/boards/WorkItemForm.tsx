@@ -2,7 +2,7 @@
 // As peças (layout do processo, discussão, links, anexos, menus) ficam em ./formParts.
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bell, BellOff, Copy, MessageSquare, MoreHorizontal, RefreshCw, Save, Undo2, UserCheck, AlertTriangle } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { useMe, isMe, useProject } from '@/lib/context'
 import { useTabActive } from '@/tabs/context'
 import { ado, openExternal, seg } from '@/lib/api'
@@ -78,7 +78,6 @@ function Editor({
   const f = wi.fields
   const type: string = f['System.WorkItemType']
   const ico = typeIcon(type)
-  const Icon = ico.icon
   const zones = useStateZones(org, project, [type])
   const areas = useClassification(org, project, 'Areas')
   const iters = useClassification(org, project, 'Iterations')
@@ -318,38 +317,38 @@ function Editor({
       className="flex min-h-full flex-col"
     >
       {/* Cabeçalho */}
-      <div className="border-b border-border bg-surface px-5 pt-3 pb-3" style={{ borderTop: '3px solid ' + ico.color }}>
+      <div className="border-b border-border bg-surface px-5 pt-3 pb-3">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <div className="flex min-w-0 flex-1 basis-80 items-center gap-2">
-            <Icon className="size-4 shrink-0" style={{ color: ico.color }} aria-label={type} />
-            <span className="narrow shrink-0 text-base font-semibold text-muted">#{wi.id}</span>
+            <AdoIcon name={ico.icon} size={16} className="shrink-0" style={{ color: ico.color }} title={type} />
+            <span className="narrow shrink-0 text-base text-muted">#{wi.id}</span>
             <input
               value={val('System.Title') ?? ''}
               onChange={(e) => set('System.Title', e.target.value)}
               aria-label="Título"
               aria-invalid={!!titleErr}
-              className={cx('min-w-0 flex-1 border-0 bg-transparent p-0 text-xl font-semibold outline-none focus:underline', titleErr && 'underline decoration-zone-fail')}
+              className={cx('min-w-0 flex-1 border-0 bg-transparent p-0 text-xl font-semibold tracking-[-0.02em] outline-none focus:underline', titleErr && 'underline decoration-zone-fail')}
             />
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-1">
             <SplitButton
               label="Salvar"
-              icon={<Save className="size-3.5" />}
+              icon={<AdoIcon name="Save" className="size-3.5" />}
               onMain={() => trySave(false)}
               loading={save.isPending}
               disabled={!dirty}
               items={[{ key: 'close', label: 'Salvar e fechar', onClick: () => trySave(true) }]}
             />
-            <Button size="sm" variant="ghost" loading={toggleFollow.isPending} disabled={!me.data} onClick={() => toggleFollow.mutate()} icon={follow.data ? <BellOff className="size-3.5" /> : <Bell className="size-3.5" />}>
+            <Button variant="ghost" loading={toggleFollow.isPending} disabled={!me.data} onClick={() => toggleFollow.mutate()} icon={follow.data ? <AdoIcon name="BellOff" size={16} /> : <AdoIcon name="Bell" size={16} />}>
               {follow.data ? 'Seguindo' : 'Seguir'}
             </Button>
             <IconButton title="Atualizar" onClick={refreshAll}>
-              <RefreshCw className="size-3.5" />
+              <AdoIcon name="Refresh" className="size-3.5" />
             </IconButton>
             <IconButton title="Reverter alterações" disabled={!dirty} onClick={() => (setDraft({}), setErr(null), setFieldErr({}))}>
-              <Undo2 className="size-3.5" />
+              <AdoIcon name="Undo" className="size-3.5" />
             </IconButton>
-            <DropMenu title="Mais ações" trigger={<MoreHorizontal className="size-4" />} items={menu} />
+            <DropMenu title="Mais ações" trigger={<AdoIcon name="More" className="size-4" />} items={menu} />
           </div>
         </div>
 
@@ -358,7 +357,7 @@ function Editor({
             <PeoplePicker org={org} value={asIdentity(val('System.AssignedTo'))} onPick={(v) => set('System.AssignedTo', v)} me={me.data} className="flex-1" />
             {canAssignMe && (
               <IconButton title="Atribuir a mim (Alt+M)" onClick={() => assignMe.mutate()} disabled={assignMe.isPending}>
-                <UserCheck className="size-3.5" />
+                <AdoIcon name="PersonAvailable" size={16} />
               </IconButton>
             )}
           </div>
@@ -371,7 +370,7 @@ function Editor({
             className="inline-flex items-center gap-1 text-[12px] text-muted hover:text-fg"
             title="Ir para a discussão"
           >
-            <MessageSquare className="size-3.5" />
+            <AdoIcon name="Comment" className="size-3.5" />
             <span className="narrow font-semibold">{commentCount}</span> comentários
           </button>
           <TagsEditor org={org} project={project} value={val('System.Tags') ?? ''} onChange={(v) => set('System.Tags', v)} />
@@ -385,7 +384,7 @@ function Editor({
         {/* Campos principais */}
         <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
           <label className={strip}>
-            <span className="colhead">Estado</span>
+            <span className="text-sm font-semibold">Estado</span>
             <Select value={currentState} aria-invalid={!!fieldErr['System.State']} onChange={(e) => setState(e.target.value)} className="w-full">
               {stateOptions.map((s) => (
                 <option key={s} value={s}>
@@ -396,7 +395,7 @@ function Editor({
             {fieldErr['System.State'] && <span role="alert" className="text-[12px] text-fail-ink">{fieldErr['System.State']}</span>}
           </label>
           <label className={strip}>
-            <span className="colhead">Motivo</span>
+            <span className="text-sm font-semibold">Motivo</span>
             <Select value={stateChanged && !('System.Reason' in draft) ? '' : currentReason} onChange={(e) => (e.target.value ? set('System.Reason', e.target.value) : setDraft((d) => { const { ['System.Reason']: _r, ...rest } = d; return rest }))} className="w-full">
               {(stateChanged || !currentReason) && <option value="">{stateChanged ? 'Padrão da transição' : '—'}</option>}
               {currentReason && !reasonOptions.includes(currentReason) && <option value={currentReason}>{currentReason}</option>}
@@ -409,19 +408,19 @@ function Editor({
             {fieldErr['System.Reason'] && <span role="alert" className="text-[12px] text-fail-ink">{fieldErr['System.Reason']}</span>}
           </label>
           <div className={strip}>
-            <span className="colhead">Área</span>
+            <span className="text-sm font-semibold">Área</span>
             <TreePicker label="Área" nodes={areas.data} value={val('System.AreaPath') ?? ''} onChange={(v) => set('System.AreaPath', v)} invalid={!!fieldErr['System.AreaPath']} />
             {fieldErr['System.AreaPath'] && <span role="alert" className="text-[12px] text-fail-ink">{fieldErr['System.AreaPath']}</span>}
           </div>
           <div className={strip}>
-            <span className="colhead">Iteração</span>
+            <span className="text-sm font-semibold">Iteração</span>
             <TreePicker label="Iteração" nodes={iters.data} value={val('System.IterationPath') ?? ''} onChange={(v) => set('System.IterationPath', v)} invalid={!!fieldErr['System.IterationPath']} />
             {fieldErr['System.IterationPath'] && <span role="alert" className="text-[12px] text-fail-ink">{fieldErr['System.IterationPath']}</span>}
           </div>
         </div>
 
         <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px]">
-          <Button size="sm" variant="ghost" onClick={copyLink} icon={<Copy className="size-3.5" />}>
+          <Button size="sm" variant="ghost" onClick={copyLink} icon={<AdoIcon name="Copy" className="size-3.5" />}>
             {copied ? 'Link copiado' : 'Copiar link'}
           </Button>
           <ExternalButton url={webItemUrl(org, project, wi.id)} />
@@ -429,15 +428,15 @@ function Editor({
         </div>
         {titleErr && <div role="alert" className="mt-1 text-[12px] text-fail-ink">{titleErr}</div>}
         {conflict && (
-          <div role="alert" className="mt-2 flex items-center gap-2 rounded-sm border border-zone-progress px-3 py-2 text-[12px] text-progress-ink">
-            <AlertTriangle className="size-4 shrink-0" />
+          <div role="alert" className="mt-2 flex items-center gap-2 rounded-md bg-tint px-3 py-2 text-sm text-progress-ink">
+            <AdoIcon name="Warning" className="size-4 shrink-0" />
             <span className="flex-1">Este item foi alterado por outra pessoa depois que você o abriu. Atualizar recarrega o item e descarta as alterações não salvas.</span>
-            <Button size="sm" variant="primary" onClick={refreshAll} icon={<RefreshCw className="size-3.5" />}>
+            <Button size="sm" variant="primary" onClick={refreshAll} icon={<AdoIcon name="Refresh" className="size-3.5" />}>
               Atualizar
             </Button>
           </div>
         )}
-        {err && <div role="alert" className="mt-2 rounded-sm border border-zone-fail/40 px-3 py-2 text-[12px] text-fail-ink">{err}</div>}
+        {err && <div role="alert" className="mt-2 rounded-md bg-danger-bg px-3 py-2 text-sm text-fail-ink">{err}</div>}
         {toggleFollow.isError && (
           <div className="mt-1">
             <ExternalButton url={webItemUrl(org, project, wi.id)} label="Abrir no portal" />

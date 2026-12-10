@@ -2,8 +2,8 @@
 // e seções personalizadas ("Personalizar exibição"), salvas localmente.
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { Button, ErrorBox, Field, IconButton, Input, Loading, Modal, Select, cx } from '@/components/ui'
+import { AdoIcon } from '@/components/AdoIcon'
 import { isMe } from '@/lib/context'
 import type { GitPullRequest } from '../repoApi'
 import { PrRow } from './PrRow'
@@ -46,18 +46,18 @@ function Section({
           onClick={onToggle}
           className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-sm font-semibold"
         >
-          {collapsed ? <ChevronRight className="size-4" /> : <ChevronDown className="size-4" />}
+          {collapsed ? <AdoIcon name="ChevronRight" size={16} /> : <AdoIcon name="ChevronDown" size={16} />}
           <span className="truncate">{spec.title}</span>
           <span className="narrow text-muted">{q.isLoading ? '…' : rows.length}</span>
           {!spec.builtin && (
-            <span className="text-[12px] font-normal text-muted">
+            <span className="text-[12px] text-muted">
               · {KIND_LABEL[spec.kind]} · {STATUS_LABEL[spec.status]}
             </span>
           )}
         </button>
         {onRemove && (
           <IconButton title={`Remover seção ${spec.title}`} onClick={onRemove}>
-            <Trash2 className="size-3.5" />
+            <AdoIcon name="Delete" size={14} />
           </IconButton>
         )}
       </div>
@@ -180,7 +180,7 @@ export function MineSections({
   return (
     <div className={cx('flex flex-col')}>
       <div className="flex items-center justify-end border-b border-border px-6 py-1.5">
-        <Button variant="ghost" size="sm" icon={<SlidersHorizontal className="size-3.5" />} onClick={() => setDialog(true)}>
+        <Button variant="ghost" icon={<AdoIcon name="Equalizer" size={16} />} onClick={() => setDialog(true)}>
           Personalizar exibição
         </Button>
       </div>

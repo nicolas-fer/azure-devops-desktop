@@ -1,6 +1,6 @@
 // Controles de campo e renderização do layout do processo (páginas, seções, grupos, controles).
 import { useState, type ReactNode } from 'react'
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { openExternal, webUrl } from '@/lib/api'
 import { Button, Input, Select, Textarea, Field, cx } from '@/components/ui'
 import { asIdentity, webItemUrl, type Fields, type NodeOption, type WorkItem } from '../lib'
@@ -95,9 +95,9 @@ export function FieldControl({ ctx, refName, label, readOnly, wide }: { ctx: For
     )
   return (
     <div className={cx('flex min-w-0 flex-col gap-1', wide && 'col-span-full')}>
-      <span className="colhead">{title}</span>
+      <span className="text-sm font-semibold">{title}</span>
       {control}
-      {tf?.helpText && !error && <span className="text-[11px] text-muted">{tf.helpText}</span>}
+      {tf?.helpText && !error && <span className="text-[12px] text-muted">{tf.helpText}</span>}
       {error && (
         <span role="alert" className="text-[12px] text-fail-ink">
           {error}
@@ -138,10 +138,10 @@ export const ptGroup = (s: string) => GROUP_PT[s] ?? s
 function GroupBox({ title, children, defaultOpen = true }: { title: string; children: ReactNode; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen)
   return (
-    <section className="rounded-sm border border-border bg-surface">
+    <section className="rounded-md bg-surface shadow-sm">
       <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-1 border-b border-border px-3 py-1.5 text-left">
-        {open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
-        <span className="colhead">{title}</span>
+        {open ? <AdoIcon name="ChevronDown" className="size-3.5" /> : <AdoIcon name="ChevronRight" className="size-3.5" />}
+        <span className="text-base font-semibold">{title}</span>
       </button>
       {open && <div className="p-3">{children}</div>}
     </section>

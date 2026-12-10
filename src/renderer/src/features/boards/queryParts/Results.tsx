@@ -1,9 +1,9 @@
 import { useMemo, useState, type MutableRefObject } from 'react'
 import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight, PanelBottom, PanelRight, PanelRightClose, Trash2, UserRound, Flag, CalendarRange, X } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { ado, seg } from '@/lib/api'
 import { isMe, useMe } from '@/lib/context'
-import { Badge, Button, Empty, ErrorBox, IdCell, Input, Loading, Modal, Person, Select, SidePanel, Standings, StateLabel, Table, Toolbar, formatDate, type Column } from '@/components/ui'
+import { Badge, Button, Empty, ErrorBox, IdCell, Input, Loading, Modal, Person, Select, SidePanel, Standings, StateLabel, Table, Toolbar, ToolbarGroup, formatDate, type Column } from '@/components/ui'
 import { asIdentity, fetchWorkItems, patchWorkItem, runWiql, typeIcon, useStateZones, wiKey, type WiqlResult, type WorkItem } from '../lib'
 import { WorkItemForm } from '../WorkItemForm'
 import { useClassPaths, usePeople, useTypeInfo, type RelType } from './hooks'
@@ -114,10 +114,9 @@ function Cell({ w, refName, zones }: { w: WorkItem; refName: string; zones: Retu
   const v = w.fields[refName]
   if (refName === 'System.Title') {
     const t = typeIcon(w.fields['System.WorkItemType'])
-    const Icon = t.icon
     return (
       <span className="flex min-w-0 items-center gap-2">
-        <Icon className="size-3.5 shrink-0" style={{ color: t.color }} />
+        <AdoIcon name={t.icon} size={14} className="shrink-0" style={{ color: t.color }} />
         <span className="truncate">{String(v ?? '')}</span>
       </span>
     )
@@ -125,10 +124,9 @@ function Cell({ w, refName, zones }: { w: WorkItem; refName: string; zones: Retu
   if (refName === 'System.State') return <StateLabel zone={zones.zone(w.fields['System.WorkItemType'], v)}>{String(v ?? '')}</StateLabel>
   if (refName === 'System.WorkItemType') {
     const t = typeIcon(String(v ?? ''))
-    const Icon = t.icon
     return (
       <span className="flex items-center gap-1.5">
-        <Icon className="size-3.5" style={{ color: t.color }} />
+        <AdoIcon name={t.icon} size={14} style={{ color: t.color }} />
         {String(v ?? '')}
       </span>
     )
@@ -257,9 +255,9 @@ export function ResultsView({
   })
 
   const header = (key: string, label: string) => (
-    <button type="button" className="inline-flex items-center gap-1 uppercase hover:text-fg" onClick={() => toggleSort(key)}>
+    <button type="button" className="inline-flex items-center gap-1 hover:text-fg" onClick={() => toggleSort(key)}>
       {label}
-      {sort?.key === key && (sort.dir === 'asc' ? <ChevronDown className="size-3 rotate-180" /> : <ChevronDown className="size-3" />)}
+      {sort?.key === key && (sort.dir === 'asc' ? <AdoIcon name="ChevronDown" size={12} className="rotate-180" /> : <AdoIcon name="ChevronDown" size={12} />)}
     </button>
   )
   const allSelected = rows.length > 0 && rows.every((r) => sel.has(r.wi.id))
@@ -287,7 +285,7 @@ export function ResultsView({
                 setCollapsed((p) => (p.has(r.key) ? new Set([...p].filter((x) => x !== r.key)) : new Set([...p, r.key])))
               }}
             >
-              {collapsed.has(r.key) ? <ChevronRight className="size-3.5" /> : <ChevronDown className="size-3.5" />}
+              {collapsed.has(r.key) ? <AdoIcon name="ChevronRight" size={14} /> : <AdoIcon name="ChevronDown" size={14} />}
             </button>
           ) : (
             hier && <span className="inline-block w-3.5" />
@@ -307,48 +305,52 @@ export function ResultsView({
     ...(data?.queryType === 'oneHop' ? [{ key: '__link', header: 'Tipo de link', width: 160, render: (r: Row) => <span className="text-muted">{relName(r.rel)}</span> }] : [])
   ]
 
+  // Com a coluna Estado na tabela, o estado já aparece na linha: sem bolinha extra
+  const hasStateCol = !!data?.cols.some((c) => c.referenceName === 'System.State')
+
   const form = focusRow ? <WorkItemForm key={focusRow.wi.id} org={org} project={project} id={focusRow.wi.id} onOpen={(n) => setFocus(String(n))} onDeleted={() => (setFocus(null), run.refetch())} /> : null
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Toolbar>
         {run.isFetching && <Loading label="Executando…" />}
+        {/* Contadores direto na Toolbar: ocupam uma linha própria que quebra; o resto fica na linha de baixo */}
+        {data && <Standings items={stateCounts} value={stateF} onSelect={(k) => setStateF(k)} />}
         {data && (
-          <>
+          <ToolbarGroup wrap>
             <span className="text-[12px] font-semibold text-fg" aria-live="polite">
               {rows.length} {rows.length === 1 ? 'item' : 'itens'}
             </span>
             <span className="h-5 w-px bg-border" />
-            <Standings items={stateCounts} value={stateF} onSelect={(k) => setStateF(k)} />
-            <span className="h-5 w-px bg-border" />
-            <button type="button" aria-pressed={mineOnly} onClick={() => setMineOnly((v) => !v)} className={'h-6 rounded-sm border px-2 text-[12px] font-semibold ' + (mineOnly ? 'border-mine-line bg-mine-bg text-mine-ink' : 'border-border text-muted')}>
+            <button type="button" aria-pressed={mineOnly} onClick={() => setMineOnly((v) => !v)} className={'h-8 rounded-sm px-2 text-[12px] ' + (mineOnly ? 'bg-tint font-semibold text-fg' : 'text-muted hover:bg-fill')}>
               Atribuídos a mim
             </button>
             {data.queryType !== 'flat' && <span className="text-[12px] text-muted">{data.queryType === 'tree' ? 'Árvore de work items' : 'Work items e links diretos'}</span>}
-          </>
+          </ToolbarGroup>
         )}
-        <span className="flex-1" />
-        <span className="text-[12px] text-muted">Painel de triagem</span>
-        <Button size="sm" variant={panel === 'right' ? 'primary' : 'default'} title="Formulário à direita" icon={<PanelRight className="size-3.5" />} onClick={() => onPanel('right')} />
-        <Button size="sm" variant={panel === 'bottom' ? 'primary' : 'default'} title="Formulário embaixo" icon={<PanelBottom className="size-3.5" />} onClick={() => onPanel('bottom')} />
-        <Button size="sm" variant={panel === 'off' ? 'primary' : 'default'} title="Ocultar painel" icon={<PanelRightClose className="size-3.5" />} onClick={() => onPanel('off')} />
+        <ToolbarGroup end wrap>
+          <span className="text-[12px] text-muted">Painel de triagem</span>
+          <Button variant={panel === 'right' ? 'primary' : 'default'} title="Formulário à direita" icon={<AdoIcon name="DockRight" size={16} />} onClick={() => onPanel('right')} />
+          <Button variant={panel === 'bottom' ? 'primary' : 'default'} title="Formulário embaixo" icon={<AdoIcon name="PanelBottom" size={16} />} onClick={() => onPanel('bottom')} />
+          <Button variant={panel === 'off' ? 'primary' : 'default'} title="Ocultar painel" icon={<AdoIcon name="PanelRightContract" size={16} />} onClick={() => onPanel('off')} />
+        </ToolbarGroup>
       </Toolbar>
       {sel.size > 0 && (
         <div className="flex flex-wrap items-center gap-2 border-b border-border bg-surface-2 px-3 py-1.5">
           <span className="text-[12px] font-semibold">{sel.size} selecionado(s)</span>
-          <Button size="sm" icon={<UserRound className="size-3.5" />} onClick={() => (setBatchVal(''), setBatchErr(null), setBatch('assign'))}>
+          <Button icon={<AdoIcon name="Person" size={16} />} onClick={() => (setBatchVal(''), setBatchErr(null), setBatch('assign'))}>
             Atribuir a
           </Button>
-          <Button size="sm" icon={<Flag className="size-3.5" />} onClick={() => (setBatchVal(stateOptions[0] ?? ''), setBatchErr(null), setBatch('state'))}>
+          <Button icon={<AdoIcon name="Flag" size={16} />} onClick={() => (setBatchVal(stateOptions[0] ?? ''), setBatchErr(null), setBatch('state'))}>
             Mudar estado
           </Button>
-          <Button size="sm" icon={<CalendarRange className="size-3.5" />} onClick={() => (setBatchVal(iterations.data?.[0] ?? ''), setBatchErr(null), setBatch('iteration'))}>
+          <Button icon={<AdoIcon name="CalendarRange" size={16} />} onClick={() => (setBatchVal(iterations.data?.[0] ?? ''), setBatchErr(null), setBatch('iteration'))}>
             Mover para iteração
           </Button>
-          <Button size="sm" variant="danger" icon={<Trash2 className="size-3.5" />} loading={doDelete.isPending} onClick={() => window.confirm('Excluir ' + sel.size + ' work item(s)? Eles vão para a lixeira da organização.') && doDelete.mutate()}>
+          <Button variant="danger" icon={<AdoIcon name="Delete" size={16} />} loading={doDelete.isPending} onClick={() => window.confirm('Excluir ' + sel.size + ' work item(s)? Eles vão para a lixeira da organização.') && doDelete.mutate()}>
             Excluir
           </Button>
-          <Button size="sm" variant="ghost" icon={<X className="size-3.5" />} onClick={() => setSel(new Set())}>
+          <Button variant="ghost" icon={<AdoIcon name="Cancel" size={16} />} onClick={() => setSel(new Set())}>
             Limpar seleção
           </Button>
         </div>
@@ -365,7 +367,7 @@ export function ResultsView({
           ) : data && rows.length === 0 ? (
             <Empty title="Nenhum resultado" />
           ) : data ? (
-            <Table persistKey="boards.queries.results" rows={rows} columns={columns} rowKey={(r) => r.key} selectedKey={focus} onRowClick={(r) => setFocus(r.key)} zone={(r) => zones.zone(r.wi.fields['System.WorkItemType'], r.wi.fields['System.State'])} mine={(r) => mine(r.wi)} />
+            <Table persistKey="boards.queries.results" rows={rows} columns={columns} rowKey={(r) => r.key} selectedKey={focus} onRowClick={(r) => setFocus(r.key)} zone={hasStateCol ? undefined : (r) => zones.zone(r.wi.fields['System.WorkItemType'], r.wi.fields['System.State'])} mine={(r) => mine(r.wi)} />
           ) : null}
         </div>
         {panel !== 'off' && (

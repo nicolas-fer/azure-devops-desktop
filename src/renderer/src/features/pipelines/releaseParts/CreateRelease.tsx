@@ -88,7 +88,7 @@ export function CreateRelease({
 
         {autoStages.length > 0 && (
           <div>
-            <div className="colhead mb-1 border-b-2 border-rule-strong pb-1">Stages (gatilho)</div>
+            <div className="text-base font-semibold mb-1 border-b border-border pb-1">Stages (gatilho)</div>
             {autoStages.map((e) => (
               <div key={e.id} className="flex items-center gap-3 border-b border-border py-1.5">
                 <span className="min-w-0 flex-1 truncate">{e.name}</span>
@@ -114,7 +114,7 @@ export function CreateRelease({
 
         {(versions.data ?? []).length > 0 && (
           <div>
-            <div className="colhead mb-1 border-b-2 border-rule-strong pb-1">Artefatos</div>
+            <div className="text-base font-semibold mb-1 border-b border-border pb-1">Artefatos</div>
             {(versions.data ?? []).map((v) => {
               const art = (def.data?.artifacts ?? []).find((a) => a.alias === v.alias)
               const src = art ? artifactInfo(art).source : ''

@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Columns3, Copy, FileDown, Link2, Pencil, Play, RotateCcw, Save, SaveAll, Star, Trash2 } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { ado, openExternal, seg, webUrl } from '@/lib/api'
 import { CodeEditor } from '@/components/CodeEditor'
 import { Button, ErrorBox, ExternalButton, Field, Input, Modal, PageHeader, Select, Tabs, Toolbar } from '@/components/ui'
@@ -142,50 +142,50 @@ export function QueryView({ org, project, initial, tree, isFav, onToggleFav, onB
         title={node?.name ?? 'Nova query'}
         subtitle={dirty ? 'Alterações não salvas' : node?.path}
         breadcrumb={
-          <Button size="sm" variant="ghost" icon={<ArrowLeft className="size-3.5" />} onClick={() => (dirty && !window.confirm('Descartar as alterações não salvas?') ? undefined : onBack())}>
+          <Button variant="ghost" icon={<AdoIcon name="ArrowLeft" size={16} />} onClick={() => (dirty && !window.confirm('Descartar as alterações não salvas?') ? undefined : onBack())}>
             Queries
           </Button>
         }
         actions={
           <>
             {node && (
-              <Button size="sm" icon={<Star className="size-3.5" fill={isFav(node.id) ? 'currentColor' : 'none'} />} onClick={() => onToggleFav(node.id)}>
+              <Button icon={<AdoIcon name={isFav(node.id) ? 'FavoriteStarFill' : 'FavoriteStar'} size={16} />} onClick={() => onToggleFav(node.id)}>
                 {isFav(node.id) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
               </Button>
             )}
-            <Button size="sm" icon={<Pencil className="size-3.5" />} disabled={!node} onClick={() => (setDialogName(node?.name ?? ''), setDialog('rename'))}>
+            <Button icon={<AdoIcon name="Edit" size={16} />} disabled={!node} onClick={() => (setDialogName(node?.name ?? ''), setDialog('rename'))}>
               Renomear
             </Button>
-            <Button size="sm" variant="danger" icon={<Trash2 className="size-3.5" />} disabled={!node} loading={remove.isPending} onClick={() => window.confirm('Excluir a query "' + node?.name + '"?') && remove.mutate()}>
+            <Button variant="danger" icon={<AdoIcon name="Delete" size={16} />} disabled={!node} loading={remove.isPending} onClick={() => window.confirm('Excluir a query "' + node?.name + '"?') && remove.mutate()}>
               Excluir
             </Button>
             <ExternalButton url={queryUrl} />
           </>
         }
       />
-      <Toolbar>
-        <Button size="sm" variant="primary" icon={<Play className="size-3.5" />} disabled={!wiql.trim()} onClick={execute}>
+      <Toolbar variant="command">
+        <Button variant="primary" icon={<AdoIcon name="Play" size={16} />} disabled={!wiql.trim()} onClick={execute}>
           Executar query
         </Button>
-        <Button size="sm" icon={<Save className="size-3.5" />} loading={save.isPending} disabled={node ? !dirty : !wiql.trim()} onClick={() => (node ? save.mutate() : openSaveAs())}>
+        <Button icon={<AdoIcon name="Save" size={16} />} loading={save.isPending} disabled={node ? !dirty : !wiql.trim()} onClick={() => (node ? save.mutate() : openSaveAs())}>
           Salvar
         </Button>
-        <Button size="sm" icon={<SaveAll className="size-3.5" />} disabled={!wiql.trim()} onClick={openSaveAs}>
+        <Button icon={<AdoIcon name="SaveAll" size={16} />} disabled={!wiql.trim()} onClick={openSaveAs}>
           Salvar como
         </Button>
-        <Button size="sm" icon={<RotateCcw className="size-3.5" />} disabled={!dirty} onClick={revert}>
+        <Button icon={<AdoIcon name="Undo" size={16} />} disabled={!dirty} onClick={revert}>
           Reverter
         </Button>
-        <Button size="sm" icon={<Columns3 className="size-3.5" />} disabled={!colsDef} title={colsDef ? undefined : 'Disponível quando o WIQL puder ser lido pelo editor visual'} onClick={() => setDialog('columns')}>
+        <Button icon={<AdoIcon name="Columns" size={16} />} disabled={!colsDef} title={colsDef ? undefined : 'Disponível quando o WIQL puder ser lido pelo editor visual'} onClick={() => setDialog('columns')}>
           Opções de coluna
         </Button>
-        <Button size="sm" icon={<FileDown className="size-3.5" />} disabled={!run.data || ran === null} onClick={() => exportRef.current?.()}>
+        <Button icon={<AdoIcon name="Download" size={16} />} disabled={!run.data || ran === null} onClick={() => exportRef.current?.()}>
           Exportar para CSV
         </Button>
-        <Button size="sm" icon={copied ? <Copy className="size-3.5" /> : <Link2 className="size-3.5" />} onClick={copyUrl}>
+        <Button icon={copied ? <AdoIcon name="Copy" size={16} /> : <AdoIcon name="Link" size={16} />} onClick={copyUrl}>
           {copied ? 'URL copiada' : 'Copiar URL da query'}
         </Button>
-        <Button size="sm" variant="ghost" onClick={() => openExternal(queryUrl)}>
+        <Button variant="ghost" onClick={() => openExternal(queryUrl)}>
           Abrir no portal
         </Button>
       </Toolbar>
@@ -205,10 +205,10 @@ export function QueryView({ org, project, initial, tree, isFav, onToggleFav, onB
       {tab === 'editor' && (
         <div className="flex min-h-0 flex-1 flex-col">
           <div className="flex items-center gap-2 border-b border-border px-3 py-1.5">
-            <Button size="sm" variant={mode === 'visual' ? 'primary' : 'default'} disabled={!def} onClick={() => setMode('visual')}>
+            <Button variant={mode === 'visual' ? 'primary' : 'default'} disabled={!def} onClick={() => setMode('visual')}>
               Editor visual
             </Button>
-            <Button size="sm" variant={mode === 'text' ? 'primary' : 'default'} onClick={() => setMode('text')}>
+            <Button variant={mode === 'text' ? 'primary' : 'default'} onClick={() => setMode('text')}>
               Texto (WIQL)
             </Button>
             {!def && <span className="text-[12px] text-muted">Este WIQL usa recursos que o editor visual não representa; edite pelo texto.</span>}
@@ -218,7 +218,7 @@ export function QueryView({ org, project, initial, tree, isFav, onToggleFav, onB
               <VisualEditor def={def} onChange={changeDef} fields={fields.map} fieldList={fields.list} relTypes={rel.data ?? []} suggest={suggest} />
               <details className="border-t border-border bg-surface-2 px-3 py-1 text-[12px]">
                 <summary className="cursor-pointer text-muted">WIQL gerado</summary>
-                <pre className="max-h-32 overflow-auto py-1 font-mono text-[12.5px]">{wiql}</pre>
+                <pre className="max-h-32 overflow-auto py-1 font-mono text-sm">{wiql}</pre>
               </details>
             </>
           ) : (

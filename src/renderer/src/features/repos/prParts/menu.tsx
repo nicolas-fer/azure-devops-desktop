@@ -1,6 +1,6 @@
+import { AdoIcon } from '@/components/AdoIcon'
 // Menu suspenso e botão dividido usados no cabeçalho da pull request.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ChevronDown } from 'lucide-react'
 import { Button, cx } from '@/components/ui'
 
 export interface MenuItem {
@@ -34,7 +34,7 @@ function useOutsideClose(open: boolean, close: () => void) {
 
 function MenuList({ items, onPick }: { items: MenuItem[]; onPick: () => void }) {
   return (
-    <div role="menu" className="absolute top-full right-0 z-20 mt-1 min-w-56 rounded-sm border border-border bg-surface py-1 shadow-[0_8px_24px_rgba(0,0,0,0.18)]">
+    <div role="menu" className="absolute top-full right-0 z-20 mt-1 min-w-56 rounded-md bg-surface py-1 shadow-callout">
       {items.map((it) => (
         <div key={it.key}>
           {it.separator && <div className="my-1 border-t border-border" />}
@@ -48,7 +48,7 @@ function MenuList({ items, onPick }: { items: MenuItem[]; onPick: () => void }) 
               it.onSelect()
             }}
             className={cx(
-              'flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm whitespace-nowrap hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50',
+              'flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm whitespace-nowrap hover:bg-fill disabled:cursor-not-allowed disabled:text-disabled',
               it.danger && 'text-fail-ink'
             )}
           >
@@ -130,7 +130,7 @@ export function SplitButton({
         className="-ml-px rounded-l-none border-l border-l-white/30 px-1.5"
         onClick={() => setOpen((o) => !o)}
       >
-        <ChevronDown className="size-3.5" />
+        <AdoIcon name="ChevronDown" className="size-3.5" />
       </Button>
       {open && <MenuList items={items} onPick={() => setOpen(false)} />}
     </div>

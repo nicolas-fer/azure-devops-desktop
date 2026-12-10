@@ -28,7 +28,7 @@ function Switch({ checked, disabled, onChange, label }: { checked: boolean; disa
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cx(
-        'relative h-5 w-9 shrink-0 rounded-full border transition-colors disabled:opacity-50',
+        'relative h-5 w-9 shrink-0 rounded-full border transition-colors disabled:border-border disabled:bg-fill',
         checked ? 'border-accent bg-accent' : 'border-border bg-surface-2'
       )}
     >
@@ -91,7 +91,6 @@ export function UserNotifications() {
       <PageHeader
         title="Notificações"
         subtitle={subs.data ? total + (total === 1 ? ' assinatura' : ' assinaturas') : undefined}
-        breadcrumb={<span>Configurações do usuário</span>}
       />
       <div className="flex max-w-4xl flex-col gap-4 p-6">
         {loading && <Loading />}

@@ -1,13 +1,13 @@
 // Artefatos: árvore de arquivos por artefato, com tamanho e download do arquivo ou do artefato inteiro.
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight, Download, ExternalLink, File, Folder } from 'lucide-react'
 import { Button, ErrorBox, Loading } from '@/components/ui'
 import { ado, adoList, openExternal, saveBase64 } from '@/lib/api'
 import { buildWebUrl } from '../lib'
 import { errorText } from '../errors'
 import type { BuildArtifact } from '../types'
 import { formatBytes, type Notice } from './util'
+import { AdoIcon } from '@/components/AdoIcon'
 
 interface ContainerItem {
   containerId: number
@@ -69,23 +69,23 @@ function Row({ node, depth, onFile }: { node: Node; depth: number; onFile: (n: N
   const [open, setOpen] = useState(depth < 1)
   return (
     <>
-      <li className="flex items-center gap-2 py-1 pr-3 hover:bg-surface-2" style={{ paddingLeft: 12 + depth * 18 }}>
+      <li className="flex items-center gap-2 py-1 pr-3 hover:bg-row-hover" style={{ paddingLeft: 12 + depth * 18 }}>
         {node.folder ? (
           <button type="button" className="flex min-w-0 flex-1 items-center gap-1.5 text-left" onClick={() => setOpen((o) => !o)}>
-            {open ? <ChevronDown className="size-3.5 shrink-0" /> : <ChevronRight className="size-3.5 shrink-0" />}
-            <Folder className="size-3.5 shrink-0 text-muted" />
+            {open ? <AdoIcon name="ChevronDown" size={14} className="shrink-0" /> : <AdoIcon name="ChevronRight" size={14} className="shrink-0" />}
+            <AdoIcon name="FabricFolder" size={14} className="shrink-0 text-muted" />
             <span className="truncate">{node.name}</span>
           </button>
         ) : (
           <span className="flex min-w-0 flex-1 items-center gap-1.5 pl-5">
-            <File className="size-3.5 shrink-0 text-muted" />
+            <AdoIcon name="TextDocument" size={14} className="shrink-0 text-muted" />
             <span className="truncate" title={node.path}>{node.name}</span>
           </span>
         )}
         <span className="narrow text-[12px] text-muted">{formatBytes(sizeOf(node))}</span>
         {!node.folder ? (
           <button type="button" aria-label={`Baixar ${node.name}`} title="Baixar arquivo" className="text-muted hover:text-fg" onClick={() => onFile(node)}>
-            <Download className="size-3.5" />
+            <AdoIcon name="Download" size={14} />
           </button>
         ) : (
           <span className="size-3.5" />
@@ -140,18 +140,18 @@ export function ArtifactTree({ org, project, buildId, artifact, onNote }: { org:
     <div className="border-b border-border last:border-b-0">
       <div className="flex items-center gap-2 px-3 py-2">
         <button type="button" className="flex min-w-0 flex-1 items-center gap-1.5 text-left" onClick={() => setOpen((o) => !o)} disabled={!c}>
-          {c ? open ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" /> : <span className="size-4" />}
+          {c ? open ? <AdoIcon name="ChevronDown" size={16} /> : <AdoIcon name="ChevronRight" size={16} /> : <span className="size-4" />}
           <span className="font-medium">{artifact.name}</span>
           <span className="text-[12px] text-muted">{artifact.resource.type}</span>
         </button>
-        <Button size="sm" icon={<Download className="size-3.5" />} loading={whole.isPending} onClick={() => whole.mutate()}>
+        <Button size="sm" icon={<AdoIcon name="Download" size={14} />} loading={whole.isPending} onClick={() => whole.mutate()}>
           Baixar artefato
         </Button>
       </div>
       {!c && (
         <div className="flex items-center gap-2 px-3 pb-2 text-[12px] text-muted">
           A árvore de arquivos não está disponível para este tipo de artefato.
-          <Button size="sm" variant="ghost" icon={<ExternalLink className="size-3.5" />} onClick={() => openExternal(`${buildWebUrl(org, project, buildId)}&view=artifacts`)}>
+          <Button size="sm" variant="ghost" icon={<AdoIcon name="NavigateExternalInline" size={14} />} onClick={() => openExternal(`${buildWebUrl(org, project, buildId)}&view=artifacts`)}>
             Abrir no portal
           </Button>
         </div>
@@ -161,7 +161,7 @@ export function ArtifactTree({ org, project, buildId, artifact, onNote }: { org:
           {items.isLoading && <Loading label="Carregando arquivos…" />}
           {items.isError && <ErrorBox error={items.error} onRetry={() => items.refetch()} />}
           {items.data && nodes.length === 0 && <div className="px-3 py-2 text-muted">Artefato vazio.</div>}
-          <ul className="text-[13px]">
+          <ul className="text-sm">
             {nodes.map((n) => (
               <Row key={n.path} node={n} depth={0} onFile={(x) => file.mutate(x)} />
             ))}

@@ -104,9 +104,9 @@ export function AssignModal({ org, project, ids, people, onClose, onDone }: Comm
         <div className="max-h-64 overflow-auto rounded-sm border border-border">
           {options.length === 0 && <div className="px-3 py-3 text-[12px] text-muted">Digite ao menos 2 letras para buscar.</div>}
           {options.map((o) => (
-            <button key={o.key} type="button" disabled={busy} onClick={() => assign(o.value)} className="flex h-9 w-full flex-col justify-center px-3 text-left hover:bg-surface-2 disabled:opacity-50">
+            <button key={o.key} type="button" disabled={busy} onClick={() => assign(o.value)} className="flex h-9 w-full flex-col justify-center px-3 text-left hover:bg-fill disabled:text-disabled">
               <span className="text-sm leading-4">{o.name}</span>
-              {o.sub && <span className="text-[11px] leading-3 text-muted">{o.sub}</span>}
+              {o.sub && <span className="text-[12px] leading-4 text-muted">{o.sub}</span>}
             </button>
           ))}
         </div>
@@ -293,4 +293,3 @@ export function DeleteModal({ org, project, ids, onClose, onDone }: Common) {
     </Modal>
   )
 }
-

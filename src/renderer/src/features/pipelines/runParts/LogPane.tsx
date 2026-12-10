@@ -1,9 +1,9 @@
 // Visualizador de log: número de linha, cores ANSI, grupos recolhíveis, busca, link por linha, log bruto, download e seguir ao vivo.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown, ChevronRight, ChevronUp, Download, FileText, Link2, Search } from 'lucide-react'
 import { Button, Input, cx } from '@/components/ui'
 import { parseAnsi, stripAnsi, type AnsiSeg, type AnsiState } from './ansi'
 import { copyText, downloadText } from './util'
+import { AdoIcon } from '@/components/AdoIcon'
 
 const LH = 18
 const TS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z\s?/
@@ -28,7 +28,7 @@ const KIND_CLS: Record<string, string> = {
   warning: 'text-progress-ink bg-zone-progress/10',
   section: 'font-semibold text-fg bg-surface-2',
   group: 'font-semibold text-fg bg-surface-2/60',
-  command: 'text-accent',
+  command: 'text-link',
   debug: 'text-muted'
 }
 
@@ -207,28 +207,28 @@ export function LogPane({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col border border-border bg-surface">
+    <div className="flex h-full min-h-0 flex-col rounded-md bg-surface shadow-sm">
       <div className="flex flex-wrap items-center gap-2 border-b border-border px-2 py-1">
         {title && <span className="mr-2 max-w-64 truncate text-[12px] font-semibold">{title}</span>}
         <div className="relative w-52">
-          <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted" />
+          <AdoIcon name="Search" size={14} className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-muted" />
           <Input
             aria-label="Buscar no log"
             placeholder="Buscar no log"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && go(e.shiftKey ? -1 : 1)}
-            className="h-6 pl-7 text-[12px]"
+            className="h-7 pl-7 text-[12px]"
           />
         </div>
         {q && (
           <>
             <span className="narrow text-[12px] text-muted">{matches.length ? `${cur + 1} de ${matches.length}` : '0 resultados'}</span>
             <button type="button" aria-label="Resultado anterior" className="text-muted hover:text-fg" onClick={() => go(-1)}>
-              <ChevronUp className="size-4" />
+              <AdoIcon name="ChevronUp" size={16} />
             </button>
             <button type="button" aria-label="Próximo resultado" className="text-muted hover:text-fg" onClick={() => go(1)}>
-              <ChevronDown className="size-4" />
+              <AdoIcon name="ChevronDown" size={16} />
             </button>
           </>
         )}
@@ -250,19 +250,19 @@ export function LogPane({
             Seguir ao vivo
           </label>
         )}
-        <Button size="sm" variant="ghost" icon={<FileText className="size-3.5" />} onClick={() => setRaw((v) => !v)}>
+        <Button size="sm" variant="ghost" icon={<AdoIcon name="TextDocument" size={14} />} onClick={() => setRaw((v) => !v)}>
           {raw ? 'Log formatado' : 'Ver log bruto'}
         </Button>
-        <Button size="sm" variant="ghost" icon={<Download className="size-3.5" />} disabled={!text} onClick={() => downloadText(fileName, text ?? '')}>
+        <Button size="sm" variant="ghost" icon={<AdoIcon name="Download" size={14} />} disabled={!text} onClick={() => downloadText(fileName, text ?? '')}>
           Baixar
         </Button>
       </div>
       {raw ? (
-        <textarea readOnly value={text ?? ''} aria-label="Log bruto" className="min-h-0 flex-1 resize-none bg-bg p-2 font-mono text-[12.5px] leading-[18px] whitespace-pre outline-none" />
+        <textarea readOnly value={text ?? ''} aria-label="Log bruto" className="min-h-0 flex-1 resize-none bg-bg p-2 font-mono text-sm leading-[18px] whitespace-pre outline-none" />
       ) : (
         <div
           ref={boxRef}
-          className="min-h-0 flex-1 overflow-auto bg-bg font-mono text-[12.5px]"
+          className="min-h-0 flex-1 overflow-auto bg-bg font-mono text-sm"
           onScroll={(e) => {
             const el = e.currentTarget
             setScrollTop(el.scrollTop)
@@ -298,15 +298,15 @@ export function LogPane({
                         className="group w-14 min-w-14 shrink-0 px-2 text-right text-muted select-none hover:text-fg"
                       >
                         <span className="group-hover:hidden">{r.n}</span>
-                        <Link2 className="ml-auto hidden size-3 group-hover:block" />
+                        <AdoIcon name="Link" size={12} className="ml-auto hidden group-hover:block" />
                       </button>
                       {showTs && <span className="mr-2 shrink-0 text-muted">{r.ts.slice(11, 23)}</span>}
                       <span style={{ paddingLeft: r.depth * 14 }} className="pr-3">
                         {r.kind === 'group' ? (
                           <button type="button" className="inline-flex items-center gap-1" onClick={() => setToggled((t) => { const n = new Set(t); if (n.has(idx)) n.delete(idx); else n.add(idx); return n })}>
-                            {isOpen(idx) ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+                            {isOpen(idx) ? <AdoIcon name="ChevronDown" size={14} /> : <AdoIcon name="ChevronRight" size={14} />}
                             {r.segs.map((s, j) => <span key={j} style={s.style}>{s.text}</span>)}
-                            {r.size ? <span className="ml-2 text-[11px] font-normal text-muted">{r.size} linha(s)</span> : null}
+                            {r.size ? <span className="ml-2 text-[12px] font-normal text-muted">{r.size} linha(s)</span> : null}
                           </button>
                         ) : (
                           r.segs.map((s, j) => <span key={j} style={s.style}>{s.text}</span>)

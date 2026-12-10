@@ -1,6 +1,6 @@
 // Painéis de configuração do feed: permissões, views e fontes upstream.
 import { useEffect, useState } from 'react'
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Badge, Button, Empty, Field, Input, Modal, QueryView, Section, Select, Table } from '@/components/ui'
 import { useScope } from '@/lib/context'
 import {
@@ -100,17 +100,17 @@ export function PermissionsPanel({ org, feed }: { org: string; feed: Feed }) {
                 ))}
               </Select>
             </Field>
-            <Button variant="primary" icon={<Plus className="size-3.5" />} disabled={!picked} loading={setPerm.isPending} onClick={add}>
+            <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} disabled={!picked} loading={setPerm.isPending} onClick={add}>
               Adicionar
             </Button>
           </div>
           {!picked && debounced.trim().length >= 2 && (
-            <div className="max-h-48 overflow-auto rounded-sm border border-border">
+            <div className="max-h-48 overflow-auto rounded-md bg-surface shadow-callout">
               {hits.isLoading && <div className="px-3 py-2 text-muted">Buscando…</div>}
               {hits.isError && <div className="px-3 py-2 text-fail-ink">{errMsg(hits.error)}</div>}
               {hits.data && hits.data.length === 0 && <div className="px-3 py-2 text-muted">Nenhum usuário ou grupo encontrado.</div>}
               {(hits.data ?? []).map((h) => (
-                <button key={h.id} type="button" className="flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-surface-2" onClick={() => setPicked(h)}>
+                <button key={h.id} type="button" className="flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-row-hover" onClick={() => setPicked(h)}>
                   <span className="min-w-0 flex-1 truncate">{h.customDisplayName ?? h.providerDisplayName}</span>
                   {h.isContainer && <Badge>grupo</Badge>}
                 </button>
@@ -167,7 +167,7 @@ export function PermissionsPanel({ org, feed }: { org: string; feed: Feed }) {
                     <Button
                       size="sm"
                       variant="ghost"
-                      icon={<Trash2 className="size-3.5" />}
+                      icon={<AdoIcon name="Delete" size={14} />}
                       disabled={p.isInheritedRole || setPerm.isPending}
                       title={p.isInheritedRole ? 'Permissão herdada: remova na origem' : undefined}
                       onClick={() => {
@@ -198,7 +198,6 @@ export function ViewsPanel({ org, feed }: { org: string; feed: Feed }) {
   const [msg, setMsg] = useState<{ text: string; error?: boolean } | null>(null)
   const busy = act.isPending || update.isPending
   const fail = (e: unknown) => setMsg({ text: errMsg(e), error: true })
-
   return (
     <>
       <Section title="Adicionar view">
@@ -214,7 +213,7 @@ export function ViewsPanel({ org, feed }: { org: string; feed: Feed }) {
           </Field>
           <Button
             variant="primary"
-            icon={<Plus className="size-3.5" />}
+            icon={<AdoIcon name="CalculatorAddition" size={14} />}
             disabled={!name.trim() || busy}
             loading={act.isPending}
             onClick={() => {
@@ -293,7 +292,7 @@ export function ViewsPanel({ org, feed }: { org: string; feed: Feed }) {
                       <Button
                         size="sm"
                         variant="ghost"
-                        icon={<Trash2 className="size-3.5" />}
+                        icon={<AdoIcon name="Delete" size={14} />}
                         disabled={busy || v.type === 'implicit' || feed.defaultViewId === v.id}
                         title={v.type === 'implicit' ? 'Views do sistema não podem ser excluídas' : feed.defaultViewId === v.id ? 'Defina outra view como padrão antes' : undefined}
                         onClick={() => {
@@ -343,7 +342,7 @@ export function UpstreamsPanel({ org, feed }: { org: string; feed: Feed }) {
       <Section
         title={'Fontes upstream (' + list.length + ')'}
         actions={
-          <Button size="sm" variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setAdding(true)}>
+          <Button size="sm" variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setAdding(true)}>
             Adicionar fonte upstream
           </Button>
         }
@@ -387,12 +386,12 @@ export function UpstreamsPanel({ org, feed }: { org: string; feed: Feed }) {
                   const i = list.indexOf(u)
                   return (
                     <span className="flex justify-end gap-1">
-                      <Button size="sm" variant="ghost" aria-label="Subir" title="Subir" disabled={i === 0 || update.isPending} icon={<ArrowUp className="size-3.5" />} onClick={() => move(i, -1)} />
-                      <Button size="sm" variant="ghost" aria-label="Descer" title="Descer" disabled={i === list.length - 1 || update.isPending} icon={<ArrowDown className="size-3.5" />} onClick={() => move(i, 1)} />
+                      <Button size="sm" variant="ghost" aria-label="Subir" title="Subir" disabled={i === 0 || update.isPending} icon={<AdoIcon name="Up" size={14} />} onClick={() => move(i, -1)} />
+                      <Button size="sm" variant="ghost" aria-label="Descer" title="Descer" disabled={i === list.length - 1 || update.isPending} icon={<AdoIcon name="Down" size={14} />} onClick={() => move(i, 1)} />
                       <Button
                         size="sm"
                         variant="ghost"
-                        icon={<Trash2 className="size-3.5" />}
+                        icon={<AdoIcon name="Delete" size={14} />}
                         disabled={update.isPending}
                         onClick={() => {
                           if (window.confirm('Remover a fonte ' + u.name + ' (' + PROTOCOL_LABEL[protocolGroup(u.protocol)] + ')?')) save(list.filter((x) => x !== u), 'Fonte removida.')

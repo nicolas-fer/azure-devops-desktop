@@ -1,7 +1,7 @@
+import { AdoIcon } from '@/components/AdoIcon'
 // Menu "…" do commit: copiar SHA, procurar arquivos, nova branch, criar tag, cherry-pick e reverter.
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Copy, FolderSearch, GitBranchPlus, Tag, GitCommitHorizontal, Undo2 } from 'lucide-react'
 import { ActionMenu, CreateTagDialog, NewBranchDialog, RefOperationDialog, copyText, useFilesLink } from './common'
 import { commitVersion, type GitRepo } from '../repoApi'
 
@@ -28,17 +28,17 @@ export function CommitMenu({
       <ActionMenu
         title="Mais ações do commit"
         items={[
-          { key: 'sha', label: 'Copiar SHA completo', icon: <Copy className="size-3.5" />, onClick: () => void copyText(commitId) },
+          { key: 'sha', label: 'Copiar SHA completo', icon: <AdoIcon name="Copy" className="size-3.5" />, onClick: () => void copyText(commitId) },
           {
             key: 'files',
             label: 'Procurar arquivos',
-            icon: <FolderSearch className="size-3.5" />,
+            icon: <AdoIcon name="FolderSearch" size={16} />,
             onClick: () => navigate(filesLink(commitVersion(commitId)))
           },
-          { key: 'branch', label: 'Nova branch', icon: <GitBranchPlus className="size-3.5" />, divider: true, onClick: () => setDlg('branch') },
-          { key: 'tag', label: 'Criar tag', icon: <Tag className="size-3.5" />, onClick: () => setDlg('tag') },
-          { key: 'cherry', label: 'Cherry-pick', icon: <GitCommitHorizontal className="size-3.5" />, divider: true, onClick: () => setDlg('cherry-pick') },
-          { key: 'revert', label: 'Reverter', icon: <Undo2 className="size-3.5" />, onClick: () => setDlg('revert') }
+          { key: 'branch', label: 'Nova branch', icon: <AdoIcon name="BranchAdd" size={16} />, divider: true, onClick: () => setDlg('branch') },
+          { key: 'tag', label: 'Criar tag', icon: <AdoIcon name="Tag" className="size-3.5" />, onClick: () => setDlg('tag') },
+          { key: 'cherry', label: 'Cherry-pick', icon: <AdoIcon name="Commit" size={16} />, divider: true, onClick: () => setDlg('cherry-pick') },
+          { key: 'revert', label: 'Reverter', icon: <AdoIcon name="Undo" className="size-3.5" />, onClick: () => setDlg('revert') }
         ]}
       />
       {dlg === 'branch' && <NewBranchDialog open onClose={close} org={org} project={project} repo={repo.name} sha={commitId} />}

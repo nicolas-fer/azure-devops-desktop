@@ -4,7 +4,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQueries } from '@tanstack/react-query'
-import { List, Plus, Table2 } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import {
   Avatar,
   Empty,
@@ -20,7 +20,6 @@ import {
   TimeAgo,
   Button,
   Code,
-  Toolbar,
   cx,
   type Column,
   type Zone
@@ -242,15 +241,15 @@ export function PullRequestsScreen() {
               ))}
             </Select>
             <div className="flex items-center" role="group" aria-label="Visualização">
-              <IconButton title="Linhas" aria-pressed={view === 'linhas'} className={cx(view === 'linhas' && 'bg-surface-2 text-fg')} onClick={() => pickView('linhas')}>
-                <List className="size-4" />
+              <IconButton title="Linhas" aria-pressed={view === 'linhas'} className={cx(view === 'linhas' && 'bg-tint')} onClick={() => pickView('linhas')}>
+                <AdoIcon name="ViewList" size={16} />
               </IconButton>
-              <IconButton title="Tabela" aria-pressed={view === 'tabela'} className={cx(view === 'tabela' && 'bg-surface-2 text-fg')} onClick={() => pickView('tabela')}>
-                <Table2 className="size-4" />
+              <IconButton title="Tabela" aria-pressed={view === 'tabela'} className={cx(view === 'tabela' && 'bg-tint')} onClick={() => pickView('tabela')}>
+                <AdoIcon name="Table" size={16} />
               </IconButton>
             </div>
             <ExternalButton url={portalUrl} />
-            <Button variant="primary" icon={<Plus className="size-3.5" />} disabled={!defaultRepo} onClick={() => newPr()}>
+            <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} disabled={!defaultRepo} onClick={() => newPr()}>
               Nova pull request
             </Button>
           </>
@@ -268,12 +267,8 @@ export function PullRequestsScreen() {
         targets={options.targets}
         tags={options.tags}
         branchSuggestions={options.sources}
+        zones={tab !== 'meus' && zoneItems.length > 1 ? <Standings items={zoneItems} value={zoneFilter} onSelect={(k) => setZoneFilter(k)} /> : undefined}
       />
-      {tab !== 'meus' && zoneItems.length > 1 && (
-        <Toolbar className="py-2">
-          <Standings items={zoneItems} value={zoneFilter} onSelect={(k) => setZoneFilter(k)} />
-        </Toolbar>
-      )}
 
       <div className="min-h-0 flex-1 overflow-auto">
         {tab === 'meus' ? (

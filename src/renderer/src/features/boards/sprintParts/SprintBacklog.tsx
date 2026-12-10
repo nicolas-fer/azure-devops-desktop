@@ -4,7 +4,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { DndContext, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { GripVertical, Plus } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import type { Zone } from '@/lib/zones'
 import { Button, Empty, ErrorBox, IdCell, Person, StateLabel } from '@/components/ui'
 import { asIdentity, isBlocked, patchWorkItem, typeIcon, wiKey, type TeamIteration, type WorkItem } from '../lib'
@@ -22,19 +22,18 @@ function SortableRow({ row, selected, checked, zone, onToggle, onOpen, children 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: row.w.id, disabled: !row.top })
   const f = row.w.fields
   const ico = typeIcon(f['System.WorkItemType'])
-  const Icon = ico.icon
   return (
     <tr
       ref={setNodeRef}
       style={{ transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined, transition, opacity: isDragging ? 0.5 : 1 }}
       onClick={() => onOpen(row.w.id)}
-      className={`h-9 cursor-pointer border-b border-border hover:bg-surface-2 ${selected ? 'bg-surface-2' : 'bg-surface'}`}
+      className={`h-9 cursor-pointer border-b border-grid-line hover:bg-row-hover ${selected ? 'bg-row-selected' : 'bg-surface'}`}
     >
       <td className="w-24 px-2" onClick={(e) => e.stopPropagation()}>
         <span className="flex items-center gap-1">
           {row.top ? (
             <button type="button" aria-label="Arrastar para reordenar" className="cursor-grab text-muted active:cursor-grabbing" {...attributes} {...listeners}>
-              <GripVertical className="size-4" />
+              <AdoIcon name="GripperDotsVertical" size={16} />
             </button>
           ) : (
             <span className="inline-block size-4" />
@@ -45,7 +44,7 @@ function SortableRow({ row, selected, checked, zone, onToggle, onOpen, children 
       </td>
       <td className="min-w-0 px-3">
         <span className="flex items-center gap-2" style={{ paddingLeft: row.depth * 20 }}>
-          <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
+          <AdoIcon name={ico.icon} size={14} className="shrink-0" style={{ color: ico.color }} />
           <IdCell className="text-[12px]">#{row.w.id}</IdCell>
           <span className="truncate">{f['System.Title']}</span>
           {isBlocked(f) && <StateLabel zone="fail">Bloqueado</StateLabel>}
@@ -182,10 +181,10 @@ export function SprintBacklog({
         mineCount={items.filter(mine).length}
         extra={
           <>
-            <Button size="sm" variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setNewOpen(true)}>
+            <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={16} />} onClick={() => setNewOpen(true)}>
               Novo work item
             </Button>
-            <Button size="sm" variant={planning ? 'primary' : 'default'} onClick={() => setPlanning((p) => !p)}>
+            <Button variant={planning ? 'primary' : 'default'} onClick={() => setPlanning((p) => !p)}>
               Planejamento
             </Button>
           </>
@@ -203,7 +202,7 @@ export function SprintBacklog({
               <SortableContext items={topIds} strategy={verticalListSortingStrategy}>
                 <table className="w-full border-collapse text-sm">
                   <thead>
-                    <tr className="border-b-2 border-rule-strong colhead">
+                    <tr className="border-b border-border colhead">
                       <th className="h-8 px-2 text-left">Ordem</th>
                       <th className="h-8 px-3 text-left">Título</th>
                       <th className="h-8 px-3 text-left">Estado</th>
@@ -225,7 +224,7 @@ export function SprintBacklog({
         </div>
         {planning && (
           <aside className="flex w-72 shrink-0 flex-col gap-2 overflow-auto border-l border-border bg-surface p-3" aria-label="Planejamento">
-            <h3 className="colhead border-b-2 border-rule-strong pb-1">Planejamento</h3>
+            <h3 className="text-base font-semibold border-b border-border pb-1">Planejamento</h3>
             <p className="text-[12px] text-muted">
               {picked.size === 0 ? 'Marque itens na lista para movê-los a outro sprint.' : `${picked.size} ${picked.size === 1 ? 'item selecionado' : 'itens selecionados'}. Escolha o sprint de destino:`}
             </p>
@@ -236,7 +235,7 @@ export function SprintBacklog({
                     type="button"
                     disabled={picked.size === 0 || i.id === sprint.id || moveTo.isPending}
                     onClick={() => moveTo.mutate(i.path)}
-                    className="flex w-full flex-col items-start border-l-[3px] border-transparent px-3 py-1.5 text-left hover:bg-surface-2 disabled:opacity-50"
+                    className="flex w-full flex-col items-start border-l-[3px] border-transparent px-3 py-1.5 text-left hover:bg-surface-2 disabled:text-disabled"
                   >
                     <span className="truncate">
                       {i.name}

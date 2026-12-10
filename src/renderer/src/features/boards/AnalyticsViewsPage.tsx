@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ExternalLink, Pencil, Plus, Search, Star, Trash2 } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { openExternal, seg, webUrl } from '@/lib/api'
 import { isMe, useMe, useScope, useTeams } from '@/lib/context'
 import {
@@ -8,7 +8,6 @@ import {
   ErrorBox,
   ExternalButton,
   IconButton,
-  Input,
   Loading,
   Modal,
   PageHeader,
@@ -16,6 +15,7 @@ import {
   Table,
   Tabs,
   Toolbar,
+  ToolbarSearch,
   type Column
 } from '@/components/ui'
 import {
@@ -85,7 +85,7 @@ export function AnalyticsViewsPage() {
           title={isFav(v) ? 'Remover dos favoritos' : 'Favoritar'}
           className="inline-flex items-center justify-center text-muted hover:text-progress-ink"
         >
-          <Star className={`size-4 ${isFav(v) ? 'fill-zone-progress text-zone-progress' : ''}`} />
+          <AdoIcon name={isFav(v) ? 'FavoriteStarFill' : 'FavoriteStar'} className={`size-4 ${isFav(v) ? 'text-zone-progress' : ''}`} />
         </button>
       )
     },
@@ -94,7 +94,7 @@ export function AnalyticsViewsPage() {
       header: 'Nome',
       width: 280,
       sortValue: (v) => v.name,
-      render: (v) => <span className="font-semibold text-new-ink hover:underline">{v.name}</span>
+      render: (v) => <span className="font-semibold text-link hover:text-link-hover hover:underline">{v.name}</span>
     },
     {
       key: 'description',
@@ -115,10 +115,10 @@ export function AnalyticsViewsPage() {
               setWizardOpen(true)
             }}
           >
-            <Pencil className="size-3.5" />
+            <AdoIcon name="Edit" className="size-3.5" />
           </IconButton>
           <IconButton title="Excluir" onClick={() => setDeleteTarget(v)}>
-            <Trash2 className="size-3.5 text-fail-ink" />
+            <AdoIcon name="Delete" className="size-3.5 text-fail-ink" />
           </IconButton>
         </div>
       )
@@ -134,7 +134,7 @@ export function AnalyticsViewsPage() {
             <ExternalButton url={portalUrl} label="Abrir no portal" />
             <Button
               variant="primary"
-              icon={<Plus className="size-3.5" />}
+              icon={<AdoIcon name="CalculatorAddition" className="size-3.5" />}
               onClick={() => {
                 setEditing(null)
                 setWizardOpen(true)
@@ -156,15 +156,7 @@ export function AnalyticsViewsPage() {
       </PageHeader>
 
       <Toolbar>
-        <div className="relative w-72">
-          <Search className="pointer-events-none absolute top-1.5 left-2 size-4 text-muted" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filtrar views…"
-            className="pl-7"
-          />
-        </div>
+        <ToolbarSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Filtrar views…" aria-label="Filtrar views" />
       </Toolbar>
 
       {viewsQ.isLoading && <Loading label="Carregando Analytics views…" />}
@@ -180,7 +172,7 @@ export function AnalyticsViewsPage() {
             }}
           />
           <div className="px-6">
-            <Button icon={<ExternalLink className="size-3.5" />} onClick={() => openExternal(portalUrl)}>
+            <Button icon={<AdoIcon name="NavigateExternalInline" className="size-3.5" />} onClick={() => openExternal(portalUrl)}>
               Abrir Analytics views no portal
             </Button>
           </div>

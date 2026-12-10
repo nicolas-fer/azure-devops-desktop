@@ -1,10 +1,10 @@
-// Faixas de zona: o gesto assinatura do design system.
-// Todo estado do Azure DevOps é mapeado para uma das zonas abaixo.
+// Zonas de estado: todo estado do Azure DevOps é mapeado para uma das zonas abaixo,
+// e cada zona tem a cor de status do portal (verde, azul, laranja, vermelho, cinza).
 
 /** review = em revisão/teste (Code Review, Ready For Testing…), separado de progress (em andamento). */
 export type Zone = 'done' | 'progress' | 'review' | 'fail' | 'new' | 'idle'
 
-/** Cor de preenchimento da zona (faixa de 4px, quadradinho 8px). */
+/** Cor de preenchimento da zona (bolinha de estado, barra de progresso). */
 export const zoneBg: Record<Zone, string> = {
   done: 'bg-zone-done',
   progress: 'bg-zone-progress',
@@ -12,16 +12,6 @@ export const zoneBg: Record<Zone, string> = {
   fail: 'bg-zone-fail',
   new: 'bg-zone-new',
   idle: 'bg-zone-idle'
-}
-
-/** Cor de texto com contraste AA para rótulos de estado. */
-export const zoneInk: Record<Zone, string> = {
-  done: 'text-done-ink',
-  progress: 'text-progress-ink',
-  review: 'text-review-ink',
-  fail: 'text-fail-ink',
-  new: 'text-new-ink',
-  idle: 'text-muted'
 }
 
 // Estados intermediários com nome próprio (processos customizados costumam ter vários na categoria InProgress)
@@ -62,7 +52,7 @@ export function buildZone(status?: string, result?: string): Zone {
     case 'succeeded':
       return 'done'
     case 'partiallySucceeded':
-      return 'progress'
+      return 'review'
     case 'failed':
       return 'fail'
     case 'canceled':

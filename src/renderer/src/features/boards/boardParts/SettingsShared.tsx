@@ -28,7 +28,7 @@ export function SaveBar({ onSave, saving, error, saved, disabled }: { onSave: ()
 export function SectionTitle({ title, hint }: { title: string; hint?: ReactNode }) {
   return (
     <div className="mb-3">
-      <div className="narrow text-[15px] font-bold">{title}</div>
+      <div className="text-base font-semibold">{title}</div>
       {hint && <div className="text-[12px] text-muted">{hint}</div>}
     </div>
   )

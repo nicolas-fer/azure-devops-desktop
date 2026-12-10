@@ -1,6 +1,6 @@
+import { AdoIcon } from '@/components/AdoIcon'
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Pencil, Plus, Power, Trash2 } from 'lucide-react'
 import { ado, seg, webUrl } from '@/lib/api'
 import { isMe, useMe, useScope } from '@/lib/context'
 import {
@@ -19,6 +19,8 @@ import {
   StateLabel,
   Table,
   TimeAgo,
+  Toolbar,
+  ToolbarGroup,
   type Zone
 } from '@/components/ui'
 import { errMsg, useProjectDetail } from './shared'
@@ -123,14 +125,13 @@ export function Notifications() {
       <PageHeader
         title="Notificações"
         subtitle={subs.data ? `${scoped.length} ${scoped.length === 1 ? 'assinatura' : 'assinaturas'}` : undefined}
-        breadcrumb={<span>Configurações do projeto · {project}</span>}
         actions={
           <div className="flex items-center gap-2">
             <ExternalButton url={webUrl(org, `${seg(project)}/_settings/notifications`)} />
             {projectId && (
               <Button
                 variant="primary"
-                icon={<Plus className="size-3.5" />}
+                icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />}
                 onClick={() => {
                   setEditing(null)
                   setWizardOpen(true)
@@ -149,7 +150,7 @@ export function Notifications() {
         {actionError && !deleting && <ErrorBox error={actionError} className="mx-0 my-0" />}
         {subs.data && detail.data && (
           <>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Toolbar className="mx-0! my-0!">
               <Standings
                 items={[
                   { key: 'enabled', label: 'Ativas', zone: 'done', count: enabledCount },
@@ -158,9 +159,10 @@ export function Notifications() {
                 value={filter}
                 onSelect={setFilter}
               />
-              <div className="flex-1" />
-              <MineToggle active={onlyMine} onChange={setOnlyMine} label="Criadas por mim" />
-            </div>
+              <ToolbarGroup end>
+                <MineToggle active={onlyMine} onChange={setOnlyMine} label="Criadas por mim" />
+              </ToolbarGroup>
+            </Toolbar>
 
             {scoped.length === 0 ? (
               <Empty title="Nenhuma assinatura neste projeto">As notificações criadas pelos usuários para este projeto aparecem aqui.</Empty>
@@ -173,7 +175,6 @@ export function Notifications() {
                     persistKey={`projectSettings.notifications.${category}`}
                     rows={items}
                     rowKey={(s) => s.id}
-                    zone={(s) => statusInfo(s.status).zone}
                     mine={(s) => isMe(me.data, s.subscriber)}
                     columns={[
                       {
@@ -213,7 +214,7 @@ export function Notifications() {
                               disabled={toggle.isPending}
                               onClick={() => toggle.mutate(s)}
                             >
-                              <Power className={`size-3.5 ${isEnabled(s) ? 'text-done-ink' : 'text-muted'}`} />
+                              <AdoIcon name="Power" size={16} className={`size-3.5 ${isEnabled(s) ? 'text-done-ink' : 'text-muted'}`} />
                             </IconButton>
                             <IconButton
                               title="Editar assinatura"
@@ -222,7 +223,7 @@ export function Notifications() {
                                 setWizardOpen(true)
                               }}
                             >
-                              <Pencil className="size-3.5" />
+                              <AdoIcon name="Edit" size={16} className="size-3.5" />
                             </IconButton>
                             <IconButton
                               title="Excluir assinatura"
@@ -231,7 +232,7 @@ export function Notifications() {
                                 setDeleting(s)
                               }}
                             >
-                              <Trash2 className="size-3.5" />
+                              <AdoIcon name="Delete" size={16} className="size-3.5" />
                             </IconButton>
                           </span>
                         )

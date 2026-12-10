@@ -1,8 +1,8 @@
 // Núcleo compartilhado de Boards: REST 7.1, WIQL, tipos/estados, árvores de classificação, times e helpers.
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
-import { Bug, BookOpen, SquareCheck, Crown, Trophy, CircleAlert, Circle, type LucideIcon } from 'lucide-react'
 import { ado, adoList, seg, webUrl, type IdentityRef, type Team } from '@/lib/api'
+import type { AdoIconName } from '@/components/AdoIcon'
 import { useTeams } from '@/lib/context'
 import { workItemZone, type Zone } from '@/lib/zones'
 
@@ -80,16 +80,16 @@ export const teamPath = (project: string, team: string) => `${seg(project)}/${se
 
 export const webItemUrl = (org: string, project: string, id: number | string) => webUrl(org, `${seg(project)}/_workitems/edit/${id}`)
 
-export const TYPE_ICON: Record<string, { icon: LucideIcon; color: string }> = {
-  Bug: { icon: Bug, color: '#D93A3A' },
-  Task: { icon: SquareCheck, color: '#E3A008' },
-  'User Story': { icon: BookOpen, color: '#2F6FDE' },
-  Epic: { icon: Crown, color: '#8A5A2B' },
-  Feature: { icon: Trophy, color: '#2D6E8A' },
-  Issue: { icon: CircleAlert, color: '#9A6C00' }
+export const TYPE_ICON: Record<string, { icon: AdoIconName; color: string }> = {
+  Bug: { icon: 'Bug', color: '#D93A3A' },
+  Task: { icon: 'CheckboxChecked', color: '#E3A008' },
+  'User Story': { icon: 'BookOpen', color: '#2F6FDE' },
+  Epic: { icon: 'Crown', color: '#8A5A2B' },
+  Feature: { icon: 'Trophy', color: '#2D6E8A' },
+  Issue: { icon: 'IssueSolid', color: '#9A6C00' }
 }
 /** Ícone pelo tipo; tipos customizados (ex.: "Bug Story", "QA Story") caem no mais próximo pelo nome. */
-export function typeIcon(type?: string): { icon: LucideIcon; color: string } {
+export function typeIcon(type?: string): { icon: AdoIconName; color: string } {
   const exact = TYPE_ICON[type ?? '']
   if (exact) return exact
   const t = (type ?? '').toLowerCase()
@@ -98,7 +98,7 @@ export function typeIcon(type?: string): { icon: LucideIcon; color: string } {
   if (t.includes('task') || t.includes('tarefa')) return TYPE_ICON.Task!
   if (t.includes('feature')) return TYPE_ICON.Feature!
   if (t.includes('epic') || t.includes('épico')) return TYPE_ICON.Epic!
-  return { icon: Circle, color: '#5D6B6B' }
+  return { icon: 'Circle', color: '#5D6B6B' }
 }
 
 /** Converte o campo de identidade (objeto ou string "Nome <email>") em IdentityRef. */

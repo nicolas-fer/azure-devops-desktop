@@ -2,7 +2,7 @@
 // Segredo existente que o usuário não alterou não é reenviado (o valor vem vazio da API).
 import { useEffect, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, Trash2 } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, ErrorBox, IconButton, Input, Modal } from '@/components/ui'
 import { ado, seg } from '@/lib/api'
 import { useScope } from '@/lib/context'
@@ -94,14 +94,14 @@ export function VariablesDialog({
       }
     >
       <div className="flex flex-col gap-3">
-        <div className="grid grid-cols-[1fr_1.4fr_72px_150px_32px] items-end gap-2 text-[11px] font-semibold text-fg">
+        <div className="grid grid-cols-[1fr_1.4fr_72px_150px_32px] items-end gap-2 text-[12px] font-semibold text-fg">
           <span>Nome</span>
           <span>Valor</span>
           <span>Secreto</span>
           <span>Permitir que os usuários substituam este valor ao executar este pipeline</span>
           <span />
         </div>
-        {rows.length === 0 && <p className="text-[12px] text-fg opacity-70">Nenhuma variável definida.</p>}
+        {rows.length === 0 && <p className="text-[12px] text-muted">Nenhuma variável definida.</p>}
         {rows.map((r) => {
           const hiddenSecret = r.isSecret && r.origSecret && !r.touched
           return (
@@ -120,7 +120,7 @@ export function VariablesDialog({
                 <input type="checkbox" className="size-4" checked={r.allowOverride} onChange={(e) => update(r.key, { allowOverride: e.target.checked })} />
               </label>
               <IconButton title="Remover variável" onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))}>
-                <Trash2 className="size-3.5" />
+                <AdoIcon name="Delete" className="size-3.5" />
               </IconButton>
             </div>
           )
@@ -128,7 +128,7 @@ export function VariablesDialog({
         <div>
           <Button
             size="sm"
-            icon={<Plus className="size-3.5" />}
+            icon={<AdoIcon name="CalculatorAddition" className="size-3.5" />}
             onClick={() => setRows((rs) => [...rs, { key: newKey(), name: '', value: '', isSecret: false, allowOverride: false, origSecret: false, touched: true }])}
           >
             Adicionar variável

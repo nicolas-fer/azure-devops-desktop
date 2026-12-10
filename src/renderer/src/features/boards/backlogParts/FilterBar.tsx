@@ -1,7 +1,7 @@
 // Barra de filtros do backlog: palavra-chave, Tipos, Atribuído a, Estados, Tags, Área e Iteração.
-import { useMemo, useState } from 'react'
-import { ChevronDown, Search, X } from 'lucide-react'
-import { Button, cx, Input } from '@/components/ui'
+import { useMemo, useState, type ReactNode } from 'react'
+import { AdoIcon } from '@/components/AdoIcon'
+import { Button, Input, Toolbar, ToolbarGroup, ToolbarSearch, cx, filterTriggerCls } from '@/components/ui'
 import type { WorkItem } from '../lib'
 import { assignedKey, assignedLabel, filtersActive, NO_FILTERS, tagsOf, UNASSIGNED, type Filters } from './model'
 import { Popover } from './menus'
@@ -15,14 +15,11 @@ function MultiSelect({ label, options, value, onChange }: { label: string; optio
         <button
           type="button"
           onClick={toggle}
-          className={cx(
-            'inline-flex h-7 items-center gap-1.5 rounded-sm border px-2 text-sm whitespace-nowrap',
-            value.length ? 'border-rule-strong bg-surface-2 font-semibold' : 'border-border bg-surface hover:bg-surface-2'
-          )}
+          className={cx(filterTriggerCls, 'inline-flex items-center gap-1.5 whitespace-nowrap', value.length > 0 && 'font-semibold')}
         >
           {label}
-          {value.length > 0 && <span className="narrow text-[12px]">· {value.length}</span>}
-          <ChevronDown className="size-3.5 text-muted" />
+          {value.length > 0 && <span className="narrow rounded-full bg-tint px-2 text-[12px] font-semibold">· {value.length}</span>}
+          <AdoIcon name="ChevronDown" size={14} className="text-muted" />
         </button>
       )}
     >
@@ -58,13 +55,16 @@ export function FilterBar({
   onChange,
   items,
   typeNames,
-  iterationPaths
+  iterationPaths,
+  extra
 }: {
   filters: Filters
   onChange: (f: Filters) => void
   items: WorkItem[]
   typeNames: string[]
   iterationPaths: { path: string; label: string }[]
+  /** Controles de filtro da tela (ex.: Atribuídos a mim), antes dos dropdowns */
+  extra?: ReactNode
 }) {
   const opts = useMemo(() => {
     const states = new Set<string>()
@@ -93,28 +93,22 @@ export function FilterBar({
   }, [items, typeNames, iterationPaths])
   const set = (patch: Partial<Filters>) => onChange({ ...filters, ...patch })
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-border px-6 py-2">
-      <div className="relative">
-        <Search className="pointer-events-none absolute top-2 left-2 size-3.5 text-muted" />
-        <Input
-          value={filters.text}
-          onChange={(e) => set({ text: e.target.value })}
-          placeholder="Filtrar por palavra-chave"
-          aria-label="Filtrar por palavra-chave"
-          className="w-60 pl-7"
-        />
-      </div>
-      <MultiSelect label="Tipos" options={opts.types} value={filters.types} onChange={(v) => set({ types: v })} />
-      <MultiSelect label="Atribuído a" options={opts.assigned} value={filters.assigned} onChange={(v) => set({ assigned: v })} />
-      <MultiSelect label="Estados" options={opts.states} value={filters.states} onChange={(v) => set({ states: v })} />
-      <MultiSelect label="Tags" options={opts.tags} value={filters.tags} onChange={(v) => set({ tags: v })} />
-      <MultiSelect label="Área" options={opts.areas} value={filters.areas} onChange={(v) => set({ areas: v })} />
-      <MultiSelect label="Iteração" options={opts.iterations} value={filters.iterations} onChange={(v) => set({ iterations: v })} />
-      {filtersActive(filters) && (
-        <Button size="sm" variant="ghost" icon={<X className="size-3.5" />} onClick={() => onChange(NO_FILTERS)}>
-          Limpar filtros
-        </Button>
-      )}
-    </div>
+    <Toolbar>
+      <ToolbarSearch value={filters.text} onChange={(e) => set({ text: e.target.value })} placeholder="Filtrar por palavra-chave" aria-label="Filtrar por palavra-chave" />
+      <ToolbarGroup end wrap>
+        {extra}
+        <MultiSelect label="Tipos" options={opts.types} value={filters.types} onChange={(v) => set({ types: v })} />
+        <MultiSelect label="Atribuído a" options={opts.assigned} value={filters.assigned} onChange={(v) => set({ assigned: v })} />
+        <MultiSelect label="Estados" options={opts.states} value={filters.states} onChange={(v) => set({ states: v })} />
+        <MultiSelect label="Tags" options={opts.tags} value={filters.tags} onChange={(v) => set({ tags: v })} />
+        <MultiSelect label="Área" options={opts.areas} value={filters.areas} onChange={(v) => set({ areas: v })} />
+        <MultiSelect label="Iteração" options={opts.iterations} value={filters.iterations} onChange={(v) => set({ iterations: v })} />
+        {filtersActive(filters) && (
+          <Button variant="ghost" icon={<AdoIcon name="Cancel" size={14} />} onClick={() => onChange(NO_FILTERS)}>
+            Limpar filtros
+          </Button>
+        )}
+      </ToolbarGroup>
+    </Toolbar>
   )
 }

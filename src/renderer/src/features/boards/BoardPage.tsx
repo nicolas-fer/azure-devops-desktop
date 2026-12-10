@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { DndContext, PointerSensor, rectIntersection, useDroppable, useSensor, useSensors, type CollisionDetection, type DragEndEvent } from '@dnd-kit/core'
-import { ChevronDown, ChevronRight, Eye, Info, ListTree, Maximize2, Minimize2, Plus, Settings } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { ado, adoList, openExternal, seg, webUrl } from '@/lib/api'
 import { useScope, useMe, isMe } from '@/lib/context'
 import { workItemZone, type Zone } from '@/lib/zones'
@@ -21,6 +21,7 @@ import {
   Standings,
   Tabs,
   Toolbar,
+  ToolbarGroup,
   ZoneSquare,
   ErrorBox,
   Loading
@@ -416,7 +417,7 @@ export function BoardPage() {
     if (collapsedCols.includes(c.id)) {
       return (
         <DropCell key={`${c.id}-${lane?.id ?? 'all'}`} id={`cell-${c.id}-${lane?.id ?? 'all'}`} data={{ col: c, lane, done: false }} width={COLLAPSED_W} className="items-center py-2 text-muted">
-          <span className="narrow text-[12px] font-bold">{inCell.length}</span>
+          <span className="narrow text-[12px] font-semibold">{inCell.length}</span>
         </DropCell>
       )
     }
@@ -446,7 +447,7 @@ export function BoardPage() {
               }}
               placeholder="Digite o título e tecle Enter"
               aria-label="Título do novo item"
-              className="h-9 w-full rounded-sm border border-focus bg-surface px-2 text-sm text-fg outline-none"
+              className="h-8 w-full rounded-sm border border-focus bg-surface px-2 text-sm text-fg outline-none"
             />
           )}
           {list.map((w) => cardFor(w, lane))}
@@ -478,21 +479,21 @@ export function BoardPage() {
           aria-label={`Expandir coluna ${c.name}`}
           onClick={() => toggleIn(collapsedCols, setCollapsedCols, c.id)}
           style={{ width: COLLAPSED_W }}
-          className="flex h-32 shrink-0 flex-col items-center gap-1 border-b-2 border-rule-strong pt-1 hover:bg-surface-2"
+          className="flex h-32 shrink-0 flex-col items-center gap-1 border-b border-border pt-1 hover:bg-fill"
         >
-          <ChevronRight className="size-3.5 text-muted" />
-          <span className="narrow text-[13px] font-bold tracking-[0.04em] uppercase [writing-mode:vertical-rl]">{c.name}</span>
+          <AdoIcon name="ChevronRight" className="size-3.5 text-muted" />
+          <span className="text-sm font-semibold [writing-mode:vertical-rl]">{c.name}</span>
         </button>
       )
     }
     return (
       <div key={c.id} style={{ width: colWidth(c) }} className="shrink-0">
-        <div className="flex h-8 items-center gap-2 border-b-2 border-rule-strong">
+        <div className="flex h-8 items-center gap-2 border-b border-border">
           <ZoneSquare zone={colZone(c)} />
-          <span className="narrow truncate text-[13px] font-bold tracking-[0.04em] uppercase" title={c.name}>
+          <span className="truncate text-sm font-semibold" title={c.name}>
             {c.name}
           </span>
-          <span className="narrow text-[15px] font-bold">{n}</span>
+          <span className="narrow text-[15px] font-semibold">{n}</span>
           {limit > 0 && (
             <span
               className={`narrow rounded-sm px-1 text-[12px] font-semibold ${state === 'over' ? 'bg-zone-fail/15 text-fail-ink' : state === 'full' ? 'bg-zone-progress/20 text-progress-ink' : 'text-muted'}`}
@@ -505,14 +506,14 @@ export function BoardPage() {
             <Popover
               trigger={({ toggle }) => (
                 <IconButton title="Definição de pronto" onClick={toggle} className="size-6">
-                  <Info className="size-3.5" />
+                  <AdoIcon name="Info" className="size-3.5" />
                 </IconButton>
               )}
               width={260}
             >
               {() => (
                 <div className="px-3 py-2 text-sm whitespace-pre-wrap">
-                  <div className="colhead mb-1">Definição de pronto</div>
+                  <div className="text-sm font-semibold mb-1">Definição de pronto</div>
                   {c.description}
                 </div>
               )}
@@ -521,19 +522,19 @@ export function BoardPage() {
           <span className="flex-1" />
           {i === 0 && (
             <IconButton title="Novo item no topo da coluna" onClick={() => setQuickAdd(true)} disabled={!level} className="size-6">
-              <Plus className="size-3.5" />
+              <AdoIcon name="CalculatorAddition" className="size-3.5" />
             </IconButton>
           )}
           {canCollapse(i) && (
             <IconButton title="Recolher coluna" onClick={() => toggleIn(collapsedCols, setCollapsedCols, c.id)} className="size-6">
-              <ChevronDown className="size-3.5 rotate-90" />
+              <AdoIcon name="ChevronDown" className="size-3.5 rotate-90" />
             </IconButton>
           )}
         </div>
         {c.isSplit && (
           <div className="flex gap-2 pt-1 text-[12px] text-muted">
-            <span className="narrow flex-1 tracking-[0.04em] uppercase">Fazendo</span>
-            <span className="narrow flex-1 tracking-[0.04em] uppercase">Concluído</span>
+            <span className="flex-1">Fazendo</span>
+            <span className="flex-1">Concluído</span>
           </div>
         )}
       </div>
@@ -544,8 +545,9 @@ export function BoardPage() {
     <PageHeader
       title="Quadro"
       subtitle={
-        <span className="flex flex-wrap items-center gap-3">
-          <Select value={teamName} onChange={(e) => setTeam(e.target.value)} className="h-7 w-auto min-w-44 font-semibold" aria-label="Time">
+        // Seletor de time nunca encolhe nem quebra (sempre visível); o sprint atual é o que cede, com reticências
+        <span className="flex min-w-0 flex-nowrap items-center gap-3">
+          <Select value={teamName} onChange={(e) => setTeam(e.target.value)} className="h-8 w-auto min-w-44 shrink-0 font-semibold" aria-label="Time">
             {(teams.data ?? []).map((t) => (
               <option key={t.id} value={t.name}>
                 {t.name}
@@ -558,9 +560,10 @@ export function BoardPage() {
               aria-pressed={sprintOnly}
               title="Mostrar só o sprint atual"
               onClick={() => setSprintOnly((v) => !v)}
-              className={`colhead rounded-sm px-1 whitespace-nowrap hover:text-fg ${sprintOnly ? 'text-fg underline decoration-2 underline-offset-4' : ''}`}
+              className={`colhead min-w-0 truncate rounded-sm px-1 hover:text-fg ${sprintOnly ? 'text-fg underline decoration-2 underline-offset-4' : ''}`}
             >
-              {curIter.name} · {fmtRange(curIter.attributes?.startDate, curIter.attributes?.finishDate)}
+              {curIter.name}
+              {fmtRange(curIter.attributes?.startDate, curIter.attributes?.finishDate) && ` · ${fmtRange(curIter.attributes?.startDate, curIter.attributes?.finishDate)}`}
             </button>
           )}
         </span>
@@ -570,8 +573,7 @@ export function BoardPage() {
           {boardUrl && <ExternalButton url={boardUrl} label="Configurar quadro" />}
           <Button
             variant="ghost"
-            size="sm"
-            icon={<ListTree className="size-3.5" />}
+            icon={<AdoIcon name="ListTree" size={16} />}
             disabled={!level}
             onClick={() => navigate(`/${org}/${seg(project)}/boards/backlogs?team=${encodeURIComponent(teamName)}&level=${encodeURIComponent(level?.name ?? '')}`)}
           >
@@ -580,7 +582,7 @@ export function BoardPage() {
           <Popover
             align="right"
             trigger={({ toggle }) => (
-              <Button variant="ghost" size="sm" icon={<Eye className="size-3.5" />} onClick={toggle}>
+              <Button variant="ghost" icon={<AdoIcon name="EyeShow" className="size-3.5" />} onClick={toggle}>
                 Opções de exibição
               </Button>
             )}
@@ -588,7 +590,7 @@ export function BoardPage() {
             {() => (
               <div className="flex flex-col py-1">
                 {DISPLAY_LABELS.map(([k, label]) => (
-                  <label key={k} className="flex min-h-7 cursor-pointer items-center gap-2 px-3 text-sm whitespace-nowrap hover:bg-surface-2">
+                  <label key={k} className="flex min-h-7 cursor-pointer items-center gap-2 px-3 text-sm whitespace-nowrap hover:bg-fill">
                     <input type="checkbox" checked={display[k]} onChange={(e) => updatePrefs({ ...prefs, display: { ...display, [k]: e.target.checked } })} />
                     {label}
                   </label>
@@ -597,12 +599,12 @@ export function BoardPage() {
             )}
           </Popover>
           <IconButton title={full ? 'Sair da tela cheia' : 'Tela cheia'} onClick={toggleFull}>
-            {full ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+            {full ? <AdoIcon name="Minimize" size={16} /> : <AdoIcon name="Maximize" size={16} />}
           </IconButton>
           <IconButton title="Configurações do quadro" onClick={() => setSettingsOpen(true)} disabled={!board}>
-            <Settings className="size-4" />
+            <AdoIcon name="Settings" className="size-4" />
           </IconButton>
-          <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setCreating(true)} disabled={!level}>
+          <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" className="size-3.5" />} onClick={() => setCreating(true)} disabled={!level}>
             Novo item
           </Button>
         </>
@@ -627,16 +629,16 @@ export function BoardPage() {
     <div ref={rootRef} className={`flex min-h-0 flex-1 flex-col ${full ? 'bg-surface' : ''}`}>
       {header}
       <Toolbar>
+        {/* Contadores direto na Toolbar: ocupam uma linha própria que quebra; o resto fica na linha de baixo */}
         <QueryView query={items}>{() => <Standings items={standings} value={colF} onSelect={(k) => setColF(k)} />}</QueryView>
-        {colF && (
-          <Button size="sm" variant="ghost" onClick={() => setColF(null)}>
-            Mostrar todas as colunas
-          </Button>
-        )}
-        <span className="h-5 w-px bg-border" />
-        <MineToggle active={mineOnly} onChange={setMineOnly} count={all.filter(isMineW).length} />
-      </Toolbar>
-      <Toolbar className="py-2">
+        <ToolbarGroup wrap>
+          {colF && (
+            <Button variant="ghost" onClick={() => setColF(null)}>
+              Mostrar todas as colunas
+            </Button>
+          )}
+          <MineToggle active={mineOnly} onChange={setMineOnly} count={all.filter(isMineW).length} />
+        </ToolbarGroup>
         <BoardFilterBar filters={filters} onChange={setFilters} options={options} />
       </Toolbar>
       {err && <ErrorBox error={err} onRetry={() => setErr(null)} />}
@@ -666,10 +668,10 @@ export function BoardPage() {
                         type="button"
                         aria-expanded={!closed}
                         onClick={() => toggleIn(collapsedLanes, setCollapsedLanes, lane.id)}
-                        className="mb-2 flex h-7 w-full items-center gap-2 border-b border-border text-left hover:bg-surface-2"
+                        className="mb-2 flex h-7 w-full items-center gap-2 border-b border-border text-left hover:bg-fill"
                       >
-                        {closed ? <ChevronRight className="size-3.5 text-muted" /> : <ChevronDown className="size-3.5 text-muted" />}
-                        <span className="narrow text-[13px] font-bold uppercase">{lane.name ?? 'Padrão'}</span>
+                        {closed ? <AdoIcon name="ChevronRight" className="size-3.5 text-muted" /> : <AdoIcon name="ChevronDown" className="size-3.5 text-muted" />}
+                        <span className="text-sm font-semibold">{lane.name ?? 'Padrão'}</span>
                         <span className="narrow text-muted">{laneCount}</span>
                       </button>
                       {!closed && <div className="flex items-start gap-4">{visibleCols.map((c) => renderCell(c, cols.indexOf(c), lane))}</div>}

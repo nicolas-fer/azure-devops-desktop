@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { ArrowDown, ArrowUp, Plus, Trash2, Group, Ungroup } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, Field, Input, Select } from '@/components/ui'
 import { flattenClauseOps, MACROS, MODES, newClause, newDef, QUERY_TYPES, type Clause, type FieldInfo, type QueryDef, type QueryType } from './model'
 import type { RelType } from './hooks'
@@ -50,14 +50,14 @@ function ClauseGrid({ title, clauses, onChange, fields, fieldList, suggest, pref
   return (
     <div className="border-b border-border">
       <div className="flex items-center gap-2 px-3 py-2">
-        <span className="colhead flex-1">{title}</span>
-        <Button size="sm" icon={<Group className="size-3.5" />} disabled={!selected.length} onClick={group}>
+        <span className="text-sm font-semibold flex-1">{title}</span>
+        <Button icon={<AdoIcon name="Group" size={16} />} disabled={!selected.length} onClick={group}>
           Agrupar
         </Button>
-        <Button size="sm" icon={<Ungroup className="size-3.5" />} disabled={!selected.some((c) => c.indent > 0)} onClick={ungroup}>
+        <Button icon={<AdoIcon name="GroupDismiss" size={16} />} disabled={!selected.some((c) => c.indent > 0)} onClick={ungroup}>
           Desagrupar
         </Button>
-        <Button size="sm" icon={<Plus className="size-3.5" />} onClick={() => onChange([...clauses, newClause({ indent: clauses[clauses.length - 1]?.indent ?? 0 })])}>
+        <Button icon={<AdoIcon name="CalculatorAddition" size={16} />} onClick={() => onChange([...clauses, newClause({ indent: clauses[clauses.length - 1]?.indent ?? 0 })])}>
           Adicionar cláusula
         </Button>
       </div>
@@ -68,7 +68,7 @@ function ClauseGrid({ title, clauses, onChange, fields, fieldList, suggest, pref
         const sug = valueSuggestions(f, suggest)
         const listId = uid + c.id
         return (
-          <div key={c.id} className="flex items-center gap-2 px-3 py-1 hover:bg-surface-2" style={{ paddingLeft: 12 + c.indent * 20 }}>
+          <div key={c.id} className="flex items-center gap-2 px-3 py-1 hover:bg-row-hover" style={{ paddingLeft: 12 + c.indent * 20 }}>
             <input type="checkbox" aria-label="Selecionar cláusula" checked={sel.has(c.id)} onChange={() => toggle(c.id)} />
             <div className="w-16 shrink-0">
               {i === 0 || (i > 0 && clauses[i - 1].indent < c.indent && false) ? (
@@ -102,14 +102,14 @@ function ClauseGrid({ title, clauses, onChange, fields, fieldList, suggest, pref
                 <option key={v} value={v} />
               ))}
             </datalist>
-            <button type="button" title="Mover para cima" className="text-muted hover:text-fg disabled:opacity-30" disabled={i === 0} onClick={() => move(i, -1)}>
-              <ArrowUp className="size-3.5" />
+            <button type="button" title="Mover para cima" className="text-muted hover:text-fg disabled:text-disabled" disabled={i === 0} onClick={() => move(i, -1)}>
+              <AdoIcon name="ArrowUp" size={14} />
             </button>
-            <button type="button" title="Mover para baixo" className="text-muted hover:text-fg disabled:opacity-30" disabled={i === clauses.length - 1} onClick={() => move(i, 1)}>
-              <ArrowDown className="size-3.5" />
+            <button type="button" title="Mover para baixo" className="text-muted hover:text-fg disabled:text-disabled" disabled={i === clauses.length - 1} onClick={() => move(i, 1)}>
+              <AdoIcon name="ArrowDown" size={14} />
             </button>
             <button type="button" title="Remover cláusula" className="text-muted hover:text-fail-ink" onClick={() => remove(c.id)}>
-              <Trash2 className="size-3.5" />
+              <AdoIcon name="Delete" size={14} />
             </button>
           </div>
         )
@@ -138,7 +138,7 @@ export function VisualEditor({ def, onChange, fields, fieldList, relTypes, sugge
             ))}
           </Select>
         </Field>
-        <label className="flex h-8 items-center gap-2 text-[13px]">
+        <label className="flex h-8 items-center gap-2 text-sm">
           <input type="checkbox" checked={def.allProjects} onChange={(e) => onChange({ ...def, allProjects: e.target.checked })} />
           Consultar entre projetos
         </label>
@@ -158,7 +158,7 @@ export function VisualEditor({ def, onChange, fields, fieldList, relTypes, sugge
       {links && (
         <>
           <div className="border-b border-border px-3 py-2">
-            <div className="colhead pb-1">{def.type === 'tree' ? 'Tipo de link da árvore' : 'Tipos de link'}</div>
+            <div className="text-sm font-semibold pb-1">{def.type === 'tree' ? 'Tipo de link da árvore' : 'Tipos de link'}</div>
             {def.type === 'tree' ? (
               <Select aria-label="Tipo de link" className="w-72" value={def.linkTypes[0] ?? ''} onChange={(e) => onChange({ ...def, linkTypes: [e.target.value] })}>
                 {relTypes.map((r) => (
@@ -170,7 +170,7 @@ export function VisualEditor({ def, onChange, fields, fieldList, relTypes, sugge
             ) : (
               <div className="grid grid-cols-2 gap-x-6 gap-y-1 md:grid-cols-3">
                 {relTypes.map((r) => (
-                  <label key={r.referenceName} className="flex items-center gap-2 text-[13px]">
+                  <label key={r.referenceName} className="flex items-center gap-2 text-sm">
                     <input type="checkbox" checked={def.linkTypes.includes(r.referenceName)} onChange={() => toggleLink(r.referenceName)} />
                     {r.name}
                   </label>

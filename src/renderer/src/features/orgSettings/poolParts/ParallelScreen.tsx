@@ -92,7 +92,7 @@ function LicenseCard({ title, data }: { title: string; data: ResourceSlice }) {
         {rows.map(([label, value]) => (
           <div key={String(label)}>
             <dt className="text-muted">{label}</dt>
-            <dd className="narrow text-lg font-semibold">{value ?? '—'}</dd>
+            <dd className="narrow text-base font-semibold">{value ?? '—'}</dd>
           </div>
         ))}
       </dl>

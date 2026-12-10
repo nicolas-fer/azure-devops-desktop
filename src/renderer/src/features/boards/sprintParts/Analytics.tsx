@@ -192,7 +192,7 @@ function Burndown({
           Mostrar dias não úteis
         </label>
         <span className="flex-1" />
-        <Button size="sm" onClick={() => openExternal(webUrl(org, `${seg(project)}/${seg(team)}/_sprints/analytics/${seg(team)}/${seg(sprint.name)}`))}>
+        <Button onClick={() => openExternal(webUrl(org, `${seg(project)}/${seg(team)}/_sprints/analytics/${seg(team)}/${seg(sprint.name)}`))}>
           Abrir no portal
         </Button>
       </div>
@@ -254,7 +254,7 @@ export function Restante({ org, project, team, sprint, items }: { org: string; p
   const days = workingDaysBetween(day(sprint.attributes?.startDate), day(sprint.attributes?.finishDate))
   return (
     <div className="min-h-0 flex-1 overflow-auto p-4">
-      <div className="mb-4 flex flex-wrap gap-6 text-[13px]">
+      <div className="mb-4 flex flex-wrap gap-6 text-sm">
         <span>
           Trabalho restante: <b className="narrow text-[15px]">{totalRemaining}h</b>
         </span>
@@ -322,7 +322,7 @@ export function AnalyticsTab({
             key={k}
             type="button"
             onClick={() => setView(k)}
-            className={`h-8 border-b-2 px-3 text-sm ${view === k ? 'border-rule-strong font-semibold' : 'border-transparent text-muted hover:text-fg'}`}
+            className={`h-8 border-b-2 px-3 text-sm ${view === k ? 'border-accent font-semibold' : 'border-transparent text-fg'}`}
           >
             {label}
           </button>

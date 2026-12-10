@@ -1,8 +1,8 @@
 // Peças visuais compartilhadas dentro da feature Pipelines (não promover sem revisar).
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowDown, Search } from 'lucide-react'
 import { Button, ErrorBox, Input, Modal, cx } from '@/components/ui'
 import { errorText } from './errors'
+import { AdoIcon } from '@/components/AdoIcon'
 
 /** Confirmação antes de ações irreversíveis (cancelar, excluir, criar release, implantar). */
 export function ConfirmModal({
@@ -116,16 +116,16 @@ export function LogViewer({ text, running, emptyLabel = 'Sem conteúdo de log' }
   }, [text, running, follow])
 
   return (
-    <div className="flex h-full min-h-0 flex-col border border-border bg-surface">
+    <div className="flex h-full min-h-0 flex-col rounded-md bg-surface shadow-sm">
       <div className="flex items-center gap-2 border-b border-border px-2 py-1">
         <div className="relative w-56">
-          <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted" />
+          <AdoIcon name="Search" size={14} className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-muted" />
           <Input
             aria-label="Buscar no log"
             placeholder="Buscar no log"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="h-6 pl-7 text-[12px]"
+            className="h-7 pl-7 text-[12px]"
           />
         </div>
         {q && <span className="narrow text-[12px] text-muted">{matches} linha(s)</span>}
@@ -142,11 +142,11 @@ export function LogViewer({ text, running, emptyLabel = 'Sem conteúdo de log' }
             className="inline-flex items-center gap-1 text-[12px] text-muted hover:text-fg"
             onClick={() => boxRef.current && (boxRef.current.scrollTop = boxRef.current.scrollHeight)}
           >
-            <ArrowDown className="size-3.5" /> Ir ao fim
+            <AdoIcon name="Down" size={14} /> Ir ao fim
           </button>
         )}
       </div>
-      <div ref={boxRef} className="min-h-0 flex-1 overflow-auto bg-bg font-mono text-[12.5px] leading-[18px]">
+      <div ref={boxRef} className="min-h-0 flex-1 overflow-auto bg-bg font-mono text-sm leading-[18px]">
         {lines.length === 0 ? (
           <div className="px-3 py-3 text-muted">{emptyLabel}</div>
         ) : (

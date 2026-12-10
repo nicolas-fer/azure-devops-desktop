@@ -1,7 +1,7 @@
 // Grupo Related Work: adicionar link (item existente ou novo), itens agrupados por tipo de link.
 import { useMemo, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { ExternalLink, Link2, Plus, X } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { workItemZone } from '@/lib/zones'
 import { ado, openExternal, seg } from '@/lib/api'
 import { Button, Empty, Field, IconButton, Input, Loading, Modal, Select, StateLabel } from '@/components/ui'
@@ -75,13 +75,12 @@ export function AddExistingLinkDialog({ org, project, wi, onClose, onChanged }: 
           {found.data?.length === 0 && <div className="px-2 py-1 text-[12px] text-muted">Nenhum item encontrado</div>}
           {(found.data ?? []).map((w) => {
             const ico = typeIcon(w.fields['System.WorkItemType'])
-            const Icon = ico.icon
             return (
-              <button key={w.id} type="button" onClick={() => setPicked(w.id)} className={'flex items-center gap-2 px-2 py-1 text-left hover:bg-surface-2 ' + (picked === w.id ? 'bg-surface-2 font-semibold' : '')}>
-                <Icon className="size-3.5" style={{ color: ico.color }} />
+              <button key={w.id} type="button" onClick={() => setPicked(w.id)} className={'flex items-center gap-2 px-2 py-1 text-left hover:bg-row-hover ' + (picked === w.id ? 'bg-row-selected font-semibold' : '')}>
+                <AdoIcon name={ico.icon} size={14} style={{ color: ico.color }} />
                 <span className="narrow">#{w.id}</span>
                 <span className="min-w-0 flex-1 truncate">{w.fields['System.Title']}</span>
-                <span className="text-[11px] text-muted">{w.fields['System.State']}</span>
+                <span className="text-[12px] text-muted">{w.fields['System.State']}</span>
               </button>
             )
           })}
@@ -185,13 +184,13 @@ export function RelatedWorkGroup({ org, project, wi, onOpen, onChanged }: { org:
           align="left"
           title="Adicionar link"
           trigger={
-            <span className="inline-flex items-center gap-1 text-new-ink">
-              <Plus className="size-3.5" /> Adicionar link
+            <span className="inline-flex items-center gap-1 text-link">
+              <AdoIcon name="CalculatorAddition" className="size-3.5" /> Adicionar link
             </span>
           }
           items={[
-            { key: 'existing', label: 'Item existente', icon: <Link2 className="size-3.5" />, onClick: () => setDlg('existing') },
-            { key: 'new', label: 'Item novo', icon: <Plus className="size-3.5" />, onClick: () => setDlg('new') }
+            { key: 'existing', label: 'Item existente', icon: <AdoIcon name="Link" className="size-3.5" />, onClick: () => setDlg('existing') },
+            { key: 'new', label: 'Item novo', icon: <AdoIcon name="CalculatorAddition" className="size-3.5" />, onClick: () => setDlg('new') }
           ]}
         />
       </div>
@@ -201,7 +200,7 @@ export function RelatedWorkGroup({ org, project, wi, onOpen, onChanged }: { org:
       ) : (
         groups.map(([label, list]) => (
           <div key={label}>
-            <div className="colhead mb-1">
+            <div className="text-sm font-semibold mb-1">
               {label} <span className="narrow">({list.length})</span>
             </div>
             <ul className="flex flex-col divide-y divide-border border-y border-border">
@@ -209,14 +208,13 @@ export function RelatedWorkGroup({ org, project, wi, onOpen, onChanged }: { org:
                 const wid = isWorkItemLink(r) ? wiIdFromUrl(r.url) : null
                 const item = wid ? linked.data?.get(wid) : undefined
                 const ico = typeIcon(item?.fields['System.WorkItemType'])
-                const Icon = ico.icon
                 const state: string | undefined = item?.fields['System.State']
                 return (
                   <li key={index + r.url} className="flex items-center gap-2 py-1.5">
                     {wid ? (
                       <>
-                        <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
-                        <button type="button" onClick={() => onOpen?.(wid)} className="narrow shrink-0 font-semibold text-new-ink hover:underline">
+                        <AdoIcon name={ico.icon} size={14} className="shrink-0" style={{ color: ico.color }} />
+                        <button type="button" onClick={() => onOpen?.(wid)} className="narrow shrink-0 text-link hover:underline">
                           #{wid}
                         </button>
                         <span className="min-w-0 flex-1 truncate">{item?.fields['System.Title'] ?? (linked.isLoading ? '…' : '')}</span>
@@ -224,14 +222,14 @@ export function RelatedWorkGroup({ org, project, wi, onOpen, onChanged }: { org:
                       </>
                     ) : (
                       <>
-                        <ExternalLink className="size-3.5 shrink-0 text-muted" />
-                        <button type="button" onClick={() => openExternal(r.url)} className="min-w-0 flex-1 truncate text-left text-new-ink hover:underline">
+                        <AdoIcon name="NavigateExternalInline" className="size-3.5 shrink-0 text-muted" />
+                        <button type="button" onClick={() => openExternal(r.url)} className="min-w-0 flex-1 truncate text-left text-link hover:text-link-hover hover:underline">
                           {String(r.attributes?.comment || r.url)}
                         </button>
                       </>
                     )}
                     <IconButton title="Remover link" onClick={() => remove.mutate(index)}>
-                      <X className="size-3.5" />
+                      <AdoIcon name="Cancel" className="size-3.5" />
                     </IconButton>
                   </li>
                 )

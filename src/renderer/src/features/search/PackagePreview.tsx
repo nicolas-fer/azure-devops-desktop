@@ -1,4 +1,4 @@
-import { Package } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Badge, Code, ExternalButton, Section } from '@/components/ui'
 import { seg, webUrl } from '@/lib/api'
 import type { PackageResult } from './types'
@@ -13,7 +13,7 @@ export function PackagePreview({ org, item }: { org: string; item: PackageResult
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface">
       <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2.5">
-        <Package className="size-4 shrink-0 text-muted" />
+        <AdoIcon name="Package" size={16} className="shrink-0 text-muted" />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span className="truncate font-semibold">{item.name}</span>

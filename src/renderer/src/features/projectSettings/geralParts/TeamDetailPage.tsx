@@ -1,7 +1,7 @@
+import { AdoIcon } from '@/components/AdoIcon'
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowRight, Plus, Save, Trash2 } from 'lucide-react'
 import { ado, adoList, seg, webUrl, type IdentityRef, type Team } from '@/lib/api'
 import { useScope, useTeams } from '@/lib/context'
 import {
@@ -55,7 +55,7 @@ export function TeamDetailPage() {
     return (
       <div className="p-6">
         <Empty title="Time não encontrado">
-          <Link to={`/${org}/${seg(project)}/_settings/teams`} className="text-new-ink hover:underline">
+          <Link to={`/${org}/${seg(project)}/_settings/teams`} className="text-link hover:text-link-hover hover:underline">
             Voltar para Times
           </Link>
         </Empty>
@@ -71,7 +71,7 @@ export function TeamDetailPage() {
         breadcrumb={
           <span>
             Configurações do projeto · {project} ·{' '}
-            <Link to={`/${org}/${seg(project)}/_settings/teams`} className="text-new-ink hover:underline">
+            <Link to={`/${org}/${seg(project)}/_settings/teams`} className="text-link hover:text-link-hover hover:underline">
               Times
             </Link>
           </span>
@@ -192,12 +192,12 @@ function TeamMembersTab({ org, project, team }: { org: string; project: string; 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex rounded-sm border border-border bg-surface p-0.5">
+        <div className="inline-flex rounded-sm bg-surface p-0.5">
           <button
             type="button"
             onClick={() => setView('direct')}
-            className={`h-6 rounded-sm px-2.5 text-[12px] font-semibold ${
-              view === 'direct' ? 'bg-accent text-accent-fg' : 'text-muted hover:text-fg'
+            className={`h-7 rounded-sm px-2.5 text-[12px] font-semibold ${
+              view === 'direct' ? 'bg-tint font-semibold text-fg' : 'text-muted hover:text-fg'
             }`}
           >
             Diretos ({directRows.length})
@@ -205,8 +205,8 @@ function TeamMembersTab({ org, project, team }: { org: string; project: string; 
           <button
             type="button"
             onClick={() => setView('expanded')}
-            className={`h-6 rounded-sm px-2.5 text-[12px] font-semibold ${
-              view === 'expanded' ? 'bg-accent text-accent-fg' : 'text-muted hover:text-fg'
+            className={`h-7 rounded-sm px-2.5 text-[12px] font-semibold ${
+              view === 'expanded' ? 'bg-tint font-semibold text-fg' : 'text-muted hover:text-fg'
             }`}
           >
             Expandidos
@@ -215,7 +215,7 @@ function TeamMembersTab({ org, project, team }: { org: string; project: string; 
         <div className="flex-1" />
         <Button
           variant="primary"
-          icon={<Plus className="size-3.5" />}
+          icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />}
           disabled={!teamDescriptor.data}
           onClick={() => {
             setError(null)
@@ -248,7 +248,7 @@ function TeamMembersTab({ org, project, team }: { org: string; project: string; 
                     disabled={!teamDescriptor.data || remove.isPending}
                     onClick={() => remove.mutate(m.identity.id)}
                   >
-                    <Trash2 className="size-3.5" />
+                    <AdoIcon name="Delete" size={16} className="size-3.5" />
                   </IconButton>
                 </li>
               ))}
@@ -351,7 +351,7 @@ function TeamSettingsTab({ org, project, team }: { org: string; project: string;
           </Field>
           {save.isError && <ErrorBox error={save.error} className="mx-0 my-0" />}
           <div className="flex items-center gap-3">
-            <Button type="submit" variant="primary" icon={<Save className="size-3.5" />} loading={save.isPending} disabled={!dirty || !name.trim()}>
+            <Button type="submit" variant="primary" icon={<AdoIcon name="Save" size={16} className="size-3.5" />} loading={save.isPending} disabled={!dirty || !name.trim()}>
               Salvar alterações
             </Button>
             {saved && !dirty && <span className="text-sm text-done-ink">Alterações salvas.</span>}
@@ -389,17 +389,17 @@ function TeamSettingsTab({ org, project, team }: { org: string; project: string;
         <div className="flex flex-wrap gap-3 p-3">
           <Link
             to={`/${org}/${seg(project)}/_settings/board?team=${encodeURIComponent(team.id)}&tab=iterations`}
-            className="inline-flex h-8 items-center gap-2 rounded-sm border border-border bg-surface px-3 text-sm font-medium hover:bg-surface-2"
+            className="inline-flex h-8 items-center gap-2 rounded-sm bg-fill px-3 text-sm font-semibold hover:bg-fill-hover active:bg-fill-active"
           >
             Iterações do time
-            <ArrowRight className="size-3.5 text-muted" />
+            <AdoIcon name="ArrowRight" size={16} className="size-3.5 text-muted" />
           </Link>
           <Link
             to={`/${org}/${seg(project)}/_settings/board?team=${encodeURIComponent(team.id)}&tab=areas`}
-            className="inline-flex h-8 items-center gap-2 rounded-sm border border-border bg-surface px-3 text-sm font-medium hover:bg-surface-2"
+            className="inline-flex h-8 items-center gap-2 rounded-sm bg-fill px-3 text-sm font-semibold hover:bg-fill-hover active:bg-fill-active"
           >
             Áreas do time
-            <ArrowRight className="size-3.5 text-muted" />
+            <AdoIcon name="ArrowRight" size={16} className="size-3.5 text-muted" />
           </Link>
         </div>
       </Section>

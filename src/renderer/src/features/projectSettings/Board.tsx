@@ -57,7 +57,6 @@ export function Board() {
     <>
       <PageHeader
         title="Configuração do time"
-        breadcrumb={<span>Configurações do projeto · {project}</span>}
         actions={
           <div className="flex items-center gap-2">
             {teams.data && teams.data.length > 0 && (

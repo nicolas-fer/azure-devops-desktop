@@ -1,19 +1,19 @@
 import { useMemo, useState } from 'react'
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
-import { Layers, Upload } from 'lucide-react'
 import {
   Badge,
   Button,
   Empty,
   ErrorBox,
   ExternalButton,
-  Input,
   Loading,
   PageHeader,
   Person,
   Table,
   TimeAgo,
   Toolbar,
+  ToolbarGroup,
+  ToolbarSearch,
   type Column
 } from '@/components/ui'
 import { useScope } from '@/lib/context'
@@ -22,6 +22,7 @@ import { ImportTaskGroupModal } from './taskGroupParts/ImportTaskGroupModal'
 import { taskGroupsWebUrl, useTaskGroups } from './taskGroupParts/queries'
 import { TaskGroupDetail } from './taskGroupParts/TaskGroupDetail'
 import type { TaskGroup } from './taskGroupParts/types'
+import { AdoIcon } from '@/components/AdoIcon'
 
 export function TaskGroups() {
   return (
@@ -59,6 +60,7 @@ function TaskGroupsList() {
       key: 'name',
       header: 'Nome',
       width: '30%',
+      flex: true,
       sortValue: (r) => r.name,
       render: (r) => (
         <div className="flex min-w-0 items-center gap-2">
@@ -99,7 +101,7 @@ function TaskGroupsList() {
         subtitle={query.data ? `${list.length} task group(s)` : undefined}
         actions={
           <>
-            <Button size="sm" icon={<Upload className="size-3.5" />} onClick={() => setImporting(true)}>
+            <Button icon={<AdoIcon name="Upload" size={14} />} onClick={() => setImporting(true)}>
               Importar
             </Button>
             <ExternalButton url={taskGroupsWebUrl(org, project)} label="Segurança" />
@@ -107,23 +109,21 @@ function TaskGroupsList() {
         }
       />
 
-      <Toolbar className="bg-bg">
-        <Input
-          className="w-64"
-          placeholder="Buscar task groups"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <div className="flex-1" />
-        {query.data && <span className="text-[12px] text-muted">{shown.length} exibido(s)</span>}
-      </Toolbar>
+      {query.data && list.length > 0 && (
+        <Toolbar>
+          <ToolbarSearch placeholder="Buscar task groups" aria-label="Buscar task groups" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <ToolbarGroup end>
+            <span className="text-[12px] whitespace-nowrap text-muted">{shown.length} exibido(s)</span>
+          </ToolbarGroup>
+        </Toolbar>
+      )}
 
       {query.isLoading && <Loading label="Carregando task groups…" />}
       {query.isError && <ErrorBox error={query.error} onRetry={() => query.refetch()} />}
       {query.data && list.length === 0 && (
-        <Empty title="Nenhum task group neste projeto" icon={<Layers className="size-6" />}>
+        <Empty title="Nenhum task group neste projeto" icon={<AdoIcon name="Layer" size={24} />}>
           <div className="mt-2">
-            <Button size="sm" icon={<Upload className="size-3.5" />} onClick={() => setImporting(true)}>
+            <Button icon={<AdoIcon name="Upload" size={14} />} onClick={() => setImporting(true)}>
               Importar JSON
             </Button>
           </div>

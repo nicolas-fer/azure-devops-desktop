@@ -37,7 +37,7 @@ export function Popover({
       {open && (
         <div
           style={{ width }}
-          className={`absolute top-full z-30 mt-1 max-h-80 min-w-44 overflow-auto rounded-sm border border-border bg-surface py-1 shadow-[0_8px_24px_rgba(0,0,0,0.18)] ${align === 'right' ? 'right-0' : 'left-0'}`}
+          className={`absolute top-full z-30 mt-1 max-h-80 min-w-44 overflow-auto rounded-md bg-surface py-1 shadow-callout ${align === 'right' ? 'right-0' : 'left-0'}`}
         >
           {children(() => setOpen(false))}
         </div>
@@ -46,4 +46,4 @@ export function Popover({
   )
 }
 
-export const menuItemCls = 'flex h-7 w-full items-center gap-2 px-3 text-left text-sm whitespace-nowrap hover:bg-surface-2 disabled:opacity-50'
+export const menuItemCls = 'flex h-7 w-full items-center gap-2 px-3 text-left text-sm whitespace-nowrap hover:bg-surface-2 disabled:text-disabled'

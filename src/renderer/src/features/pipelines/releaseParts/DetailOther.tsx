@@ -1,7 +1,7 @@
 // Abas Variáveis, Histórico, Deployments, Commits e Work items da release.
 import { useMemo } from 'react'
-import { ExternalLink } from 'lucide-react'
-import { Button, Empty, ErrorBox, Loading, Person, Section, StateLabel, Table, TimeAgo, formatDate, formatDuration, type Column } from '@/components/ui'
+import { AdoIcon } from '@/components/AdoIcon'
+import { Button, Empty, ErrorBox, Loading, Person, Section, StateLabel, StatusIcon, Table, TimeAgo, formatDate, formatDuration, type Column } from '@/components/ui'
 import { openExternal } from '@/lib/api'
 import { workItemZone } from '@/lib/zones'
 import { useBuildChanges, useBuildWorkItems, type BuildChangeRow, type WorkItemRow } from './hooks'
@@ -74,14 +74,14 @@ export function DetailDeployments({ rel, onOpenLogs }: { rel: RRelease; onOpenLo
   const cols: Column<DepRow>[] = [
     { key: 'env', header: 'Stage', width: '22%', render: (r) => <span className="truncate font-semibold">{r.env}</span> },
     { key: 'attempt', header: 'Tentativa', width: 90, render: (r) => <span className="narrow">{r.step.attempt}</span> },
-    { key: 'status', header: 'Estado', width: 160, render: (r) => <StateLabel zone={stageZone(r.step.status)}>{stageLabel(r.step.status)}</StateLabel> },
+    { key: 'status', header: 'Estado', width: 160, render: (r) => <StateLabel zone={stageZone(r.step.status)} icon={<StatusIcon zone={stageZone(r.step.status)} />}>{stageLabel(r.step.status)}</StateLabel> },
     { key: 'by', header: 'Solicitada por', width: 220, render: (r) => <Person identity={r.step.requestedFor ?? r.step.requestedBy ?? null} size={18} /> },
     { key: 'when', header: 'Na fila', width: 130, render: (r) => <span className="text-[12px] whitespace-nowrap text-muted"><TimeAgo date={r.step.queuedOn} /></span> },
     { key: 'dur', header: 'Duração', width: 100, render: (r) => <span className="narrow text-[12px] text-muted">{formatDuration(r.step.queuedOn, r.step.status === 'inProgress' ? null : r.step.lastModifiedOn)}</span> },
     { key: 'reason', header: 'Motivo', render: (r) => <span className="truncate text-muted">{r.step.reason ?? ''}</span> }
   ]
   if (!rows.length) return <Empty title="Nenhuma implantação nesta release" />
-  return <Table persistKey="pipelines.releases.detaildeps" rows={rows} rowKey={(r) => r.key} zone={(r) => stageZone(r.step.status)} onRowClick={(r) => onOpenLogs(r.envId)} columns={cols} />
+  return <Table persistKey="pipelines.releases.detaildeps" rows={rows} rowKey={(r) => r.key} onRowClick={(r) => onOpenLogs(r.envId)} columns={cols} />
 }
 
 // ---------------------------------------------------------------- Commits e Work items (via builds dos artefatos)
@@ -95,7 +95,7 @@ function NoBuild({ org, project, rel }: { org: string; project: string; rel: RRe
     <Empty title="Esta release não tem artefato de build">
       A API pública só expõe commits e work items por artefatos do tipo Build.
       <div className="mt-3">
-        <Button size="sm" icon={<ExternalLink className="size-3.5" />} onClick={() => openExternal(portalRelease(org, project, rel.id))}>Abrir no portal</Button>
+        <Button size="sm" icon={<AdoIcon name="NavigateExternalInline" size={14} />} onClick={() => openExternal(portalRelease(org, project, rel.id))}>Abrir no portal</Button>
       </div>
     </Empty>
   )

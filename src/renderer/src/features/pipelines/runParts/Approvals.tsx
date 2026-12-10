@@ -1,13 +1,13 @@
 // Aprovações e checks: faixa de espera com "Revisar" e a lista dos checks do stage.
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { Check, Hourglass, X } from 'lucide-react'
-import { Button, ErrorBox, Field, Input, Modal, StateLabel, ZoneSquare } from '@/components/ui'
+import { Button, ErrorBox, Field, Input, Modal, StateLabel, StatusIcon } from '@/components/ui'
 import { ado, seg } from '@/lib/api'
 import { useScope } from '@/lib/context'
 import { recordStateLabel, recordZone } from '../lib'
 import type { PipelineApproval, TimelineRecord } from '../types'
 import { recordDuration, type RunTree } from './util'
+import { AdoIcon } from '@/components/AdoIcon'
 
 function checkLabel(r: TimelineRecord) {
   const map: Record<string, string> = {
@@ -59,10 +59,10 @@ export function ReviewModal({
           <Button onClick={onClose} disabled={decide.isPending}>
             Fechar
           </Button>
-          <Button variant="danger" icon={<X className="size-3.5" />} loading={decide.isPending && decide.variables === 'rejected'} disabled={decide.isPending} onClick={() => decide.mutate('rejected')}>
+          <Button variant="danger" icon={<AdoIcon name="Cancel" size={14} />} loading={decide.isPending && decide.variables === 'rejected'} disabled={decide.isPending} onClick={() => decide.mutate('rejected')}>
             Rejeitar
           </Button>
-          <Button variant="success" icon={<Check className="size-3.5" />} loading={decide.isPending && decide.variables === 'approved'} disabled={decide.isPending} onClick={() => decide.mutate('approved')}>
+          <Button variant="success" icon={<AdoIcon name="Completed" size={14} />} loading={decide.isPending && decide.variables === 'approved'} disabled={decide.isPending} onClick={() => decide.mutate('approved')}>
             Aprovar
           </Button>
         </>
@@ -99,9 +99,9 @@ export function WaitingStrip({ tree, approvals, onDone }: { tree: RunTree; appro
       {(waiting.length ? waiting : [null]).map((s) => {
         const checks = s ? tree.checksOf(s) : []
         return (
-          <div key={s?.id ?? 'geral'} className="border-l-2 border-zone-progress bg-surface px-3 py-2">
+          <div key={s?.id ?? 'geral'} className="rounded-md bg-surface px-3 py-2 shadow-sm">
             <div className="flex flex-wrap items-center gap-3">
-              <Hourglass className="size-4 text-progress-ink" />
+              <AdoIcon name="Hourglass" size={16} className="text-progress-ink" />
               <div className="min-w-0 flex-1">
                 <div className="font-medium">{s ? `O stage ${s.name} está aguardando aprovações e checks` : 'Esta execução está aguardando aprovação'}</div>
                 {approvals.length > 0 && <div className="text-[12px] text-muted">{approvals.length} aprovação(ões) pendente(s)</div>}
@@ -113,10 +113,10 @@ export function WaitingStrip({ tree, approvals, onDone }: { tree: RunTree; appro
               )}
             </div>
             {checks.length > 0 && (
-              <ul className="mt-2 flex flex-col gap-1 border-t border-border pt-2 text-[13px]">
+              <ul className="mt-2 flex flex-col gap-1 border-t border-border pt-2 text-sm">
                 {checks.map((c) => (
                   <li key={c.id} className="flex items-center gap-2">
-                    <ZoneSquare zone={recordZone(c)} />
+                    <StatusIcon zone={recordZone(c)} />
                     <span className="min-w-0 flex-1 truncate">
                       {checkLabel(c)}
                       {c.name && c.name !== c.type && c.name !== 'Checkpoint' ? ` · ${c.name}` : ''}

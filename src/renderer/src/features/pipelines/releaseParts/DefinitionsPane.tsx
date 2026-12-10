@@ -1,8 +1,8 @@
 // Painel esquerdo: busca, favoritos, pastas e botão Novo (novo pipeline no portal, nova pasta, importar).
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight, Folder, FolderPlus, Plus, Search, Star, Upload, ExternalLink } from 'lucide-react'
-import { Button, ErrorBox, Field, Input, Loading, Modal, cx } from '@/components/ui'
+import { AdoIcon } from '@/components/AdoIcon'
+import { Button, ErrorBox, Field, Input, Loading, Modal, ToolbarSearch, cx } from '@/components/ui'
 import { ado, openExternal } from '@/lib/api'
 import { ConfirmModal } from '../common'
 import type { ReleaseDefinition } from '../types'
@@ -128,7 +128,7 @@ export function DefinitionsPane({
       <button
         type="button"
         onClick={() => onSelect(d.id)}
-        className={cx('flex min-w-0 flex-1 items-center py-1.5 pr-1 text-left hover:bg-surface-2', d.id === selectedId && 'bg-surface-2 font-semibold')}
+        className={cx('flex min-w-0 flex-1 items-center py-1.5 pr-1 text-left hover:bg-fill', d.id === selectedId && 'bg-row-selected font-semibold')}
       >
         <span className="truncate">{d.name}</span>
       </button>
@@ -139,7 +139,7 @@ export function DefinitionsPane({
         onClick={() => toggleFav(d.id)}
         className={cx('mr-1 inline-flex size-6 items-center justify-center text-muted hover:text-fg', !favs.includes(d.id) && 'opacity-0 group-hover:opacity-100 focus:opacity-100')}
       >
-        <Star className={cx('size-3.5', favs.includes(d.id) && 'fill-current text-fg')} />
+        <AdoIcon name="FavoriteStar" size={14} className={cx('', favs.includes(d.id) && 'fill-current text-fg')} />
       </button>
     </li>
   )
@@ -163,11 +163,11 @@ export function DefinitionsPane({
                     return c
                   })
                 }
-                className="flex w-full items-center gap-1 py-1.5 pr-2 text-left text-muted hover:bg-surface-2 hover:text-fg"
+                className="flex w-full items-center gap-1 py-1.5 pr-2 text-left text-muted hover:bg-fill hover:text-fg"
                 style={{ paddingLeft: 4 + depth * 14 }}
               >
-                {isClosed ? <ChevronRight className="size-3.5 shrink-0" /> : <ChevronDown className="size-3.5 shrink-0" />}
-                <Folder className="size-3.5 shrink-0" />
+                {isClosed ? <AdoIcon name="ChevronRight" size={14} className=" shrink-0" /> : <AdoIcon name="ChevronDown" size={14} className=" shrink-0" />}
+                <AdoIcon name="Folder" size={14} className=" shrink-0" />
                 <span className="truncate">{k.name}</span>
               </button>
               {!isClosed && <ul>{renderNode(k, depth + 1)}</ul>}
@@ -180,25 +180,22 @@ export function DefinitionsPane({
 
   return (
     <aside className="flex w-72 shrink-0 flex-col overflow-hidden border-r border-border bg-surface">
-      <div className="flex items-center gap-2 border-b-2 border-rule-strong px-3 py-2">
-        <span className="colhead flex-1">Release pipelines</span>
+      <div className="flex items-center gap-2 border-b border-border px-3 py-2">
+        <span className="text-[12px] font-semibold text-muted flex-1">Release pipelines</span>
         <Menu
           label="Novo"
-          icon={<Plus className="size-3.5" />}
+          icon={<AdoIcon name="CalculatorAddition" size={14} />}
           title="Novo"
           items={[
-            { key: 'new', label: 'Novo release pipeline (abre no portal)', icon: <ExternalLink className="size-3.5" />, onClick: () => openExternal(portalNewDefinition(org, project)) },
-            { key: 'folder', label: 'Nova pasta', icon: <FolderPlus className="size-3.5" />, onClick: () => setFolderOpen(true) },
-            { key: 'import', label: 'Importar release pipeline', icon: <Upload className="size-3.5" />, onClick: () => fileRef.current?.click(), divider: true }
+            { key: 'new', label: 'Novo release pipeline (abre no portal)', icon: <AdoIcon name="NavigateExternalInline" size={14} />, onClick: () => openExternal(portalNewDefinition(org, project)) },
+            { key: 'folder', label: 'Nova pasta', icon: <AdoIcon name="FabricNewFolder" size={14} />, onClick: () => setFolderOpen(true) },
+            { key: 'import', label: 'Importar release pipeline', icon: <AdoIcon name="Upload" size={14} />, onClick: () => fileRef.current?.click(), divider: true }
           ]}
         />
         <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = '' }} />
       </div>
       <div className="border-b border-border p-2">
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted" />
-          <Input aria-label="Buscar release pipelines" placeholder="Buscar release pipelines" value={q} onChange={(e) => setQ(e.target.value)} className="pl-7" />
-        </div>
+        <ToolbarSearch aria-label="Buscar release pipelines" placeholder="Buscar release pipelines" value={q} onChange={(e) => setQ(e.target.value)} />
         {impErr && <div className="mt-2 text-[12px] text-fail-ink">{impErr}</div>}
       </div>
       <div className="min-h-0 flex-1 overflow-auto text-sm">
@@ -208,11 +205,11 @@ export function DefinitionsPane({
         {!loading && !error && defs.length > 0 && shown.length === 0 && <div className="px-3 py-4 text-[12px] text-muted">Nada encontrado para a busca.</div>}
         {favDefs.length > 0 && (
           <>
-            <div className="colhead border-b border-border px-3 py-1.5">Favoritos</div>
+            <div className="text-[12px] font-semibold text-muted border-b border-border px-3 py-1.5">Favoritos</div>
             <ul>{favDefs.map((d) => renderDef(d, 0))}</ul>
           </>
         )}
-        <div className="colhead border-b border-border px-3 py-1.5">Todos</div>
+        <div className="text-[12px] font-semibold text-muted border-b border-border px-3 py-1.5">Todos</div>
         <ul>{renderNode(tree, 0)}</ul>
       </div>
 

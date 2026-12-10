@@ -1,7 +1,7 @@
+import { AdoIcon } from '@/components/AdoIcon'
 // Diálogo de commit do portal: comentário, destino (branch atual ou nova branch, com PR opcional) e work items.
 import { useEffect, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Search, X } from 'lucide-react'
 import { Button, Code, Field, Input, Modal, Textarea, cx } from '@/components/ui'
 import { useRepoMutation, type GitRepo, type Version } from '../repoApi'
 import { errMsg } from './util'
@@ -40,17 +40,17 @@ function WorkItemPicker({
       {value.length > 0 && (
         <div className="flex flex-wrap gap-1">
           {value.map((w) => (
-            <span key={w.id} className="inline-flex items-center gap-1 rounded-sm border border-border bg-surface-2 px-1.5 py-0.5 text-[12px]">
+            <span key={w.id} className="inline-flex items-center gap-1 rounded-full bg-fill px-2 py-0.5 text-[12px]">
               #{w.id} {w.title}
               <button type="button" aria-label={'Remover #' + w.id} onClick={() => onChange(value.filter((x) => x.id !== w.id))}>
-                <X className="size-3" />
+                <AdoIcon name="Cancel" className="size-3" />
               </button>
             </span>
           ))}
         </div>
       )}
       <div className="relative">
-        <Search className="pointer-events-none absolute left-2 top-2 size-3.5 text-muted" />
+        <AdoIcon name="Search" className="pointer-events-none absolute left-2 top-2 size-3.5 text-muted" />
         <Input className="pl-7" placeholder="Número ou título do work item" value={term} onChange={(e) => setTerm(e.target.value)} />
       </div>
       {hits.isFetching && <div className="text-[12px] text-muted">Buscando…</div>}
@@ -64,7 +64,7 @@ function WorkItemPicker({
               <li key={w.id}>
                 <button
                   type="button"
-                  className="flex h-7 w-full items-center gap-2 px-2 text-left text-[12px] hover:bg-surface-2"
+                  className="flex h-7 w-full items-center gap-2 px-2 text-left text-[12px] hover:bg-fill"
                   onClick={() => onChange([...value, w])}
                 >
                   <span className="text-muted">{w.type}</span>
@@ -179,27 +179,26 @@ export function CommitDialog({
           <Textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
         </Field>
         <div className="flex flex-col gap-1.5">
-          <span className="colhead">Branch</span>
-          <label className={cx('flex items-center gap-2 text-[13px]', !canDirect && 'text-muted')}>
+          <span className="text-sm font-semibold">Branch</span>
+          <label className={cx('flex items-center gap-2 text-sm', !canDirect && 'text-muted')}>
             <input type="radio" name="commit-target" disabled={!canDirect} checked={target === 'direct'} onChange={() => setTarget('direct')} />
             Commitar direto na branch <Code>{version.name}</Code>
           </label>
-          <label className="flex items-center gap-2 text-[13px]">
+          <label className="flex items-center gap-2 text-sm">
             <input type="radio" name="commit-target" checked={target === 'new'} onChange={() => setTarget('new')} />
             Criar uma nova branch para este commit
           </label>
           {target === 'new' && (
             <div className="ml-6 flex flex-col gap-2">
-              <Input placeholder="Nome da nova branch" value={newBranch} onChange={(e) => setNewBranch(e.target.value)} className="font-mono text-[12px]" />
-              <label className="flex items-center gap-2 text-[13px]">
+              <Input placeholder="Nome da nova branch" value={newBranch} onChange={(e) => setNewBranch(e.target.value)} className="text-[12px]" />
+              <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={createPr} onChange={(e) => setCreatePr(e.target.checked)} />
                 Criar um pull request para esta alteração
               </label>
             </div>
           )}
         </div>
-        <Field label="Work items para vincular">
-          <WorkItemPicker org={org} project={project} value={items} onChange={setItems} />
+        <Field label="Work items para vincular">          <WorkItemPicker org={org} project={project} value={items} onChange={setItems} />
         </Field>
         {err && <div className="text-[12px] text-fail-ink">{err}</div>}
       </div>

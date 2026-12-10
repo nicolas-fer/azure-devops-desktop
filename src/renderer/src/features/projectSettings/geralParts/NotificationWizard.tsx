@@ -1,6 +1,6 @@
+import { AdoIcon } from '@/components/AdoIcon'
 import { useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, Trash2 } from 'lucide-react'
 import { ado, seg } from '@/lib/api'
 import { Button, ErrorBox, Field, IconButton, Input, Modal, Select } from '@/components/ui'
 import { errMsg } from '../shared'
@@ -212,7 +212,7 @@ export function NotificationWizard({
               disabled={isEdit && s < 3}
               onClick={() => setStep(s)}
               className={`rounded-sm px-2 py-1 text-[12px] font-semibold ${
-                step === s ? 'bg-accent text-accent-fg' : 'text-muted hover:text-fg disabled:opacity-40'
+                step === s ? 'bg-tint font-semibold text-fg' : 'text-muted hover:text-fg disabled:text-disabled'
               }`}
             >
               {stepLabels[s]}
@@ -233,7 +233,7 @@ export function NotificationWizard({
                     type="button"
                     onClick={() => selectCategory(c.id)}
                     className={`rounded-sm border px-3 py-2 text-left text-sm font-medium ${
-                      categoryId === c.id ? 'border-focus bg-surface-2 font-semibold' : 'border-border bg-surface hover:bg-surface-2'
+                      categoryId === c.id ? 'border-focus bg-row-selected font-semibold' : 'border-border bg-surface hover:bg-row-hover'
                     }`}
                   >
                     {c.name}
@@ -247,18 +247,18 @@ export function NotificationWizard({
         {step === 2 && (
           <div className="flex flex-col gap-2">
             <div className="text-sm text-muted">Escolha o modelo de evento:</div>
-            <ul className="max-h-72 divide-y divide-border overflow-auto rounded-sm border border-border">
+            <ul className="max-h-72 divide-y divide-grid-line overflow-auto">
               {categoryEvents.map((ev) => (
                 <li key={ev.id}>
                   <button
                     type="button"
                     onClick={() => setEventTypeId(ev.id)}
                     className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm ${
-                      (selectedEvent?.id ?? eventTypeId) === ev.id ? 'bg-surface-2 font-semibold' : 'hover:bg-surface-2'
+                      (selectedEvent?.id ?? eventTypeId) === ev.id ? 'bg-row-selected font-semibold' : 'hover:bg-row-hover'
                     }`}
                   >
                     <span>{ev.name}</span>
-                    <span className="text-[11px] text-muted">{ev.id}</span>
+                    <span className="text-[12px] text-muted">{ev.id}</span>
                   </button>
                 </li>
               ))}
@@ -279,7 +279,7 @@ export function NotificationWizard({
               <span className="colhead">Critérios de filtro</span>
               <Button
                 size="sm"
-                icon={<Plus className="size-3.5" />}
+                icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />}
                 onClick={() =>
                   setClauses((prev) => [
                     ...prev,
@@ -296,7 +296,7 @@ export function NotificationWizard({
               </Button>
             </div>
             {clauses.length === 0 ? (
-              <div className="rounded-sm border border-border p-3 text-sm text-muted">
+              <div className="rounded-sm bg-surface-2 p-3 text-sm text-muted">
                 Sem filtros específicos: notifica para todos os eventos deste modelo no projeto.
               </div>
             ) : (
@@ -363,7 +363,7 @@ export function NotificationWizard({
                       title="Remover cláusula"
                       onClick={() => setClauses((prev) => prev.filter((_, i) => i !== idx))}
                     >
-                      <Trash2 className="size-3.5" />
+                      <AdoIcon name="Delete" size={16} className="size-3.5" />
                     </IconButton>
                   </div>
                 ))}
@@ -391,7 +391,7 @@ export function NotificationWizard({
                 />
               </Field>
             )}
-            <div className="rounded-sm border border-border bg-surface-2 p-3 text-sm">
+            <div className="rounded-sm bg-surface-2 p-3 text-sm">
               <div className="font-semibold">Resumo</div>
               <div className="mt-1 text-muted">
                 Modelo: <span className="text-fg">{selectedEvent?.name ?? eventTypeId}</span>

@@ -4,10 +4,10 @@ import { useMemo, useState, type MouseEvent as ReactMouseEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { DndContext, PointerSensor, useSensor, useSensors, type DragEndEvent, type DragMoveEvent } from '@dnd-kit/core'
-import { ArrowUpToLine, ChevronsDownUp, ChevronsUpDown, Columns3, ExternalLink, FileSearch, FolderInput, GitBranch, LayoutGrid, ListOrdered, Plus, Settings2, Trash2, UserRound, Workflow } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { seg } from '@/lib/api'
 import { useScope, useMe, isMe } from '@/lib/context'
-import { Button, Empty, ErrorBox, ExternalButton, IconButton, Input, Loading, PageHeader, Select, SidePanel, MineToggle } from '@/components/ui'
+import { Button, Empty, ErrorBox, ExternalButton, IconButton, Input, Loading, PageHeader, Select, SidePanel, MineToggle, Toolbar, ToolbarGroup } from '@/components/ui'
 import {
   areaClause,
   asIdentity,
@@ -25,7 +25,6 @@ import {
 import { WorkItemForm } from './WorkItemForm'
 import {
   buildTree,
-  colDef,
   createWorkItem,
   DEFAULT_COLUMNS,
   DEFAULT_OPTIONS,
@@ -50,6 +49,7 @@ import { FilterBar } from './backlogParts/FilterBar'
 import { AssignDialog, BranchDialog, ColumnOptionsDialog, DeleteDialog, ParentDialog, PositionDialog } from './backlogParts/dialogs'
 import { NewItemPanel, type Where } from './backlogParts/NewItemPanel'
 import { MappingPanel, PlanningPanel } from './backlogParts/panels'
+import { useBacklogFit } from './backlogParts/fit'
 import { BacklogRow, ForecastRow, GroupRow, HeaderRow, rowTemplate, type DropHint } from './backlogParts/Row'
 
 const EMPTY: WorkItem[] = []
@@ -316,11 +316,11 @@ export function BacklogsPage() {
     const ids = list.map((w) => w.id)
     const first = list[0]
     return [
-      { key: 'open', label: 'Abrir', icon: <ExternalLink className="size-3.5" />, disabled: many, onClick: () => setOpenId(id) },
+      { key: 'open', label: 'Abrir', icon: <AdoIcon name="NavigateExternalInline" className="size-3.5" />, disabled: many, onClick: () => setOpenId(id) },
       {
         key: 'child',
         label: 'Adicionar filho',
-        icon: <Plus className="size-3.5" />,
+        icon: <AdoIcon name="CalculatorAddition" className="size-3.5" />,
         disabled: many || belowTypes.length === 0,
         children: belowTypes.map((t) => ({
           key: t,
@@ -335,17 +335,17 @@ export function BacklogsPage() {
       {
         key: 'iter',
         label: 'Mover para iteração',
-        icon: <FolderInput className="size-3.5" />,
+        icon: <AdoIcon name="FolderArrowRight" size={16} />,
         children: iterList.map((i) => ({ key: i.id, label: i.name, onClick: () => void moveIteration(list, i.path) }))
       },
       { key: 'sep1', separator: true },
-      { key: 'top', label: 'Mover para o topo', icon: <ArrowUpToLine className="size-3.5" />, disabled: !isItem || filtering, onClick: () => void moveTop(list) },
-      { key: 'pos', label: 'Mover para posição…', icon: <ListOrdered className="size-3.5" />, disabled: !isItem || filtering, onClick: () => setDialog({ kind: 'position', ids }) },
-      { key: 'parent', label: 'Mudar pai…', icon: <Workflow className="size-3.5" />, onClick: () => setDialog({ kind: 'parent', ids }) },
-      { key: 'assign', label: 'Atribuir a…', icon: <UserRound className="size-3.5" />, onClick: () => setDialog({ kind: 'assign', ids }) },
-      { key: 'branch', label: 'Nova branch…', icon: <GitBranch className="size-3.5" />, onClick: () => setDialog({ kind: 'branch', ids }) },
+      { key: 'top', label: 'Mover para o topo', icon: <AdoIcon name="ArrowUp" size={16} />, disabled: !isItem || filtering, onClick: () => void moveTop(list) },
+      { key: 'pos', label: 'Mover para posição…', icon: <AdoIcon name="NumberedList" className="size-3.5" />, disabled: !isItem || filtering, onClick: () => setDialog({ kind: 'position', ids }) },
+      { key: 'parent', label: 'Mudar pai…', icon: <AdoIcon name="FlowChart" size={16} />, onClick: () => setDialog({ kind: 'parent', ids }) },
+      { key: 'assign', label: 'Atribuir a…', icon: <AdoIcon name="Person" size={16} />, onClick: () => setDialog({ kind: 'assign', ids }) },
+      { key: 'branch', label: 'Nova branch…', icon: <AdoIcon name="OpenSource" className="size-3.5" />, onClick: () => setDialog({ kind: 'branch', ids }) },
       { key: 'sep2', separator: true },
-      { key: 'del', label: 'Excluir', icon: <Trash2 className="size-3.5" />, danger: true, onClick: () => setDialog({ kind: 'delete', ids }) }
+      { key: 'del', label: 'Excluir', icon: <AdoIcon name="Delete" className="size-3.5" />, danger: true, onClick: () => setDialog({ kind: 'delete', ids }) }
     ]
   }
 
@@ -373,21 +373,21 @@ export function BacklogsPage() {
   const setOpt = (patch: Partial<DisplayOptions>) => setOpts((o) => ({ ...o, ...patch }))
   const loading = levels.isLoading || ids.isLoading || items.isLoading
   const failed = levels.error ?? ids.error ?? items.error
-  const minWidth = 4 + 52 + 36 + cols.reduce((s, k) => s + (Number(/(\d+)px/.exec(colDef(k)?.width ?? '')?.[1]) || 120), 0)
+  const fit = useBacklogFit(cols)
   const levelIterPaths = iterList.map((i) => ({ path: i.path, label: i.name }))
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <PageHeader title="Backlogs" subtitle={teamName} actions={<ExternalButton url={`https://dev.azure.com/${org}/${encodeURIComponent(project)}/_backlogs`} />}>
         <div className="flex flex-wrap items-center gap-3">
-          <Select value={teamName} onChange={(e) => setTeam(e.target.value)} className="h-7 w-auto min-w-44 font-semibold" aria-label="Time">
+          <Select value={teamName} onChange={(e) => setTeam(e.target.value)} className="h-8 w-auto min-w-44 font-semibold" aria-label="Time">
             {(teams.data ?? []).map((t) => (
               <option key={t.id} value={t.name}>
                 {t.name}
               </option>
             ))}
           </Select>
-          <Select value={level?.name ?? ''} onChange={(e) => (setLevelName(e.target.value), setOpen(new Map()), setSelected(new Set()))} className="h-7 w-auto min-w-40" aria-label="Nível de backlog">
+          <Select value={level?.name ?? ''} onChange={(e) => (setLevelName(e.target.value), setOpen(new Map()), setSelected(new Set()))} className="h-8 w-auto min-w-40" aria-label="Nível de backlog">
             {levelList.map((l) => (
               <option key={l.id} value={l.name}>
                 {l.name}
@@ -397,69 +397,71 @@ export function BacklogsPage() {
         </div>
       </PageHeader>
 
-      <div className="flex flex-wrap items-center gap-2 border-b border-border px-6 py-2" role="toolbar" aria-label="Comandos do backlog">
-        <Button variant="primary" icon={<Plus className="size-3.5" />} disabled={!level} onClick={openAddRoot}>
-          Novo work item
-        </Button>
-        <Button icon={<LayoutGrid className="size-3.5" />} disabled={!level} onClick={goBoard}>
-          Ver como quadro
-        </Button>
-        <Button icon={<Columns3 className="size-3.5" />} onClick={() => setColsOpen(true)}>
-          Opções de coluna
-        </Button>
-        <Button icon={<FileSearch className="size-3.5" />} disabled={!types.length} onClick={goQuery}>
-          Criar query
-        </Button>
-        <IconButton title="Expandir um nível" onClick={expandOne} disabled={!tree.toggles.some((t) => !t.open)}>
-          <ChevronsUpDown className="size-4" />
-        </IconButton>
-        <IconButton title="Recolher um nível" onClick={collapseOne} disabled={!tree.toggles.some((t) => t.open)}>
-          <ChevronsDownUp className="size-4" />
-        </IconButton>
-        <span className="flex-1" />
-        <MineToggle active={mineOnly} onChange={setMineOnly} />
-        <Popover
-          align="right"
-          trigger={({ toggle }) => (
-            <Button icon={<Settings2 className="size-3.5" />} onClick={toggle} aria-haspopup="true">
-              Opções de exibição
-            </Button>
-          )}
-        >
-          <div className="flex w-64 flex-col gap-0.5 text-sm">
-            {(
-              [
-                ['parents', 'Pais'],
-                ['forecast', 'Previsão'],
-                ['inProgress', 'Itens em andamento'],
-                ['completedChildren', 'Filhos concluídos']
-              ] as const
-            ).map(([k, label]) => (
-              <label key={k} className="flex h-7 cursor-pointer items-center gap-2 px-1 hover:bg-surface-2">
-                <input type="checkbox" checked={opts[k]} onChange={(e) => setOpt({ [k]: e.target.checked })} />
-                {label}
-              </label>
-            ))}
-            {opts.forecast && (
-              <label className="flex items-center gap-2 px-1 py-1 text-[12px] text-muted">
-                Velocidade (pts por sprint)
-                <Input type="number" min={1} value={opts.velocity} onChange={(e) => setOpt({ velocity: Math.max(0, Number(e.target.value) || 0) })} className="w-16" aria-label="Velocidade" />
-              </label>
-            )}
-            <div className="my-1 border-t border-border" />
-            <label className="flex h-7 cursor-pointer items-center gap-2 px-1 hover:bg-surface-2">
-              <input type="checkbox" checked={opts.planning} onChange={(e) => setOpt({ planning: e.target.checked, mapping: e.target.checked ? false : opts.mapping })} />
-              Planejamento
-            </label>
-            <label className="flex h-7 cursor-pointer items-center gap-2 px-1 hover:bg-surface-2">
-              <input type="checkbox" checked={opts.mapping} onChange={(e) => setOpt({ mapping: e.target.checked, planning: e.target.checked ? false : opts.planning })} />
-              Mapeamento
-            </label>
-          </div>
-        </Popover>
+      <div role="toolbar" aria-label="Comandos do backlog">
+        <Toolbar variant="command">
+          <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" className="size-3.5" />} disabled={!level} onClick={openAddRoot}>
+            Novo work item
+          </Button>
+          <Button icon={<AdoIcon name="Grid" size={16} />} disabled={!level} onClick={goBoard}>
+            Ver como quadro
+          </Button>
+          <Button icon={<AdoIcon name="Columns" size={16} />} onClick={() => setColsOpen(true)}>
+            Opções de coluna
+          </Button>
+          <Button icon={<AdoIcon name="DocumentSearch" size={16} />} disabled={!types.length} onClick={goQuery}>
+            Criar query
+          </Button>
+          <IconButton title="Expandir um nível" onClick={expandOne} disabled={!tree.toggles.some((t) => !t.open)}>
+            <AdoIcon name="ChevronUnfold10" size={16} />
+          </IconButton>
+          <IconButton title="Recolher um nível" onClick={collapseOne} disabled={!tree.toggles.some((t) => t.open)}>
+            <AdoIcon name="ChevronFold10" size={16} />
+          </IconButton>
+          <ToolbarGroup end>
+            <Popover
+              align="right"
+              trigger={({ toggle }) => (
+                <Button icon={<AdoIcon name="Settings" className="size-3.5" />} onClick={toggle} aria-haspopup="true">
+                  Opções de exibição
+                </Button>
+              )}
+            >
+              <div className="flex w-64 flex-col gap-0.5 text-sm">
+                {(
+                  [
+                    ['parents', 'Pais'],
+                    ['forecast', 'Previsão'],
+                    ['inProgress', 'Itens em andamento'],
+                    ['completedChildren', 'Filhos concluídos']
+                  ] as const
+                ).map(([k, label]) => (
+                  <label key={k} className="flex h-7 cursor-pointer items-center gap-2 px-1 hover:bg-fill">
+                    <input type="checkbox" checked={opts[k]} onChange={(e) => setOpt({ [k]: e.target.checked })} />
+                    {label}
+                  </label>
+                ))}
+                {opts.forecast && (
+                  <label className="flex items-center gap-2 px-1 py-1 text-[12px] text-muted">
+                    Velocidade (pts por sprint)
+                    <Input type="number" min={1} value={opts.velocity} onChange={(e) => setOpt({ velocity: Math.max(0, Number(e.target.value) || 0) })} className="w-16" aria-label="Velocidade" />
+                  </label>
+                )}
+                <div className="my-1 border-t border-border" />
+                <label className="flex h-7 cursor-pointer items-center gap-2 px-1 hover:bg-fill">
+                  <input type="checkbox" checked={opts.planning} onChange={(e) => setOpt({ planning: e.target.checked, mapping: e.target.checked ? false : opts.mapping })} />
+                  Planejamento
+                </label>
+                <label className="flex h-7 cursor-pointer items-center gap-2 px-1 hover:bg-fill">
+                  <input type="checkbox" checked={opts.mapping} onChange={(e) => setOpt({ mapping: e.target.checked, planning: e.target.checked ? false : opts.planning })} />
+                  Mapeamento
+                </label>
+              </div>
+            </Popover>
+          </ToolbarGroup>
+        </Toolbar>
       </div>
 
-      <FilterBar filters={filters} onChange={setFilters} items={[...itemList, ...(children.data ?? EMPTY)]} typeNames={[...types, ...childTypes]} iterationPaths={levelIterPaths} />
+      <FilterBar filters={filters} onChange={setFilters} extra={<MineToggle active={mineOnly} onChange={setMineOnly} />} items={[...itemList, ...(children.data ?? EMPTY)]} typeNames={[...types, ...childTypes]} iterationPaths={levelIterPaths} />
       <div className="border-b border-border px-6 py-1.5 text-[12px] text-muted">
         {filtering
           ? FILTER_NOTICE
@@ -471,7 +473,7 @@ export function BacklogsPage() {
 
       <DndContext sensors={sensors} onDragMove={onDragMove} onDragEnd={onDragEnd} onDragCancel={() => setHint(null)}>
         <div className="flex min-h-0 flex-1">
-          <div className="min-h-0 min-w-0 flex-1 overflow-auto">
+          <div ref={fit.ref} className="min-h-0 min-w-0 flex-1 overflow-auto">
             {loading ? (
               <Loading label="Carregando backlog…" />
             ) : failed ? (
@@ -481,7 +483,7 @@ export function BacklogsPage() {
             ) : tree.rows.length === 0 ? (
               <Empty title="Backlog vazio">Crie um item com “Novo work item” ou ajuste os filtros.</Empty>
             ) : (
-              <div style={{ minWidth }}>
+              <div style={fit.style}>
                 <HeaderRow cols={cols} allSelected={nodeIds.length > 0 && selected.size === nodeIds.length} onToggleAll={() => setSelected(selected.size === nodeIds.length ? new Set() : new Set(nodeIds))} />
                 {tree.rows.map((r) =>
                   r.kind === 'group' ? (

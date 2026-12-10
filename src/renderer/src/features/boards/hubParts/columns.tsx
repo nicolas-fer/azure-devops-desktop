@@ -3,6 +3,7 @@ import { Badge, IdCell, Person, StateLabel, TimeAgo } from '@/components/ui'
 import type { Zone } from '@/lib/zones'
 import { asIdentity, isBlocked, typeIcon, type WorkItem } from '../lib'
 import type { ViewKey } from './views'
+import { AdoIcon } from '@/components/AdoIcon'
 
 export interface WiColumn {
   key: string
@@ -103,10 +104,9 @@ export function renderCell(key: string, w: WorkItem, zone: (w: WorkItem) => Zone
       return <IdCell>#{w.id}</IdCell>
     case 'title': {
       const ico = typeIcon(f(w, 'System.WorkItemType'))
-      const Icon = ico.icon
       return (
         <span className="flex min-w-0 items-center gap-2">
-          <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
+          <AdoIcon name={ico.icon} size={14} className="shrink-0" style={{ color: ico.color }} />
           <span className="truncate">{f(w, 'System.Title')}</span>
           {isBlocked(w.fields) && <StateLabel zone="fail">Bloqueado</StateLabel>}
         </span>

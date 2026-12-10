@@ -1,10 +1,10 @@
+import { AdoIcon } from '@/components/AdoIcon'
 import { useMemo, useState } from 'react'
 import { Route, Routes, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Search } from 'lucide-react'
 import { ado, seg, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
-import { Avatar, Badge, Button, Empty, ErrorBox, ExternalButton, Input, Loading, PageHeader, Section, Table, Tabs } from '@/components/ui'
+import { Avatar, Badge, Button, Empty, ErrorBox, ExternalButton, Loading, PageHeader, Section, Table, Tabs, Toolbar, ToolbarSearch } from '@/components/ui'
 import { NamedModal, errMsg, useProjectDetail } from './shared'
 import {
   fetchMemberships,
@@ -70,14 +70,13 @@ function GroupsHome() {
       <PageHeader
         title="Permissões"
         subtitle={groups.data ? `${groups.data.length} grupos` : undefined}
-        breadcrumb={<span>Configurações do projeto · {project}</span>}
         actions={
           <div className="flex items-center gap-2">
             <ExternalButton url={webUrl(org, `${seg(project)}/_settings/permissions`)} />
             {tab === 'groups' && descriptor.data && (
               <Button
                 variant="primary"
-                icon={<Plus className="size-3.5" />}
+                icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />}
                 onClick={() => {
                   setCreateError(null)
                   setCreateOpen(true)
@@ -99,15 +98,14 @@ function GroupsHome() {
         />
       </PageHeader>
       <div className="flex flex-col gap-4 p-6">
-        <div className="relative max-w-sm">
-          <Search className="pointer-events-none absolute top-1.5 left-2.5 size-4 text-muted" />
-          <Input
+        <Toolbar className="mx-0! my-0!">
+          <ToolbarSearch
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             placeholder={tab === 'groups' ? 'Filtrar grupos…' : 'Filtrar usuários…'}
-            className="pl-8"
+            aria-label={tab === 'groups' ? 'Filtrar grupos' : 'Filtrar usuários'}
           />
-        </div>
+        </Toolbar>
 
         {tab === 'groups' && (
           <>

@@ -1,7 +1,7 @@
+import { AdoIcon } from '@/components/AdoIcon'
 import { useState } from 'react'
 import { Link, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Trash2 } from 'lucide-react'
 import { ado, adoList, openExternal, seg, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
 import { Badge, Button, Empty, ErrorBox, Field, IconButton, Input, Loading, Modal, PageHeader, Section, Select, StateLabel, Table, Tabs } from '@/components/ui'
@@ -105,9 +105,8 @@ function QueueList() {
       <PageHeader
         title="Agent pools"
         subtitle={queues.data ? `${queues.data.length} ${queues.data.length === 1 ? 'pool' : 'pools'}` : undefined}
-        breadcrumb={<span>Configurações do projeto · {project}</span>}
       >
-        <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => { setError(null); setOpen(true) }}>
+        <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />} onClick={() => { setError(null); setOpen(true) }}>
           Adicionar pool
         </Button>
       </PageHeader>
@@ -300,7 +299,7 @@ function QueueDetail() {
                       align: 'right',
                       render: (a) => (
                         <IconButton title="Excluir agente" onClick={() => setDrop(a)}>
-                          <Trash2 className="size-3.5" />
+                          <AdoIcon name="Delete" size={16} className="size-3.5" />
                         </IconButton>
                       )
                     }

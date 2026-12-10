@@ -1,7 +1,7 @@
+import { AdoIcon } from '@/components/AdoIcon'
 import { useState, type FormEvent } from 'react'
 import { Route, Routes, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Pencil, Plus, Search, Trash2, X } from 'lucide-react'
 import { ado, adoList, seg, type Team } from '@/lib/api'
 import { useScope, useTeams } from '@/lib/context'
 import {
@@ -128,9 +128,8 @@ function TeamsList() {
       <PageHeader
         title="Times"
         subtitle={teams.data ? `${teams.data.length} ${teams.data.length === 1 ? 'time' : 'times'}` : undefined}
-        breadcrumb={<span>Configurações do projeto · {project}</span>}
         actions={
-          <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setDialog({ kind: 'create' })}>
+          <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />} onClick={() => setDialog({ kind: 'create' })}>
             Novo time
           </Button>
         }
@@ -176,10 +175,10 @@ function TeamsList() {
                     render: (t) => (
                       <span className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
                         <IconButton title={`Editar ${t.name}`} onClick={() => setDialog({ kind: 'edit', team: t })}>
-                          <Pencil className="size-3.5" />
+                          <AdoIcon name="Edit" size={16} className="size-3.5" />
                         </IconButton>
                         <IconButton title={`Excluir ${t.name}`} onClick={() => setDialog({ kind: 'delete', team: t })} disabled={t.id === defaultId}>
-                          <Trash2 className="size-3.5" />
+                          <AdoIcon name="Delete" size={16} className="size-3.5" />
                         </IconButton>
                       </span>
                     )
@@ -299,7 +298,7 @@ function CreateTeamModal({
                 {admins.map((a) => (
                   <span
                     key={a.descriptor}
-                    className="inline-flex items-center gap-1.5 rounded-sm border border-border bg-surface-2 px-2 py-0.5 text-[12px]"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-fill px-2 py-0.5 text-[12px]"
                   >
                     <Avatar name={a.displayName} size={16} />
                     <span>{a.displayName}</span>
@@ -308,14 +307,14 @@ function CreateTeamModal({
                       onClick={() => setAdmins((prev) => prev.filter((x) => x.descriptor !== a.descriptor))}
                       className="text-muted hover:text-fg"
                     >
-                      <X className="size-3" />
+                      <AdoIcon name="Cancel" size={16} className="size-3" />
                     </button>
                   </span>
                 ))}
               </div>
             )}
             <div className="relative">
-              <Search className="pointer-events-none absolute top-1.5 left-2.5 size-4 text-muted" />
+              <AdoIcon name="Search" size={16} className="pointer-events-none absolute top-1.5 left-2.5 size-4 text-muted" />
               <Input
                 value={term}
                 onChange={(e) => setTerm(e.target.value)}
@@ -324,7 +323,7 @@ function CreateTeamModal({
               />
             </div>
             {trimmed.length >= 2 && candidates.length > 0 && (
-              <ul className="max-h-36 divide-y divide-border overflow-auto rounded-sm border border-border">
+              <ul className="max-h-36 divide-y divide-grid-line overflow-auto">
                 {candidates.map((c) => (
                   <li key={c.descriptor} className="flex items-center gap-2 px-2.5 py-1.5 text-sm">
                     <Avatar name={c.displayName} size={18} />

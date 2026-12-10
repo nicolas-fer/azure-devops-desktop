@@ -1,12 +1,11 @@
 import { useMemo, useRef, useState, type MouseEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Search as SearchIcon } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import {
   Empty,
   ErrorBox,
   IdCell,
-  Input,
   Loading,
   Person,
   Section,
@@ -15,6 +14,8 @@ import {
   Table,
   TimeAgo,
   Toolbar,
+  ToolbarGroup,
+  ToolbarSearch,
   cx,
   type Column
 } from '@/components/ui'
@@ -94,11 +95,11 @@ export function MyWorkItemsTab({ org }: { org: string }) {
       sortValue: (w) => String(w.fields['System.Title'] ?? ''),
       render: (w) => {
         const type = String(w.fields['System.WorkItemType'] ?? '')
-        const { icon: Icon, color } = typeIcon(type)
+        const { icon, color } = typeIcon(type)
         return (
           <span className="flex min-w-0 items-center gap-2">
             <span title={type} className="shrink-0">
-              <Icon className="size-4" style={{ color }} />
+              <AdoIcon name={icon} size={16} style={{ color }} />
             </span>
             <span className="truncate font-medium">{String(w.fields['System.Title'] ?? '')}</span>
           </span>
@@ -151,34 +152,33 @@ export function MyWorkItemsTab({ org }: { org: string }) {
 
   return (
     <>
-      <Toolbar className="bg-surface">
-        <div className="flex flex-wrap items-center gap-1 rounded-sm border border-border bg-bg p-0.5">
+      <Toolbar>
+        <ToolbarGroup className="gap-1">
           {PIVOTS.map((p) => (
             <button
               key={p.key}
               type="button"
               onClick={() => setPivot(p.key)}
               className={cx(
-                'h-6 rounded-sm px-2.5 text-[12px] font-medium transition-colors',
-                pivot === p.key ? 'bg-surface font-semibold text-fg shadow-2xs' : 'text-muted hover:text-fg'
+                'h-8 rounded-sm px-3 text-sm transition-colors',
+                pivot === p.key ? 'bg-tint font-semibold text-fg' : 'text-muted hover:bg-fill hover:text-fg'
               )}
             >
               {p.label}
             </button>
           ))}
-        </div>
-        <div className="relative w-60">
-          <SearchIcon className="absolute top-1.5 left-2 size-4 text-muted" />
-          <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Filtrar work items" aria-label="Filtrar work items" className="pl-8" />
-        </div>
-        <Select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} aria-label="Filtrar por projeto">
-          <option value="">Todos os projetos</option>
-          {projectNames.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </Select>
+        </ToolbarGroup>
+        <ToolbarSearch value={text} onChange={(e) => setText(e.target.value)} placeholder="Filtrar work items" aria-label="Filtrar work items" />
+        <ToolbarGroup>
+          <Select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} aria-label="Filtrar por projeto">
+            <option value="">Todos os projetos</option>
+            {projectNames.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </Select>
+        </ToolbarGroup>
       </Toolbar>
 
       <div className="p-6">
@@ -204,7 +204,6 @@ export function MyWorkItemsTab({ org }: { org: string }) {
                 persistKey="home.myWorkItems"
                 rows={filtered}
                 rowKey={(w) => w.id}
-                zone={(w) => workItemZone(undefined, String(w.fields['System.State'] ?? ''))}
                 mine={() => pivot === 'assigned'}
                 sort={sort}
                 onSortChange={setSort}

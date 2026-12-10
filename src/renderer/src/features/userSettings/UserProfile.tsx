@@ -5,7 +5,7 @@ import { Avatar, ErrorBox, Loading, PageHeader, Section } from '@/components/ui'
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-h-9 items-center gap-4 border-b border-border px-3 py-1.5 last:border-b-0">
-      <dt className="colhead w-32 shrink-0">{label}</dt>
+      <dt className="w-32 shrink-0 text-sm font-semibold">{label}</dt>
       <dd className="min-w-0 flex-1 truncate text-sm">{children}</dd>
     </div>
   )
@@ -17,7 +17,7 @@ export function UserProfile() {
   const p = profile.data
   return (
     <>
-      <PageHeader title="Perfil" breadcrumb={<span>Configurações do usuário</span>} />
+      <PageHeader title="Perfil" />
       <div className="flex max-w-3xl flex-col gap-4 p-6">
         {profile.isLoading && <Loading />}
         {profile.isError && <ErrorBox error={profile.error} onRetry={() => profile.refetch()} />}

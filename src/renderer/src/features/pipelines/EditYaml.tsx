@@ -2,8 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Blocks, Download, ExternalLink, Eye, Play, Save, Undo2, Variable, Zap } from 'lucide-react'
-import { Button, Empty, ErrorBox, Field, Input, Loading, PageHeader, Section, Select, Toolbar } from '@/components/ui'
+import { Button, Empty, ErrorBox, Field, Input, Loading, PageHeader, Section, Select, Toolbar, ToolbarGroup } from '@/components/ui'
 import { CodeEditor } from '@/components/CodeEditor'
 import { ado, adoList, openExternal, seg, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
@@ -20,6 +19,7 @@ import { TriggersDialog } from './definitionParts/yaml/TriggersDialog'
 import { VariablesDialog } from './definitionParts/yaml/VariablesDialog'
 import { YamlEditor } from './definitionParts/yaml/YamlEditor'
 import { downloadText, insertSnippet, type YamlEditorRef } from './definitionParts/yaml/model'
+import { AdoIcon } from '@/components/AdoIcon'
 
 export function EditYaml() {
   const { definitionId } = useParams()
@@ -166,9 +166,9 @@ export function EditYaml() {
   const download = () => runPreview.mutate(undefined, { onSuccess: (r) => downloadText(r.finalYaml ?? text, fileName) })
 
   const menuItems: MenuItem[] = [
-    { key: 'triggers', label: 'Triggers', icon: <Zap className="size-3.5" />, onSelect: () => setTriggersOpen(true) },
-    { key: 'validate', label: 'Validar', icon: <Eye className="size-3.5" />, onSelect: validate },
-    { key: 'download', label: 'Baixar YAML completo', icon: <Download className="size-3.5" />, onSelect: download }
+    { key: 'triggers', label: 'Triggers', icon: <AdoIcon name="LightningBolt" size={14} />, onSelect: () => setTriggersOpen(true) },
+    { key: 'validate', label: 'Validar', icon: <AdoIcon name="EyeShow" size={14} />, onSelect: validate },
+    { key: 'download', label: 'Baixar YAML completo', icon: <AdoIcon name="Download" size={14} />, onSelect: download }
   ]
 
   return (
@@ -191,23 +191,24 @@ export function EditYaml() {
         }
         actions={
           <>
-            <Button icon={<Eye className="size-3.5" />} loading={runPreview.isPending} disabled={!file.data && !text} onClick={() => runPreview.mutate()}>
+            <Button icon={<AdoIcon name="EyeShow" size={14} />} loading={runPreview.isPending} disabled={!file.data && !text} onClick={() => runPreview.mutate()}>
               Prévia
             </Button>
-            <Button variant="ghost" icon={<Undo2 className="size-3.5" />} disabled={!dirty} onClick={() => setText(original)}>
+            <Button variant="ghost" icon={<AdoIcon name="Undo" size={14} />} disabled={!dirty} onClick={() => setText(original)}>
               Descartar
             </Button>
-            <Button variant="primary" icon={<Save className="size-3.5" />} disabled={!dirty || !repoId} onClick={() => setSaveOpen(true)}>
+            <Button variant="primary" icon={<AdoIcon name="Save" className="size-3.5" />} disabled={!dirty || !repoId} onClick={() => setSaveOpen(true)}>
               Salvar
             </Button>
-            <Button icon={<Play className="size-3.5" />} disabled={!def.data} onClick={() => (dirty ? setConfirmRunOpen(true) : setRunOpen(true))}>
+            <Button icon={<AdoIcon name="Play" className="size-3.5" />} disabled={!def.data} onClick={() => (dirty ? setConfirmRunOpen(true) : setRunOpen(true))}>
               Executar
             </Button>
           </>
         }
       />
 
-      <Toolbar className="bg-bg">
+      <Toolbar variant="command">
+        <ToolbarGroup className="mr-2 gap-3">
         <Field label="Branch">
           <Select className="w-48" value={branch} onChange={(e) => setBranch(e.target.value)} disabled={heads.isLoading}>
             {!branchOptions.includes(branch) && branch && <option value={branch}>{branch}</option>}
@@ -221,16 +222,17 @@ export function EditYaml() {
         <Field label="Caminho do arquivo">
           <Input className="w-64" placeholder={yamlFile} value={path} onChange={(e) => setPath(e.target.value)} />
         </Field>
-        <Button icon={<Variable className="size-3.5" />} onClick={() => setVarsOpen(true)}>
+        </ToolbarGroup>
+        <Button icon={<AdoIcon name="Variable" size={14} />} onClick={() => setVarsOpen(true)}>
           Variáveis
         </Button>
-        <Button icon={<Blocks className="size-3.5" />} variant={assistantOpen ? 'primary' : 'default'} onClick={() => setAssistantOpen((o) => !o)}>
+        <Button icon={<AdoIcon name="Blocks" size={14} />} variant={assistantOpen ? 'primary' : 'default'} onClick={() => setAssistantOpen((o) => !o)}>
           {assistantOpen ? 'Ocultar assistente' : 'Mostrar assistente'}
         </Button>
-        <div className="ml-auto flex items-center gap-3">
-          {dirty && <span className="text-[12px] font-semibold text-progress-ink">Alterações não salvas</span>}
+        <ToolbarGroup end className="gap-3">
+          {dirty && <span className="text-[12px] font-semibold whitespace-nowrap text-progress-ink">Alterações não salvas</span>}
           <MoreMenu items={menuItems} title="Mais ações" />
-        </div>
+        </ToolbarGroup>
       </Toolbar>
 
       {note && (
@@ -238,7 +240,7 @@ export function EditYaml() {
           <InlineNote kind={note.kind}>
             {note.text}
             {note.link && (
-              <Button size="sm" variant="ghost" icon={<ExternalLink className="size-3.5" />} onClick={() => openExternal(note.link ?? '')}>
+              <Button size="sm" variant="ghost" icon={<AdoIcon name="NavigateExternalInline" size={14} />} onClick={() => openExternal(note.link ?? '')}>
                 Abrir pull request
               </Button>
             )}

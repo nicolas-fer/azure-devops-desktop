@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AdoError, ado, openExternal, seg, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
-import { Button, Empty, ErrorBox, ExternalButton, Input, Loading, PageHeader, Section, Table, Tabs, TimeAgo, StateLabel, type Zone } from '@/components/ui'
+import { Button, Empty, ErrorBox, ExternalButton, Loading, PageHeader, Section, Table, Tabs, TimeAgo, StateLabel, Toolbar, ToolbarSearch, type Zone } from '@/components/ui'
 import { errMsg } from '../projectSettings/shared'
 import { RowMenu } from './geralParts/RowMenu'
 
@@ -127,7 +127,9 @@ export function OrgExtensions() {
         />
       </PageHeader>
       <div className="flex flex-col gap-4 p-6">
-        <Input value={text} onChange={(event) => setText(event.target.value)} placeholder="Filtrar extensões" className="w-72" aria-label="Filtrar extensões" />
+        <Toolbar className="mx-0! my-0!">
+          <ToolbarSearch value={text} onChange={(event) => setText(event.target.value)} placeholder="Filtrar extensões" aria-label="Filtrar extensões" />
+        </Toolbar>
         {notice && <ErrorBox error={notice} />}
         {tab === 'installed' && (
           <ExtensionTable
@@ -281,7 +283,6 @@ function ExtensionTable({
         persistKey="orgSettings.extensions"
         rows={rows}
         rowKey={(item) => `${item.publisherId}-${item.extensionId}`}
-        zone={(item) => stateInfo(item.installState?.flags).zone}
         columns={[
           { key: 'name', header: 'Extensão', render: (item) => <span className="font-semibold">{item.extensionName}</span>, sortValue: (item) => item.extensionName },
           { key: 'pub', header: 'Publicador', render: (item) => <span className="text-muted">{item.publisherName}</span> },

@@ -1,7 +1,7 @@
+import { AdoIcon } from '@/components/AdoIcon'
 // Popover ancorado (portal, para não ser cortado por overflow) e menu "…" de ações.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
-import { MoreHorizontal } from 'lucide-react'
 import { cx } from '@/components/ui'
 
 export function Popover({
@@ -64,7 +64,7 @@ export function Popover({
     <div
       ref={ref}
       style={{ position: 'fixed', top: pos.top, left: pos.left, width: pos.w, maxHeight: pos.maxH }}
-      className="z-[70] flex flex-col overflow-hidden rounded-sm border border-border bg-surface shadow-lg"
+      className="z-[70] flex flex-col overflow-hidden rounded-md bg-surface shadow-callout"
     >
       {children}
     </div>,
@@ -91,7 +91,7 @@ export function MenuList({ entries, onDone }: { entries: MenuEntry[]; onDone: ()
           <button
             type="button"
             className={cx(
-              'flex h-8 w-full items-center gap-2 px-3 text-left text-[13px] hover:bg-surface-2',
+              'flex h-8 w-full items-center gap-2 px-3 text-left text-sm hover:bg-fill',
               e.danger && 'text-fail-ink'
             )}
             onClick={() => {
@@ -119,13 +119,13 @@ export function DotsMenu({ entries, title = 'Mais ações', className }: { entri
         type="button"
         title={title}
         aria-label={title}
-        className={cx('inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted hover:bg-border hover:text-fg', open && 'bg-border text-fg', className)}
+        className={cx('inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted hover:bg-fill hover:text-fg', open && 'bg-fill text-fg', className)}
         onClick={(e) => {
           e.stopPropagation()
           setOpen((o) => !o)
         }}
       >
-        <MoreHorizontal className="size-4" />
+        <AdoIcon name="More" className="size-4" />
       </button>
       <Popover anchor={ref} open={open} onClose={() => setOpen(false)} width={220} align="right">
         <MenuList entries={entries} onDone={() => setOpen(false)} />

@@ -1,8 +1,8 @@
 // Aba Logs da release: por stage, fases e tasks com duração, visualizador de log e "Baixar todos os logs".
 import { useEffect, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { Download } from 'lucide-react'
-import { Button, Empty, ErrorBox, Loading, Select, StateLabel, ZoneSquare, cx, formatDuration } from '@/components/ui'
+import { AdoIcon } from '@/components/AdoIcon'
+import { Button, Empty, ErrorBox, Loading, Select, StateLabel, StatusIcon, cx, formatDuration } from '@/components/ui'
 import { ado, saveBase64 } from '@/lib/api'
 import { LogViewer } from '../common'
 import { errorText } from '../errors'
@@ -38,7 +38,7 @@ export function DetailLogs({ org, project, rel, envId, onEnv }: { org: string; p
   return (
     <div className="flex min-h-0 flex-1">
       <div className="w-56 shrink-0 overflow-auto border-r border-border bg-surface">
-        <div className="colhead border-b-2 border-rule-strong px-3 py-2">Stages</div>
+        <div className="text-[12px] font-semibold text-muted border-b border-border px-3 py-2">Stages</div>
         <ul>
           {envs.map((e) => {
             const st = stageState(e)
@@ -47,9 +47,9 @@ export function DetailLogs({ org, project, rel, envId, onEnv }: { org: string; p
                 <button
                   type="button"
                   onClick={() => onEnv(e.id)}
-                  className={cx('flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-surface-2', e.id === env?.id && 'bg-surface-2 font-semibold')}
+                  className={cx('flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-fill', e.id === env?.id && 'bg-row-selected font-semibold')}
                 >
-                  <ZoneSquare zone={st.zone} />
+                  <StatusIcon zone={st.zone} size={14} />
                   <span className="min-w-0 flex-1 truncate">{e.name}</span>
                 </button>
               </li>
@@ -57,14 +57,14 @@ export function DetailLogs({ org, project, rel, envId, onEnv }: { org: string; p
           })}
         </ul>
         <div className="border-t border-border p-3">
-          <Button size="sm" icon={<Download className="size-3.5" />} loading={dl.isPending} onClick={() => dl.mutate()}>Baixar todos os logs</Button>
+          <Button size="sm" icon={<AdoIcon name="Download" size={14} />} loading={dl.isPending} onClick={() => dl.mutate()}>Baixar todos os logs</Button>
           {dl.isError && <div className="mt-2 text-[12px] text-fail-ink">{errorText(dl.error)}</div>}
         </div>
       </div>
 
       <div className="w-96 shrink-0 overflow-auto border-r border-border bg-surface">
-        <div className="flex items-center gap-2 border-b-2 border-rule-strong px-3 py-2">
-          <span className="colhead flex-1 truncate">{env?.name}</span>
+        <div className="flex items-center gap-2 border-b border-border px-3 py-2">
+          <span className="text-[12px] font-semibold text-muted flex-1 truncate">{env?.name}</span>
           {steps.length > 1 && (
             <Select aria-label="Tentativa" value={step?.attempt ?? ''} onChange={(e) => setAttempt(Number(e.target.value))} className="w-28 min-w-0">
               {steps.map((s) => (
@@ -77,9 +77,9 @@ export function DetailLogs({ org, project, rel, envId, onEnv }: { org: string; p
         {(step?.releaseDeployPhases ?? []).slice().sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0)).map((ph) => (
           <div key={ph.id} className="border-b border-border">
             <div className="flex items-center gap-2 bg-surface-2 px-3 py-1.5">
-              <ZoneSquare zone={taskZone(ph.status)} />
+              <StatusIcon zone={taskZone(ph.status)} size={14} />
               <span className="min-w-0 flex-1 truncate font-semibold">{ph.name}</span>
-              <span className="narrow text-[12px] text-muted">{taskLabel(ph.status)}</span>
+              <span className="text-[12px] text-muted">{taskLabel(ph.status)}</span>
             </div>
             {(ph.deploymentJobs ?? []).flatMap((j) => j.tasks ?? []).map((t) => (
               <button
@@ -87,9 +87,9 @@ export function DetailLogs({ org, project, rel, envId, onEnv }: { org: string; p
                 type="button"
                 disabled={!t.logUrl}
                 onClick={() => setTask(t)}
-                className={cx('flex w-full items-center gap-2 px-3 py-1.5 pl-6 text-left hover:bg-surface-2 disabled:cursor-default disabled:opacity-70', task?.id === t.id && 'bg-surface-2 font-semibold')}
+                className={cx('flex w-full items-center gap-2 px-3 py-1.5 pl-6 text-left hover:bg-fill disabled:cursor-default disabled:text-disabled', task?.id === t.id && 'bg-row-selected font-semibold')}
               >
-                <ZoneSquare zone={taskZone(t.status)} />
+                <StatusIcon zone={taskZone(t.status)} size={14} />
                 <span className="min-w-0 flex-1 truncate" title={t.name}>{t.name}</span>
                 <span className="narrow shrink-0 text-[12px] text-muted">{formatDuration(taskStart(t), taskEnd(t))}</span>
               </button>
@@ -105,7 +105,7 @@ export function DetailLogs({ org, project, rel, envId, onEnv }: { org: string; p
           <>
             <div className="mb-2 flex items-center gap-3">
               <span className="font-semibold">{task.name}</span>
-              <StateLabel zone={taskZone(task.status)}>{taskLabel(task.status)}</StateLabel>
+              <StateLabel zone={taskZone(task.status)} icon={<StatusIcon zone={taskZone(task.status)} />}>{taskLabel(task.status)}</StateLabel>
               {task.agentName && <span className="text-[12px] text-muted">Agente: {task.agentName}</span>}
             </div>
             {log.isLoading && <Loading label="Carregando log…" />}

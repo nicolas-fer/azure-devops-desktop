@@ -1,7 +1,7 @@
 // Descrição em Markdown com barra de formatação e pré-visualização.
 import { useRef, useState, type ReactNode } from 'react'
-import { Bold, Code2, Heading2, Italic, Link2, List, ListOrdered, Quote } from 'lucide-react'
 import { IconButton, Markdown, Textarea, cx } from '@/components/ui'
+import { AdoIcon } from '@/components/AdoIcon'
 
 export const DESCRIPTION_MAX = 4000
 
@@ -45,18 +45,18 @@ export function MarkdownEditor({ value, onChange, rows = 8 }: { value: string; o
     })
 
   const tools: { title: string; icon: ReactNode; run: () => void }[] = [
-    { title: 'Título', icon: <Heading2 className="size-3.5" />, run: line('## ', 'Título') },
-    { title: 'Negrito', icon: <Bold className="size-3.5" />, run: wrap('**') },
-    { title: 'Itálico', icon: <Italic className="size-3.5" />, run: wrap('_') },
-    { title: 'Código', icon: <Code2 className="size-3.5" />, run: wrap('`') },
-    { title: 'Link', icon: <Link2 className="size-3.5" />, run: link },
-    { title: 'Lista', icon: <List className="size-3.5" />, run: line('- ', 'item') },
-    { title: 'Lista numerada', icon: <ListOrdered className="size-3.5" />, run: line('1. ', 'item') },
-    { title: 'Citação', icon: <Quote className="size-3.5" />, run: line('> ', 'citação') }
+    { title: 'Título', icon: <AdoIcon name="TextHeader2" size={16} />, run: line('## ', 'Título') },
+    { title: 'Negrito', icon: <AdoIcon name="Bold" size={14} />, run: wrap('**') },
+    { title: 'Itálico', icon: <AdoIcon name="Italic" size={14} />, run: wrap('_') },
+    { title: 'Código', icon: <AdoIcon name="Code" size={14} />, run: wrap('`') },
+    { title: 'Link', icon: <AdoIcon name="Link" size={14} />, run: link },
+    { title: 'Lista', icon: <AdoIcon name="BulletedList" size={14} />, run: line('- ', 'item') },
+    { title: 'Lista numerada', icon: <AdoIcon name="NumberedList" size={14} />, run: line('1. ', 'item') },
+    { title: 'Citação', icon: <AdoIcon name="Quote" size={16} />, run: line('> ', 'citação') }
   ]
 
   return (
-    <div ref={wrapRef} className="rounded-sm border border-border bg-surface">
+    <div ref={wrapRef} className="rounded-sm border border-field-border bg-field">
       <div className="flex items-center gap-1 border-b border-border px-1 py-0.5">
         {tools.map((t) => (
           <IconButton key={t.title} title={t.title} disabled={preview} onClick={t.run}>
@@ -75,7 +75,7 @@ export function MarkdownEditor({ value, onChange, rows = 8 }: { value: string; o
               type="button"
               aria-selected={preview === p}
               onClick={() => setPreview(p as boolean)}
-              className={cx('border-b-2 py-1 font-medium', preview === p ? 'border-rule-strong text-fg' : 'border-transparent text-muted hover:text-fg')}
+              className={cx('border-b-2 py-1', preview === p ? 'border-accent font-semibold text-fg' : 'border-transparent text-muted hover:text-fg')}
             >
               {label as string}
             </button>
@@ -87,7 +87,7 @@ export function MarkdownEditor({ value, onChange, rows = 8 }: { value: string; o
       ) : (
         <Textarea rows={rows} maxLength={DESCRIPTION_MAX} className="rounded-none border-0 focus:ring-0" placeholder="Descreva as alterações (Markdown)" value={value} onChange={(e) => onChange(e.target.value)} />
       )}
-      <div className="border-t border-border px-2 py-0.5 text-right text-[11px] text-muted">
+      <div className="narrow border-t border-border px-2 py-0.5 text-right text-[12px] text-muted">
         {value.length}/{DESCRIPTION_MAX}
       </div>
     </div>

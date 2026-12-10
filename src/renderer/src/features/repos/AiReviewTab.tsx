@@ -2,9 +2,9 @@
 import '@xterm/xterm/css/xterm.css'
 import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
-import { AlertTriangle, ArrowRight, FolderOpen, Info, RotateCw } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button, Code, Empty, cx } from '@/components/ui'
+import { AdoIcon } from '@/components/AdoIcon'
 import type { GitPullRequest } from './repoApi'
 
 interface SavedClone {
@@ -173,11 +173,11 @@ export function AiReviewTab({ pr }: { org: string; project: string; pr: GitPullR
   if (!clone) {
     return (
       <div className="flex h-full min-h-0 flex-col">
-        <Empty icon={<FolderOpen className="size-6" />} title="Revisão IA ainda sem pasta">
-          <p className="mb-4 text-[13px]">
+        <Empty icon={<AdoIcon name="FabricFolder" size={24} />} title="Revisão IA ainda sem pasta">
+          <p className="mb-4 text-sm">
             A revisão abre o Claude Code no clone local do repositório <Code>{repoName}</Code>. Escolha a pasta onde ele está clonado.
           </p>
-          <Button variant="primary" icon={<FolderOpen className="size-3.5" />} onClick={chooseFolder}>
+          <Button variant="primary" icon={<AdoIcon name="FabricFolder" size={14} />} onClick={chooseFolder}>
             Escolher pasta do clone
           </Button>
           {error && <p className="mt-3 text-[12px] text-fail-ink">{error}</p>}
@@ -192,19 +192,19 @@ export function AiReviewTab({ pr }: { org: string; project: string; pr: GitPullR
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex h-9 shrink-0 items-center gap-3 border-b border-border bg-surface px-3">
-        <FolderOpen className="size-4 shrink-0 text-muted" />
+        <AdoIcon name="FabricFolder" size={16} className="shrink-0 text-muted" />
         <span className="min-w-0 flex-1 truncate font-mono text-[12px]" title={clone.path}>
           {clone.path}
         </span>
         <span className="flex shrink-0 items-center gap-1.5 text-[12px] text-muted">
           <Code>{shortRef(pr.sourceRefName)}</Code>
-          <ArrowRight className="size-3.5" />
+          <AdoIcon name="NavigateForward" size={14} />
           <Code>{shortRef(pr.targetRefName)}</Code>
         </span>
         <span className="flex shrink-0 items-center gap-1.5 text-[12px] text-muted">
           <span
             className={cx(
-              'inline-block size-2',
+              'inline-block size-2 rounded-full',
               status.kind === 'running' && 'bg-zone-done',
               status.kind === 'starting' && 'bg-zone-progress',
               status.kind === 'exited' && 'bg-zone-idle'
@@ -214,30 +214,30 @@ export function AiReviewTab({ pr }: { org: string; project: string; pr: GitPullR
           {status.kind === 'starting' && 'Iniciando…'}
           {status.kind === 'exited' && `Encerrado (código ${status.code})`}
         </span>
-        <Button size="sm" variant="ghost" icon={<FolderOpen className="size-3.5" />} onClick={chooseFolder}>
+        <Button variant="ghost" icon={<AdoIcon name="FabricFolder" size={16} />} onClick={chooseFolder}>
           Trocar pasta
         </Button>
-        <Button size="sm" icon={<RotateCw className="size-3.5" />} onClick={() => setRunKey((k) => k + 1)}>
+        <Button icon={<AdoIcon name="Refresh" size={16} />} onClick={() => setRunKey((k) => k + 1)}>
           Reiniciar sessão
         </Button>
       </div>
 
       {claudeOk === false && (
-        <Notice icon={<Info className="mt-px size-3.5 shrink-0 text-muted" />}>
+        <Notice icon={<AdoIcon name="Info" size={14} className="mt-px shrink-0 text-muted" />}>
           O comando <Code>claude</Code> não foi encontrado nesta máquina. Instale com <Code>npm install -g @anthropic-ai/claude-code</Code> e reinicie a sessão.
         </Notice>
       )}
       {remoteMismatch && (
-        <Notice icon={<AlertTriangle className="mt-px size-3.5 shrink-0 text-progress-ink" />}>
+        <Notice icon={<AdoIcon name="Warning" size={14} className="mt-px shrink-0 text-progress-ink" />}>
           {clone.remoteUrl
             ? `O remoto origin desta pasta não parece ser o repositório ${repoName}. Confira se é o clone certo.`
             : 'Esta pasta não tem remoto origin configurado. Confira se é o clone do repositório.'}
         </Notice>
       )}
-      {error && <Notice icon={<AlertTriangle className="mt-px size-3.5 shrink-0 text-fail-ink" />}>{error}</Notice>}
+      {error && <Notice icon={<AdoIcon name="Warning" size={14} className="mt-px shrink-0 text-fail-ink" />}>{error}</Notice>}
 
       {/* Keydown não sobe para os atalhos do app (Ctrl+W, Ctrl+T, F5, Alt+←): o terminal recebe as teclas. */}
-      <div className="min-h-0 flex-1 bg-shell p-2" onKeyDown={(e) => e.stopPropagation()}>
+      <div className="min-h-0 flex-1 bg-surface-2 p-2" onKeyDown={(e) => e.stopPropagation()}>
         <div ref={termRef} className="h-full w-full" />
       </div>
     </div>

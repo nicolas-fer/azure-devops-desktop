@@ -1,7 +1,7 @@
 // Grupo Development: criar branch, criar pull request e artefatos vinculados.
 import { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { GitBranch, GitPullRequest, X } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { ado, adoList, seg } from '@/lib/api'
 import { useProject } from '@/lib/context'
 import { Button, Empty, Field, IconButton, Input, Modal, Select, Textarea } from '@/components/ui'
@@ -206,10 +206,10 @@ export function DevelopmentGroup({ org, project, wi, onChanged }: { org: string;
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" icon={<GitBranch className="size-3.5" />} onClick={() => setDlg('branch')}>
+        <Button size="sm" icon={<AdoIcon name="OpenSource" className="size-3.5" />} onClick={() => setDlg('branch')}>
           Criar branch
         </Button>
-        <Button size="sm" icon={<GitPullRequest className="size-3.5" />} onClick={() => setDlg('pr')}>
+        <Button size="sm" icon={<AdoIcon name="BranchPullRequest" className="size-3.5" />} onClick={() => setDlg('pr')}>
           Criar pull request
         </Button>
       </div>
@@ -225,7 +225,7 @@ export function DevelopmentGroup({ org, project, wi, onChanged }: { org: string;
                 <ArtifactLink org={org} project={project} artifact={a!} />
               </div>
               <IconButton title="Remover link" onClick={() => remove.mutate(index)}>
-                <X className="size-3.5" />
+                <AdoIcon name="Cancel" className="size-3.5" />
               </IconButton>
             </li>
           ))}

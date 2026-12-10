@@ -1,7 +1,7 @@
+import { AdoIcon } from '@/components/AdoIcon'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Save, Trash2 } from 'lucide-react'
 import { ado, seg, webUrl } from '@/lib/api'
 import { useScope } from '@/lib/context'
 import {
@@ -86,7 +86,7 @@ export function GroupDetailPage() {
     return (
       <div className="p-6">
         <Empty title="Grupo não encontrado">
-          <Link to={`/${org}/${seg(project)}/_settings/permissions`} className="text-new-ink hover:underline">
+          <Link to={`/${org}/${seg(project)}/_settings/permissions`} className="text-link hover:text-link-hover hover:underline">
             Voltar para Permissões
           </Link>
         </Empty>
@@ -104,7 +104,7 @@ export function GroupDetailPage() {
         breadcrumb={
           <span>
             Configurações do projeto · {project} ·{' '}
-            <Link to={`/${org}/${seg(project)}/_settings/permissions`} className="text-new-ink hover:underline">
+            <Link to={`/${org}/${seg(project)}/_settings/permissions`} className="text-link hover:text-link-hover hover:underline">
               Permissões
             </Link>
           </span>
@@ -302,7 +302,7 @@ function GroupMembersTab({ org, group }: { org: string; group: GraphGroup }) {
         <span className="text-sm text-muted">{list.length} membros diretos</span>
         <Button
           variant="primary"
-          icon={<Plus className="size-3.5" />}
+          icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />}
           onClick={() => {
             setError(null)
             setPickOpen(true)
@@ -330,7 +330,7 @@ function GroupMembersTab({ org, group }: { org: string; group: GraphGroup }) {
                   {s.subjectKind && <Badge>{s.subjectKind === 'Group' ? 'Grupo' : 'Usuário'}</Badge>}
                   {s.descriptor && (
                     <IconButton title={`Remover ${s.displayName}`} disabled={remove.isPending} onClick={() => remove.mutate(s)}>
-                      <Trash2 className="size-3.5" />
+                      <AdoIcon name="Delete" size={16} className="size-3.5" />
                     </IconButton>
                   )}
                 </li>
@@ -445,7 +445,7 @@ function GroupSettingsTab({ org, project, group }: { org: string; project: strin
           </Field>
           {save.isError && <ErrorBox error={save.error} className="mx-0 my-0" />}
           <div className="flex items-center gap-3">
-            <Button type="submit" variant="primary" icon={<Save className="size-3.5" />} loading={save.isPending} disabled={!dirty || !name.trim()}>
+            <Button type="submit" variant="primary" icon={<AdoIcon name="Save" size={16} className="size-3.5" />} loading={save.isPending} disabled={!dirty || !name.trim()}>
               Salvar alterações
             </Button>
             {saved && !dirty && <span className="text-sm text-done-ink">Alterações salvas.</span>}
@@ -461,7 +461,7 @@ function GroupSettingsTab({ org, project, group }: { org: string; project: strin
           </div>
           <Button
             variant="danger"
-            icon={<Trash2 className="size-3.5" />}
+            icon={<AdoIcon name="Delete" size={16} className="size-3.5" />}
             onClick={() => {
               setDelError(null)
               setConfirmDelete(true)

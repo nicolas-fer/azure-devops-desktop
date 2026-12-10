@@ -1,7 +1,8 @@
+import { AdoIcon } from '@/components/AdoIcon'
 // Conteúdo de uma pasta: colunas Nome / Última alteração / Commits, README renderizado e menu "…" por linha.
+import type { CSSProperties } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { File, FilePlus, FileArchive, Folder, FolderPlus, Upload } from 'lucide-react'
-import { Avatar, Button, Empty, ErrorBox, Loading, Markdown, cx, formatDate, useResizableColumns } from '@/components/ui'
+import { Avatar, Button, Empty, ErrorBox, Loading, Markdown, Toolbar, formatDate, useResizableColumns } from '@/components/ui'
 import { ado } from '@/lib/api'
 import { repoKey, repoPath, shortHash, versionQuery, versionToStr, type GitItem, type GitRepo, type Version } from '../repoApi'
 import { lastCommitOf } from './gitApi'
@@ -25,14 +26,15 @@ function CommitCells({ org, project, repo, version, path, enabled }: { org: stri
   const c = q.data
   return (
     <>
-      <td className="narrow px-2 text-[12px] whitespace-nowrap text-muted">{c ? formatDate(c.committer?.date ?? c.author.date) : q.isLoading ? '…' : ''}</td>
+      <td className="px-2 text-[12px] whitespace-nowrap text-muted">{c ? formatDate(c.committer?.date ?? c.author.date) : q.isLoading ? '…' : ''}</td>
       <td className="px-2">
         {c ? (
-          <span className="flex items-center gap-2 overflow-hidden">
-            <span className="truncate" title={c.comment}>
+          <span className="flex min-w-0 items-center gap-2 overflow-hidden">
+            {/* A mensagem ocupa o espaço e é a primeira a truncar; autor e hash mantêm o tamanho. */}
+            <span className="min-w-0 flex-1 truncate" title={c.comment}>
               {c.comment.split('\n')[0]}
             </span>
-            <span className="inline-flex shrink-0 items-center gap-1 text-[12px] text-muted">
+            <span className="inline-flex shrink-0 items-center gap-1 text-[12px] whitespace-nowrap text-muted">
               <Avatar name={c.author.name} size={16} />
               {c.author.name} · {shortHash(c.commitId)}
             </span>
@@ -46,6 +48,8 @@ function CommitCells({ org, project, repo, version, path, enabled }: { org: stri
 }
 
 const LAST_LIMIT = 100
+// Largura mínima da coluna Commits (flexível): o que sobra do contêiner vai para ela.
+const COMMIT_MIN = 280
 
 export function FolderPane({
   org,
@@ -91,25 +95,42 @@ export function FolderPane({
       return null
     }
   })
-  const rz = useResizableColumns('repos.files.folder', [{ key: 'name', width: 280 }, { key: 'date', width: 150 }, { key: 'commit' }, { key: 'size', width: 90 }, { key: 'menu', width: 40 }])
+  // Nome (~240px, encolhe com reticências), data e tamanho no tamanho do conteúdo; a sobra do contêiner vai para Commits.
+  const rz = useResizableColumns('repos.files.folder', [
+    { key: 'name', width: 240, minWidth: 120 },
+    { key: 'date', width: 128, minWidth: 128 },
+    { key: 'commit', flex: true, minWidth: COMMIT_MIN },
+    { key: 'size', width: 80, minWidth: 80 },
+    { key: 'menu', width: 40 }
+  ])
+
+  // Medido o contêiner, vale o ajuste da base (encolhe na proporção e dá a sobra a Commits); antes da medida, mesma regra
+  // aproximada: width 100% e min-width igual à soma das larguras fixas mais o mínimo de Commits.
+  const fixedCols = ['name', 'date', 'size', 'menu'].reduce((s, k) => {
+    const w = rz.width(k)
+    return s + (typeof w === 'number' ? w : 0)
+  }, 0)
+  const tableStyle: CSSProperties = rz.tableStyle ?? { tableLayout: 'fixed', width: '100%', minWidth: fixedCols + COMMIT_MIN }
 
   return (
     <div className="scroll flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4">
-      <div className="flex items-center gap-2">
-        <span className="colhead flex-1">Conteúdo da pasta</span>
-        <Button size="sm" icon={<FilePlus className="size-3.5" />} onClick={actions.newFile}>
-          Novo arquivo
-        </Button>
-        <Button size="sm" icon={<FolderPlus className="size-3.5" />} onClick={actions.newFolder}>
-          Nova pasta
-        </Button>
-        <Button size="sm" icon={<Upload className="size-3.5" />} onClick={actions.upload}>
-          Upload
-        </Button>
-        <Button size="sm" variant="ghost" loading={actions.busy} icon={<FileArchive className="size-3.5" />} onClick={actions.zip}>
-          Baixar como Zip
-        </Button>
-        <DotsMenu entries={folderMenu} title="Ações da pasta" />
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="min-w-0 flex-1 text-base font-semibold">Conteúdo da pasta</span>
+        <Toolbar variant="command" className="mx-0! my-0!">
+          <Button size="sm" icon={<AdoIcon name="DocumentAdd" size={16} />} onClick={actions.newFile}>
+            Novo arquivo
+          </Button>
+          <Button size="sm" icon={<AdoIcon name="FolderAdd" size={16} />} onClick={actions.newFolder}>
+            Nova pasta
+          </Button>
+          <Button size="sm" icon={<AdoIcon name="Upload" size={16} />} onClick={actions.upload}>
+            Upload
+          </Button>
+          <Button size="sm" loading={actions.busy} icon={<AdoIcon name="FolderZip" size={16} />} onClick={actions.zip}>
+            Baixar como Zip
+          </Button>
+          <DotsMenu entries={folderMenu} title="Ações da pasta" />
+        </Toolbar>
       </div>
       {children.isLoading ? (
         <Loading label="Carregando pasta…" />
@@ -118,9 +139,9 @@ export function FolderPane({
       ) : !children.data || children.data.length === 0 ? (
         <Empty title="Pasta vazia" />
       ) : (
-        <table className={cx('w-full border-collapse text-sm', rz.custom && '[&_td]:overflow-hidden')} style={rz.tableStyle}>
+        <table className="w-full border-collapse text-sm [&_td]:overflow-hidden" style={tableStyle}>
           <thead className="sticky top-0 z-[1] bg-surface">
-            <tr className="border-b-2 border-rule-strong">
+            <tr className="border-b border-grid-line">
               <th data-col="name" style={{ width: rz.width('name') }} className="colhead relative h-8 overflow-visible px-2 text-left">Nome{rz.handle('name')}</th>
               <th data-col="date" style={{ width: rz.width('date') }} className="colhead relative h-8 overflow-visible px-2 text-left">Última alteração{rz.handle('date')}</th>
               <th data-col="commit" style={{ width: rz.width('commit') }} className="colhead relative h-8 overflow-visible px-2 text-left">Commits{rz.handle('commit')}</th>
@@ -130,11 +151,11 @@ export function FolderPane({
           </thead>
           <tbody>
             {children.data.map((it, i) => (
-              <tr key={it.path} className="group h-8 cursor-pointer border-b border-border hover:bg-surface-2" onClick={() => onOpen(it.path)}>
+              <tr key={it.path} className="group h-8 cursor-pointer border-b border-grid-line hover:bg-row-hover" onClick={() => onOpen(it.path)}>
                 <td className="px-2 py-1">
-                  <span className="inline-flex items-center gap-2">
-                    {it.isFolder ? <Folder className="size-4 text-muted" /> : <File className="size-4 text-muted" />}
-                    <span className="truncate">{baseName(it.path)}</span>
+                  <span className="flex min-w-0 items-center gap-2">
+                    {it.isFolder ? <AdoIcon name="Folder" className="size-4 shrink-0 text-muted" /> : <AdoIcon name="Document" size={16} className="shrink-0 text-muted" />}
+                    <span className="truncate" title={baseName(it.path)}>{baseName(it.path)}</span>
                   </span>
                 </td>
                 <CommitCells org={org} project={project} repo={repo.name} version={version} path={it.path} enabled={i < LAST_LIMIT} />
@@ -153,8 +174,8 @@ export function FolderPane({
         {readme.isLoading && <Loading label="Carregando README…" />}
         {readme.isError && <ErrorBox error={readme.error} onRetry={() => readme.refetch()} />}
         {readme.data && (
-          <div className="rounded-sm border border-border bg-surface p-4">
-            <div className="colhead mb-2">README.md</div>
+          <div className="rounded-md bg-surface shadow-sm p-4">
+            <div className="text-base font-semibold mb-2">README.md</div>
             <Markdown>{readme.data}</Markdown>
           </div>
         )}

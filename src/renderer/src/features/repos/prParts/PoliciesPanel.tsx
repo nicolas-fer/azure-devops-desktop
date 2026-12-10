@@ -1,8 +1,8 @@
+import { AdoIcon } from '@/components/AdoIcon'
 // Painel "Políticas e checks": validação de build (link para a execução e Reenfileirar), revisores mínimos,
 // comentários resolvidos, work items vinculados e status checks externos, cada um com seu detalhe.
 import { useState } from 'react'
-import { ExternalLink, RotateCw } from 'lucide-react'
-import { Button, ErrorBox, Loading, Section, ZoneStripe } from '@/components/ui'
+import { Button, ErrorBox, Loading, Section, StatusIcon } from '@/components/ui'
 import { ado, openExternal, seg, webUrl } from '@/lib/api'
 import { useRepoMutation, type GitPullRequest, type PrPolicyEvaluation } from '../repoApi'
 import { policyZone, statusZone, usePrPolicies, usePrStatuses } from '../prData'
@@ -38,9 +38,9 @@ function PolicyRow({ org, project, pr, p }: { org: string; project: string; pr: 
   const canRequeue = isBuild && pr.status === 'active' && p.status !== 'running' && p.status !== 'queued'
   return (
     <div className="flex border-b border-border last:border-b-0">
-      <ZoneStripe zone={policyZone(p.status)} />
-      <div className="min-w-0 flex-1 px-3 py-1.5">
-        <div className="truncate font-medium">{p.configuration.type.displayName}</div>
+      <StatusIcon zone={policyZone(p.status)} className="mt-2.5 ml-3" />
+      <div className="min-w-0 flex-1 py-1.5 pr-3 pl-2">
+        <div className="truncate font-medium" title={p.configuration.type.displayName}>{p.configuration.type.displayName}</div>
         <div className="truncate text-[12px] text-muted">
           {STATUS_TEXT[p.status] ?? p.status}
           {p.configuration.isBlocking ? ' · obrigatório' : ' · opcional'}
@@ -49,12 +49,12 @@ function PolicyRow({ org, project, pr, p }: { org: string; project: string; pr: 
         {(buildId || canRequeue) && (
           <div className="mt-1 flex gap-1.5">
             {buildId && (
-              <Button size="sm" variant="ghost" icon={<ExternalLink className="size-3.5" />} onClick={() => openExternal(webUrl(org, `${seg(project)}/_build/results?buildId=${buildId}`))}>
+              <Button size="sm" variant="ghost" icon={<AdoIcon name="NavigateExternalInline" className="size-3.5" />} onClick={() => openExternal(webUrl(org, `${seg(project)}/_build/results?buildId=${buildId}`))}>
                 Ver execução
               </Button>
             )}
             {canRequeue && (
-              <Button size="sm" variant="ghost" icon={<RotateCw className="size-3.5" />} loading={requeue.isPending} onClick={() => requeue.mutate(undefined, { onError: (e) => setErr(errMsg(e)) })}>
+              <Button size="sm" variant="ghost" icon={<AdoIcon name="Refresh" className="size-3.5" />} loading={requeue.isPending} onClick={() => requeue.mutate(undefined, { onError: (e) => setErr(errMsg(e)) })}>
                 Reenfileirar
               </Button>
             )}
@@ -83,7 +83,7 @@ export function ChecksSection({ org, project, pr }: { org: string; project: stri
   const total = evaluations.length + stats.length
   const hasData = !!policies.data && !!statuses.data
   return (
-    <Section title="Políticas e checks" actions={hasData ? <span className="narrow font-bold">{done}/{total}</span> : undefined}>
+    <Section title="Políticas e checks" actions={hasData ? <span className="narrow shrink-0 font-semibold">{done}/{total}</span> : undefined}>
       {(policies.isLoading || statuses.isLoading) && <Loading label="Carregando checks…" />}
       {statuses.isError && <ErrorBox className="!mx-2 !my-2" error={statuses.error} onRetry={() => statuses.refetch()} />}
       {hasData && total === 0 && <div className="px-3 py-2 text-[12px] text-muted">Nenhuma política ou check para este PR.</div>}
@@ -92,12 +92,12 @@ export function ChecksSection({ org, project, pr }: { org: string; project: stri
       ))}
       {stats.map((s) => (
         <div key={`s${s.id}`} className="flex border-b border-border last:border-b-0">
-          <ZoneStripe zone={statusZone(s.state)} />
-          <div className="min-w-0 flex-1 px-3 py-1.5">
-            <div className="truncate font-medium">{s.context?.name ?? 'Status'}</div>
+          <StatusIcon zone={statusZone(s.state)} className="mt-2.5 ml-3" />
+          <div className="min-w-0 flex-1 py-1.5 pr-3 pl-2">
+            <div className="truncate font-medium" title={s.context?.name ?? 'Status'}>{s.context?.name ?? 'Status'}</div>
             <div className="truncate text-[12px] text-muted">{s.description ?? s.state}</div>
             {(s as { targetUrl?: string }).targetUrl && (
-              <Button size="sm" variant="ghost" icon={<ExternalLink className="size-3.5" />} onClick={() => openExternal((s as { targetUrl?: string }).targetUrl!)}>
+              <Button size="sm" variant="ghost" icon={<AdoIcon name="NavigateExternalInline" className="size-3.5" />} onClick={() => openExternal((s as { targetUrl?: string }).targetUrl!)}>
                 Ver detalhes
               </Button>
             )}

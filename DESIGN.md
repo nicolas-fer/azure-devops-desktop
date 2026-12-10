@@ -1,335 +1,526 @@
 ---
 name: DevOps Desktop
-description: Cliente desktop do Azure DevOps lido como a tabela de classificação do jornal de esportes.
+description: Cliente desktop do Azure DevOps com o design system do portal (azure-devops-ui), temas claro e escuro.
 colors:
-  shell: "#0d3b44"
-  shell-fg: "#e8f1f0"
-  shell-muted: "#8fb1b0"
-  shell-active: "#165460"
-  shell-hover: "#12505c"
-  shell-line: "#1e5b66"
-  shell-accent: "#3fd1b5"
-  bg: "#f4f5f2"
-  surface: "#ffffff"
-  surface-2: "#eef0ec"
-  border: "#d5d9d3"
-  rule-strong: "#1b2a2e"
-  fg: "#142024"
-  muted: "#5d6b6b"
-  accent: "#0d3b44"
-  accent-fg: "#ffffff"
-  focus: "#3fd1b5"
-  zone-done: "#1e9e5a"
-  zone-progress: "#e3a008"
-  zone-fail: "#d93a3a"
-  zone-new: "#2f6fde"
-  zone-idle: "#a3aba8"
-  zone-mine: "#7a3fe0"
-  done-ink: "#1a7a47"
-  progress-ink: "#9a6c00"
-  fail-ink: "#b42828"
-  new-ink: "#2457b8"
-  mine-ink: "#5b2db0"
-  mine-bg: "#f4eefd"
-  mine-line: "#c9b5f0"
+  communication-blue: "#0078d4"
+  communication-blue-hover: "#0067b5"
+  communication-blue-pressed: "#005ba1"
+  link-blue: "#005a9e"
+  link-blue-hover: "#004578"
+  selection-tint: "#deecf9"
+  on-communication: "#ffffff"
+  page-gray: "#f8f8f8"
+  card-white: "#ffffff"
+  header-white: "#ffffff"
+  nav-gray: "#ebebeb"
+  window-strip-gray: "#dadada"
+  subtle-surface: "#f4f4f4"
+  text-primary: "rgba(0, 0, 0, 0.9)"
+  text-secondary: "rgba(0, 0, 0, 0.55)"
+  text-disabled: "rgba(0, 0, 0, 0.38)"
+  neutral-fill: "rgba(0, 0, 0, 0.06)"
+  neutral-fill-hover: "rgba(0, 0, 0, 0.10)"
+  neutral-fill-pressed: "rgba(0, 0, 0, 0.20)"
+  hairline: "rgba(0, 0, 0, 0.10)"
+  hairline-strong: "rgba(0, 0, 0, 0.20)"
+  grid-line: "#eaeaea"
+  row-hover: "rgba(0, 0, 0, 0.02)"
+  nav-group-active: "rgba(0, 0, 0, 0.08)"
+  nav-item-active: "rgba(0, 0, 0, 0.2)"
+  status-success: "#55a362"
+  status-info: "#0078d4"
+  status-warning: "#d67f3c"
+  status-error: "#cd4a45"
+  status-neutral: "#666666"
+  status-new: "#b2b2b2"
+  success-ink: "#107c10"
+  error-ink: "#da0a00"
+  warning-wash: "#fbf2ec"
+  error-wash: "#f9ebeb"
+  danger-red: "#e81123"
+  danger-red-hover: "#cb0f1f"
+  focus-ring: "#0078d4"
+  focus-halo: "rgba(0, 120, 212, 0.23)"
+  scrim: "rgba(255, 255, 255, 0.86)"
+  brand-mark-stem: "#1c9c82"
+  brand-mark-bowl: "#0d3b44"
+  dark-communication-blue: "#0078d4"
+  dark-communication-blue-hover: "#0067b5"
+  dark-link-blue: "#98c6ff"
+  dark-link-blue-hover: "#b8d8ff"
+  dark-selection-tint: "#376091"
+  dark-row-selected: "#223b59"
+  dark-header: "#201f1e"
+  dark-page: "#252423"
+  dark-card: "#323130"
+  dark-nav: "#3b3a39"
+  dark-window-strip: "#11100f"
+  dark-text-primary: "rgba(255, 255, 255, 0.95)"
+  dark-text-secondary: "rgba(255, 255, 255, 0.80)"
+  dark-text-disabled: "rgba(255, 255, 255, 0.5)"
+  dark-neutral-fill: "rgba(255, 255, 255, 0.08)"
+  dark-neutral-fill-hover: "rgba(255, 255, 255, 0.18)"
+  dark-neutral-fill-pressed: "rgba(255, 255, 255, 0.29)"
+  dark-hairline: "rgba(255, 255, 255, 0.18)"
+  dark-grid-line: "#3b3a39"
+  dark-row-hover: "rgba(255, 255, 255, 0.04)"
+  dark-status-warning: "#d67730"
+  dark-status-new: "#8a8886"
+  dark-success-ink: "#92c353"
+  dark-error-ink: "#f1707b"
+  dark-warning-wash: "#433519"
+  dark-error-wash: "#442726"
+  dark-danger-red: "#b80e1c"
+  dark-focus-ring: "#79b5ff"
+  dark-focus-halo: "rgba(121, 181, 255, 0.55)"
+  dark-scrim: "rgba(32, 31, 30, 0.80)"
+  dark-brand-mark-stem: "#3fd1b5"
+  dark-brand-mark-bowl: "#ffffff"
 typography:
-  display:
-    fontFamily: "'Archivo Narrow', 'Archivo', sans-serif"
+  title-l:
+    fontFamily: "Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, Helvetica Neue, Helvetica, Ubuntu, Arial, sans-serif"
     fontSize: "28px"
-    fontWeight: 700
-    lineHeight: "32px"
-    fontFeature: "tnum"
-  headline:
-    fontFamily: "'Archivo', 'Segoe UI', system-ui, sans-serif"
-    fontSize: "20px"
+    fontWeight: 600
+    lineHeight: "36px"
+    letterSpacing: "0em"
+  title-m:
+    fontFamily: "Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, Helvetica Neue, Helvetica, Ubuntu, Arial, sans-serif"
+    fontSize: "21px"
     fontWeight: 600
     lineHeight: "28px"
-  title:
-    fontFamily: "'Archivo Narrow', 'Archivo', sans-serif"
+    letterSpacing: "-0.02em"
+  title-s:
+    fontFamily: "Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, Helvetica Neue, Helvetica, Ubuntu, Arial, sans-serif"
+    fontSize: "17px"
+    fontWeight: 600
+    lineHeight: "24px"
+    letterSpacing: "0em"
+  title-xs:
+    fontFamily: "Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, Helvetica Neue, Helvetica, Ubuntu, Arial, sans-serif"
     fontSize: "15px"
-    fontWeight: 700
-    lineHeight: "22px"
-    fontFeature: "tnum"
-  body:
-    fontFamily: "'Archivo', 'Segoe UI', system-ui, sans-serif"
-    fontSize: "13px"
+    fontWeight: 600
+    lineHeight: "20px"
+    letterSpacing: "0em"
+  body-m:
+    fontFamily: "Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, Helvetica Neue, Helvetica, Ubuntu, Arial, sans-serif"
+    fontSize: "14px"
     fontWeight: 400
     lineHeight: "20px"
-  meta:
-    fontFamily: "'Archivo', 'Segoe UI', system-ui, sans-serif"
+    letterSpacing: "0em"
+  body-m-strong:
+    fontFamily: "Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, Helvetica Neue, Helvetica, Ubuntu, Arial, sans-serif"
+    fontSize: "14px"
+    fontWeight: 600
+    lineHeight: "20px"
+    letterSpacing: "0em"
+  body-s:
+    fontFamily: "Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, Helvetica Neue, Helvetica, Ubuntu, Arial, sans-serif"
     fontSize: "12px"
     fontWeight: 400
     lineHeight: "16px"
+    letterSpacing: "0em"
   label:
-    fontFamily: "'Archivo Narrow', 'Archivo', sans-serif"
-    fontSize: "11px"
+    fontFamily: "Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, Helvetica Neue, Helvetica, Ubuntu, Arial, sans-serif"
+    fontSize: "12px"
     fontWeight: 600
     lineHeight: "16px"
-    letterSpacing: "0.04em"
-    fontFeature: "tnum"
+    letterSpacing: "0em"
+  body-xs:
+    fontFamily: "Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, Helvetica Neue, Helvetica, Ubuntu, Arial, sans-serif"
+    fontSize: "11px"
+    fontWeight: 400
+    lineHeight: "16px"
+    letterSpacing: "0em"
   mono:
-    fontFamily: "'Cascadia Code', Consolas, monospace"
-    fontSize: "12.5px"
+    fontFamily: "Cascadia Mono, Cascadia Code, Menlo, Consolas, Courier New, monospace"
+    fontSize: "13px"
     fontWeight: 400
     lineHeight: "20px"
+    letterSpacing: "0em"
 rounded:
-  sm: "3px"
+  sm: "2px"
+  md: "4px"
+  lg: "6px"
   full: "9999px"
 spacing:
-  "1": "4px"
-  "2": "8px"
-  "3": "12px"
-  "4": "16px"
-  "6": "24px"
+  xs: "4px"
+  sm: "8px"
+  md: "12px"
+  lg: "20px"
+  xl: "24px"
 components:
   button-primary:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.accent-fg}"
+    backgroundColor: "{colors.communication-blue}"
+    textColor: "{colors.on-communication}"
+    typography: "{typography.body-m-strong}"
     rounded: "{rounded.sm}"
     padding: "0 12px"
-    height: "28px"
+    height: "32px"
   button-primary-hover:
-    backgroundColor: "{colors.shell-active}"
+    backgroundColor: "{colors.communication-blue-hover}"
+  button-primary-active:
+    backgroundColor: "{colors.communication-blue-pressed}"
   button-default:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.fg}"
+    backgroundColor: "{colors.neutral-fill}"
+    textColor: "{colors.text-primary}"
+    typography: "{typography.body-m-strong}"
     rounded: "{rounded.sm}"
     padding: "0 12px"
-    height: "28px"
+    height: "32px"
   button-default-hover:
-    backgroundColor: "{colors.surface-2}"
-  button-ghost-hover:
-    backgroundColor: "{colors.surface-2}"
+    backgroundColor: "{colors.neutral-fill-hover}"
+  button-default-active:
+    backgroundColor: "{colors.neutral-fill-pressed}"
+  button-subtle:
+    backgroundColor: "transparent"
+    textColor: "{colors.text-primary}"
+    typography: "{typography.body-m-strong}"
+    rounded: "{rounded.sm}"
+    padding: "0 12px"
+    height: "32px"
+  button-subtle-hover:
+    backgroundColor: "{colors.neutral-fill}"
   button-danger:
-    backgroundColor: "{colors.zone-fail}"
-    textColor: "#ffffff"
+    backgroundColor: "{colors.danger-red}"
+    textColor: "{colors.on-communication}"
+    typography: "{typography.body-m-strong}"
     rounded: "{rounded.sm}"
     padding: "0 12px"
-    height: "28px"
-  button-sm:
-    typography: "{typography.meta}"
-    padding: "0 8px"
-    height: "24px"
-  input:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.fg}"
-    rounded: "{rounded.sm}"
+    height: "32px"
+  button-danger-hover:
+    backgroundColor: "{colors.danger-red-hover}"
+  button-small:
+    typography: "{typography.label}"
     padding: "0 8px"
     height: "28px"
-  table-header:
-    typography: "{typography.label}"
-    textColor: "{colors.muted}"
-    backgroundColor: "{colors.surface}"
-    padding: "0 12px"
+  icon-button:
+    backgroundColor: "transparent"
+    textColor: "{colors.text-primary}"
+    rounded: "{rounded.sm}"
+    size: "32px"
+  icon-button-hover:
+    backgroundColor: "{colors.neutral-fill}"
+  text-field:
+    backgroundColor: "{colors.card-white}"
+    textColor: "{colors.text-primary}"
+    typography: "{typography.body-m}"
+    rounded: "{rounded.sm}"
+    padding: "0 11px"
     height: "32px"
-  table-row:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.fg}"
-    padding: "4px 12px"
-    height: "32px"
-  table-row-hover:
-    backgroundColor: "{colors.surface-2}"
-  state-label:
-    typography: "{typography.label}"
-  mine-toggle-active:
-    backgroundColor: "{colors.mine-bg}"
-    textColor: "{colors.mine-ink}"
+  dropdown:
+    backgroundColor: "{colors.neutral-fill}"
+    textColor: "{colors.text-primary}"
+    typography: "{typography.body-m}"
     rounded: "{rounded.sm}"
     padding: "0 8px"
-    height: "24px"
-  sidebar-item:
-    backgroundColor: "{colors.shell}"
-    textColor: "{colors.shell-fg}"
-    padding: "0 12px"
     height: "32px"
-  sidebar-item-active:
-    backgroundColor: "{colors.shell-active}"
-    textColor: "#ffffff"
-  topbar:
-    backgroundColor: "{colors.shell}"
-    textColor: "{colors.shell-fg}"
-    height: "44px"
-  kanban-column:
-    width: "280px"
-  kanban-card:
-    backgroundColor: "{colors.surface}"
+  dropdown-hover:
+    backgroundColor: "{colors.neutral-fill-hover}"
+  dropdown-option:
+    backgroundColor: "transparent"
+    textColor: "{colors.text-primary}"
+    typography: "{typography.body-m}"
     rounded: "{rounded.sm}"
+    padding: "0 8px"
+    height: "32px"
+  dropdown-option-selected:
+    backgroundColor: "{colors.selection-tint}"
+    typography: "{typography.body-m-strong}"
+  pivot-tab:
+    backgroundColor: "transparent"
+    textColor: "{colors.text-primary}"
+    typography: "{typography.body-m}"
+    padding: "0 8px"
+    height: "40px"
+  pivot-tab-selected:
+    typography: "{typography.body-m-strong}"
+  filter-bar:
+    backgroundColor: "{colors.neutral-fill}"
+    rounded: "{rounded.md}"
     padding: "8px"
+  pill:
+    backgroundColor: "{colors.neutral-fill}"
+    textColor: "{colors.text-primary}"
+    typography: "{typography.body-s}"
+    rounded: "{rounded.full}"
+    padding: "0 8px"
+    height: "20px"
+  filter-pill:
+    backgroundColor: "{colors.neutral-fill}"
+    textColor: "{colors.text-primary}"
+    typography: "{typography.body-s}"
+    rounded: "{rounded.full}"
+    padding: "0 10px"
+    height: "24px"
+  filter-pill-selected:
+    backgroundColor: "{colors.selection-tint}"
+    typography: "{typography.label}"
+  card:
+    backgroundColor: "{colors.card-white}"
+    textColor: "{colors.text-primary}"
+    rounded: "{rounded.md}"
+  table-header-cell:
+    backgroundColor: "{colors.card-white}"
+    textColor: "{colors.text-secondary}"
+    typography: "{typography.label}"
+    padding: "0 12px"
+    height: "40px"
+  table-row:
+    backgroundColor: "{colors.card-white}"
+    textColor: "{colors.text-primary}"
+    typography: "{typography.body-m}"
+    padding: "4px 12px"
+    height: "40px"
+  table-row-hover:
+    backgroundColor: "{colors.row-hover}"
+  table-row-selected:
+    backgroundColor: "{colors.selection-tint}"
+  header-bar:
+    backgroundColor: "{colors.header-white}"
+    textColor: "{colors.text-secondary}"
+    typography: "{typography.body-m}"
+    height: "48px"
+  nav-vertical:
+    backgroundColor: "{colors.nav-gray}"
+    textColor: "{colors.text-primary}"
+    typography: "{typography.body-m}"
+    width: "260px"
+  nav-hub-row:
+    textColor: "{colors.text-primary}"
+    typography: "{typography.body-m}"
+    height: "48px"
+  nav-hub-row-active:
+    backgroundColor: "{colors.nav-group-active}"
+    typography: "{typography.body-m-strong}"
+  nav-page-row:
+    textColor: "{colors.text-primary}"
+    typography: "{typography.body-m}"
+    height: "40px"
+  nav-page-row-active:
+    backgroundColor: "{colors.nav-item-active}"
+    typography: "{typography.body-m-strong}"
+  window-tab:
+    textColor: "{colors.text-secondary}"
+    typography: "{typography.body-s}"
+    rounded: "{rounded.md}"
+    padding: "0 4px 0 12px"
+    height: "32px"
+    width: "220px"
+  window-tab-active:
+    backgroundColor: "{colors.header-white}"
+    textColor: "{colors.text-primary}"
+    typography: "{typography.label}"
+  menu-surface:
+    backgroundColor: "{colors.card-white}"
+    textColor: "{colors.text-primary}"
+    rounded: "{rounded.md}"
+    padding: "4px"
+  menu-item:
+    backgroundColor: "transparent"
+    textColor: "{colors.text-primary}"
+    typography: "{typography.body-m}"
+    rounded: "{rounded.sm}"
+    padding: "0 8px"
+    height: "32px"
+  menu-item-hover:
+    backgroundColor: "{colors.neutral-fill}"
+  menu-item-selected:
+    backgroundColor: "{colors.selection-tint}"
+    typography: "{typography.body-m-strong}"
+  dialog:
+    backgroundColor: "{colors.card-white}"
+    textColor: "{colors.text-primary}"
+    rounded: "{rounded.lg}"
+    padding: "20px"
+  side-panel:
+    backgroundColor: "{colors.card-white}"
+    textColor: "{colors.text-primary}"
+    padding: "12px 12px 12px 20px"
 ---
 
 # Design System: DevOps Desktop
 
 ## Overview
 
-**Creative North Star: "Tabela do Brasileirão"**
+**Creative North Star: "O Portal na Janela"**
 
-O dia de trabalho lido como a tabela de classificação do campeonato na página de esportes do jornal. Linhas densas cortadas por réguas finas, numerais condensados tabulares e, colada à borda esquerda de cada linha e de cada card, uma faixa de zona colorida que diz o estado de tudo de relance, como G4, Sul-Americana e Z4. O layout e os controles são os de um app desktop comum (barra lateral, abas, tabelas ordenáveis, filtros, botões); o mundo entra só por tipo, paleta, densidade e a faixa de zona.
+O DevOps Desktop é o portal do Azure DevOps numa janela nativa do Windows. Quem alterna entre o app e o dev.azure.com não reaprende nada: mesmos neutros, mesmo azul de comunicação, mesmos pivôs, tabelas, botões e ícones. A interface é de operação (modo Operate): um único desenvolvedor, o dia inteiro, movendo cards, revisando pull requests e vigiando pipelines. Densidade e previsibilidade vêm antes de qualquer ornamento.
 
-A moldura é um shell azul-petróleo sólido (barra superior de 44px e barra lateral de 224px), e o trabalho acontece numa área clara de papel-jornal levemente esverdeado. A densidade é alta e deliberada: linhas de 32px, cards com 8px de respiro, títulos de seção em Archivo Narrow 28px. Acima de cada lista, uma linha de classificação com contadores por zona funciona como placar e como filtro.
+O sistema é o do pacote azure-devops-ui (versão 2.283.0, MIT). As variáveis do portal entram na folha de estilo com os nomes originais, nos temas claro (padrão) e escuro, e o tema do Tailwind apenas aponta para elas. Nenhum valor de cor, raio ou sombra é inventado no app: o que não existe no portal é derivado das mesmas variáveis (fundo da página, faixa de abas da janela, cor sólida da navegação) e fica marcado como extensão.
 
-O sistema recusa o padrão da categoria: cinzas Fluent, azul de destaque e pílulas coloridas de status. Estado é cor de zona em faixa e quadradinho, nunca pílula preenchida. Não imita a marca Microsoft/Azure.
+O que o app tem de próprio é a marca e a moldura de janela. O nome "DevOps Desktop" e o símbolo em D ficam no cabeçalho; a faixa de abas de 36px acima do cabeçalho existe porque o app abre várias telas na mesma janela. O sistema recusa a identidade anterior do app (shell petróleo, Archivo, faixas de zona, roxo de posse) e qualquer reinterpretação livre do Fluent. Ficam fora do escopo, por decisão do usuário, os hubs Overview e Test Plans.
 
 **Key Characteristics:**
-- Shell petróleo sólido com filete verde-água de 3px no item ativo.
-- Área de trabalho papel-jornal, superfícies brancas, réguas de 1px e régua escura de 2px sob todo cabeçalho.
-- Faixa de zona de 4px à esquerda de toda linha ou card que tem estado; segunda faixa roxa de 2px para "é meu".
-- Archivo para leitura, Archivo Narrow tabular para números, IDs, cabeçalhos e títulos de página.
-- Plano: sem sombras em superfícies de repouso, sem gradientes, sem vidro.
+- Paridade com o portal: tokens com os nomes originais do azure-devops-ui, claro e escuro.
+- Um só acento: o azul de comunicação, restrito a ação primária, seleção, link e foco.
+- Segoe UI em 14/20, títulos em peso 600, escala de sete tamanhos do portal.
+- Superfícies planas: cards sem borda com sombra depth-4; raio de 2px em controles, 4px em cards e menus, 6px em diálogos.
+- Estado sempre como ícone de status ou bolinha, seguido de texto na cor normal.
+- Ícones pela fonte Fluent UI System Icons, 16px por padrão; quatro ícones coloridos só para os serviços.
+- Movimento mínimo: 75ms de troca de fundo em hover; nada coreografado.
 
 ## Colors
 
-Uma moldura petróleo comprometida, uma área de trabalho neutra de jornal e cinco cores de zona que carregam todo o significado de estado; o roxo é reservado.
+Estratégia contida: neutros do portal e um único azul. As cores abaixo são do tema claro; cada uma tem o par do tema escuro, registrado no frontmatter com o prefixo `dark-`. O tema é escolhido pelo atributo `data-theme` na raiz (`light` ou `dark`); sem atributo vale o claro.
 
 ### Primary
-- **Petróleo do Shell** (shell / accent): fundo da barra superior e da barra lateral, e o mesmo petróleo é a ação primária (botão sólido com texto branco). Uma cor só para moldura e para "faça isto".
-- **Petróleo Ativo** (shell-active): item ativo da barra lateral e hover do botão primário. **Petróleo Hover** (shell-hover) é o hover de itens do shell; **Linha do Shell** (shell-line) separa a base da barra lateral e contorna a busca.
-- **Verde-Água Filete** (shell-accent / focus): o filete de 3px do item ativo, a borda do item selecionado nos seletores e o anel de foco de 2px em toda a interface.
-- **Texto do Shell** (shell-fg) e **Texto Secundário do Shell** (shell-muted): rótulos da navegação; subitens inativos e separadores "/" da trilha da barra superior.
-
-### Secondary
-As cinco cores de zona. Cada uma tem um preenchimento (faixa de 4px, quadradinho de 8px) e uma tinta com contraste AA para texto sobre fundo claro.
-- **Verde Classificado** (zone-done, tinta done-ink): concluído, build succeeded, PR completed, voto aprovado.
-- **Âmbar Em Disputa** (zone-progress, tinta progress-ink): em andamento, resolvido, em revisão, run em execução, aguardando autor, sucesso parcial.
-- **Vermelho Rebaixamento** (zone-fail, tinta fail-ink): falhou, bloqueado, rejeitado, conflito de merge. Também o botão de perigo.
-- **Azul Estreante** (zone-new, tinta new-ink): novo, proposto, enfileirado, rascunho. A tinta azul é também a cor de links no conteúdo renderizado e nos rodapés dos seletores.
-- **Cinza Fora da Disputa** (zone-idle, tinta muted): removido, cancelado, abandonado, sem voto, pulado.
-
-O mapeamento estado → zona é código (`src/renderer/src/lib/zones.ts`: work item por stateCategory com heurística por nome, build por status/result, PR por status/draft/mergeStatus, voto de revisor, timeline de run); não decida zonas por tela.
-
-### Tertiary
-- **Roxo É Meu** (zone-mine, com mine-ink, mine-bg, mine-line): só marca o percurso do usuário: a segunda faixa de 2px, o quadradinho e o estado ativo do filtro "Atribuídos a mim", e o texto "(você)".
+- **Azul de Comunicação** (#0078d4; hover #0067b5; pressionado #005ba1): fundo do botão primário, marcador de 3px do serviço ativo na navegação, sublinhado de 2px do pivô selecionado, quadrado do projeto, caixas de seleção e rádios. No escuro o fundo continua #0078d4.
+- **Azul de Link** (#005a9e; hover #004578; no escuro #98c6ff e #b8d8ff): texto de links, IDs clicáveis e contadores que navegam. É o `communication-foreground` do portal, escolhido para ter contraste sobre a superfície de cada tema.
+- **Tint de Seleção** (#deecf9; no escuro #376091 em pills e #223b59 em linhas): linha de tabela selecionada, opção marcada do dropdown, item ativo de menu e pill de filtro ligada.
 
 ### Neutral
-- **Papel-Jornal** (bg): fundo da área de trabalho e de quadros.
-- **Branco Superfície** (surface): cabeçalho de página, tabelas, seções, cards, campos, modais.
-- **Zebra** (surface-2): hover e seleção de linha, código inline, blocos de código.
-- **Régua** (border): réguas de 1px entre linhas, bordas de campos, cards e seções.
-- **Régua Forte** (rule-strong): a régua de 2px sob cabeçalhos de tabela, de seção, de coluna do kanban e de modal; sublinhado da aba ativa e do contador selecionado.
-- **Tinta** (fg) e **Tinta Esmaecida** (muted): texto principal; cabeçalhos de coluna, metadados, placeholders, prefixo de ID em títulos de entidade.
+- **Cinza de Página** (#f8f8f8; escuro #252423): fundo atrás dos cards e tabelas.
+- **Branco de Card** (#ffffff; escuro #323130): cards, tabelas, menus, diálogos e painéis.
+- **Branco de Cabeçalho** (#ffffff; escuro #201f1e): cabeçalho de 48px, aba ativa da janela e fundo dos campos.
+- **Cinza de Navegação** (#ebebeb; escuro #3b3a39): navegação vertical.
+- **Cinza da Faixa de Abas** (#dadada; escuro #11100f): faixa de abas da janela, o plano mais recuado da interface.
+- **Texto Primário** (preto a 90%; escuro branco a 95%), **Texto Secundário** (preto a 55%; escuro branco a 80%) e **Texto Desabilitado** (preto a 38%; escuro branco a 50%).
+- **Preenchimento Neutro** (preto a 6%, 10% no hover, 20% pressionado; no escuro branco a 8%, 18% e 29%): botão padrão, dropdown, pill, barra de filtros.
+- **Linha Fina** (preto a 10%; escuro branco a 18%) e **Linha de Grade** (#eaeaea; escuro #3b3a39): separadores e a régua entre linhas de tabela.
 
-Tema escuro (`prefers-color-scheme: dark`, só redefine neutros e tintas; shell e zonas mantêm os matizes): bg #10181a, surface #172124, surface-2 #1d2a2d, border #2a3a3d, rule-strong #c9d6d3, fg #e3ecea, muted #8da09d, done-ink #4cc985, progress-ink #f0c24b, fail-ink #f07a7a, new-ink #7fa6f0, mine-ink #c3a5ff, mine-bg #2a2140, mine-line #4b3a78. O tema escuro existe no código mas não tem evidência renderizada.
-
-### Cores de identidade de dados
-Ícones de tipo de work item usam cor fixa por tipo: Bug no vermelho de zona, Task no âmbar de zona, User Story no azul de zona, Issue na tinta âmbar, Epic #8a5a2b, Feature #2d6e8a, desconhecido em muted. Avatares de iniciais sorteiam o fundo, com texto branco, entre #3e7c6b, #8a5a2b, #4b5fa8, #9c3d5a, #5b7a2e, #2d6e8a, #a0522d. Essas cores identificam quem e o quê, nunca o estado.
+### Tertiary
+Cores de status do componente Status do portal. Aparecem só em ícones de status, bolinhas de estado e barras de progresso, nunca em fundos de linha.
+- **Verde de Sucesso** (#55a362): concluído, aprovado, build com sucesso.
+- **Azul de Andamento** (#0078d4): em andamento, em execução.
+- **Laranja de Aviso** (#d67f3c; escuro #d67730): em revisão ou teste, parcialmente concluído.
+- **Vermelho de Falha** (#cd4a45): falhou, rejeitado, bloqueado.
+- **Cinza de Novo** (#b2b2b2; escuro #8a8886) e **Cinza Neutro** (#666666): novo ou proposto; removido ou cancelado.
+- **Vermelho de Perigo** (#e81123; hover #cb0f1f; no escuro #b80e1c): fundo do botão destrutivo. Texto de erro usa #da0a00 (escuro #f1707b) sobre a lavagem #f9ebeb (escuro #442726).
 
 ### Named Rules
-**The Zone Carries State Rule.** Estado é dito por zona (faixa de 4px, quadradinho de 8px, rótulo em tinta da zona), nunca por pílula preenchida nem por cor nova. Se um estado não cabe nas cinco zonas, ele vai para a mais próxima em `zones.ts`.
+**The One Blue Rule.** O azul de comunicação é o único acento e significa três coisas: ação primária, seleção e link. Posse ("é meu") não tem cor própria: usa a mesma seleção azul.
 
-**The Reserved Purple Rule.** O roxo existe só para "é meu": faixa de 2px, quadradinho e filtro ativo "Atribuídos a mim", texto "(você)". Nenhum outro uso, nem decorativo, nem de destaque, nem em paletas de avatar ou realce de linha.
+**The Portal Names Rule.** Toda cor nova entra como variável do portal, com o nome original, nos dois blocos de tema. Componentes consomem os aliases do tema do Tailwind, nunca um valor literal.
 
-**The One Petrol Rule.** Moldura e ação primária são o mesmo petróleo. Não existe um segundo azul de marca.
+**The Neutral Text Rule.** A cor de status pinta o ícone ou a bolinha. O texto ao lado fica na cor de texto normal, nos dois temas.
 
 ## Typography
 
-**Display Font:** Archivo Narrow 500/600/700 (com Archivo, sans-serif), sempre com `font-variant-numeric: tabular-nums`
-**Body Font:** Archivo 400/500/600 (com Segoe UI, system-ui), local via @fontsource, sem CDN
-**Label/Mono Font:** Archivo Narrow para rótulos; Cascadia Code (com Consolas) para código, logs, diffs, branches e hashes
+**Body Font:** Segoe UI (com -apple-system, Roboto, Helvetica Neue, Arial, sans-serif)
+**Mono Font:** Cascadia Mono (com Cascadia Code, Menlo, Consolas, Courier New)
 
-**Character:** Uma família em duas larguras: a larga para ler, a condensada para contar. Números, IDs e cabeçalhos ficam em colunas tabulares como numa tabela de jornal.
+**Character:** uma família só, a do sistema no Windows, em dois pesos (400 e 600). A hierarquia vem do peso e de sete tamanhos fixos, sem fonte de display e sem caixa alta decorativa.
 
 ### Hierarchy
-- **Display** (Narrow 700, 28px/32px): título de seção no cabeçalho de página ("Quadro", "Pull requests"), uma linha, truncado; também h1 do conteúdo renderizado.
-- **Headline** (Archivo 600, 20px/28px): título longo de entidade (PR, work item, run), quebra com `text-balance`, com prefixo de ID em Narrow 700 esmaecido ("!29762", "#4821"). Título de modal usa Narrow 700 20px.
-- **Title** (Narrow 700, 15px/22px): números do placar (contadores da linha de classificação e da coluna do kanban), a marca "DevOps Desktop" na barra superior; em Archivo 500, título do estado vazio e h3 renderizado.
-- **Body** (Archivo 400, 13px/20px): texto base de tabelas, cards, campos e botões (500 em botões e abas); ID de card em Narrow 600 13px; nome de coluna do kanban em Narrow 700 13px caixa-alta 0.04em.
-- **Meta** (Archivo 400, 12px/16px): metadados, dicas de campo, trilha, botões pequenos, filtro "é meu", erro; rótulos da linha de classificação em Narrow 600 12px caixa-alta 0.04em.
-- **Label** (Narrow 600, 11px/16px, 0.04em, caixa-alta, tinta esmaecida): cabeçalhos de coluna de tabela, títulos de seção, rótulos de campo, rótulos de estado (em tinta da zona), badges de tag (Archivo 11px, sem caixa-alta).
-- **Mono** (Cascadia Code 12.5px): blocos e trechos de código, diffs, logs; código inline usa 12px.
+- **Title L** (600, 28px/36px): título de nível 1 em conteúdo de prosa (wiki, descrições em Markdown).
+- **Title M** (600, 21px/28px, espaçamento -0,02em): título da página e do diálogo.
+- **Title S** (600, 17px/24px): título do painel lateral e de seções de prosa.
+- **Title XS** (600, 15px/20px): título de card e o nome do app no cabeçalho.
+- **Body M** (400, 14px/20px; 600 para ênfase, botões, item selecionado): texto padrão de toda a interface.
+- **Body S** (400, 12px/16px): metadados, pills, texto de apoio, abas da janela.
+- **Label** (600, 12px/16px, texto secundário): cabeçalho de coluna e rótulo de campo.
+- **Body XS** (400, 11px/16px): anotações mínimas em telas densas.
+- **Mono** (400, 13px): código, nomes de branch, hashes de commit, logs. Em prosa renderizada, URLs e tokens longos quebram em vez de vazar para o lado.
 
 ### Named Rules
-**The Count In Narrow Rule.** Todo número que se compara com outro (ID, contador, duração, story points, WIP) é Archivo Narrow tabular. Prosa nunca é Narrow.
+**The Two Weights Rule.** Só 400 e 600. O item selecionado (pivô, página da navegação, opção de menu) passa a 600 e reserva a largura do negrito para não deslocar os vizinhos.
 
-**The Short Ramp Rule.** A escala é 11 / 12 / 13 / 15 / 20 / 28 (mono 12.5). O plano original previa 11/13/15/20/28; o build adotou 12px como degrau de metadados em todo o app, e ele é parte do sistema. Nada fora desses degraus.
+**The Tabular Numbers Rule.** Contadores, IDs e durações usam algarismos tabulares, para que colunas e pills não dancem quando o número muda.
 
 ## Layout
 
-App desktop de janela grande (≥1000px). Barra superior de 44px em petróleo: marca em Narrow, seletores de organização e projeto separados por "/", busca central de 420px com atalho "Ctrl K", configurações e avatar à direita. Barra lateral de 224px (48px recolhida) com itens de 32px e subitens de 28px recuados a 41px. A área de trabalho rola por dentro de cada feature.
+Moldura fixa em três faixas, de cima para baixo: faixa de abas da janela (36px), cabeçalho (48px) e, abaixo, navegação vertical à esquerda com a página à direita. A navegação mede 260px aberta e 48px recolhida; serviços ocupam linhas de 48px com ícone de 24px, páginas ocupam linhas de 40px com ícone de 16px, numa coluna de ícones de 47px. O cabeçalho traz voltar e avançar, símbolo e nome do app, a trilha organização / projeto / hub / página, a busca (200px, 300px com foco) e os itens de ícone de 48px.
 
-Ordem vertical de toda tela de feature: cabeçalho de página (superfície branca, 24px de gutter lateral, 16px no topo, abas encostadas na régua inferior), depois a barra de ferramentas (24px lateral, 12px vertical, 12px de gap) com a linha de classificação, o filtro "é meu" e os filtros, depois o conteúdo denso. Tabelas: linhas e cabeçalho de 32px, células com 12px lateral. Kanban: colunas de 280px com 16px de gap, padding de 16px na área, cards com 8px entre si e 8px de respiro interno. Detalhe de entidade: coluna principal de seções empilhadas com 16px de gap e trilho lateral de seções à direita.
+A página tem margem lateral de 24px. A ordem vertical é sempre a mesma: cabeçalho da página (título, ações à direita), pivôs, barra de comandos, barra de filtros, conteúdo. Controles têm 32px de altura; linhas de tabela e pivôs, 40px. Os espaços vêm da grade de 4px do portal: 4 e 8px entre controles, 12px de respiro horizontal em células e cards, 20px dentro de diálogos e painéis, 24px na margem da página.
 
-Espaçamento de bloco segue a grade de 4px (4 / 8 / 12 / 16 / 24). Gaps internos entre ícone e rótulo são 6px, e a faixa "é meu" tem 2px; esses são os únicos valores fora da grade e são consistentes.
+O app é de desktop, com janela de pelo menos 1000px; não há pontos de quebra. Barras quebram linha entre grupos de controles, nunca dentro de um grupo, e tabelas rolam dentro da própria superfície.
 
 ### Named Rules
-**The World Never Supplies The Layout Rule.** A estrutura é a do Azure DevOps e de qualquer app desktop. O mundo entra por tipo, cor, densidade e faixa de zona, não por composição.
+**The Same Stack Rule.** Título, pivôs, comandos, filtros, conteúdo, nessa ordem, em toda tela de lista. Uma tela que pula uma faixa não a substitui por outra coisa.
+
+**The 32/40 Rule.** Controle tem 32px; linha (tabela, pivô, página da navegação) tem 40px; faixa de moldura e serviço têm 48px. Alturas fora dessa série precisam de motivo no portal.
 
 ## Elevation & Depth
 
-Plano por padrão. Profundidade vem de camadas tonais (papel-jornal, branco, zebra) e de réguas: 1px entre linhas, 2px escura sob cabeçalhos. Sombra existe só em coisas que flutuam sobre a interface.
+A profundidade segue o portal: planos tonais para a moldura e sombra suave para o que flutua. A página é o plano de base; cards e tabelas ficam um degrau acima, sem borda, com a sombra depth-4. Menus, listas de dropdown e a navegação recolhida em flyout usam a sombra de callout. Diálogos e painéis laterais usam depth-64 sobre um véu da cor do fundo (86% no claro, 80% no escuro), que esmaece a tela em vez de escurecê-la. As cores de sombra mudam por tema: mais densas no escuro, para continuarem visíveis sobre superfícies escuras.
 
 ### Shadow Vocabulary
-- **Sobreposição** (`box-shadow: 0 8px 24px rgba(0,0,0,0.18)`): modais, painel lateral deslizante, menus dos seletores. Modal sobre véu preto 40%, painel lateral sobre véu preto 25%.
-- **Indicador de soltura** (`box-shadow: inset 0 2px 0 var(--color-focus)`): linha de backlog sob o item arrastado. A coluna do kanban mostra a soltura com contorno tracejado de 2px em verde-água sobre zebra.
+- **depth-4** (`0 1.6px 3.6px 0` + `0 0.3px 0.9px 0`): cards e seções em repouso.
+- **depth-8** (`0 3.2px 7.2px 0` + `0 0.6px 1.8px 0`): destaque pontual; raro no build.
+- **depth-16** (`0 6.4px 14.4px 0` + `0 1.2px 3.6px 0`): definida na escala do portal, ainda sem uso no build.
+- **depth-64** (`0 25.6px 57.6px 0` + `0 4.8px 14.4px 0`): diálogo e painel lateral.
+- **callout** (`0 6px 12px`): menus, lista do dropdown, seletores e flyout da navegação.
 
 ### Named Rules
-**The Flat Rest Rule.** Cards, tabelas e seções nunca têm sombra. Se precisa separar, use régua.
+**The Shadow, Not Border Rule.** Card se separa da página por sombra depth-4 e pela diferença de tom, sem contorno. Borda de 1px fica para campos de texto, linhas de grade e divisores.
+
+**The Focus Halo Rule.** Foco de teclado é sempre visível: contorno de 2px na cor de foco, afastado 1px; em campos de texto, borda azul com halo de 3px.
 
 ## Shapes
 
-Cantos discretos de 3px em botões, campos, cards, seções, badges, código inline, modais e menus. Linhas de tabela não têm raio. O único círculo é o avatar de iniciais. A faixa de zona é um retângulo cheio sem raio, cortado pelo `overflow-hidden` do card. Quadradinhos de zona são quadrados de 8px sem raio: a geometria é de tabela impressa.
+Cantos quase retos. Botões, campos, dropdowns, itens de menu e botões de ícone têm raio de 2px. Cards, menus, a barra de filtros e o topo das abas da janela têm 4px. Diálogos têm 6px. O raio total fica reservado a pills, avatares, bolinhas de estado e ao spinner. Ícones são glifos de contorno fino da fonte Fluent, com a variante preenchida usada pelos ícones de status.
 
 ## Components
 
 ### Buttons
-Compactos e diretos, como controles de app desktop.
-- **Shape:** cantos de 3px, altura de 28px (24px no tamanho pequeno, texto 12px), borda de 1px sempre presente.
-- **Primary:** petróleo sólido com texto branco, 12px de padding lateral, peso 500; hover vira Petróleo Ativo. Uma ação primária por cabeçalho, à direita.
-- **Default:** superfície branca com borda de régua; hover em zebra.
-- **Ghost:** sem borda nem fundo; hover em zebra. Usado em "Abrir no navegador" e ações de cabeçalho de seção.
-- **Danger / Success:** vermelho e verde de zona com texto branco; hover com brilho 95%.
-- **Hover / Focus:** transição de cor de 150ms; foco global é anel verde-água de 2px com 1px de afastamento. Desabilitado em 50% de opacidade. Carregando troca o ícone por spinner.
-- **Icon button:** 28px quadrado, tinta esmaecida, hover em zebra; `title` obrigatório.
-
-### Chips
-- **Badge de tag:** 18px de altura, borda de régua, texto 11px esmaecido, 3px de raio. Variante de perigo com borda vermelha 40% e tinta de falha. Badges são para tags e marcadores (ex.: "obrigatório"), nunca para estado.
-- **Filtro "é meu" (MineToggle):** 24px, borda de régua e texto esmaecido em repouso; ativo em mine-bg, borda mine-line, tinta mine-ink. Começa com o quadradinho roxo e termina com "· N" em Narrow.
-
-### Cards / Containers
-- **Card do kanban:** superfície branca, borda de régua, 3px, faixa de zona à esquerda, 8px de padding. Linha de cima: ícone do tipo (14px na cor do tipo), ID em Narrow 600 13px, rótulo "Bloqueado" se houver. Título em 500 com 18px de entrelinha, até duas linhas. Rodapé: até duas tags, comentários, story points em caixinha Narrow, pessoa.
-- **Seção (painéis e trilhos):** superfície branca, borda de régua, 3px; cabeçalho de 32px no estilo label com régua forte de 2px embaixo e ações à direita.
-- **Shadow Strategy:** nenhuma (ver Elevation & Depth).
+- **Shape:** 32px de altura, raio de 2px, texto em 14px peso 600, 12px de respiro lateral, ícone opcional de 16px a 8px do texto. Tamanho pequeno: 28px, texto de 12px.
+- **Primary:** fundo Azul de Comunicação, texto branco; hover #0067b5, pressionado #005ba1. Uma por cabeçalho de página, à direita.
+- **Default:** Preenchimento Neutro, texto primário; escurece no hover e ao pressionar.
+- **Subtle:** fundo transparente até o hover. É o botão das barras de comando.
+- **Danger:** fundo Vermelho de Perigo, texto branco, só para ação destrutiva confirmada.
+- **Icon Button:** quadrado de 32px, transparente, com título obrigatório para leitores de tela.
+- **States:** desabilitado usa Preenchimento Neutro e texto desabilitado; carregando troca o ícone pelo spinner. A troca de fundo dura 75ms.
 
 ### Inputs / Fields
-- **Style:** 28px, borda de régua de 1px, superfície branca, 3px, 8px lateral, texto 13px, placeholder esmaecido. Select fica do tamanho do conteúdo (128–320px) em barras de filtro e estica dentro de Field.
-- **Focus:** borda verde-água mais anel de 2px verde-água a 40%.
-- **Field:** rótulo no estilo label acima, dica em 12px esmaecida abaixo, 4px de gap.
-- **Busca da barra superior:** variante no shell, borda Linha do Shell, foco com borda verde-água.
+- **Text Field:** 32px, fundo de campo, borda de 1px na cor do texto secundário, raio de 2px, 11px de respiro lateral. Foco: borda azul e halo de 3px. Desabilitado: sem borda, sobre superfície sutil.
+- **Field Label:** rótulo em 14px peso 600 acima do controle, com dica opcional em 12px secundário.
+- **Dropdown:** continua um `<select>` nativo, desenhado como o Dropdown do portal pelo select customizável do Chromium: botão de 32px com Preenchimento Neutro, sem borda, chevron Fluent de 16px à direita e valor em uma linha. A lista abre em superfície de card com sombra de callout, raio de 4px e opções de 32px; a opção marcada fica em Tint de Seleção, peso 600, sem marca de visto. Onde o select customizável não existe, o controle mantém a mesma caixa com um chevron desenhado.
+- **Checkbox / Radio:** nativos, com o Azul de Comunicação como cor de marcação.
+- **Search Field:** lupa de 16px à esquerda, sem borda dentro da barra de filtros; a busca do cabeçalho tem borda neutra e cresce de 200 para 300px no foco.
 
 ### Navigation
-- **Barra lateral:** itens de 32px com ícone de 16px e rótulo 13px em Texto do Shell, borda esquerda de 3px transparente; hover em Petróleo Hover; ativo em Petróleo Ativo, texto branco 600 e filete verde-água de 3px. Subitens da área ativa em 12.5px, Texto Secundário do Shell, ativo branco 600.
-- **Abas:** 13px peso 500, 20px de gap, inativa esmaecida, ativa em Tinta com sublinhado de 2px em Régua Forte assentado sobre a régua do cabeçalho. Contagem em Narrow 600 ao lado.
-- **Seletores de org/projeto:** botão no shell com chevron; menu flutuante branco com filtro, itens de 32px, selecionado com filete verde-água de 3px, rodapé em tinta azul.
+- **Window Tabs:** faixa de 36px, arrastável. Aba de 32px de altura e até 220px de largura, topo arredondado em 4px, texto de 12px; a ativa assume o fundo do cabeçalho e peso 600. Fechar aparece no hover; o "+" abre nova aba.
+- **Header:** 48px, fundo de cabeçalho, linha inferior de 1px. Símbolo da marca de 20px e nome em 15px peso 600; trilha em texto secundário com o último trecho em texto primário; itens de ícone em colunas de 48px que abrem menus.
+- **Vertical Nav:** quadrado do projeto e "+" no topo. Serviço ativo ganha fundo de grupo e marcador de 3px à esquerda; a página atual fica em peso 600 sobre o fundo de item ativo. Recolhida em 48px, as páginas abrem em flyout de 260px. A largura anima em 200ms.
+- **Page Header:** título em Title M, subtítulo em texto secundário, ações à direita com 32px de altura, direto sobre o fundo da página, sem faixa nem régua.
+- **Pivots:** abas de 40px, texto de 14px; a selecionada em peso 600 com sublinhado azul de 2px. Contador opcional em pill neutra ao lado do rótulo.
+- **Command Bar:** linha de botões sutis logo abaixo dos pivôs, sem faixa de fundo.
+- **Filter Bar:** faixa única com Preenchimento Neutro, raio de 4px e 8px de respiro; busca por palavra-chave à esquerda, dropdowns transparentes à direita.
+- **Menus e Seletores:** superfície de card com sombra de callout, raio de 4px, 4px de respiro; itens de 32px com raio de 2px, hover neutro e selecionado em Tint de Seleção com peso 600. Fecham com clique fora e Esc.
 
-### Faixa de Zona (ZoneStripe)
-O gesto assinatura. Faixa vertical de 4px colada à borda esquerda, altura total da linha ou card, na cor de preenchimento da zona; quando o item é do usuário, uma segunda faixa roxa de 2px logo ao lado. Aparece em toda linha de tabela com estado, todo card do kanban, linhas compactas da coluna final, itens de política e revisores no trilho do PR, work items vinculados.
+### Cards / Containers
+- **Card:** superfície de card, raio de 4px, sombra depth-4, sem borda; título em Title XS numa linha de 40px com ações à direita.
+- **Board Card:** card de work item com barra vertical de 3px na borda esquerda, pintada com a cor do tipo de work item (a cor vem do processo do Azure DevOps; sem cor, usa o neutro).
+- **Dialog:** superfície de card, raio de 6px, sombra depth-64, centralizado sobre o véu; título em Title M, rodapé com ações alinhadas à direita.
+- **Side Panel:** painel de altura total preso à direita, sombra depth-64, título em Title S; abre o detalhe de um item sem sair da lista.
 
-### Linha de Classificação (Standings)
-Contadores por zona no formato de cabeçalho de tabela, separados por "·" em cor de régua: quadradinho de zona, rótulo Narrow 600 12px caixa-alta 0.04em, número em Narrow 700 15px. Clicar filtra; o contador ativo ganha sublinhado de 2px em Régua Forte. Contador de falha com valor acima de zero passa para tinta de falha. A coluna do kanban repete o formato no próprio cabeçalho (quadradinho, nome, contagem, WIP).
+### Data
+- **Table:** sobre superfície de card. Cabeçalho fixo de 40px em Label; linhas de 40px separadas pela Linha de Grade; hover quase imperceptível; linha selecionada em Tint de Seleção. Ordenação por clique no cabeçalho e colunas redimensionáveis.
+- **State Label:** bolinha de 8px na cor do estado, seguida do nome do estado em 12px na cor de texto normal.
+- **Status Icon:** ícone de status do portal (sucesso, falha, aviso, em execução, na fila, cancelado) na cor do estado; fila e cancelado usam texto secundário.
+- **Pill:** 20px de altura, raio total, Preenchimento Neutro, texto de 12px; para tags e rótulos. A variante de perigo usa a lavagem de erro. Estados não usam pill.
+- **Filter Pill:** 24px, liga e desliga; ligada fica em Tint de Seleção com peso 600 (é o filtro "atribuídos a mim").
+- **Persona:** avatar redondo com iniciais em branco (ou foto), nome em uma linha com reticências e linha secundária opcional em 12px.
+- **Spinner:** anel de 1,5px que gira em 1,3s; é a única animação mantida com movimento reduzido.
 
-### Rótulo de Estado (StateLabel)
-Quadradinho de zona de 8px mais texto Narrow 600 11px caixa-alta 0.04em na tinta da zona. Substitui pílulas coloridas. WIP estourado é a única marcação com fundo: vermelho a 15% (ou âmbar a 20% quando no limite), 3px, Narrow 600 12px.
+### Iconography
+Ícones de interface vêm da fonte Fluent UI System Icons (MIT), a mesma empacotada no azure-devops-ui, e são chamados pelos nomes de ícone do portal: 470 nomes mapeados para o glifo e a variante (contorno ou preenchida). Tamanho padrão de 16px; 24px nos serviços. A fonte Fabric MDL2 do portal não é usada, por restrição de licença. Os quatro ícones coloridos de Boards, Repos, Pipelines e Artifacts são arte da Microsoft, sem licença aberta: ficam isolados numa pasta própria e podem ser trocados por glifos Fluent para distribuição.
 
-### Tabela
-Cabeçalho fixo em superfície branca, células no estilo label com régua forte de 2px embaixo; ordenação por clique com chevron de 12px e coluna ativa em Tinta. Linhas de 32px com régua de 1px, hover e seleção em zebra (100ms). Coluna de faixa de 6px à esquerda quando há zona. Coluna de posição: ID em Narrow 600 (#1234, !1287), como a colocação.
-
-### Estados de Carga e Erro
-Carregando: spinner de 16px esmaecido com texto, 24px de respiro. Vazio: ícone de 24px, título em 15px 500, texto esmaecido, centralizado. Erro (ErrorBox): caixa branca com borda vermelha a 40%, 3px, ícone de alerta em tinta de falha, título 500 e dica em 12px em pt-BR derivados do status HTTP (401 PAT recusado, 403 sem permissão, 404, sem conexão, 5xx), "Detalhes técnicos" recolhível em mono, botão pequeno "Tentar de novo".
+### Brand Mark
+O símbolo em D do kit de marca aparece no cabeçalho, ao lado do nome "DevOps Desktop": versão "cor" no tema claro (haste #1c9c82, bojo #0d3b44) e "negativo" no escuro (haste #3fd1b5, bojo branco). O verde da marca não é cor de interface.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** colocar a faixa de zona de 4px em toda linha e card que tem estado, com a zona vinda de `zones.ts`.
-- **Do** abrir toda lista com a linha de classificação e o filtro "Atribuídos a mim" na barra de ferramentas.
-- **Do** usar a régua forte de 2px sob todo cabeçalho de tabela, seção, coluna e modal, e réguas de 1px entre linhas.
-- **Do** escrever IDs, contadores, durações e títulos de seção em Archivo Narrow tabular.
-- **Do** manter linhas de tabela em 32px, cantos em 3px e espaçamento de bloco na grade de 4px.
-- **Do** usar os componentes compartilhados de `components/ui.tsx` em vez de recriar estilos por tela.
-- **Do** escrever a interface em pt-BR mantendo os termos do Azure DevOps (work item, sprint, PR, pipeline, run).
+- **Do** usar as variáveis do portal pelos aliases do tema; cada valor novo entra nos blocos claro e escuro com o nome original do azure-devops-ui.
+- **Do** mostrar estado com ícone de status ou bolinha de 8px, e o texto na cor normal.
+- **Do** marcar seleção sempre em azul: sublinhado de 2px no pivô, Tint de Seleção na linha e na pill, marcador de 3px no serviço ativo.
+- **Do** usar o `<select>` nativo com `appearance: base-select` para todo dropdown de valor único.
+- **Do** separar as barras: comandos sem faixa de fundo; filtros numa faixa única, com a busca à esquerda.
+- **Do** manter controles em 32px, linhas em 40px e faixas de moldura em 48px.
+- **Do** chamar ícones pelo nome do portal, na fonte Fluent, e dar título a todo botão só de ícone.
+- **Do** manter a terminologia do Azure DevOps (work item, sprint, pull request, pipeline, run) com interface em pt-BR.
 
 ### Don't:
-- **Don't** usar pílulas coloridas preenchidas para estado; use o Rótulo de Estado.
-- **Don't** usar roxo fora do "é meu", inclusive em avatares, ícones de tipo ou realces.
-- **Don't** pôr sombra em cards, tabelas ou seções; sombra é só de sobreposição.
-- **Don't** usar gradientes, vidro, neon ou um segundo azul de marca.
-- **Don't** imitar a marca, os logos ou os cinzas Fluent da Microsoft/Azure.
-- **Don't** criar tamanhos de texto fora de 11 / 12 / 13 / 15 / 20 / 28 (mono 12.5).
-- **Don't** escrever cores hexadecimais literais para superfícies, bordas ou texto; essas vêm de token. A única exceção são as cores de identidade de dados (ícones de tipo de work item, paleta de avatar).
+- **Don't** pintar faixa lateral colorida em linhas de tabela ou de lista para indicar estado. As únicas barras de 3px do sistema são a do tipo de work item nos cards do quadro e o marcador do serviço ativo na navegação.
+- **Don't** criar uma cor para "é meu". Posse é filtro e seleção, e os dois são azuis.
+- **Don't** usar o nome ou o logo da Microsoft ou do Azure DevOps como marca do app. Os ícones coloridos identificam os quatro serviços na navegação e não saem de lá.
+- **Don't** usar a fonte Fabric MDL2 nem reintroduzir outra biblioteca de ícones.
+- **Don't** contornar cards com borda nem trocar a sombra depth-4 por sombras mais pesadas em superfícies em repouso.
+- **Don't** escrever cor, raio ou sombra literal num componente quando existe a variável do portal.
+- **Don't** reinterpretar o Fluent (gradientes, vidro, cantos grandes, fonte de display). O critério é parecer o portal.
+- **Don't** trazer os hubs Overview e Test Plans para a navegação.
+
+### Pendências
+- **Contadores por estado em pills.** A fileira de contadores clicáveis acima da busca não existe no portal. Foi mantida como filtro rápido e não é regra do sistema: não replicar em telas novas até o usuário decidir.
+- **Distribuição dos ícones de serviço.** Publicar ou não a arte da Microsoft nos releases públicos é decisão em aberto do usuário.

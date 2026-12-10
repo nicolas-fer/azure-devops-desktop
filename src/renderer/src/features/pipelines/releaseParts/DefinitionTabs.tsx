@@ -1,7 +1,7 @@
 // Abas Deployments e Analytics da definição (calculadas a partir de GET release/deployments).
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Empty, ErrorBox, Loading, Person, Select, StateLabel, Table, TimeAgo, ZoneSquare, formatDuration, type Column } from '@/components/ui'
+import { Empty, ErrorBox, Loading, Person, Select, StateLabel, StatusIcon, Table, TimeAgo, ZoneSquare, formatDuration, type Column } from '@/components/ui'
 import { useDeployments, useFullDefinition } from './hooks'
 import { DEPLOY_LABEL, deployZone, type RDeployment } from './model'
 
@@ -13,13 +13,13 @@ export function DefinitionDeployments({ org, project, base, definitionId }: { or
   const q = useDeployments(org, project, definitionId, status, env)
 
   const columns: Column<RDeployment>[] = [
-    { key: 'release', header: 'Release', width: '22%', render: (d) => <span className="truncate font-semibold">{d.release?.name ?? '—'}</span> },
+    { key: 'release', header: 'Release', width: '22%', flex: true, render: (d) => <span className="truncate font-semibold">{d.release?.name ?? '—'}</span> },
     { key: 'stage', header: 'Stage', width: '18%', render: (d) => <span className="truncate">{d.releaseEnvironment?.name ?? '—'}</span> },
     {
       key: 'status',
       header: 'Estado',
       width: 160,
-      render: (d) => <StateLabel zone={deployZone(d.deploymentStatus)}>{DEPLOY_LABEL[d.deploymentStatus ?? 'undefined'] ?? d.deploymentStatus}</StateLabel>
+      render: (d) => <StateLabel zone={deployZone(d.deploymentStatus)} icon={<StatusIcon zone={deployZone(d.deploymentStatus)} />}>{DEPLOY_LABEL[d.deploymentStatus ?? 'undefined'] ?? d.deploymentStatus}</StateLabel>
     },
     { key: 'attempt', header: 'Tentativa', width: 90, render: (d) => <span className="narrow">{d.attempt ?? 1}</span> },
     { key: 'by', header: 'Solicitada por', width: 200, render: (d) => <Person identity={d.requestedFor ?? d.requestedBy ?? null} size={18} /> },
@@ -54,7 +54,6 @@ export function DefinitionDeployments({ org, project, base, definitionId }: { or
             persistKey="pipelines.releases.deployments"
             rows={q.data}
             rowKey={(d) => d.id}
-            zone={(d) => deployZone(d.deploymentStatus)}
             onRowClick={(d) => d.release && navigate(`${base}/release/${d.release.id}?tab=logs${d.releaseEnvironment ? `&env=${d.releaseEnvironment.id}` : ''}`)}
             columns={columns}
           />
@@ -66,9 +65,9 @@ export function DefinitionDeployments({ org, project, base, definitionId }: { or
 
 function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="min-w-40 flex-1 border border-border bg-surface px-4 py-3">
-      <div className="colhead">{label}</div>
-      <div className="narrow mt-1 text-[28px] leading-8 font-bold">{value}</div>
+    <div className="min-w-40 flex-1 rounded-md bg-surface shadow-sm px-4 py-3">
+      <div className="text-[12px] font-semibold text-muted">{label}</div>
+      <div className="mt-1 text-[28px] leading-8 font-semibold">{value}</div>
       {hint && <div className="mt-0.5 text-[12px] text-muted">{hint}</div>}
     </div>
   )
@@ -117,7 +116,7 @@ export function DefinitionAnalytics({ org, project, definitionId }: { org: strin
         <Tile label="Duração média" value={fmt(stats.avg)} />
       </div>
       <div>
-        <div className="colhead border-b-2 border-rule-strong pb-1">Por stage</div>
+        <div className="text-base font-semibold border-b border-border pb-1">Por stage</div>
         {stats.byStage.map(([name, s]) => {
           const pct = Math.round((s.ok / s.total) * 100)
           const avg = s.ms.length ? s.ms.reduce((a, b) => a + b, 0) / s.ms.length : null

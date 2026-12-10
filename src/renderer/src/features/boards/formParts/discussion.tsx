@@ -1,7 +1,7 @@
 // Discussão: editor rich text, @menção, #work item, reações, editar e excluir comentário.
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Pencil, Send, SmilePlus, Trash2 } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { ado, seg } from '@/lib/api'
 import { Button, Empty, Html, IconButton, QueryView, TimeAgo, Avatar, cx } from '@/components/ui'
 import { wiKey } from '../lib'
@@ -87,7 +87,7 @@ export function Discussion({ org, project, id }: { org: string; project: string;
       <div className="flex flex-col gap-2">
         <RichEditor label="Novo comentário" value={draft} onChange={setDraft} org={org} project={project} placeholder="Adicione um comentário. Use @ para mencionar pessoas e # para work items. Ctrl+Enter envia." minHeight={64} onSubmit={send} />
         <div className="flex justify-end">
-          <Button variant="primary" size="sm" disabled={isEmpty(draft)} loading={add.isPending} onClick={send} icon={<Send className="size-3.5" />}>
+          <Button variant="primary" size="sm" disabled={isEmpty(draft)} loading={add.isPending} onClick={send} icon={<AdoIcon name="Send" className="size-3.5" />}>
             Comentar
           </Button>
         </div>
@@ -102,14 +102,14 @@ export function Discussion({ org, project, id }: { org: string; project: string;
               {[...d.comments].reverse().map((c) => (
                 <li key={c.id} className="flex gap-2">
                   <Avatar name={c.createdBy?.displayName} size={26} />
-                  <div className="min-w-0 flex-1 rounded-sm border border-border bg-surface px-3 py-2">
+                  <div className="min-w-0 flex-1 rounded-md bg-surface-2 px-3 py-2">
                     <div className="mb-1 flex items-center gap-2 text-[12px] text-muted">
                       <span className="font-semibold text-fg">{c.createdBy?.displayName ?? '—'}</span>
                       <TimeAgo date={c.createdDate} />
                       {c.modifiedDate && c.modifiedDate !== c.createdDate && <span>(editado)</span>}
                       <span className="flex-1" />
                       <IconButton title="Editar comentário" onClick={() => setEditing({ id: c.id, text: c.text })}>
-                        <Pencil className="size-3.5" />
+                        <AdoIcon name="Edit" className="size-3.5" />
                       </IconButton>
                       <IconButton
                         title="Excluir comentário"
@@ -117,7 +117,7 @@ export function Discussion({ org, project, id }: { org: string; project: string;
                           if (window.confirm('Excluir este comentário?')) del.mutate(c.id)
                         }}
                       >
-                        <Trash2 className="size-3.5" />
+                        <AdoIcon name="Delete" className="size-3.5" />
                       </IconButton>
                     </div>
                     {editing?.id === c.id ? (
@@ -146,7 +146,7 @@ export function Discussion({ org, project, id }: { org: string; project: string;
                               type="button"
                               title={def?.label ?? r.type}
                               onClick={() => react.mutate({ cid: c.id, type: r.type, on: !!r.isCurrentUserEngaged })}
-                              className={cx('inline-flex items-center gap-1 rounded-full border px-1.5 text-[12px]', r.isCurrentUserEngaged ? 'border-focus bg-surface-2' : 'border-border')}
+                              className={cx('inline-flex items-center gap-1 rounded-full border px-1.5 text-[12px]', r.isCurrentUserEngaged ? 'border-transparent bg-tint font-semibold' : 'border-border')}
                             >
                               <span>{def?.emoji ?? r.type}</span>
                               <span className="narrow font-semibold">{r.count}</span>
@@ -156,7 +156,7 @@ export function Discussion({ org, project, id }: { org: string; project: string;
                       <DropMenu
                         title="Adicionar reação"
                         align="left"
-                        trigger={<SmilePlus className="size-3.5 text-muted" />}
+                        trigger={<AdoIcon name="Emoji" className="size-3.5 text-muted" />}
                         items={REACTIONS.map((r) => ({
                           key: r.type,
                           label: r.label,

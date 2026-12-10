@@ -1,6 +1,5 @@
 // Feature Artifacts: feeds, pacotes, lixeira, conexão e configurações do Azure Artifacts.
 import { Routes, Route } from 'react-router-dom'
-import { Package } from 'lucide-react'
 import type { FeatureModule } from '../types'
 import { ArtifactsPage } from './ArtifactsPage'
 import { ConnectPage } from './ConnectPage'
@@ -10,7 +9,7 @@ import { RecyclePage } from './RecyclePage'
 export const artifactsFeature: FeatureModule = {
   id: 'artifacts',
   label: 'Artifacts',
-  icon: Package,
+  icon: 'Package',
   scope: 'project',
   path: 'artifacts',
   nav: [],

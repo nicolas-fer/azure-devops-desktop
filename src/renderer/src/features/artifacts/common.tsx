@@ -1,8 +1,8 @@
 // Peças compartilhadas das telas de Artifacts: filtros na URL, feed selecionado, seletor de feed e blocos de código.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Check, ChevronDown, Copy, FolderGit2, Globe2, Plus, Search, Settings, Trash2, Plug, ExternalLink } from 'lucide-react'
-import { Button, Empty, ErrorBox, IconButton, Input, Loading, PageHeader, cx } from '@/components/ui'
+import { AdoIcon } from '@/components/AdoIcon'
+import { Button, Empty, ErrorBox, IconButton, Input, Loading, PageHeader, Toolbar, cx } from '@/components/ui'
 import { useScope } from '@/lib/context'
 import { openExternal, seg, webUrl } from '@/lib/api'
 import { useFeeds, type Feed } from './api'
@@ -61,7 +61,7 @@ export function FeedGate({ children }: { children: (ctx: { org: string; project:
   if (!feed) {
     return (
       <>
-        <PageHeader title="Artifacts" actions={<Button variant="primary" size="sm" icon={<Plus className="size-3.5" />} onClick={() => setCreating(true)}>Criar feed</Button>} />
+        <PageHeader title="Artifacts" actions={<Button variant="primary" size="sm" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setCreating(true)}>Criar feed</Button>} />
         <Empty title="Nenhum feed disponível">Crie um feed para publicar e consumir pacotes.</Empty>
         <CreateFeedModal open={creating} onClose={() => setCreating(false)} org={org} project={project} onCreated={(id) => nav.go('', {}, id)} />
       </>
@@ -101,39 +101,39 @@ export function ArtifactsFrame({
         breadcrumb={breadcrumb}
         actions={
           <>
-            <Button variant="primary" size="sm" icon={<Plus className="size-3.5" />} onClick={() => setCreating(true)}>
+            <Button variant="primary" size="sm" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setCreating(true)}>
               Criar feed
             </Button>
-            <Button size="sm" icon={<Plug className="size-3.5" />} onClick={() => nav.go('connect')}>
+            <Button size="sm" icon={<AdoIcon name="Plug" size={14} />} onClick={() => nav.go('connect')}>
               Conectar ao feed
             </Button>
-            <Button size="sm" icon={<Search className="size-3.5" />} onClick={() => openExternal(feedPortalUrl(org, feed, '/search'))} title="A busca em upstreams não tem API pública: abre o portal">
+            <Button size="sm" icon={<AdoIcon name="Search" size={14} />} onClick={() => openExternal(feedPortalUrl(org, feed, '/search'))} title="A busca em upstreams não tem API pública: abre o portal">
               Buscar em upstreams
             </Button>
-            <Button size="sm" icon={<Trash2 className="size-3.5" />} onClick={() => nav.go('recycle')}>
+            <Button size="sm" icon={<AdoIcon name="Delete" size={14} />} onClick={() => nav.go('recycle')}>
               Lixeira
             </Button>
             <IconButton title="Configurações do feed" onClick={() => nav.go('', { tab: 'config' })}>
-              <Settings className="size-4" />
+              <AdoIcon name="Settings" size={16} />
             </IconButton>
           </>
         }
       >
         {tabs}
       </PageHeader>
-      <div className="flex flex-wrap items-center gap-3 border-b border-border px-6 py-3">
+      <Toolbar variant="command">
         <FeedSelector feeds={feeds} feed={feed} onSelect={(id) => nav.go('', {}, id)} />
-        <span className="text-[12px] text-muted">
+        <span className="px-2 text-[12px] text-muted">
           Upstreams:{' '}
           {feed.upstreamSources && feed.upstreamSources.length > 0 ? feed.upstreamSources.map((u) => u.name).join(' · ') : 'nenhum'}
           {feed.upstreamEnabled === false && ' · desativados'}
         </span>
         <div className="flex-1" />
         {children}
-        <Button variant="ghost" size="sm" icon={<ExternalLink className="size-3.5" />} onClick={() => openExternal(feedPortalUrl(org, feed))}>
+        <Button size="sm" icon={<AdoIcon name="NavigateExternalInline" size={14} />} onClick={() => openExternal(feedPortalUrl(org, feed))}>
           Abrir no navegador
         </Button>
-      </div>
+      </Toolbar>
       <CreateFeedModal open={creating} onClose={() => setCreating(false)} org={org} project={project} onCreated={(id) => nav.go('', {}, id)} />
     </>
   )
@@ -160,7 +160,7 @@ export function FeedSelector({ feeds, feed, onSelect }: { feeds: Feed[]; feed: F
       { key: 'org', label: 'Organização', items: list.filter((f) => f.scope.kind === 'org') }
     ].filter((g) => g.items.length > 0)
   }, [feeds, text])
-  const Icon = feed.scope.kind === 'project' ? FolderGit2 : Globe2
+  const iconName = feed.scope.kind === 'project' ? 'FabricFolder' : 'Globe'
   return (
     <div ref={box} className="relative">
       <button
@@ -168,14 +168,14 @@ export function FeedSelector({ feeds, feed, onSelect }: { feeds: Feed[]; feed: F
         aria-label="Feed"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-7 w-72 items-center gap-2 rounded-sm border border-border bg-surface px-2 text-sm hover:bg-surface-2"
+        className="inline-flex h-8 w-72 items-center gap-2 rounded-sm border border-field-border bg-field px-2 text-sm hover:bg-fill"
       >
-        <Icon className="size-3.5 shrink-0 text-muted" />
+        <AdoIcon name={iconName} size={14} className="shrink-0 text-muted" />
         <span className="min-w-0 flex-1 truncate text-left font-medium">{feed.name}</span>
-        <ChevronDown className="size-3.5 shrink-0 text-muted" />
+        <AdoIcon name="ChevronDown" size={14} className="shrink-0 text-muted" />
       </button>
       {open && (
-        <div className="absolute top-8 left-0 z-30 w-80 rounded-sm border border-border bg-surface shadow-[0_8px_24px_rgba(0,0,0,0.18)]">
+        <div className="absolute top-9 left-0 z-30 w-80 rounded-md bg-surface shadow-callout">
           <div className="border-b border-border p-2">
             <Input autoFocus placeholder="Buscar feed" aria-label="Buscar feed" value={text} onChange={(e) => setText(e.target.value)} />
           </div>
@@ -183,7 +183,7 @@ export function FeedSelector({ feeds, feed, onSelect }: { feeds: Feed[]; feed: F
             {groups.length === 0 && <div className="px-3 py-2 text-muted">Nenhum feed encontrado.</div>}
             {groups.map((g) => (
               <div key={g.key}>
-                <div className="colhead px-3 py-1">{g.key === 'project' ? 'Projeto ' + (g.items[0]?.scope.kind === 'project' ? g.items[0].scope.project : '') : g.label}</div>
+                <div className="text-[12px] font-semibold text-muted px-3 py-1">{g.key === 'project' ? 'Projeto ' + (g.items[0]?.scope.kind === 'project' ? g.items[0].scope.project : '') : g.label}</div>
                 {g.items.map((f) => (
                   <button
                     key={f.id}
@@ -193,10 +193,10 @@ export function FeedSelector({ feeds, feed, onSelect }: { feeds: Feed[]; feed: F
                       setText('')
                       onSelect(f.id)
                     }}
-                    className={cx('flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-surface-2', f.id === feed.id && 'bg-surface-2 font-medium')}
+                    className={cx('flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-row-hover', f.id === feed.id && 'bg-row-selected font-semibold')}
                   >
                     <span className="min-w-0 flex-1 truncate">{f.name}</span>
-                    {f.id === feed.id && <Check className="size-3.5 text-muted" />}
+                    {f.id === feed.id && <AdoIcon name="CheckMark" size={14} className="text-muted" />}
                   </button>
                 ))}
               </div>
@@ -223,14 +223,14 @@ export function CopyBlock({ title, text, code }: { title?: string; text?: string
   return (
     <section>
       <div className="mb-1 flex items-center gap-2">
-        {title && <span className="colhead flex-1">{title}</span>}
+        {title && <span className="text-base font-semibold flex-1">{title}</span>}
         {!title && <span className="flex-1" />}
-        <Button size="sm" variant="ghost" onClick={copy} icon={copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}>
+        <Button size="sm" variant="ghost" onClick={copy} icon={copied ? <AdoIcon name="CheckMark" size={14} /> : <AdoIcon name="Copy" size={14} />}>
           {copied ? 'Copiado' : 'Copiar'}
         </Button>
       </div>
       {text && <p className="mb-1 text-[12px] text-muted">{text}</p>}
-      <pre className="overflow-auto rounded-sm border border-border bg-surface-2 p-2 font-mono text-[12.5px] whitespace-pre-wrap break-all">{code}</pre>
+      <pre className="overflow-auto rounded-sm bg-surface-2 p-2 font-mono text-sm whitespace-pre-wrap break-all">{code}</pre>
     </section>
   )
 }

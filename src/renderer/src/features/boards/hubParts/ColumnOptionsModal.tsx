@@ -1,6 +1,6 @@
 // Opções de coluna: escolher e ordenar as colunas da aba (salvo por aba).
 import { useState } from 'react'
-import { ArrowDown, ArrowUp } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, IconButton, Modal } from '@/components/ui'
 import { WI_COLUMNS, defaultColumns } from './columns'
 import type { ViewKey } from './views'
@@ -59,16 +59,16 @@ export function ColumnOptionsModal({ view, value, onClose, onSave }: { view: Vie
           const c = WI_COLUMNS.find((x) => x.key === k)
           if (!c) return null
           return (
-            <li key={k} className="flex h-9 items-center gap-2 border-b border-border px-3 last:border-b-0">
+            <li key={k} className="flex h-9 items-center gap-2 border-b border-grid-line px-3 last:border-b-0">
               <label className="flex flex-1 cursor-pointer items-center gap-2 text-sm">
                 <input type="checkbox" className="size-3.5 accent-accent" checked={on.has(k)} disabled={k === 'title'} onChange={() => toggle(k)} />
                 {c.header}
               </label>
               <IconButton title="Mover para cima" disabled={i === 0} onClick={() => move(i, -1)}>
-                <ArrowUp className="size-3.5" />
+                <AdoIcon name="ArrowUp" size={16} />
               </IconButton>
               <IconButton title="Mover para baixo" disabled={i === order.length - 1} onClick={() => move(i, 1)}>
-                <ArrowDown className="size-3.5" />
+                <AdoIcon name="ArrowDown" size={16} />
               </IconButton>
             </li>
           )

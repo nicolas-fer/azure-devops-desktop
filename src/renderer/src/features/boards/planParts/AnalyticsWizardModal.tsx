@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import type { Team } from '@/lib/api'
 import { Button, ErrorBox, Field, Input, Modal, Select, Textarea } from '@/components/ui'
 import { useWorkItemTypes } from '../lib'
@@ -167,14 +167,14 @@ export function AnalyticsWizardModal({
           <Button onClick={onClose}>Cancelar</Button>
           <div className="flex items-center gap-2">
             {step > 0 && (
-              <Button icon={<ChevronLeft className="size-3.5" />} onClick={() => setStep((s) => s - 1)}>
+              <Button icon={<AdoIcon name="ChevronLeft" size={14} />} onClick={() => setStep((s) => s - 1)}>
                 Voltar
               </Button>
             )}
             {step < STEPS.length - 1 ? (
               <Button variant="primary" disabled={!canProceed} onClick={() => setStep((s) => s + 1)}>
                 Avançar
-                <ChevronRight className="size-3.5" />
+                <AdoIcon name="ChevronRight" size={14} />
               </Button>
             ) : (
               <Button variant="primary" loading={activeMutation.isPending} disabled={!name.trim()} onClick={save}>
@@ -192,8 +192,8 @@ export function AnalyticsWizardModal({
               key={s.key}
               type="button"
               onClick={() => idx <= step || name.trim() ? setStep(idx) : undefined}
-              className={`-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-semibold tracking-wide uppercase transition-colors ${
-                step === idx ? 'border-rule-strong text-fg' : idx < step ? 'border-transparent text-done-ink' : 'border-transparent text-muted'
+              className={`-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-semibold transition-colors ${
+                step === idx ? 'border-accent text-fg' : idx < step ? 'border-transparent text-done-ink' : 'border-transparent text-muted'
               }`}
             >
               <span className="narrow inline-flex size-4 items-center justify-center rounded-full border border-current text-[10px]">
@@ -386,7 +386,7 @@ export function AnalyticsWizardModal({
 
         {step === 4 && (
           <div className="flex flex-col gap-4">
-            <div className="rounded-sm border border-border bg-surface-2/50 p-4 text-sm">
+            <div className="rounded-md bg-surface-2 p-4 text-sm">
               <dl className="grid grid-cols-[140px_1fr] gap-y-2">
                 <dt className="text-muted">Nome</dt>
                 <dd className="font-semibold">{name}</dd>
@@ -415,7 +415,7 @@ export function AnalyticsWizardModal({
               <Button onClick={() => setVerified(true)}>Verificar view</Button>
               {verified && (
                 <span className="inline-flex items-center gap-1.5 text-sm font-medium text-done-ink">
-                  <CheckCircle2 className="size-4" />
+                  <AdoIcon name="CheckCircle" size={16} />
                   Configuração válida e pronta para salvar.
                 </span>
               )}

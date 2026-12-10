@@ -66,7 +66,7 @@ export function SaveDialog({
         </>
       }
     >
-      <div className="flex flex-col gap-4 text-[13px]">
+      <div className="flex flex-col gap-4 text-sm">
         <Field label="Mensagem do commit">
           <Input value={message} onChange={(e) => setMessage(e.target.value)} />
         </Field>

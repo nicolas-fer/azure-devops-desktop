@@ -1,6 +1,6 @@
+import { AdoIcon } from '@/components/AdoIcon'
 // Título da pull request editável (PATCH title), como no portal.
 import { useState } from 'react'
-import { Check, Pencil, X } from 'lucide-react'
 import { Input } from '@/components/ui'
 import { ado } from '@/lib/api'
 import { useRepoMutation, type GitPullRequest } from '../repoApi'
@@ -39,7 +39,7 @@ export function EditableTitle({ org, project, pr }: { org: string; project: stri
               setEditing(true)
             }}
           >
-            <Pencil className="size-3.5" />
+            <AdoIcon name="Edit" className="size-3.5" />
           </button>
         )}
       </span>
@@ -59,10 +59,10 @@ export function EditableTitle({ org, project, pr }: { org: string; project: stri
         }}
       />
       <button type="button" title="Salvar título" aria-label="Salvar título" className="text-muted hover:text-fg" onClick={commit}>
-        <Check className="size-4" />
+        <AdoIcon name="CheckMark" size={16} />
       </button>
       <button type="button" title="Cancelar" aria-label="Cancelar" className="text-muted hover:text-fg" onClick={() => setEditing(false)}>
-        <X className="size-4" />
+        <AdoIcon name="Cancel" size={16} />
       </button>
       {err && <span className="text-[12px] text-fail-ink">{err}</span>}
     </span>

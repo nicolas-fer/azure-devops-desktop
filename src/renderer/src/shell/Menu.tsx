@@ -1,12 +1,12 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { ExternalLink } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { cx } from '@/components/ui'
 
 const MenuCtx = createContext<() => void>(() => {})
 
 /**
- * Menu flutuante: fecha com clique fora e Esc. O conteúdo só é montado enquanto aberto
- * (quem precisa de consulta lazy pode usar hooks nos filhos).
+ * Menu flutuante (o menu contextual do portal): fecha com clique fora e Esc. O conteúdo só é
+ * montado enquanto aberto (quem precisa de consulta lazy pode usar hooks nos filhos).
  */
 export function PopMenu({
   trigger,
@@ -48,7 +48,7 @@ export function PopMenu({
             role="menu"
             style={{ width }}
             className={cx(
-              'absolute top-full z-50 mt-1 max-h-[80vh] overflow-auto rounded-sm border border-border bg-surface py-1 text-fg shadow-[0_8px_24px_rgba(0,0,0,0.18)]',
+              'absolute top-full z-50 mt-1 max-h-[80vh] overflow-auto rounded-md bg-surface p-1 text-fg shadow-callout',
               align === 'right' ? 'right-0' : 'left-0'
             )}
           >
@@ -60,7 +60,7 @@ export function PopMenu({
   )
 }
 
-/** Botão de ícone do cabeçalho que abre um menu. */
+/** Item de ícone do cabeçalho (coluna de 48px) que abre um menu. */
 export function HeaderMenu({
   title,
   icon,
@@ -83,7 +83,10 @@ export function HeaderMenu({
           aria-haspopup="menu"
           aria-expanded={open}
           onClick={toggle}
-          className={cx('rounded-sm p-1.5 hover:bg-shell-hover', open && 'bg-shell-hover')}
+          className={cx(
+            'flex h-12 w-12 items-center justify-center transition-[background-color] duration-75 hover:bg-fill hover:text-fg',
+            open ? 'bg-fill-hover text-fg' : 'text-muted'
+          )}
         >
           {icon}
         </button>
@@ -118,23 +121,20 @@ export function MenuItem({
         close()
         onSelect()
       }}
-      className={cx(
-        'flex h-8 w-full items-center gap-2 border-l-[3px] px-3 text-left text-sm hover:bg-surface-2',
-        active ? 'border-shell-accent font-semibold' : 'border-transparent'
-      )}
+      className={cx('flex h-8 w-full items-center gap-2 rounded-sm px-2 text-left text-sm', active ? 'bg-row-selected font-semibold' : 'hover:bg-fill')}
     >
       {icon && <span className="flex size-4 shrink-0 items-center justify-center text-muted">{icon}</span>}
       <span className="min-w-0 flex-1 truncate">{children}</span>
-      {hint && <span className="narrow text-2xs text-muted">{hint}</span>}
-      {external && <ExternalLink className="size-3 shrink-0 text-muted" />}
+      {hint && <span className="text-[12px] text-muted">{hint}</span>}
+      {external && <AdoIcon name="NavigateExternalInline" size={12} className="text-muted" />}
     </button>
   )
 }
 
 export function MenuLabel({ children }: { children: ReactNode }) {
-  return <div className="colhead px-3 pt-2 pb-1">{children}</div>
+  return <div className="px-2 pt-2 pb-1 text-[12px] font-semibold text-muted">{children}</div>
 }
 
 export function MenuSeparator() {
-  return <div role="separator" className="my-1 border-t border-border" />
+  return <div role="separator" className="mx-1 my-1 h-px bg-fill-active" />
 }

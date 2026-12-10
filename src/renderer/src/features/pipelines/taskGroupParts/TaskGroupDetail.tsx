@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowDown, ArrowUp, Download, ExternalLink, Plus, Save, Trash2 } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import {
   Badge,
   Button,
@@ -188,18 +188,18 @@ export function TaskGroupDetail() {
             <Button
               variant="primary"
               size="sm"
-              icon={<Save className="size-3.5" />}
+              icon={<AdoIcon name="Save" size={14} />}
               disabled={!dirty || !name.trim()}
               loading={saveMut.isPending}
               onClick={() => saveMut.mutate()}
             >
               Salvar
             </Button>
-            <Button size="sm" icon={<Download className="size-3.5" />} onClick={() => downloadTaskGroupJson(tg)}>
+            <Button size="sm" icon={<AdoIcon name="Download" size={14} />} onClick={() => downloadTaskGroupJson(tg)}>
               Exportar
             </Button>
             <ExternalButton url={taskGroupsWebUrl(org, project, tg.id)} label="Segurança" />
-            <Button variant="danger" size="sm" icon={<Trash2 className="size-3.5" />} onClick={() => setConfirmDelete(true)}>
+            <Button variant="danger" size="sm" icon={<AdoIcon name="Delete" size={14} />} onClick={() => setConfirmDelete(true)}>
               Excluir
             </Button>
           </>
@@ -346,7 +346,7 @@ function TasksTab({
             <div className="overflow-auto">
               <table className="w-full border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-border bg-surface-2 text-left">
+                  <tr className="border-b border-grid-line bg-surface-2 text-left">
                     <th className="colhead h-8 px-3">Nome / Rótulo</th>
                     <th className="colhead h-8 px-3">Tipo</th>
                     <th className="colhead h-8 px-3">Valor padrão</th>
@@ -396,17 +396,13 @@ function TasksTab({
                   key={`${step.task.id}-${idx}`}
                   onClick={() => onSelectStep(idx)}
                   className={cx(
-                    'flex cursor-pointer items-center gap-2 px-3 py-2 transition-colors hover:bg-surface-2',
-                    idx === selectedStepIdx && 'bg-surface-2 font-semibold'
+                    'flex cursor-pointer items-center gap-2 px-3 py-2 transition-colors hover:bg-fill',
+                    idx === selectedStepIdx && 'bg-row-selected font-semibold'
                   )}
                 >
-                  <span
-                    className={cx('h-6 w-1 shrink-0', step.enabled ? 'bg-zone-done' : 'bg-zone-idle')}
-                    aria-hidden
-                  />
                   <div className="min-w-0 flex-1">
                     <div className={cx('truncate text-sm', !step.enabled && 'text-muted line-through')}>{step.displayName || 'Task'}</div>
-                    <div className="truncate font-mono text-[11px] text-muted">
+                    <div className="truncate font-mono text-[12px] text-muted">
                       v{step.task.versionSpec} · {Object.keys(step.inputs ?? {}).length} input(s)
                     </div>
                   </div>
@@ -419,7 +415,7 @@ function TasksTab({
                         onMoveTask(idx, -1)
                       }}
                     >
-                      <ArrowUp className="size-3.5" />
+                      <AdoIcon name="Up" size={14} />
                     </IconButton>
                     <IconButton
                       title="Mover para baixo"
@@ -429,7 +425,7 @@ function TasksTab({
                         onMoveTask(idx, 1)
                       }}
                     >
-                      <ArrowDown className="size-3.5" />
+                      <AdoIcon name="Down" size={14} />
                     </IconButton>
                   </div>
                 </li>
@@ -483,7 +479,7 @@ function TasksTab({
                 </Field>
 
                 <div className="border-t border-border pt-3">
-                  <div className="colhead mb-2">Inputs da task</div>
+                  <div className="text-base font-semibold mb-2">Inputs da task</div>
                   <div className="flex flex-col gap-2">
                     {Object.entries(activeStep.inputs ?? {}).map(([key, val]) => (
                       <div key={key} className="grid items-start gap-2 sm:grid-cols-[200px_1fr]">
@@ -528,7 +524,7 @@ function TasksTab({
                       value={newInputVal}
                       onChange={(e) => setNewInputVal(e.target.value)}
                     />
-                    <Button size="sm" icon={<Plus className="size-3.5" />} disabled={!newInputKey.trim()} onClick={addTaskInput}>
+                    <Button size="sm" icon={<AdoIcon name="CalculatorAddition" size={14} />} disabled={!newInputKey.trim()} onClick={addTaskInput}>
                       Adicionar input
                     </Button>
                   </div>
@@ -615,7 +611,7 @@ function ReferencesTab({ org, project, taskGroupId }: { org: string; project: st
                 </Link>
                 {folderLabel(b.path) && <Badge>{folderLabel(b.path)}</Badge>}
                 <IconButton title="Abrir no navegador" onClick={() => openExternal(definitionWebUrl(org, project, b.id))}>
-                  <ExternalLink className="size-3.5" />
+                  <AdoIcon name="NavigateExternalInline" size={14} />
                 </IconButton>
               </li>
             ))}
@@ -637,7 +633,7 @@ function ReferencesTab({ org, project, taskGroupId }: { org: string; project: st
                   <Badge key={env}>{env}</Badge>
                 ))}
                 <IconButton title="Abrir no navegador" onClick={() => openExternal(webUrl(org, `${seg(project)}/_release?definitionId=${r.id}`))}>
-                  <ExternalLink className="size-3.5" />
+                  <AdoIcon name="NavigateExternalInline" size={14} />
                 </IconButton>
               </li>
             ))}

@@ -1,6 +1,6 @@
+import { AdoIcon } from '@/components/AdoIcon'
 import { useMemo, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check, Copy, Pencil, Plus, Trash2 } from 'lucide-react'
 import { ado, seg, type Team } from '@/lib/api'
 import {
   Button,
@@ -14,7 +14,9 @@ import {
   Section,
   Select,
   Table,
-  Textarea
+  Textarea,
+  Toolbar,
+  ToolbarGroup
 } from '@/components/ui'
 import { errMsg } from '../shared'
 
@@ -119,28 +121,31 @@ export function TeamTemplates({ org, project, team }: { org: string; project: st
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="colhead">Tipo de work item</span>
-        <Select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="w-56">
-          <option value="">Todos os tipos</option>
-          {(types.data ?? []).map((wt) => (
-            <option key={wt.name} value={wt.name}>
-              {wt.name}
-            </option>
-          ))}
-        </Select>
-        <div className="flex-1" />
-        <Button
-          variant="primary"
-          icon={<Plus className="size-3.5" />}
-          onClick={() => {
-            setError(null)
-            setDialog({ kind: 'create' })
-          }}
-        >
-          Novo template
-        </Button>
-      </div>
+      <Toolbar variant="command" className="mx-0! my-0!">
+        <ToolbarGroup>
+          <span className="colhead">Tipo de work item</span>
+          <Select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="w-56">
+            <option value="">Todos os tipos</option>
+            {(types.data ?? []).map((wt) => (
+              <option key={wt.name} value={wt.name}>
+                {wt.name}
+              </option>
+            ))}
+          </Select>
+        </ToolbarGroup>
+        <ToolbarGroup end>
+          <Button
+            variant="primary"
+            icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />}
+            onClick={() => {
+              setError(null)
+              setDialog({ kind: 'create' })
+            }}
+          >
+            Novo template
+          </Button>
+        </ToolbarGroup>
+      </Toolbar>
 
       {templates.isLoading && <Loading label="Carregando templates…" />}
       {templates.isError && <ErrorBox error={templates.error} onRetry={() => templates.refetch()} />}
@@ -167,7 +172,7 @@ export function TeamTemplates({ org, project, team }: { org: string; project: st
                   render: (t) => (
                     <span className="flex justify-end gap-1">
                       <IconButton title="Copiar link do template" onClick={() => copyLink(t)}>
-                        {copiedId === t.id ? <Check className="size-3.5 text-done-ink" /> : <Copy className="size-3.5" />}
+                        {copiedId === t.id ? <AdoIcon name="Completed" size={16} className="size-3.5 text-done-ink" /> : <AdoIcon name="Copy" size={16} className="size-3.5" />}
                       </IconButton>
                       <IconButton
                         title={`Editar ${t.name}`}
@@ -176,7 +181,7 @@ export function TeamTemplates({ org, project, team }: { org: string; project: st
                           setDialog({ kind: 'edit', template: t })
                         }}
                       >
-                        <Pencil className="size-3.5" />
+                        <AdoIcon name="Edit" size={16} className="size-3.5" />
                       </IconButton>
                       <IconButton
                         title={`Excluir ${t.name}`}
@@ -185,7 +190,7 @@ export function TeamTemplates({ org, project, team }: { org: string; project: st
                           setDialog({ kind: 'delete', template: t })
                         }}
                       >
-                        <Trash2 className="size-3.5" />
+                        <AdoIcon name="Delete" size={16} className="size-3.5" />
                       </IconButton>
                     </span>
                   )
@@ -349,7 +354,7 @@ function TemplateModal({
           <span className="colhead">Campos preenchidos</span>
           <Button
             size="sm"
-            icon={<Plus className="size-3.5" />}
+            icon={<AdoIcon name="CalculatorAddition" size={16} className="size-3.5" />}
             onClick={() => setPairs((prev) => [...prev, { key: '', value: '' }])}
           >
             Adicionar campo
@@ -370,7 +375,7 @@ function TemplateModal({
                 onChange={(e) => setPairs((prev) => prev.map((x, i) => (i === idx ? { ...x, value: e.target.value } : x)))}
               />
               <IconButton title="Remover campo" onClick={() => setPairs((prev) => prev.filter((_, i) => i !== idx))}>
-                <Trash2 className="size-3.5" />
+                <AdoIcon name="Delete" size={16} className="size-3.5" />
               </IconButton>
             </div>
           ))}

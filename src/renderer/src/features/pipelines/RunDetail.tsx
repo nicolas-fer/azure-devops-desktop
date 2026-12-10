@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Ban, Download, ExternalLink, FileCode, Lock, Pencil, Play, RotateCcw, ScrollText, Trash2, Unlock } from 'lucide-react'
 import { Badge, Button, Empty, ErrorBox, Loading, PageHeader, Tabs } from '@/components/ui'
 import { ado, openExternal, saveBase64, seg } from '@/lib/api'
 import { useScope } from '@/lib/context'
@@ -20,6 +19,7 @@ import { RelatedPanel, type PanelKind } from './runParts/Related'
 import { SummaryTab } from './runParts/SummaryTab'
 import { TestsTab } from './runParts/TestsTab'
 import { approvalBelongsTo, useTree, type MainTab, type Notice } from './runParts/util'
+import { AdoIcon } from '@/components/AdoIcon'
 
 export function RunDetail() {
   const { buildId } = useParams()
@@ -151,7 +151,7 @@ export function RunDetail() {
       <PageHeader
         title={
           <span className="flex min-w-0 items-baseline gap-2">
-            <span className="narrow">#{b.buildNumber}</span>
+            <span className="narrow text-muted font-normal">#{b.buildNumber}</span>
             {msg && (
               <>
                 <span className="text-muted">•</span>
@@ -167,7 +167,7 @@ export function RunDetail() {
             {b.definition?.name}
             {b.keepForever && (
               <Badge>
-                <Lock className="mr-1 inline size-3" />
+                <AdoIcon name="Lock" size={12} className="mr-1 inline" />
                 Retida
               </Badge>
             )}
@@ -197,21 +197,21 @@ export function RunDetail() {
         actions={
           <>
             {running ? (
-              <Button variant="danger" icon={<Ban className="size-3.5" />} onClick={() => setConfirm('cancel')}>
+              <Button variant="danger" icon={<AdoIcon name="Blocked" size={14} />} onClick={() => setConfirm('cancel')}>
                 Cancelar
               </Button>
             ) : (
               <Button
                 disabled={failedStages.length === 0}
                 loading={retryFailed.isPending}
-                icon={<RotateCcw className="size-3.5" />}
+                icon={<AdoIcon name="Refresh" size={14} />}
                 title={failedStages.length === 0 ? 'Nenhum job falhou' : undefined}
                 onClick={() => retryFailed.mutate()}
               >
                 Reexecutar jobs com falha
               </Button>
             )}
-            <Button variant="primary" icon={<Play className="size-3.5" />} disabled={!defId} onClick={() => setRunNew(true)}>
+            <Button variant="primary" icon={<AdoIcon name="Play" size={14} />} disabled={!defId} onClick={() => setRunNew(true)}>
               Executar novo
             </Button>
             <MoreMenu
@@ -219,16 +219,16 @@ export function RunDetail() {
                 {
                   key: 'retain',
                   label: b.keepForever ? 'Liberar retenção' : 'Reter',
-                  icon: b.keepForever ? <Unlock className="size-3.5" /> : <Lock className="size-3.5" />,
+                  icon: b.keepForever ? <AdoIcon name="Unlock" size={14} /> : <AdoIcon name="Lock" size={14} />,
                   onSelect: () => retain.mutate()
                 },
-                { key: 'leases', label: 'Ver retenções', icon: <ScrollText className="size-3.5" />, onSelect: () => setRetentions(true) },
-                { key: 'logs', label: 'Baixar logs', icon: <Download className="size-3.5" />, onSelect: () => zipLogs.mutate() },
-                { key: 'edit', label: 'Editar pipeline', icon: <Pencil className="size-3.5" />, disabled: !defId, onSelect: () => navigate(`${base}/edit/${defId}`) },
-                { key: 'yaml', label: 'Ver o YAML completo da execução', icon: <FileCode className="size-3.5" />, disabled: !defId, onSelect: () => setYaml(true) },
-                { key: 'again', label: 'Executar novamente com os mesmos parâmetros', icon: <RotateCcw className="size-3.5" />, disabled: !defId || running, onSelect: () => setConfirm('rerun') },
-                { key: 'web', label: 'Abrir no navegador', icon: <ExternalLink className="size-3.5" />, onSelect: () => openExternal(buildWebUrl(org, project, id)) },
-                { key: 'delete', label: 'Excluir', icon: <Trash2 className="size-3.5" />, danger: true, separatorBefore: true, disabled: !finished, onSelect: () => setConfirm('delete') }
+                { key: 'leases', label: 'Ver retenções', icon: <AdoIcon name="Script" size={14} />, onSelect: () => setRetentions(true) },
+                { key: 'logs', label: 'Baixar logs', icon: <AdoIcon name="Download" size={14} />, onSelect: () => zipLogs.mutate() },
+                { key: 'edit', label: 'Editar pipeline', icon: <AdoIcon name="Edit" size={14} />, disabled: !defId, onSelect: () => navigate(`${base}/edit/${defId}`) },
+                { key: 'yaml', label: 'Ver o YAML completo da execução', icon: <AdoIcon name="FileCode" size={14} />, disabled: !defId, onSelect: () => setYaml(true) },
+                { key: 'again', label: 'Executar novamente com os mesmos parâmetros', icon: <AdoIcon name="Refresh" size={14} />, disabled: !defId || running, onSelect: () => setConfirm('rerun') },
+                { key: 'web', label: 'Abrir no navegador', icon: <AdoIcon name="NavigateExternalInline" size={14} />, onSelect: () => openExternal(buildWebUrl(org, project, id)) },
+                { key: 'delete', label: 'Excluir', icon: <AdoIcon name="Delete" size={14} />, danger: true, separatorBefore: true, disabled: !finished, onSelect: () => setConfirm('delete') }
               ]}
             />
           </>

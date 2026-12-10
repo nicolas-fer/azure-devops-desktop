@@ -1,6 +1,6 @@
 // Menu "…" suspenso. Posição fixa para não ser cortado por tabelas com rolagem.
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react'
-import { MoreHorizontal } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { cx } from '@/components/ui'
 
 export interface MenuItem {
@@ -75,12 +75,12 @@ export function Menu({
         onClick={toggle}
         className={cx(
           label
-            ? 'inline-flex h-7 items-center gap-1.5 rounded-sm border border-border bg-surface px-3 text-sm font-medium whitespace-nowrap hover:bg-surface-2'
-            : 'inline-flex size-7 items-center justify-center rounded-sm text-muted hover:bg-surface-2 hover:text-fg',
+            ? 'inline-flex h-7 items-center gap-1.5 rounded-sm bg-fill px-3 text-sm font-medium whitespace-nowrap hover:bg-fill-hover active:bg-fill-active'
+            : 'inline-flex size-7 items-center justify-center rounded-sm text-muted hover:bg-fill hover:text-fg',
           className
         )}
       >
-        {icon ?? (label ? null : <MoreHorizontal className="size-4" />)}
+        {icon ?? (label ? null : <AdoIcon name="More" />)}
         {label}
       </button>
       {pos && (
@@ -88,7 +88,7 @@ export function Menu({
           ref={panel}
           role="menu"
           style={{ position: 'fixed', top: pos.top, left: pos.left, width: 232 }}
-          className="z-[60] rounded-sm border border-border bg-surface py-1 text-sm shadow-lg"
+          className="z-[60] rounded-md bg-surface py-1 text-sm shadow-callout"
           onClick={(e) => e.stopPropagation()}
         >
           {items.map((it) => (
@@ -103,7 +103,7 @@ export function Menu({
                   it.onClick()
                 }}
                 className={cx(
-                  'flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50',
+                  'flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-fill disabled:cursor-not-allowed disabled:text-disabled',
                   it.danger && 'text-fail-ink'
                 )}
               >

@@ -1,8 +1,7 @@
 // Resumo: disparo, repositório, commit, relacionados, testes e cobertura, aprovações, stages, jobs e erros/avisos.
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertTriangle, Ban, GitBranch, OctagonX, RotateCcw } from 'lucide-react'
-import { Badge, Button, Code, ErrorBox, Loading, Person, Section, StateLabel, TimeAgo, ZoneSquare, formatDate, formatDuration } from '@/components/ui'
+import { Badge, Button, Code, ErrorBox, Loading, Person, Section, StateLabel, StatusIcon, TimeAgo, formatDate, formatDuration } from '@/components/ui'
 import { seg } from '@/lib/api'
 import { isMe, useMe } from '@/lib/context'
 import { commitMessage, formatMs, isRunning, recordStateLabel, recordZone, runDurationMs, runStateLabel, runZone, sha7, shortRef } from '../lib'
@@ -15,12 +14,13 @@ import type { LogsTarget } from './LogsView'
 import type { PanelKind } from './Related'
 import { useTestTotals } from './TestsTab'
 import { reasonLabel, recordDuration, type MainTab, type Notice, type RunTree } from './util'
+import { AdoIcon } from '@/components/AdoIcon'
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="border border-border bg-surface">
+    <section className="rounded-md bg-surface shadow-sm">
       <h3 className="border-b border-border px-3 py-1.5 text-[12px] font-semibold text-muted">{title}</h3>
-      <div className="flex flex-col gap-1.5 p-3 text-[13px]">{children}</div>
+      <div className="flex flex-col gap-1.5 p-3 text-sm">{children}</div>
     </section>
   )
 }
@@ -29,12 +29,12 @@ function Line({ label, children }: { label: string; children: React.ReactNode })
   return (
     <div className="flex items-center gap-2">
       <span className="w-24 shrink-0 text-muted">{label}</span>
-      <span className="flex min-w-0 flex-1 items-center gap-2 break-all">{children}</span>
+      <span className="flex min-w-0 flex-1 items-center gap-2">{children}</span>
     </div>
   )
 }
 
-const linkCls = 'text-accent underline-offset-2 hover:underline text-left'
+const linkCls = 'text-link underline-offset-2 hover:underline text-left'
 
 function StageCard({
   stage,
@@ -55,9 +55,9 @@ function StageCard({
   const active = stage.state === 'inProgress'
   const finished = stage.state === 'completed'
   return (
-    <div className="flex w-64 shrink-0 flex-col gap-2 border border-border bg-surface p-3">
+    <div className="flex w-64 shrink-0 flex-col gap-2 rounded-md bg-surface shadow-sm p-3">
       <div className="flex items-center gap-2">
-        <ZoneSquare zone={recordZone(stage)} />
+        <StatusIcon zone={recordZone(stage)} />
         <span className="min-w-0 flex-1 truncate font-semibold" title={stage.name}>
           {stage.name}
         </span>
@@ -75,13 +75,13 @@ function StageCard({
         </button>
       )}
       <div className="mt-auto flex flex-wrap gap-1">
-        <Button size="sm" variant="ghost" icon={<RotateCcw className="size-3.5" />} disabled={!finished || pending} onClick={() => onRun('rerun')} title={finished ? undefined : 'Disponível quando o stage terminar'}>
+        <Button size="sm" variant="ghost" icon={<AdoIcon name="Refresh" size={14} />} disabled={!finished || pending} onClick={() => onRun('rerun')} title={finished ? undefined : 'Disponível quando o stage terminar'}>
           Reexecutar stage
         </Button>
-        <Button size="sm" variant="ghost" icon={<RotateCcw className="size-3.5" />} disabled={!finished || failed === 0 || pending} onClick={() => onRun('retryFailed')} title={failed === 0 ? 'Nenhum job falhou' : undefined}>
+        <Button size="sm" variant="ghost" icon={<AdoIcon name="Refresh" size={14} />} disabled={!finished || failed === 0 || pending} onClick={() => onRun('retryFailed')} title={failed === 0 ? 'Nenhum job falhou' : undefined}>
           Reexecutar jobs com falha
         </Button>
-        <Button size="sm" variant="ghost" icon={<Ban className="size-3.5" />} disabled={!active || pending} onClick={() => onRun('cancel')}>
+        <Button size="sm" variant="ghost" icon={<AdoIcon name="Blocked" size={14} />} disabled={!active || pending} onClick={() => onRun('cancel')}>
           Cancelar
         </Button>
       </div>
@@ -162,12 +162,12 @@ export function SummaryTab({
           </Line>
           <Line label="Disparado por">
             <Person identity={build.requestedFor ?? build.requestedBy ?? null} size={18} />
-            {isMe(me.data, build.requestedFor) && <span className="text-[12px] font-semibold text-mine-ink">(você)</span>}
+            {isMe(me.data, build.requestedFor) && <span className="text-[12px] font-semibold whitespace-nowrap text-link">(você)</span>}
             {build.reason && <Badge>{reasonLabel(build.reason)}</Badge>}
           </Line>
           <Line label="Repositório">
             {repoName ? (
-              <Link className={linkCls} to={`/${org}/${seg(project)}/repos/files/${seg(repoName)}`}>
+              <Link className={`${linkCls} min-w-0 truncate`} to={`/${org}/${seg(project)}/repos/files/${seg(repoName)}`}>
                 {repoName}
               </Link>
             ) : (
@@ -176,8 +176,8 @@ export function SummaryTab({
           </Line>
           <Line label="Branch">
             {build.sourceBranch ? (
-              <Code>
-                <GitBranch className="mr-1 inline size-3" />
+              <Code className="min-w-0 truncate">
+                <AdoIcon name="OpenSource" size={12} className="mr-1 inline" />
                 {shortRef(build.sourceBranch)}
               </Code>
             ) : (
@@ -187,10 +187,10 @@ export function SummaryTab({
           <Line label="Commit">
             {sha ? (
               <>
-                <Link className={`${linkCls} mono`} title={`Commit ${sha}`} to={repoName ? `/${org}/${seg(project)}/repos/commits/${seg(repoName)}?c=${sha}` : `/${org}/${seg(project)}/repos/commits`}>
+                <Link className={`${linkCls} mono whitespace-nowrap`} title={`Commit ${sha}`} to={repoName ? `/${org}/${seg(project)}/repos/commits/${seg(repoName)}?c=${sha}` : `/${org}/${seg(project)}/repos/commits`}>
                   {sha7(sha)}
                 </Link>
-                {msg && <span className="min-w-0 truncate text-muted">{msg}</span>}
+                {msg && <span className="min-w-0 truncate text-muted" title={msg}>{msg}</span>}
               </>
             ) : (
               '—'
@@ -199,14 +199,17 @@ export function SummaryTab({
           <Line label="Início">
             {build.startTime || build.queueTime ? (
               <>
-                {formatDate(build.startTime ?? build.queueTime)} <span className="text-muted">(<TimeAgo date={build.startTime ?? build.queueTime} />)</span>
+                <span className="whitespace-nowrap">{formatDate(build.startTime ?? build.queueTime)}</span>
+                <span className="whitespace-nowrap text-muted">
+                  (<TimeAgo date={build.startTime ?? build.queueTime} />)
+                </span>
               </>
             ) : (
               '—'
             )}
           </Line>
           <Line label="Duração">
-            <span className="narrow">{running ? formatDuration(build.startTime ?? build.queueTime, null) : formatMs(runDurationMs(build))}</span>
+            <span className="narrow whitespace-nowrap">{running ? formatDuration(build.startTime ?? build.queueTime, null) : formatMs(runDurationMs(build))}</span>
           </Line>
         </Card>
         <Card title="Relacionados">
@@ -250,21 +253,21 @@ export function SummaryTab({
         {tree.jobs.length === 0 ? (
           <div className="px-3 py-4 text-muted">Nenhum job ainda.</div>
         ) : (
-          <table className="w-full text-[13px]">
+          <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-[12px] text-muted">
-                <th className="px-3 py-1 font-medium">Nome</th>
-                <th className="px-3 py-1 font-medium">Estado</th>
-                <th className="px-3 py-1 font-medium">Duração</th>
-                <th className="px-3 py-1 font-medium">Agente</th>
+                <th className="colhead px-3 py-1">Nome</th>
+                <th className="colhead px-3 py-1">Estado</th>
+                <th className="colhead px-3 py-1">Duração</th>
+                <th className="colhead px-3 py-1">Agente</th>
               </tr>
             </thead>
             <tbody>
               {tree.jobs.map((j) => (
-                <tr key={j.id} className="cursor-pointer border-t border-border hover:bg-surface-2" onClick={() => onOpenLogs({ jobId: j.id })}>
+                <tr key={j.id} className="cursor-pointer border-t border-grid-line hover:bg-row-hover" onClick={() => onOpenLogs({ jobId: j.id })}>
                   <td className="px-3 py-1.5">
                     <span className="flex items-center gap-2">
-                      <ZoneSquare zone={recordZone(j)} />
+                      <StatusIcon zone={recordZone(j)} />
                       <span className="truncate">{j.name}</span>
                       {tree.stageOfJob(j) && tree.stages.length > 1 && <span className="text-[12px] text-muted">{tree.stageOfJob(j)!.name}</span>}
                     </span>
@@ -287,8 +290,8 @@ export function SummaryTab({
         ) : (
           <ul className="divide-y divide-border">
             {issues.map((is) => (
-              <li key={is.key} className="flex items-start gap-3 px-3 py-2 text-[13px]">
-                {is.type === 'error' ? <OctagonX className="mt-0.5 size-4 shrink-0 text-fail-ink" /> : <AlertTriangle className="mt-0.5 size-4 shrink-0 text-progress-ink" />}
+              <li key={is.key} className="flex items-start gap-3 px-3 py-2 text-sm">
+                {is.type === 'error' ? <AdoIcon name="StatusCircleErrorX" size={16} className="mt-0.5 shrink-0 text-fail-ink" /> : <AdoIcon name="Warning" size={16} className="mt-0.5 shrink-0 text-progress-ink" />}
                 <div className="min-w-0 flex-1">
                   <div className="break-words">{is.message}</div>
                   <div className="text-[12px] text-muted">{is.where}</div>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, Trash2, X } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import {
   Badge,
   Button,
@@ -134,7 +134,7 @@ export function TargetDetailPanel({
           machine && (
             <>
               <StateLabel zone={online ? 'done' : 'idle'}>{online ? 'Online' : 'Offline'}</StateLabel>
-              <Button variant="danger" size="sm" icon={<Trash2 className="size-3.5" />} onClick={() => setConfirmRemove(true)}>
+              <Button variant="danger" size="sm" icon={<AdoIcon name="Delete" size={14} />} onClick={() => setConfirmRemove(true)}>
                 Remover
               </Button>
             </>
@@ -143,13 +143,13 @@ export function TargetDetailPanel({
       >
         {machine && (
           <div className="flex flex-col gap-4 p-4">
-            <div className="grid grid-cols-2 gap-3 rounded-sm border border-border bg-surface-2 p-3 text-sm">
+            <div className="grid grid-cols-2 gap-3 rounded-md bg-surface-2 p-3 text-sm">
               <div>
-                <div className="colhead">Sistema operacional</div>
+                <div className="text-[12px] font-semibold text-muted">Sistema operacional</div>
                 <div className="mt-0.5">{machine.agent.osDescription || '—'}</div>
               </div>
               <div>
-                <div className="colhead">Versão do agente</div>
+                <div className="text-[12px] font-semibold text-muted">Versão do agente</div>
                 <div className="mt-0.5 font-mono text-[12px]">{machine.agent.version || '—'}</div>
               </div>
             </div>
@@ -178,7 +178,7 @@ export function TargetDetailPanel({
                           className="rounded-sm hover:text-fg"
                           onClick={() => setTags((prev) => prev.filter((t) => t !== tag))}
                         >
-                          <X className="size-3" />
+                          <AdoIcon name="Cancel" size={12} />
                         </button>
                       </Badge>
                     ))
@@ -192,7 +192,7 @@ export function TargetDetailPanel({
                     onChange={(e) => setNewTag(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && addTag()}
                   />
-                  <Button size="sm" icon={<Plus className="size-3.5" />} disabled={!newTag.trim()} onClick={addTag}>
+                  <Button size="sm" icon={<AdoIcon name="CalculatorAddition" size={14} />} disabled={!newTag.trim()} onClick={addTag}>
                     Adicionar
                   </Button>
                 </div>
@@ -208,7 +208,7 @@ export function TargetDetailPanel({
                 <div className="max-h-64 overflow-auto">
                   <table className="w-full border-collapse text-sm">
                     <thead>
-                      <tr className="border-b border-border bg-surface-2 text-left">
+                      <tr className="border-b border-grid-line bg-surface-2 text-left">
                         <th className="colhead h-7 px-3">Nome</th>
                         <th className="colhead h-7 px-3">Valor</th>
                         <th className="colhead h-7 px-3">Tipo</th>
@@ -251,7 +251,6 @@ export function TargetDetailPanel({
                   rows={history.data}
                   columns={historyCols}
                   rowKey={(r) => r.requestId}
-                  zone={(r) => jobResultZone(r)}
                 />
               )}
             </Section>

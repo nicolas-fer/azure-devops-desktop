@@ -27,7 +27,7 @@ export function Popover({
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
           <div
-            className="fixed z-50 max-h-80 overflow-auto rounded-sm border border-border bg-surface py-1 text-sm shadow-[0_8px_24px_rgba(0,0,0,0.18)]"
+            className="fixed z-50 max-h-80 overflow-auto rounded-md bg-surface py-1 text-sm shadow-callout"
             style={{ top: pos.top, left: pos.left, width }}
           >
             {children(() => setOpen(false))}
@@ -44,7 +44,7 @@ export function MenuItem({ children, onClick, danger, disabled }: { children: Re
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`flex h-8 w-full items-center gap-2 px-3 text-left hover:bg-surface-2 disabled:opacity-50 ${danger ? 'text-fail-ink' : ''}`}
+      className={`flex h-8 w-full items-center gap-2 px-3 text-left hover:bg-surface-2 disabled:text-disabled ${danger ? 'text-fail-ink' : ''}`}
     >
       {children}
     </button>

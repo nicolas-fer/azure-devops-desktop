@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Upload } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, ErrorBox, Field, Input, Modal, Select, Textarea } from '@/components/ui'
 import { ado, seg } from '@/lib/api'
 import type { TaskGroup } from './types'
@@ -125,7 +125,7 @@ export function ImportTaskGroupModal({
       <div className="flex flex-col gap-3">
         <Field label="Arquivo JSON">
           <label className="flex cursor-pointer items-center gap-2 rounded-sm border border-dashed border-border bg-surface-2 px-3 py-2 text-sm hover:border-focus">
-            <Upload className="size-4 text-muted" />
+            <AdoIcon name="Upload" className=" text-muted" />
             <span className="flex-1 truncate text-muted">
               {payload ? `${tasksCount} task(s), ${inputsCount} parâmetro(s) carregado(s)` : 'Selecionar arquivo .json exportado do Azure DevOps…'}
             </span>

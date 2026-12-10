@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Check, CheckCheck, Circle, Clock, GitCommitHorizontal, GitMerge, MessageSquare, Pencil, UserPlus, X, type LucideIcon } from 'lucide-react'
+import { AdoIcon, type AdoIconName } from '@/components/AdoIcon'
 import {
   Avatar,
   Badge,
@@ -16,6 +16,7 @@ import {
   Markdown,
   PageHeader,
   Section,
+  Select,
   StateLabel,
   Tabs,
   Textarea,
@@ -163,7 +164,7 @@ function PrView({ org, project, repo, id }: { org: string; project: string; repo
             </div>
           )}
         </div>
-        {tab !== 'ia' && <PrRail org={org} project={project} pr={p} />}
+        {tab === 'visao' && <PrRail org={org} project={project} pr={p} />}
       </div>
     </div>
   )
@@ -195,7 +196,7 @@ function OverviewTab({
         title="Descrição"
         actions={
           !editing && (
-            <Button size="sm" variant="ghost" icon={<Pencil className="size-3.5" />} onClick={() => { setDesc(pr.description ?? ''); setEditing(true) }}>
+            <Button size="sm" variant="ghost" icon={<AdoIcon name="Edit" size={14} />} onClick={() => { setDesc(pr.description ?? ''); setEditing(true) }}>
               Editar
             </Button>
           )
@@ -298,11 +299,12 @@ function FilesTab({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b border-border bg-surface px-4 py-2">
+      <FilesControls
+        leading={
+          <>
         <label className="flex items-center gap-2 text-[12px] text-muted">
           Versão
-          <select
-            className="h-7 rounded-sm border border-border bg-surface px-2 text-sm"
+          <Select
             value={!cmp && iter?.id === list[list.length - 1]?.id ? 'all' : cmp && iter && cmp.id === iter.id - 1 ? 'u' + iter.id : !cmp && iter ? 'u' + iter.id : 'custom'}
             onChange={(e) => {
               const v = e.target.value
@@ -326,25 +328,26 @@ function FilesTab({
               </option>
             ))}
             {!!cmp && !!iter && cmp.id !== iter.id - 1 && <option value="custom">Personalizado ({cmp.id} → {iter.id})</option>}
-          </select>
+          </Select>
         </label>
         <label className="flex items-center gap-2 text-[12px] text-muted">
           Comparar com
-          <select className="h-7 rounded-sm border border-border bg-surface px-2 text-sm" value={cmp?.id ?? ''} onChange={(e) => setParam('cmp', e.target.value || null)}>
+          <Select value={cmp?.id ?? ''} onChange={(e) => setParam('cmp', e.target.value || null)}>
             <option value="">Base do PR</option>
             {list.filter((i) => i.id !== iter?.id).map((i) => (
               <option key={i.id} value={i.id}>
                 #{i.id}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
-        <div className="flex-1" />
-        <Button size="sm" variant="ghost" onClick={() => setSide((s) => !s)}>
-          {side ? 'Diff inline' : 'Lado a lado'}
-        </Button>
-      </div>
-      <FilesControls
+          </>
+        }
+        trailing={
+          <Button size="sm" variant="ghost" onClick={() => setSide((s) => !s)}>
+            {side ? 'Diff inline' : 'Lado a lado'}
+          </Button>
+        }
         viewedCount={viewedSet.size}
         total={entries.length}
         filter={filter}
@@ -408,7 +411,7 @@ function FilesTab({
           {selected && showComments && (
             <div className="scroll max-h-[45%] overflow-auto border-t border-border bg-surface p-3">
               <div className="mb-2 flex items-center gap-2">
-                <span className="colhead flex-1">Comentários no arquivo</span>
+                <span className="flex-1 text-base font-semibold">Comentários no arquivo</span>
                 {!commenting && (
                   <Button size="sm" onClick={() => setCommenting(true)}>
                     Comentar
@@ -420,11 +423,11 @@ function FilesTab({
                   <div className="flex flex-wrap items-center gap-3 text-[12px] text-muted">
                     <label className="flex items-center gap-2">
                       Linha inicial (lado novo)
-                      <Input className="h-7 w-24" type="number" min={1} value={line} onChange={(e) => setLine(e.target.value)} />
+                      <Input className="w-24" type="number" min={1} value={line} onChange={(e) => setLine(e.target.value)} />
                     </label>
                     <label className="flex items-center gap-2">
                       Linha final
-                      <Input className="h-7 w-24" type="number" min={Number(line) || 1} value={lineEnd} disabled={!line} onChange={(e) => setLineEnd(e.target.value)} />
+                      <Input className="w-24" type="number" min={Number(line) || 1} value={lineEnd} disabled={!line} onChange={(e) => setLineEnd(e.target.value)} />
                     </label>
                     <span>Sem linha, o comentário vale para o arquivo inteiro.</span>
                   </div>
@@ -516,7 +519,7 @@ function UpdatesTab({
     <div className="scroll flex-1 overflow-auto p-4">
       <ul className="flex flex-col">
         {list.map((i) => (
-          <li key={i.id} className="flex items-center gap-3 border-b border-border py-2">
+          <li key={i.id} className="flex items-center gap-3 border-b border-grid-line py-2">
             <IdCell className="w-14 text-right">#{i.id}</IdCell>
             <Avatar identity={i.author} size={22} />
             <div className="min-w-0 flex-1">
@@ -545,12 +548,12 @@ function CommitsTab({ commits }: { commits: { data?: { commitId: string; comment
     <div className="scroll flex-1 overflow-auto p-4">
       <ul className="flex flex-col">
         {list.map((c) => (
-          <li key={c.commitId} className="flex items-center gap-3 border-b border-border py-2">
-            <GitCommitHorizontal className="size-4 text-muted" />
+          <li key={c.commitId} className="flex items-center gap-3 border-b border-grid-line py-2">
+            <AdoIcon name="Commit" size={16} className="text-muted" />
             <Code>{shortHash(c.commitId)}</Code>
             <span className="min-w-0 flex-1 truncate">{c.comment.split('\n')[0]}</span>
             <span className="text-[12px] text-muted">{c.author.name}</span>
-            <span className="narrow whitespace-nowrap text-[12px] text-muted"><TimeAgo date={c.author.date} /></span>
+            <span className="whitespace-nowrap text-[12px] text-muted"><TimeAgo date={c.author.date} /></span>
           </li>
         ))}
       </ul>
@@ -577,18 +580,18 @@ function voteVerb(v: number): string | null {
   }
 }
 
-function voteIcon(v: number): LucideIcon {
+function voteIcon(v: number): AdoIconName {
   switch (v) {
     case 10:
-      return Check
+      return 'CheckMark'
     case 5:
-      return CheckCheck
+      return 'CheckList'
     case -5:
-      return Clock
+      return 'Clock'
     case -10:
-      return X
+      return 'Cancel'
     default:
-      return Circle
+      return 'Circle'
   }
 }
 
@@ -630,7 +633,7 @@ const STATUS_VERB: Record<string, string> = {
 }
 
 /** Traduz um evento de sistema da PR para pt-BR, com ícone por tipo. Desconhecido: conteúdo original com prefixo neutro. */
-function describeActivity(t: PrThread, pr: GitPullRequest): { icon: LucideIcon; text: ReactNode } {
+function describeActivity(t: PrThread, pr: GitPullRequest): { icon: AdoIconName; text: ReactNode } {
   const c = t.comments[0]!
 
   const voteVal = findProp(t, (k) => /vote/i.test(k) && !/ident/i.test(k), isNum)
@@ -649,25 +652,25 @@ function describeActivity(t: PrThread, pr: GitPullRequest): { icon: LucideIcon; 
   if (added !== undefined) {
     const target = identityName(t, pr, added) ?? 'um revisor'
     const by = findProp(t, (k) => /reviewer/i.test(k) && /updatedby/i.test(k) && /ident/i.test(k))
-    return { icon: UserPlus, text: <><b>{actorOf(c, t, pr, by)}</b> adicionou {target} como revisor</> }
+    return { icon: 'AddFriend', text: <><b>{actorOf(c, t, pr, by)}</b> adicionou {target} como revisor</> }
   }
 
   const commits = findProp(t, (k) => /commit/i.test(k), isNum)
   if (commits !== undefined) {
     const n = Number(commits)
-    return { icon: GitCommitHorizontal, text: <><b>{actorOf(c, t, pr)}</b> enviou {n} {n === 1 ? 'commit' : 'commits'}</> }
+    return { icon: 'Commit', text: <><b>{actorOf(c, t, pr)}</b> enviou {n} {n === 1 ? 'commit' : 'commits'}</> }
   }
 
   const refBy = findProp(t, (k) => /ref/i.test(k) && /ident/i.test(k))
   if (refBy !== undefined) {
-    return { icon: GitCommitHorizontal, text: <><b>{actorOf(c, t, pr, refBy)}</b> atualizou a branch de origem</> }
+    return { icon: 'Commit', text: <><b>{actorOf(c, t, pr, refBy)}</b> atualizou a branch de origem</> }
   }
 
   const st = findProp(t, (k) => /status|complet|abandon|reactiv|merge|draft/i.test(k) && !/ident/i.test(k))
   const stVerb = st === undefined ? undefined : STATUS_VERB[String(st).toLowerCase()]
   if (stVerb) {
-    return { icon: GitMerge, text: <><b>{actorOf(c, t, pr)}</b> {stVerb}</> }
+    return { icon: 'Merge', text: <><b>{actorOf(c, t, pr)}</b> {stVerb}</> }
   }
 
-  return { icon: MessageSquare, text: <><span className="text-muted">Evento:</span> {c.content ?? '—'}</> }
+  return { icon: 'Comment', text: <><span className="text-muted">Evento:</span> {c.content ?? '—'}</> }
 }

@@ -2,7 +2,7 @@
 // copiar do sprint anterior, Salvar e Desfazer.
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, Trash2 } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { ado } from '@/lib/api'
 import { Button, Empty, ErrorBox, IconButton, Input, Loading, Person, Select } from '@/components/ui'
 import { wiKey, type TeamIteration } from '../lib'
@@ -34,12 +34,12 @@ function DaysOffEditor({ value, onChange, label }: { value: DayOff[]; onChange: 
           <span className="text-muted">a</span>
           <Input type="date" value={day(d.end)} min={day(d.start)} aria-label={`${label}: fim da folga`} className="w-36" onChange={(e) => onChange(value.map((x, j) => (j === i ? { ...x, end: toIso(e.target.value) } : x)))} />
           <IconButton title="Remover folga" onClick={() => onChange(value.filter((_, j) => j !== i))}>
-            <Trash2 className="size-3.5" />
+            <AdoIcon name="Delete" size={14} />
           </IconButton>
         </div>
       ))}
       <div>
-        <Button size="sm" variant="ghost" icon={<Plus className="size-3.5" />} onClick={() => onChange([...value, { start: '', end: '' }])}>
+        <Button size="sm" variant="ghost" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => onChange([...value, { start: '', end: '' }])}>
           Adicionar folga
         </Button>
       </div>
@@ -136,7 +136,7 @@ export function CapacityTab({ org, project, team, sprint, iterations }: { org: s
       <div className="flex flex-wrap items-center gap-2 border-b border-border bg-surface px-4 py-2">
         <Popover
           trigger={({ toggle }) => (
-            <Button size="sm" icon={<Plus className="size-3.5" />} onClick={toggle} disabled={missing.length === 0}>
+            <Button size="sm" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={toggle} disabled={missing.length === 0}>
               Adicionar usuário
             </Button>
           )}
@@ -156,23 +156,23 @@ export function CapacityTab({ org, project, team, sprint, iterations }: { org: s
             ))
           }
         </Popover>
-        <Button size="sm" disabled={missing.length === 0} onClick={() => setDraft([...rows, ...missing.map(blank)])}>
+        <Button disabled={missing.length === 0} onClick={() => setDraft([...rows, ...missing.map(blank)])}>
           Adicionar os membros do time que faltam{missing.length > 0 ? ` (${missing.length})` : ''}
         </Button>
-        <Button size="sm" disabled={!previous} loading={copyPrev.isPending} onClick={() => copyPrev.mutate()} title={previous ? `Copiar de ${previous.name}` : 'Não há sprint anterior'}>
+        <Button disabled={!previous} loading={copyPrev.isPending} onClick={() => copyPrev.mutate()} title={previous ? `Copiar de ${previous.name}` : 'Não há sprint anterior'}>
           Copiar do sprint anterior
         </Button>
         <span className="flex-1" />
         {msg && <span className="text-[12px] text-fail-ink">{msg}</span>}
-        <Button size="sm" disabled={!dirty} onClick={() => { setDraft(null); setDraftOff(null); setMsg(null) }}>
+        <Button disabled={!dirty} onClick={() => { setDraft(null); setDraftOff(null); setMsg(null) }}>
           Desfazer
         </Button>
-        <Button size="sm" variant="primary" disabled={!dirty} loading={save.isPending} onClick={() => save.mutate()}>
+        <Button variant="primary" disabled={!dirty} loading={save.isPending} onClick={() => save.mutate()}>
           Salvar
         </Button>
       </div>
       <div className="min-h-0 flex-1 overflow-auto p-4">
-        <div className="mb-3 flex flex-wrap gap-6 text-[13px]">
+        <div className="mb-3 flex flex-wrap gap-6 text-sm">
           <span>
             Capacidade total: <b className="narrow text-[15px]">{Math.round(totalPerDay * 10) / 10}h/dia</b>
           </span>
@@ -184,7 +184,7 @@ export function CapacityTab({ org, project, team, sprint, iterations }: { org: s
           </span>
         </div>
         <section className="mb-4">
-          <div className="colhead mb-1 border-b-2 border-rule-strong pb-1">Folgas do time</div>
+          <div className="text-sm font-semibold mb-1 border-b border-border pb-1">Folgas do time</div>
           <DaysOffEditor label="Folgas do time" value={offRows} onChange={setDraftOff} />
         </section>
         {rows.length === 0 ? (
@@ -192,7 +192,7 @@ export function CapacityTab({ org, project, team, sprint, iterations }: { org: s
         ) : (
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="border-b-2 border-rule-strong colhead">
+              <tr className="border-b border-border colhead">
                 <th className="h-8 px-3 text-left">Pessoa</th>
                 <th className="h-8 px-3 text-left">Atividades (horas por dia)</th>
                 <th className="h-8 px-3 text-left">Folgas</th>
@@ -233,12 +233,12 @@ export function CapacityTab({ org, project, team, sprint, iterations }: { org: s
                           />
                           <span className="text-[12px] text-muted">h/dia</span>
                           <IconButton title="Remover atividade" onClick={() => patchRow(m.teamMember.id, (x) => ({ ...x, activities: x.activities.filter((_, j) => j !== i) }))}>
-                            <Trash2 className="size-3.5" />
+                            <AdoIcon name="Delete" size={14} />
                           </IconButton>
                         </div>
                       ))}
                       <div>
-                        <Button size="sm" variant="ghost" icon={<Plus className="size-3.5" />} onClick={() => patchRow(m.teamMember.id, (x) => ({ ...x, activities: [...(x.activities ?? []), { name: '', capacityPerDay: 0 }] }))}>
+                        <Button size="sm" variant="ghost" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => patchRow(m.teamMember.id, (x) => ({ ...x, activities: [...(x.activities ?? []), { name: '', capacityPerDay: 0 }] }))}>
                           Adicionar atividade
                         </Button>
                       </div>

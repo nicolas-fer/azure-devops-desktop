@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Route, Routes, useNavigate } from 'react-router-dom'
-import { Copy, MoreHorizontal, Pencil, Plus, Search, Star, Trash2 } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { seg, webUrl } from '@/lib/api'
 import { useScope, useTeams } from '@/lib/context'
 import {
@@ -9,7 +9,6 @@ import {
   ErrorBox,
   ExternalButton,
   IconButton,
-  Input,
   Loading,
   PageHeader,
   Person,
@@ -17,6 +16,7 @@ import {
   Tabs,
   TimeAgo,
   Toolbar,
+  ToolbarSearch,
   type Column
 } from '@/components/ui'
 import { useDeliveryPlans, usePlanFavorites, type DeliveryPlan } from './planParts/plansApi'
@@ -70,7 +70,7 @@ function PlansListView() {
           title={favSet.has(p.id) ? 'Remover dos favoritos' : 'Favoritar'}
           className="inline-flex items-center justify-center text-muted hover:text-progress-ink"
         >
-          <Star className={`size-4 ${favSet.has(p.id) ? 'fill-zone-progress text-zone-progress' : ''}`} />
+          <AdoIcon name={favSet.has(p.id) ? 'FavoriteStarFill' : 'FavoriteStar'} className={`size-4 ${favSet.has(p.id) ? 'text-zone-progress' : ''}`} />
         </button>
       )
     },
@@ -78,7 +78,7 @@ function PlansListView() {
       key: 'name',
       header: 'Nome',
       sortValue: (p) => p.name,
-      render: (p) => <span className="font-semibold text-new-ink hover:underline">{p.name}</span>
+      render: (p) => <span className="font-semibold text-link hover:text-link-hover hover:underline">{p.name}</span>
     },
     {
       key: 'createdBy',
@@ -114,21 +114,21 @@ function PlansListView() {
             title="Ações do plano"
             onClick={() => setMenuId((cur) => (cur === p.id ? null : p.id))}
           >
-            <MoreHorizontal className="size-4" />
+            <AdoIcon name="More" className="size-4" />
           </IconButton>
           {menuId === p.id && (
             <>
               <div className="fixed inset-0 z-20" onClick={() => setMenuId(null)} />
-              <div className="absolute right-0 z-30 mt-1 w-40 rounded-sm border border-border bg-surface py-1 shadow-md">
+              <div className="absolute right-0 z-30 mt-1 w-40 rounded-md bg-surface py-1 shadow-callout">
                 <button
                   type="button"
                   onClick={() => {
                     setMenuId(null)
                     navigate(`${p.id}/settings`)
                   }}
-                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-surface-2"
+                  className="flex h-8 w-full items-center gap-2 px-3 text-left text-sm hover:bg-fill"
                 >
-                  <Pencil className="size-3.5 text-muted" />
+                  <AdoIcon name="Edit" className="size-3.5 text-muted" />
                   Editar
                 </button>
                 <button
@@ -137,9 +137,9 @@ function PlansListView() {
                     setMenuId(null)
                     setCopyTarget(p)
                   }}
-                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-surface-2"
+                  className="flex h-8 w-full items-center gap-2 px-3 text-left text-sm hover:bg-fill"
                 >
-                  <Copy className="size-3.5 text-muted" />
+                  <AdoIcon name="Copy" className="size-3.5 text-muted" />
                   Copiar
                 </button>
                 <button
@@ -148,9 +148,9 @@ function PlansListView() {
                     setMenuId(null)
                     setDeleteTarget(p)
                   }}
-                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-fail-ink hover:bg-surface-2"
+                  className="flex h-8 w-full items-center gap-2 px-3 text-left text-sm text-fail-ink hover:bg-fill"
                 >
-                  <Trash2 className="size-3.5" />
+                  <AdoIcon name="Delete" className="size-3.5" />
                   Excluir
                 </button>
               </div>
@@ -168,7 +168,7 @@ function PlansListView() {
         actions={
           <>
             <ExternalButton url={webUrl(org, `${seg(project)}/_deliveryplans`)} />
-            <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setNewOpen(true)}>
+            <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" className="size-3.5" />} onClick={() => setNewOpen(true)}>
               Novo plano
             </Button>
           </>
@@ -189,24 +189,15 @@ function PlansListView() {
       </PageHeader>
 
       <Toolbar>
-        <div className="relative w-72">
-          <Search className="pointer-events-none absolute top-1.5 left-2 size-4 text-muted" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filtrar planos…"
-            className="pl-7"
-          />
-        </div>
+        <ToolbarSearch value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Filtrar planos…" aria-label="Filtrar planos" />
       </Toolbar>
-
       {plansQ.isLoading && <Loading label="Carregando planos…" />}
       {plansQ.isError && <ErrorBox error={plansQ.error} onRetry={() => plansQ.refetch()} />}
 
       {plansQ.data && !filtered.length && (
         <Empty title={tab === 'favoritos' ? 'Nenhum plano favoritado' : 'Nenhum plano encontrado'}>
           {tab === 'todos' && !search && (
-            <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setNewOpen(true)}>
+            <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" className="size-3.5" />} onClick={() => setNewOpen(true)}>
               Novo plano
             </Button>
           )}

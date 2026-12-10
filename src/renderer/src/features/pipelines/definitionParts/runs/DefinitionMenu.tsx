@@ -1,6 +1,6 @@
 // Menu "…" do cabeçalho da página do pipeline.
 import { useRef, useState } from 'react'
-import { MoreHorizontal } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { IconButton } from '@/components/ui'
 import type { BuildDefinition } from '../../types'
 import { useDismiss, menuItemClass, menuPanelClass } from './menu'
@@ -27,7 +27,7 @@ export function DefinitionMenu({ org, project, def }: { org: string; project: st
   return (
     <div ref={ref} className="relative">
       <IconButton title="Mais ações" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <MoreHorizontal className="size-4" />
+        <AdoIcon name="More" className="size-4" />
       </IconButton>
       {open && (
         <div role="menu" className={menuPanelClass}>

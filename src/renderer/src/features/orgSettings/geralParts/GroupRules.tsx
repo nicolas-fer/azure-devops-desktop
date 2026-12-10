@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Plus } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { ado, seg, type Project } from '@/lib/api'
 import { Button, Empty, ErrorBox, Field, Input, Loading, Modal, Section, Select, Table } from '@/components/ui'
 import { ConfirmTyped, errMsg } from '../../projectSettings/shared'
@@ -20,7 +20,7 @@ export function GroupRules({ org, projects }: { org: string; projects: Project[]
   return (
     <div className="flex flex-col gap-4">
       <div className="flex justify-end">
-        <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setEditing('new')}>
+        <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setEditing('new')}>
           Adicionar regra
         </Button>
       </div>
@@ -193,10 +193,10 @@ function RuleModal({
             <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar grupo" aria-label="Buscar grupo" />
             {picked && <div className="text-sm">Selecionado: {picked.providerDisplayName}</div>}
             {hits.data && hits.data.length > 0 && (
-              <ul className="max-h-36 overflow-auto rounded-sm border border-border">
+              <ul className="max-h-36 overflow-auto rounded-md bg-surface shadow-callout">
                 {hits.data.slice(0, 12).map((hit) => (
                   <li key={hit.id}>
-                    <button type="button" className="w-full px-2 py-1 text-left text-sm hover:bg-surface-2" onClick={() => setPicked(hit)}>
+                    <button type="button" className="w-full px-2 py-1 text-left text-sm hover:bg-row-hover" onClick={() => setPicked(hit)}>
                       {hit.providerDisplayName}
                     </button>
                   </li>
