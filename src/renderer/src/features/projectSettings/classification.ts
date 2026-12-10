@@ -13,7 +13,6 @@ export interface ClassificationNode {
   attributes?: { startDate?: string; finishDate?: string }
 }
 
-/** Linha achatada da árvore. `chain` são os nomes abaixo da raiz (ex.: ["Sprint 1"]). */
 export interface NodeRow {
   node: ClassificationNode
   depth: number
@@ -21,7 +20,6 @@ export interface NodeRow {
   isRoot: boolean
 }
 
-/** Caminho relativo à estrutura usado pela API de classificação (ex.: "Sprint%201/Sub"). Raiz = "". */
 export const nodeRel = (chain: string[]) => chain.map((s) => encodeURIComponent(s)).join('/')
 
 export const nodePath = (structure: Structure, chain: string[]) => [structure, nodeRel(chain)].filter(Boolean).join('/')
@@ -34,6 +32,11 @@ export function flattenNodes(root: ClassificationNode): NodeRow[] {
   }
   walk(root, 0, [])
   return out
+}
+
+export function isSameOrDescendant(candidateChain: string[], targetChain: string[]): boolean {
+  if (candidateChain.length < targetChain.length) return false
+  return targetChain.every((segName, idx) => candidateChain[idx] === segName)
 }
 
 export function useClassificationTree(org: string, project: string, structure: Structure) {
@@ -49,7 +52,6 @@ export function useClassificationTree(org: string, project: string, structure: S
   })
 }
 
-/** Lista de caminhos de área no formato de teamfieldvalues: "Projeto\\Sub\\Neto". */
 export const areaValue = (project: string, chain: string[]) => [project, ...chain].join('\\')
 
 export const dateInput = (iso?: string) => (iso ? iso.slice(0, 10) : '')

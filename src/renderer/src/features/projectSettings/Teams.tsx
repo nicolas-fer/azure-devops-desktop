@@ -1,25 +1,63 @@
-import { useState } from 'react'
-import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
-import { ado, adoList, seg, type IdentityRef, type Team } from '@/lib/api'
+import { useState, type FormEvent } from 'react'
+import { Route, Routes, useNavigate } from 'react-router-dom'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Pencil, Plus, Search, Trash2, X } from 'lucide-react'
+import { ado, adoList, seg, type Team } from '@/lib/api'
 import { useScope, useTeams } from '@/lib/context'
-import { Badge, Button, Empty, ErrorBox, IconButton, Loading, PageHeader, Section, SidePanel, Table, Person, Code } from '@/components/ui'
+import {
+  Avatar,
+  Badge,
+  Button,
+  Empty,
+  ErrorBox,
+  Field,
+  IconButton,
+  Input,
+  Loading,
+  Modal,
+  PageHeader,
+  Section,
+  Table,
+  Textarea
+} from '@/components/ui'
 import { ConfirmTyped, NamedModal, errMsg, useProjectDetail } from './shared'
-
-interface TeamMember {
-  identity: IdentityRef
-  isTeamAdmin: boolean
-}
+import { addMembership, GRAPH, searchGraphSubjects, type GraphSubject } from './geralParts/graphHelpers'
+import { TeamDetailPage, type TeamMemberDto } from './geralParts/TeamDetailPage'
 
 type Dialog = { kind: 'create' } | { kind: 'edit'; team: Team } | { kind: 'delete'; team: Team } | null
 
 export function Teams() {
+  return (
+    <Routes>
+      <Route index element={<TeamsList />} />
+      <Route path=":teamId" element={<TeamDetailPage />} />
+    </Routes>
+  )
+}
+
+function TeamMemberCount({ org, project, teamId }: { org: string; project: string; teamId: string }) {
+  const q = useQuery({
+    queryKey: ['ps', org, project, 'team-members', teamId],
+    queryFn: () =>
+      adoList<TeamMemberDto>({
+        org,
+        path: `_apis/projects/${seg(project)}/teams/${teamId}/members`,
+        query: { $top: 200 }
+      })
+  })
+  if (q.isLoading) return <span className="text-muted">…</span>
+  if (q.isError) return <span className="text-muted">—</span>
+  const count = q.data?.length ?? 0
+  return <span className="narrow font-semibold">{count}</span>
+}
+
+function TeamsList() {
   const { org, project } = useScope()
+  const navigate = useNavigate()
   const teams = useTeams(org, project)
   const detail = useProjectDetail(org, project)
   const qc = useQueryClient()
   const [dialog, setDialog] = useState<Dialog>(null)
-  const [selected, setSelected] = useState<Team | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const invalidate = () => {
@@ -27,12 +65,38 @@ export function Teams() {
     qc.invalidateQueries({ queryKey: ['ps', org, project] })
   }
 
-  const save = useMutation({
-    mutationFn: (v: { name: string; description: string; id?: string }) =>
+  const create = useMutation({
+    mutationFn: async (v: { name: string; description: string; admins: GraphSubject[] }) => {
+      const created = await ado<Team>({
+        org,
+        method: 'POST',
+        path: `_apis/projects/${seg(project)}/teams`,
+        body: { name: v.name, description: v.description }
+      })
+      if (v.admins.length > 0) {
+        const desc = await ado<{ value: string }>({ ...GRAPH, org, path: `_apis/graph/descriptors/${seg(created.id)}` })
+        for (const adm of v.admins) {
+          if (adm.descriptor) {
+            await addMembership(org, adm.descriptor, desc.value)
+          }
+        }
+      }
+      return created
+    },
+    onSuccess: () => {
+      setDialog(null)
+      setError(null)
+      invalidate()
+    },
+    onError: (e) => setError(errMsg(e))
+  })
+
+  const update = useMutation({
+    mutationFn: (v: { name: string; description: string; id: string }) =>
       ado<Team>({
         org,
-        method: v.id ? 'PATCH' : 'POST',
-        path: v.id ? `_apis/projects/${seg(project)}/teams/${v.id}` : `_apis/projects/${seg(project)}/teams`,
+        method: 'PATCH',
+        path: `_apis/projects/${seg(project)}/teams/${v.id}`,
         body: { name: v.name, description: v.description }
       }),
     onSuccess: () => {
@@ -47,7 +111,6 @@ export function Teams() {
     mutationFn: (t: Team) => ado({ org, method: 'DELETE', path: `_apis/projects/${seg(project)}/teams/${t.id}` }),
     onSuccess: () => {
       setDialog(null)
-      setSelected(null)
       setError(null)
       invalidate()
     },
@@ -84,16 +147,27 @@ export function Teams() {
                 persistKey="projectSettings.teams"
                 rows={teams.data}
                 rowKey={(t) => t.id}
-                onRowClick={setSelected}
-                selectedKey={selected?.id}
+                onRowClick={(t) => navigate(t.id)}
                 columns={[
-                  { key: 'name', header: 'Nome', render: (t) => <span className="font-semibold">{t.name}</span>, sortValue: (t) => t.name },
-                  { key: 'desc', header: 'Descrição', render: (t) => <span className="text-muted">{t.description || '—'}</span> },
                   {
-                    key: 'def',
-                    header: 'Padrão',
-                    render: (t) => (t.id === defaultId ? <Badge>Time padrão</Badge> : null)
+                    key: 'name',
+                    header: 'Nome',
+                    render: (t) => (
+                      <span className="flex items-center gap-2">
+                        <span className="font-semibold">{t.name}</span>
+                        {t.id === defaultId && <Badge>Time padrão</Badge>}
+                      </span>
+                    ),
+                    sortValue: (t) => t.name
                   },
+                  {
+                    key: 'members',
+                    header: 'Membros',
+                    align: 'right',
+                    width: 100,
+                    render: (t) => <TeamMemberCount org={org} project={project} teamId={t.id} />
+                  },
+                  { key: 'desc', header: 'Descrição', render: (t) => <span className="text-muted">{t.description || '—'}</span> },
                   {
                     key: 'act',
                     header: '',
@@ -119,19 +193,12 @@ export function Teams() {
         </p>
       </div>
 
-      <SidePanel open={!!selected} onClose={() => setSelected(null)} title={selected?.name ?? ''} width={420}>
-        {selected && <TeamMembers org={org} project={project} team={selected} />}
-      </SidePanel>
-
       {dialog?.kind === 'create' && (
-        <NamedModal
-          open
-          title="Novo time"
-          withDescription
-          submitLabel="Criar time"
-          busy={save.isPending}
+        <CreateTeamModal
+          org={org}
+          busy={create.isPending}
           error={error}
-          onSubmit={(v) => save.mutate(v)}
+          onSubmit={(v) => create.mutate(v)}
           onClose={close}
         />
       )}
@@ -143,9 +210,9 @@ export function Teams() {
           initialDescription={dialog.team.description ?? ''}
           withDescription
           submitLabel="Salvar"
-          busy={save.isPending}
+          busy={update.isPending}
           error={error}
-          onSubmit={(v) => save.mutate({ ...v, id: dialog.team.id })}
+          onSubmit={(v) => update.mutate({ ...v, id: dialog.team.id })}
           onClose={close}
         />
       )}
@@ -167,40 +234,118 @@ export function Teams() {
   )
 }
 
-/** Membros do time (somente leitura: adicionar/remover membros fica fora do escopo desta tela). */
-function TeamMembers({ org, project, team }: { org: string; project: string; team: Team }) {
-  const members = useQuery({
-    queryKey: ['ps', org, project, 'team-members', team.id],
-    queryFn: () =>
-      adoList<TeamMember>({
-        org,
-        path: `_apis/projects/${seg(project)}/teams/${team.id}/members`,
-        query: { $top: 200 }
-      })
+function CreateTeamModal({
+  org,
+  busy,
+  error,
+  onSubmit,
+  onClose
+}: {
+  org: string
+  busy: boolean
+  error: string | null
+  onSubmit: (v: { name: string; description: string; admins: GraphSubject[] }) => void
+  onClose: () => void
+}) {
+  const [name, setName] = useState('')
+  const [description, setDescription] = useState('')
+  const [admins, setAdmins] = useState<GraphSubject[]>([])
+  const [term, setTerm] = useState('')
+  const trimmed = term.trim()
+
+  const search = useQuery({
+    queryKey: ['ps', org, 'team-admin-search', trimmed],
+    enabled: trimmed.length >= 2,
+    queryFn: () => searchGraphSubjects(org, trimmed, ['User'])
   })
+
+  const selectedSet = new Set(admins.map((a) => a.descriptor))
+  const candidates = (search.data ?? []).filter((s) => s.descriptor && !selectedSet.has(s.descriptor))
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    if (!name.trim() || busy) return
+    onSubmit({ name: name.trim(), description: description.trim(), admins })
+  }
+
   return (
-    <div className="flex flex-col gap-3 p-4">
-      <div className="text-sm text-muted">{team.description || 'Sem descrição'}</div>
-      <div className="colhead">Membros</div>
-      {members.isLoading && <Loading label="Carregando membros…" />}
-      {members.isError && <ErrorBox error={members.error} onRetry={() => members.refetch()} />}
-      {members.data &&
-        (members.data.length === 0 ? (
-          <div className="text-sm text-muted">Este time não tem membros diretos.</div>
-        ) : (
-          <ul className="flex flex-col divide-y divide-border rounded-sm border border-border">
-            {members.data.map((m) => (
-              <li key={m.identity.id} className="flex items-center gap-2 px-3 py-2">
-                <Person identity={m.identity} />
-                <span className="flex-1" />
-                {m.isTeamAdmin && <Badge>Admin do time</Badge>}
-              </li>
-            ))}
-          </ul>
-        ))}
-      <div className="text-[12px] text-muted">
-        ID do time: <Code>{team.id.slice(0, 8)}</Code>
-      </div>
-    </div>
+    <Modal
+      open
+      onClose={() => !busy && onClose()}
+      title="Novo time"
+      width={520}
+      footer={
+        <>
+          <Button onClick={onClose} disabled={busy}>
+            Cancelar
+          </Button>
+          <Button variant="primary" type="submit" form="create-team-form" loading={busy} disabled={!name.trim()}>
+            Criar time
+          </Button>
+        </>
+      }
+    >
+      <form id="create-team-form" onSubmit={submit} className="flex flex-col gap-3">
+        <Field label="Nome">
+          <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={256} />
+        </Field>
+        <Field label="Descrição">
+          <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
+        </Field>
+        <Field label="Administradores">
+          <div className="flex flex-col gap-2">
+            {admins.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {admins.map((a) => (
+                  <span
+                    key={a.descriptor}
+                    className="inline-flex items-center gap-1.5 rounded-sm border border-border bg-surface-2 px-2 py-0.5 text-[12px]"
+                  >
+                    <Avatar name={a.displayName} size={16} />
+                    <span>{a.displayName}</span>
+                    <button
+                      type="button"
+                      onClick={() => setAdmins((prev) => prev.filter((x) => x.descriptor !== a.descriptor))}
+                      className="text-muted hover:text-fg"
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1.5 left-2.5 size-4 text-muted" />
+              <Input
+                value={term}
+                onChange={(e) => setTerm(e.target.value)}
+                placeholder="Buscar usuário para adicionar…"
+                className="pl-8"
+              />
+            </div>
+            {trimmed.length >= 2 && candidates.length > 0 && (
+              <ul className="max-h-36 divide-y divide-border overflow-auto rounded-sm border border-border">
+                {candidates.map((c) => (
+                  <li key={c.descriptor} className="flex items-center gap-2 px-2.5 py-1.5 text-sm">
+                    <Avatar name={c.displayName} size={18} />
+                    <span className="min-w-0 flex-1 truncate">{c.displayName}</span>
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        setAdmins((prev) => [...prev, c])
+                        setTerm('')
+                      }}
+                    >
+                      Adicionar
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </Field>
+        {error && <ErrorBox error={error} className="mx-0 my-0" />}
+      </form>
+    </Modal>
   )
 }
