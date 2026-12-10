@@ -118,9 +118,9 @@ function CommitsView({ repo }: { repo: GitRepo }) {
     { key: 'actions', width: 44 }
   ]
   const rz = useResizableColumns('repos.commits', cols)
-  const th = (k: string, label: string, cls = 'text-left') => (
+  const th = (k: string, label: string, cls = 'text-left', hideLabel = false) => (
     <th data-col={k} style={{ width: rz.width(k) }} className={cx('colhead relative h-8 overflow-visible px-3', cls)}>
-      {label}
+      {hideLabel ? <span className="sr-only">{label}</span> : label}
       {rz.handle(k)}
     </th>
   )
@@ -238,7 +238,7 @@ function CommitsView({ repo }: { repo: GitRepo }) {
               <table className={cx('w-full border-collapse text-sm', rz.custom && '[&_td]:overflow-hidden')} style={rz.tableStyle}>
                 <thead className="sticky top-0 z-[1] bg-surface">
                   <tr className="border-b border-border">
-                    {showGraph && th('graph', 'Grafo', 'px-0 text-left')}
+                    {showGraph && th('graph', 'Grafo', 'px-0 text-left', true)}
                     {th('hash', 'Hash')}
                     {th('message', 'Mensagem')}
                     {th('author', 'Autor')}

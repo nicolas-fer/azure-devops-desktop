@@ -25,6 +25,7 @@ import {
   ToolbarGroup,
   ToolbarSearch,
   TimeAgo,
+  ZoneSquare,
   type Column,
   type Zone
 } from '@/components/ui'
@@ -208,6 +209,7 @@ function BranchesView({ repo }: { repo: GitRepo }) {
         return (
           <span className="inline-flex min-w-0 items-center gap-2" style={{ paddingLeft: it.depth * 16 + (q ? 0 : 18) }}>
             <FavStar on={fav.favs.has(r.name)} onClick={() => fav.toggle(r.name)} />
+            <ZoneSquare zone={r.zone} />
             <Code>{it.label}</Code>
             {r.isDefault && <Badge>Padrão</Badge>}
             {r.name === compareBranch && <Badge>Comparação</Badge>}
@@ -371,7 +373,6 @@ function BranchesView({ repo }: { repo: GitRepo }) {
             columns={columns}
             rowKey={(it) => (it.kind === 'folder' ? `d:${it.path}` : it.row.name)}
             onRowClick={(it) => it.kind === 'folder' && toggleFolder(it.path)}
-            zone={(it) => (it.kind === 'leaf' ? it.row.zone : undefined)}
             mine={(it) => it.kind === 'leaf' && it.row.mine}
             persistKey="repos.branches"
             className="h-full"
