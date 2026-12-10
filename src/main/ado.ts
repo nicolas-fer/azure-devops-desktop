@@ -1,7 +1,7 @@
 // Todas as chamadas HTTP ao Azure DevOps passam por aqui (processo main),
 // evitando CORS e mantendo o PAT fora do renderer.
 
-export type AdoHost = 'dev' | 'vssps' | 'vsrm' | 'feeds' | 'pkgs' | 'almsearch' | 'analytics' | 'vsaex' | 'extmgmt' | 'app'
+export type AdoHost = 'dev' | 'vssps' | 'vsrm' | 'feeds' | 'pkgs' | 'almsearch' | 'analytics' | 'vsaex' | 'extmgmt' | 'auditservice' | 'app'
 
 export interface AdoRequest {
   /** Organização (ex.: "minha-org"). Ignorado para host "app". */
@@ -54,6 +54,8 @@ function baseUrl(host: AdoHost, org?: string): string {
       return `https://extmgmt.dev.azure.com/${org}/`
     case 'analytics':
       return `https://analytics.dev.azure.com/${org}/`
+    case 'auditservice':
+      return `https://auditservice.dev.azure.com/${org}/`
     default:
       return `https://dev.azure.com/${org}/`
   }

@@ -1,6 +1,6 @@
 // Cliente da API REST do Azure DevOps. A requisição real é feita no processo main (ver src/main/ado.ts).
 
-export type AdoHost = 'dev' | 'vssps' | 'vsrm' | 'feeds' | 'pkgs' | 'almsearch' | 'analytics' | 'vsaex' | 'extmgmt' | 'app'
+export type AdoHost = 'dev' | 'vssps' | 'vsrm' | 'feeds' | 'pkgs' | 'almsearch' | 'analytics' | 'vsaex' | 'extmgmt' | 'auditservice' | 'app'
 
 export interface AdoRequestInit {
   org?: string
