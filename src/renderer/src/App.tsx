@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, ArrowRight, ChevronDown, PanelLeftClose, PanelLeftOpen, RefreshCw, Search as SearchIcon, Settings } from 'lucide-react'
@@ -148,19 +148,25 @@ function Sidebar({ features, base, settings }: { features: FeatureModule[]; base
         </NavLink>
         {active && !collapsed && f.nav.length > 1 && (
           <div className="flex flex-col py-0.5">
-            {f.nav.map((n) => (
-              <NavLink
-                key={n.path}
-                to={`${root}/${n.path}`}
-                className={({ isActive }) =>
-                  cx(
-                    'flex h-7 items-center pl-[41px] text-[12.5px] transition-colors hover:text-white',
-                    isActive ? 'font-semibold text-white' : 'text-shell-muted'
-                  )
-                }
-              >
-                {n.label}
-              </NavLink>
+            {f.nav.map((n, i) => (
+              <Fragment key={n.path}>
+                {n.group && n.group !== f.nav[i - 1]?.group && (
+                  <div className="flex h-6 items-end pl-[41px] pb-0.5 text-[10.5px] font-semibold tracking-wide text-shell-muted/70 uppercase">
+                    {n.group}
+                  </div>
+                )}
+                <NavLink
+                  to={`${root}/${n.path}`}
+                  className={({ isActive }) =>
+                    cx(
+                      'flex h-7 items-center pl-[41px] text-[12.5px] transition-colors hover:text-white',
+                      isActive ? 'font-semibold text-white' : 'text-shell-muted'
+                    )
+                  }
+                >
+                  {n.label}
+                </NavLink>
+              </Fragment>
             ))}
           </div>
         )}

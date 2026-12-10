@@ -8,6 +8,8 @@ import { EditYaml } from './EditYaml'
 import { EnvironmentsList, EnvironmentDetail } from './Environments'
 import { ReleasesPage, ReleaseDetail } from './Releases'
 import { Library } from './Library'
+import { TaskGroups } from './TaskGroups'
+import { DeploymentGroups } from './DeploymentGroups'
 import type { FeatureModule } from '../types'
 
 function PipelinesRoutes() {
@@ -23,6 +25,8 @@ function PipelinesRoutes() {
       <Route path="releases/:definitionId" element={<ReleasesPage />} />
       <Route path="release/:releaseId" element={<ReleaseDetail />} />
       <Route path="library" element={<Library />} />
+      <Route path="taskgroups/*" element={<TaskGroups />} />
+      <Route path="deploymentgroups/*" element={<DeploymentGroups />} />
       <Route path="*" element={<Navigate to="list" replace />} />
     </Routes>
   )
@@ -38,7 +42,9 @@ export const pipelinesFeature: FeatureModule = {
     { label: 'Pipelines', path: 'list' },
     { label: 'Environments', path: 'environments' },
     { label: 'Releases', path: 'releases' },
-    { label: 'Library', path: 'library' }
+    { label: 'Library', path: 'library' },
+    { label: 'Task groups', path: 'taskgroups' },
+    { label: 'Deployment groups', path: 'deploymentgroups' }
   ],
   Routes: PipelinesRoutes
 }
