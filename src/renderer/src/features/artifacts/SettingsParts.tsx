@@ -105,12 +105,12 @@ export function PermissionsPanel({ org, feed }: { org: string; feed: Feed }) {
             </Button>
           </div>
           {!picked && debounced.trim().length >= 2 && (
-            <div className="max-h-48 overflow-auto rounded-sm border border-border">
+            <div className="max-h-48 overflow-auto rounded-md bg-surface shadow-callout">
               {hits.isLoading && <div className="px-3 py-2 text-muted">Buscando…</div>}
               {hits.isError && <div className="px-3 py-2 text-fail-ink">{errMsg(hits.error)}</div>}
               {hits.data && hits.data.length === 0 && <div className="px-3 py-2 text-muted">Nenhum usuário ou grupo encontrado.</div>}
               {(hits.data ?? []).map((h) => (
-                <button key={h.id} type="button" className="flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-surface-2" onClick={() => setPicked(h)}>
+                <button key={h.id} type="button" className="flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-row-hover" onClick={() => setPicked(h)}>
                   <span className="min-w-0 flex-1 truncate">{h.customDisplayName ?? h.providerDisplayName}</span>
                   {h.isContainer && <Badge>grupo</Badge>}
                 </button>

@@ -193,10 +193,10 @@ function RuleModal({
             <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar grupo" aria-label="Buscar grupo" />
             {picked && <div className="text-sm">Selecionado: {picked.providerDisplayName}</div>}
             {hits.data && hits.data.length > 0 && (
-              <ul className="max-h-36 overflow-auto rounded-sm border border-border">
+              <ul className="max-h-36 overflow-auto rounded-md bg-surface shadow-callout">
                 {hits.data.slice(0, 12).map((hit) => (
                   <li key={hit.id}>
-                    <button type="button" className="w-full px-2 py-1 text-left text-sm hover:bg-surface-2" onClick={() => setPicked(hit)}>
+                    <button type="button" className="w-full px-2 py-1 text-left text-sm hover:bg-row-hover" onClick={() => setPicked(hit)}>
                       {hit.providerDisplayName}
                     </button>
                   </li>

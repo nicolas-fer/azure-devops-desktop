@@ -25,7 +25,7 @@ export function RowMenu({ label, items }: { label: string; items: { key: string;
               key={item.key}
               type="button"
               disabled={item.disabled}
-              className={`block w-full px-3 py-1.5 text-left text-sm hover:bg-fill disabled:opacity-40 ${item.danger ? 'text-fail-ink' : ''}`}
+              className={`block w-full px-3 py-1.5 text-left text-sm hover:bg-fill disabled:text-disabled ${item.danger ? 'text-fail-ink' : ''}`}
               onClick={() => {
                 setOpen(false)
                 item.onSelect()

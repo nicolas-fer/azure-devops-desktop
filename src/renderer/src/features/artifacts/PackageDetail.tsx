@@ -2,7 +2,6 @@
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { AdoIcon } from '@/components/AdoIcon'
-import { ArrowUpCircle } from 'lucide-react'
 import { Badge, Button, Empty, ErrorBox, IdCell, Loading, Markdown, Section, Select, Table, Tabs, TimeAgo, formatDate } from '@/components/ui'
 import { openExternal, saveBase64, seg, webUrl } from '@/lib/api'
 import type { Zone } from '@/lib/zones'
@@ -86,14 +85,13 @@ function PackageView({ org, feed, pkg, versions }: { org: string; feed: Feed; pk
   const current = sorted.find((v) => v.version === sp.get('v')) ?? sorted.find((v) => v.isLatest) ?? sorted[0]
   const tab = (['visao', 'versoes', 'upstreams'].includes(sp.get('ptab') ?? '') ? sp.get('ptab') : 'visao') as PTab
   const g = protocolGroup(pkg.protocolType)
-  const Icon = PROTOCOL_ICON[g]
   if (!current) return <Empty title="Nenhuma versão encontrada" />
 
   return (
     <div className="min-h-0 flex-1 overflow-auto">
       <div className="border-b border-border px-6 py-4">
         <div className="flex flex-wrap items-center gap-3">
-          <Icon className="size-5 text-muted" />
+          <AdoIcon name={PROTOCOL_ICON[g]} size={20} className="text-muted" />
           <h2 className="min-w-0 truncate text-xl font-semibold tracking-[-0.02em]">{pkg.name}</h2>
           <Badge>{PROTOCOL_LABEL[g]}</Badge>
           <Select className="w-48" aria-label="Versão" value={current.version} onChange={(e) => set({ v: e.target.value })}>
@@ -181,7 +179,7 @@ function VersionActions({ org, feed, pkg, version, onDeleted, compact }: { org: 
                 </option>
               ))}
             </Select>
-            <Button size="sm" variant={compact ? 'ghost' : 'default'} disabled={!target || busy} icon={<ArrowUpCircle className="size-3.5" />} onClick={() => run({ kind: 'promote', view: target }, undefined, () => setTarget(''))}>
+            <Button size="sm" variant={compact ? 'ghost' : 'default'} disabled={!target || busy} icon={<AdoIcon name="ArrowCircleUp" size={14} />} onClick={() => run({ kind: 'promote', view: target }, undefined, () => setTarget(''))}>
               Promover
             </Button>
           </>

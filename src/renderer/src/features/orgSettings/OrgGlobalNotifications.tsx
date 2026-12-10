@@ -160,7 +160,7 @@ function Subscribers({ org }: { org: string }) {
         <ul className="max-h-40 overflow-auto rounded-md bg-surface shadow-callout">
           {hits.data.slice(0, 12).map((hit) => (
             <li key={hit.id}>
-              <button type="button" className="w-full px-3 py-1.5 text-left text-sm hover:bg-surface-2" onClick={() => setPicked(hit)}>
+              <button type="button" className="w-full px-3 py-1.5 text-left text-sm hover:bg-row-hover" onClick={() => setPicked(hit)}>
                 {hit.providerDisplayName}
               </button>
             </li>

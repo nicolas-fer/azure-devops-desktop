@@ -20,7 +20,7 @@ import {
   StateLabel,
   Tabs,
   Toolbar,
-  ZoneStripe,
+  ZoneSquare,
   cx
 } from '@/components/ui'
 import { workItemZone } from '@/lib/zones'
@@ -287,7 +287,7 @@ export function SearchPage() {
                           key={item.op}
                           type="button"
                           onClick={() => insertOperator(item.op)}
-                          className="flex items-center gap-2 rounded-sm px-1.5 py-0.5 text-left text-[12px] hover:bg-surface-2"
+                          className="flex items-center gap-2 rounded-sm px-1.5 py-0.5 text-left text-[12px] hover:bg-row-hover"
                         >
                           <Code>{item.op}</Code>
                           <span className="truncate text-muted">{item.desc}</span>
@@ -303,7 +303,7 @@ export function SearchPage() {
                           key={item.op}
                           type="button"
                           onClick={() => insertOperator(item.op)}
-                          className="flex items-center gap-2 rounded-sm px-1.5 py-0.5 text-left text-[12px] hover:bg-surface-2"
+                          className="flex items-center gap-2 rounded-sm px-1.5 py-0.5 text-left text-[12px] hover:bg-row-hover"
                         >
                           <Code>{item.op}</Code>
                           <span className="truncate text-muted">{item.desc}</span>
@@ -442,7 +442,7 @@ export function SearchPage() {
                               if (e.button === 1) openFullResult('code', r as unknown as Record<string, unknown>, true)
                             }}
                             className={cx(
-                              'flex w-full min-w-0 flex-col gap-1 border-l-[3px] px-3 py-2 text-left transition-colors hover:bg-surface-2',
+                              'flex w-full min-w-0 flex-col gap-1 border-l-[3px] px-3 py-2 text-left transition-colors hover:bg-row-hover',
                               isSel ? 'border-accent bg-row-selected' : 'border-transparent'
                             )}
                           >
@@ -476,7 +476,6 @@ export function SearchPage() {
                       const isSel = i === safeIdx
                       return (
                         <li key={`${f['system.id']}-${i}`} className="flex min-w-0">
-                          <ZoneStripe zone={zone} />
                           <button
                             type="button"
                             onClick={() => setSelectedIdx(i)}
@@ -485,11 +484,12 @@ export function SearchPage() {
                               if (e.button === 1) openFullResult('workitem', r as unknown as Record<string, unknown>, true)
                             }}
                             className={cx(
-                              'flex min-w-0 flex-1 flex-col gap-1 px-3 py-2 text-left transition-colors hover:bg-surface-2',
-                              isSel && 'bg-surface-2'
+                              'flex min-w-0 flex-1 flex-col gap-1 px-3 py-2 text-left transition-colors hover:bg-row-hover',
+                              isSel && 'bg-row-selected'
                             )}
                           >
                             <span className="flex min-w-0 items-center gap-2">
+                              <ZoneSquare zone={zone} />
                               <IdCell>#{f['system.id']}</IdCell>
                               <span className="min-w-0 truncate font-semibold">{f['system.title']}</span>
                             </span>
@@ -524,7 +524,7 @@ export function SearchPage() {
                             type="button"
                             onClick={() => setSelectedIdx(i)}
                             className={cx(
-                              'flex w-full min-w-0 flex-col gap-1 border-l-[3px] px-3 py-2 text-left transition-colors hover:bg-surface-2',
+                              'flex w-full min-w-0 flex-col gap-1 border-l-[3px] px-3 py-2 text-left transition-colors hover:bg-row-hover',
                               isSel ? 'border-accent bg-row-selected' : 'border-transparent'
                             )}
                           >

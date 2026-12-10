@@ -1,7 +1,6 @@
 // Página de Artifacts: topo do portal (feed, criar, conectar, upstreams, lixeira, configurações), lista de pacotes e configurações do feed.
 import { useEffect, useMemo, useState } from 'react'
 import { AdoIcon } from '@/components/AdoIcon'
-import { ArrowUpCircle } from 'lucide-react'
 import { Badge, Button, Empty, ErrorBox, IdCell, Input, Loading, Select, Standings, Table, Tabs, TimeAgo, cx } from '@/components/ui'
 import type { Zone } from '@/lib/zones'
 import {
@@ -205,11 +204,10 @@ function PackagesView({ org, feed }: { org: string; feed: Feed }) {
                 sortValue: (p) => p.name.toLowerCase(),
                 render: (p) => {
                   const g = protocolGroup(p.protocolType)
-                  const Icon = PROTOCOL_ICON[g]
                   const description = latestOf(p)?.packageDescription ?? ''
                   return (
                     <span className="flex min-w-0 items-center gap-2" title={PROTOCOL_LABEL[g] + (description ? ' — ' + description : '')}>
-                      <Icon className="size-3.5 shrink-0 text-muted" />
+                      <AdoIcon name={PROTOCOL_ICON[g]} size={14} className="shrink-0 text-muted" />
                       <span className="shrink-0 font-medium">{p.name}</span>
                       {description && <span className="min-w-0 truncate text-muted">{description}</span>}
                     </span>
@@ -316,7 +314,7 @@ function BulkBar({ org, feed, chosen, onDone }: { org: string; feed: Feed; chose
       </Select>
       <Button
         size="sm"
-        icon={<ArrowUpCircle className="size-3.5" />}
+        icon={<AdoIcon name="ArrowCircleUp" size={14} />}
         disabled={!target || canPromote.length === 0 || bulk.isPending}
         onClick={() => run(canPromote, { kind: 'promote', view: target }, 'Promover todas as versões de ' + canPromote.length + ' pacote(s) para @' + target + '?')}
       >

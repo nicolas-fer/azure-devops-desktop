@@ -155,7 +155,7 @@ export function CodePreview({ org, item, searchText }: { org: string; item: Code
         </div>
 
         {ranges.length > 0 && (
-          <div className="flex items-center gap-1 rounded-sm border border-border bg-bg px-1.5 py-0.5">
+          <div className="flex items-center gap-1 rounded-md bg-fill px-1.5 py-0.5">
             <span className="narrow px-1 text-[12px] font-semibold">
               {activeIdx + 1} / {ranges.length}
             </span>
@@ -191,10 +191,10 @@ export function CodePreview({ org, item, searchText }: { org: string; item: Code
         ) : !content ? (
           <Empty title="Arquivo vazio" />
         ) : (
-          <table className="w-full border-collapse font-mono text-[12.5px] leading-5">
+          <table className="w-full border-collapse font-mono text-sm leading-5">
             <tbody>
               {lines.map((line) => (
-                <tr key={line.num} className="hover:bg-surface-2">
+                <tr key={line.num} className="hover:bg-row-hover">
                   <td className="narrow w-12 select-none border-r border-border px-2 text-right align-top text-[12px] text-muted">
                     {line.num}
                   </td>
