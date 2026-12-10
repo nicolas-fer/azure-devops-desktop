@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEven
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { AdoIcon } from '@/components/AdoIcon'
-import { ArrowLeft, Columns3, FolderInput, ListChecks, Repeat, UserPlus } from 'lucide-react'
 import { ado, adoList, openExternal, seg, type Team } from '@/lib/api'
 import { useMe, isMe, useScope } from '@/lib/context'
 import { Button, Empty, ExternalButton, Input, MineToggle, PageHeader, QueryView, SidePanel, Standings, Tabs, Toolbar } from '@/components/ui'
@@ -202,11 +201,11 @@ export function WorkItemsPage() {
     const sfx = n > 1 ? ` (${n})` : ''
     return [
       { key: 'open', label: 'Abrir', icon: <AdoIcon name="NavigateExternalInline" className="size-3.5" />, onClick: () => setOpenId(ids[0] ?? null) },
-      { key: 'assign', label: `Atribuir a…${sfx}`, icon: <UserPlus className="size-3.5" />, onClick: () => setDialog({ kind: 'assign', ids }) },
+      { key: 'assign', label: `Atribuir a…${sfx}`, icon: <AdoIcon name="PersonAdd" size={16} />, onClick: () => setDialog({ kind: 'assign', ids }) },
       { key: 'copy', label: `Copiar para a área de transferência${sfx}`, icon: <AdoIcon name="Copy" className="size-3.5" />, onClick: () => copy(ids) },
       { key: 'follow', label: `Seguir (abre o portal)${sfx}`, icon: <AdoIcon name="FavoriteStar" className="size-3.5" />, onClick: () => follow(ids) },
-      { key: 'type', label: `Mudar tipo…${sfx}`, icon: <Repeat className="size-3.5" />, onClick: () => setDialog({ kind: 'type', ids }) },
-      { key: 'move', label: `Mover para outro projeto…${sfx}`, icon: <FolderInput className="size-3.5" />, onClick: () => setDialog({ kind: 'move', ids }) },
+      { key: 'type', label: `Mudar tipo…${sfx}`, icon: <AdoIcon name="ArrowRepeat" size={16} />, onClick: () => setDialog({ kind: 'type', ids }) },
+      { key: 'move', label: `Mover para outro projeto…${sfx}`, icon: <AdoIcon name="FolderArrowRight" size={16} />, onClick: () => setDialog({ kind: 'move', ids }) },
       { key: 'sep', separator: true },
       { key: 'delete', label: `Excluir…${sfx}`, icon: <AdoIcon name="Delete" className="size-3.5" />, danger: true, onClick: () => setDialog({ kind: 'delete', ids }) }
     ]
@@ -282,7 +281,7 @@ export function WorkItemsPage() {
         >
           Abrir em Queries
         </Button>
-        <Button icon={<Columns3 className="size-3.5" />} onClick={() => setColumnsOpen(true)}>
+        <Button icon={<AdoIcon name="Columns" size={16} />} onClick={() => setColumnsOpen(true)}>
           Opções de coluna
         </Button>
         <Button icon={<AdoIcon name="Upload" className="size-3.5" />} onClick={() => setImportOpen(true)}>
@@ -294,7 +293,7 @@ export function WorkItemsPage() {
         {selectedIds.length > 0 && (
           <>
             <span className="h-5 w-px bg-border" />
-            <MenuButton label={`Ações (${selectedIds.length})`} icon={<ListChecks className="size-3.5" />} items={menuFor(selectedIds)} />
+            <MenuButton label={`Ações (${selectedIds.length})`} icon={<AdoIcon name="CheckList" size={16} />} items={menuFor(selectedIds)} />
           </>
         )}
         <span className="flex-1" />
@@ -329,7 +328,7 @@ export function WorkItemsPage() {
           Exibir itens concluídos
         </label>
         {filtersOn && (
-          <Button size="sm" variant="ghost" onClick={() => setFilters(EMPTY_FILTERS)}>
+          <Button variant="ghost" onClick={() => setFilters(EMPTY_FILTERS)}>
             Limpar filtros
           </Button>
         )}
@@ -422,7 +421,7 @@ export function WorkItemRoute() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="px-5 pt-3">
-        <Button variant="ghost" size="sm" icon={<ArrowLeft className="size-3.5" />} onClick={() => navigate(-1)}>
+        <Button variant="ghost" size="sm" icon={<AdoIcon name="ArrowLeft" size={16} />} onClick={() => navigate(-1)}>
           Voltar
         </Button>
       </div>

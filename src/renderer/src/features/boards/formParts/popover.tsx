@@ -32,7 +32,7 @@ export function DropMenuShell({
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className={cx(
-          'flex h-7 w-full min-w-0 items-center justify-between gap-1 rounded-sm border border-field-border bg-field px-2 text-left text-sm outline-none focus:border-accent focus:shadow-[0_0_0_3px_var(--color-focus-halo),0_0_0_1px_var(--color-focus)] disabled:cursor-not-allowed disabled:bg-surface-2 disabled:opacity-70',
+          'flex h-7 w-full min-w-0 items-center justify-between gap-1 rounded-sm border border-field-border bg-field px-2 text-left text-sm outline-none focus:border-accent focus:shadow-[0_0_0_3px_var(--color-focus-halo),0_0_0_1px_var(--color-focus)] disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-disabled',
           invalid ? 'border-zone-fail' : 'border-border'
         )}
       >

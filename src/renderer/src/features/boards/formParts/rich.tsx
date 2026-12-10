@@ -117,7 +117,7 @@ export function RichEditor({
   if (html)
     return (
       <div className="flex flex-col gap-1">
-        <Textarea value={value ?? ''} onChange={(e) => onChange(e.target.value)} className="min-h-40 font-mono text-[12.5px]" aria-label={label + ' (HTML)'} />
+        <Textarea value={value ?? ''} onChange={(e) => onChange(e.target.value)} className="min-h-40 font-mono text-sm" aria-label={label + ' (HTML)'} />
         <button type="button" className="self-start text-[12px] text-link hover:text-link-hover hover:underline" onClick={() => setHtml(false)}>
           Voltar ao editor visual
         </button>
@@ -163,7 +163,7 @@ export function RichEditor({
         suppressContentEditableWarning
         data-placeholder={placeholder}
         style={{ minHeight }}
-        className={cx('prose-ado px-3 py-2 text-sm outline-none empty:before:text-muted empty:before:content-[attr(data-placeholder)]', readOnly && 'bg-surface-2 opacity-70')}
+        className={cx('prose-ado px-3 py-2 text-sm outline-none empty:before:text-muted empty:before:content-[attr(data-placeholder)]', readOnly && 'bg-surface-2 text-disabled')}
         onInput={() => {
           emit()
           setTrig(ref.current ? currentTrigger(ref.current) : null)
@@ -207,7 +207,7 @@ function ItemResults({ org, project, text, onPick }: { org: string; project: str
       {q.data.map((w) => (
         <button key={w.id} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => onPick(w.id)} className="flex w-full items-center gap-2 px-2 py-1 text-left hover:bg-fill">
           <span className="narrow text-muted">#{w.id}</span>
-          <span className="min-w-0 flex-1 truncate text-[12.5px]">{w.fields['System.Title']}</span>
+          <span className="min-w-0 flex-1 truncate text-sm">{w.fields['System.Title']}</span>
           <span className="text-[12px] text-muted">{w.fields['System.State']}</span>
         </button>
       ))}

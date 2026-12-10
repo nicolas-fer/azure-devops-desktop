@@ -5,7 +5,6 @@ import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { DndContext, PointerSensor, useSensor, useSensors, type DragEndEvent, type DragMoveEvent } from '@dnd-kit/core'
 import { AdoIcon } from '@/components/AdoIcon'
-import { ArrowUpToLine, ChevronsDownUp, ChevronsUpDown, Columns3, FileSearch, FolderInput, LayoutGrid, UserRound, Workflow } from 'lucide-react'
 import { seg } from '@/lib/api'
 import { useScope, useMe, isMe } from '@/lib/context'
 import { Button, Empty, ErrorBox, ExternalButton, IconButton, Input, Loading, PageHeader, Select, SidePanel, MineToggle } from '@/components/ui'
@@ -336,14 +335,14 @@ export function BacklogsPage() {
       {
         key: 'iter',
         label: 'Mover para iteração',
-        icon: <FolderInput className="size-3.5" />,
+        icon: <AdoIcon name="FolderArrowRight" size={16} />,
         children: iterList.map((i) => ({ key: i.id, label: i.name, onClick: () => void moveIteration(list, i.path) }))
       },
       { key: 'sep1', separator: true },
-      { key: 'top', label: 'Mover para o topo', icon: <ArrowUpToLine className="size-3.5" />, disabled: !isItem || filtering, onClick: () => void moveTop(list) },
+      { key: 'top', label: 'Mover para o topo', icon: <AdoIcon name="ArrowUp" size={16} />, disabled: !isItem || filtering, onClick: () => void moveTop(list) },
       { key: 'pos', label: 'Mover para posição…', icon: <AdoIcon name="NumberedList" className="size-3.5" />, disabled: !isItem || filtering, onClick: () => setDialog({ kind: 'position', ids }) },
-      { key: 'parent', label: 'Mudar pai…', icon: <Workflow className="size-3.5" />, onClick: () => setDialog({ kind: 'parent', ids }) },
-      { key: 'assign', label: 'Atribuir a…', icon: <UserRound className="size-3.5" />, onClick: () => setDialog({ kind: 'assign', ids }) },
+      { key: 'parent', label: 'Mudar pai…', icon: <AdoIcon name="FlowChart" size={16} />, onClick: () => setDialog({ kind: 'parent', ids }) },
+      { key: 'assign', label: 'Atribuir a…', icon: <AdoIcon name="Person" size={16} />, onClick: () => setDialog({ kind: 'assign', ids }) },
       { key: 'branch', label: 'Nova branch…', icon: <AdoIcon name="OpenSource" className="size-3.5" />, onClick: () => setDialog({ kind: 'branch', ids }) },
       { key: 'sep2', separator: true },
       { key: 'del', label: 'Excluir', icon: <AdoIcon name="Delete" className="size-3.5" />, danger: true, onClick: () => setDialog({ kind: 'delete', ids }) }
@@ -381,14 +380,14 @@ export function BacklogsPage() {
     <div className="flex min-h-0 flex-1 flex-col">
       <PageHeader title="Backlogs" subtitle={teamName} actions={<ExternalButton url={`https://dev.azure.com/${org}/${encodeURIComponent(project)}/_backlogs`} />}>
         <div className="flex flex-wrap items-center gap-3">
-          <Select value={teamName} onChange={(e) => setTeam(e.target.value)} className="h-7 w-auto min-w-44 font-semibold" aria-label="Time">
+          <Select value={teamName} onChange={(e) => setTeam(e.target.value)} className="h-8 w-auto min-w-44 font-semibold" aria-label="Time">
             {(teams.data ?? []).map((t) => (
               <option key={t.id} value={t.name}>
                 {t.name}
               </option>
             ))}
           </Select>
-          <Select value={level?.name ?? ''} onChange={(e) => (setLevelName(e.target.value), setOpen(new Map()), setSelected(new Set()))} className="h-7 w-auto min-w-40" aria-label="Nível de backlog">
+          <Select value={level?.name ?? ''} onChange={(e) => (setLevelName(e.target.value), setOpen(new Map()), setSelected(new Set()))} className="h-8 w-auto min-w-40" aria-label="Nível de backlog">
             {levelList.map((l) => (
               <option key={l.id} value={l.name}>
                 {l.name}
@@ -402,20 +401,20 @@ export function BacklogsPage() {
         <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" className="size-3.5" />} disabled={!level} onClick={openAddRoot}>
           Novo work item
         </Button>
-        <Button icon={<LayoutGrid className="size-3.5" />} disabled={!level} onClick={goBoard}>
+        <Button icon={<AdoIcon name="Grid" size={16} />} disabled={!level} onClick={goBoard}>
           Ver como quadro
         </Button>
-        <Button icon={<Columns3 className="size-3.5" />} onClick={() => setColsOpen(true)}>
+        <Button icon={<AdoIcon name="Columns" size={16} />} onClick={() => setColsOpen(true)}>
           Opções de coluna
         </Button>
-        <Button icon={<FileSearch className="size-3.5" />} disabled={!types.length} onClick={goQuery}>
+        <Button icon={<AdoIcon name="DocumentSearch" size={16} />} disabled={!types.length} onClick={goQuery}>
           Criar query
         </Button>
         <IconButton title="Expandir um nível" onClick={expandOne} disabled={!tree.toggles.some((t) => !t.open)}>
-          <ChevronsUpDown className="size-4" />
+          <AdoIcon name="ChevronUnfold10" size={16} />
         </IconButton>
         <IconButton title="Recolher um nível" onClick={collapseOne} disabled={!tree.toggles.some((t) => t.open)}>
-          <ChevronsDownUp className="size-4" />
+          <AdoIcon name="ChevronFold10" size={16} />
         </IconButton>
         <span className="flex-1" />
         <MineToggle active={mineOnly} onChange={setMineOnly} />

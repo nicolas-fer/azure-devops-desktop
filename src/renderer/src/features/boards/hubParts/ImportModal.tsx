@@ -172,7 +172,7 @@ export function ImportModal({ org, project, open, onClose, onDone }: { org: stri
                 </thead>
                 <tbody>
                   {rows.slice(0, PREVIEW_ROWS).map((r) => (
-                    <tr key={r.line} className="h-8 border-b border-border">
+                    <tr key={r.line} className="h-8 border-b border-grid-line">
                       <td className="px-2 text-muted">{r.line}</td>
                       <td className="px-2">{r.type}</td>
                       <td className="max-w-[260px] truncate px-2">{r.fields['System.Title']}</td>

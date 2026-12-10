@@ -118,7 +118,7 @@ export function useProcessLayout(org: string, project: string, type: string) {
 /** Definição de todos os campos do projeto (tipo, somente leitura, identidade). */
 export function useFieldDefs(org: string, project: string) {
   return useQuery({
-    queryKey: [org, project, 'wi-field-defs'],
+    queryKey: [org, project, 'wi-field-defs', 'by-ref'],
     enabled: !!org && !!project,
     staleTime: 10 * 60_000,
     queryFn: async () => {

@@ -74,7 +74,7 @@ export function TagsEditor({ org, project, value, onChange, readOnly }: { org: s
           {focus && sugg.length > 0 && (
             <div className="absolute top-full left-0 z-40 mt-1 flex max-h-48 w-48 flex-col overflow-auto rounded-md bg-surface shadow-callout">
               {sugg.map((s) => (
-                <button key={s} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => add(s)} className="px-2 py-1 text-left text-[12.5px] hover:bg-fill">
+                <button key={s} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => add(s)} className="px-2 py-1 text-left text-sm hover:bg-fill">
                   {s}
                 </button>
               ))}
@@ -122,7 +122,7 @@ export function TreePicker({ nodes, value, onChange, readOnly, invalid, label }:
             {visible.map((n) => {
               const idx = list.indexOf(n)
               return (
-                <div key={n.path} role="treeitem" aria-selected={n.path === value} className={cx('flex items-center hover:bg-fill', n.path === value && 'bg-surface-2 font-semibold')} style={{ paddingLeft: text ? 4 : 4 + n.depth * 14 }}>
+                <div key={n.path} role="treeitem" aria-selected={n.path === value} className={cx('flex items-center hover:bg-row-hover', n.path === value && 'bg-row-selected font-semibold')} style={{ paddingLeft: text ? 4 : 4 + n.depth * 14 }}>
                   {!text && hasChildren(idx) ? (
                     <button type="button" aria-label={collapsed.has(n.path) ? 'Expandir' : 'Recolher'} onClick={() => toggle(n.path)} className="p-0.5 text-muted">
                       {collapsed.has(n.path) ? <AdoIcon name="ChevronRight" className="size-3.5" /> : <AdoIcon name="ChevronDown" className="size-3.5" />}
@@ -132,7 +132,7 @@ export function TreePicker({ nodes, value, onChange, readOnly, invalid, label }:
                   )}
                   <button
                     type="button"
-                    className="min-w-0 flex-1 truncate py-1 text-left text-[12.5px]"
+                    className="min-w-0 flex-1 truncate py-1 text-left text-sm"
                     title={n.path}
                     onClick={() => {
                       onChange(n.path)
