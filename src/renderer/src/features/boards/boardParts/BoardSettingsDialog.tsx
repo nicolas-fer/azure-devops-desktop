@@ -49,7 +49,7 @@ export function BoardSettingsDialog({ open, onClose, ctx, reorder, onReorderChan
                   type="button"
                   aria-current={section === k}
                   onClick={() => setSection(k)}
-                  className={`flex h-7 w-full items-center rounded-sm px-2 text-left text-sm hover:bg-surface-2 ${section === k ? 'bg-surface-2 font-semibold' : ''}`}
+                  className={`flex h-7 w-full items-center rounded-sm px-2 text-left text-sm hover:bg-row-hover ${section === k ? 'bg-row-selected font-semibold' : ''}`}
                 >
                   {label}
                 </button>

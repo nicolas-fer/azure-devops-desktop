@@ -1,7 +1,6 @@
 // Configurações > Quadro: Colunas (nome, WIP, divisão, mapeamento de estado, definição de pronto), Raias e Reordenação de cartões.
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 import { ado, webUrl, seg } from '@/lib/api'
 import { Button, ExternalButton, Field, IconButton, Input, Loading, ErrorBox, Select, Textarea } from '@/components/ui'
@@ -79,10 +78,10 @@ function ColumnsEditor({ ctx, detail }: { ctx: SettingsCtx; detail: BoardDetail 
                 <span className="flex-1" />
                 <span className="text-[12px] text-muted">{kinds(i) === 'incoming' ? 'Entrada' : kinds(i) === 'outgoing' ? 'Saída' : 'Em andamento'}</span>
                 <IconButton title="Mover para a esquerda" onClick={() => setCols(swap(cols, i, -1))} disabled={i === 0}>
-                  <ArrowUp className="size-3.5" />
+                  <AdoIcon name="ArrowUp" size={14} />
                 </IconButton>
                 <IconButton title="Mover para a direita" onClick={() => setCols(swap(cols, i, 1))} disabled={i === cols.length - 1}>
-                  <ArrowDown className="size-3.5" />
+                  <AdoIcon name="ArrowDown" size={14} />
                 </IconButton>
                 <IconButton title="Excluir coluna" disabled={cols.length <= 2 || i === 0 || i === cols.length - 1} onClick={() => setCols(cols.filter((_, k) => k !== i))}>
                   <AdoIcon name="Delete" size={14} />
@@ -175,10 +174,10 @@ function RowsEditor({ ctx, detail }: { ctx: SettingsCtx; detail: BoardDetail }) 
               <Input value={r.name} onChange={(e) => upd(i, e.target.value)} className="flex-1" aria-label="Nome da raia" />
             )}
             <IconButton title="Subir" onClick={() => setRows(swap(rows, i, -1))} disabled={i === 0}>
-              <ArrowUp className="size-3.5" />
+              <AdoIcon name="ArrowUp" size={14} />
             </IconButton>
             <IconButton title="Descer" onClick={() => setRows(swap(rows, i, 1))} disabled={i === rows.length - 1}>
-              <ArrowDown className="size-3.5" />
+              <AdoIcon name="ArrowDown" size={14} />
             </IconButton>
             <IconButton title="Excluir raia" disabled={r.name === null} onClick={() => setRows(rows.filter((_, k) => k !== i))}>
               <AdoIcon name="Delete" size={14} />

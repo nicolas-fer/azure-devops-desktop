@@ -1,7 +1,7 @@
 // Diálogos das ações de linha: mover para posição, mudar pai, atribuir, nova branch, excluir e opções de coluna.
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp } from 'lucide-react'
+import { AdoIcon } from '@/components/AdoIcon'
 import { Button, ErrorBox, Field, Input, Loading, Modal, Person, Select } from '@/components/ui'
 import { typeIcon, type WorkItem } from '../lib'
 import { COLUMNS, colDef, DEFAULT_COLUMNS, errMsg, eachItem, createBranch, searchPeople, useRepos, type Repo } from './model'
@@ -87,7 +87,7 @@ export function ParentDialog({
                 const ico = typeIcon(c.fields['System.WorkItemType'])
                 const Icon = ico.icon
                 return (
-                  <button key={c.id} type="button" onClick={() => onPick(c.id)} className="flex h-8 items-center gap-2 border-b border-border px-3 text-left text-sm last:border-b-0 hover:bg-surface-2">
+                  <button key={c.id} type="button" onClick={() => onPick(c.id)} className="flex h-8 items-center gap-2 border-b border-grid-line px-3 text-left text-sm last:border-b-0 hover:bg-row-hover">
                     <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
                     <span className="narrow text-muted">#{c.id}</span>
                     <span className="truncate">{c.fields['System.Title']}</span>
@@ -145,7 +145,7 @@ export function AssignDialog({
           <div className="flex max-h-60 flex-col overflow-auto rounded-sm border border-border">
             {found.data.length === 0 && <div className="px-3 py-2 text-[12px] text-muted">Ninguém encontrado</div>}
             {found.data.map((p) => (
-              <button key={p.uniqueName} type="button" onClick={() => onPick(p.uniqueName)} className="flex h-8 items-center gap-2 border-b border-border px-3 text-left text-sm last:border-b-0 hover:bg-surface-2">
+              <button key={p.uniqueName} type="button" onClick={() => onPick(p.uniqueName)} className="flex h-8 items-center gap-2 border-b border-grid-line px-3 text-left text-sm last:border-b-0 hover:bg-row-hover">
                 <Person identity={{ id: '', displayName: p.displayName, uniqueName: p.uniqueName }} />
                 <span className="truncate text-[12px] text-muted">{p.uniqueName}</span>
               </button>
@@ -316,11 +316,11 @@ export function ColumnOptionsDialog({ open, value, onClose, onSave }: { open: bo
             return (
               <div key={k} className="flex h-8 items-center gap-2 border-b border-border px-3 text-sm last:border-b-0">
                 <span className="flex-1 truncate">{c.label}</span>
-                <button type="button" aria-label={`Subir ${c.label}`} className="text-muted hover:text-fg disabled:opacity-30" disabled={i === 0} onClick={() => move(i, -1)}>
-                  <ArrowUp className="size-3.5" />
+                <button type="button" aria-label={`Subir ${c.label}`} className="text-muted hover:text-fg disabled:text-disabled" disabled={i === 0} onClick={() => move(i, -1)}>
+                  <AdoIcon name="ArrowUp" size={14} />
                 </button>
-                <button type="button" aria-label={`Descer ${c.label}`} className="text-muted hover:text-fg disabled:opacity-30" disabled={i === cols.length - 1} onClick={() => move(i, 1)}>
-                  <ArrowDown className="size-3.5" />
+                <button type="button" aria-label={`Descer ${c.label}`} className="text-muted hover:text-fg disabled:text-disabled" disabled={i === cols.length - 1} onClick={() => move(i, 1)}>
+                  <AdoIcon name="ArrowDown" size={14} />
                 </button>
                 <button type="button" className="text-[12px] font-semibold text-link hover:text-link-hover hover:underline disabled:text-muted disabled:no-underline" disabled={!!c.required} onClick={() => setCols((x) => x.filter((y) => y !== k))}>
                   Remover

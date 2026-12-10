@@ -4,7 +4,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { DndContext, PointerSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { addDays, differenceInCalendarDays, format, startOfMonth, endOfMonth, min as minDate, max as maxDate } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, ChevronLeft, Settings, ZoomIn, ZoomOut, Calendar } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 import { seg, webUrl } from '@/lib/api'
 import { isMe, useMe, useScope } from '@/lib/context'
@@ -23,7 +22,7 @@ import {
   SidePanel,
   StateLabel,
   Toolbar,
-  ZoneStripe
+  TypeBar
 } from '@/components/ui'
 import { patchWorkItem, shortDate, typeIcon, useStateZones, wiKey } from '../lib'
 import { WorkItemForm } from '../WorkItemForm'
@@ -88,7 +87,7 @@ function TimelineCard({
         isDragging ? 'z-30 opacity-80 shadow-md' : ''
       }`}
     >
-      <ZoneStripe zone={zone} mine={mine} />
+      <TypeBar color={color} />
       <div className="flex min-w-0 flex-1 flex-col gap-1 p-2">
         <div className="flex items-start gap-1.5">
           <Icon className="mt-0.5 size-3.5 shrink-0" style={{ color }} />
@@ -102,7 +101,7 @@ function TimelineCard({
           <div className="flex flex-wrap items-center justify-between gap-1 pt-0.5">
             {cardFields.showState !== false && <StateLabel zone={zone}>{item.state}</StateLabel>}
             {cardFields.showAssignedTo !== false && item.assignedTo && (
-              <span className="inline-flex min-w-0 items-center gap-1 text-[11px] text-muted">
+              <span className="inline-flex min-w-0 items-center gap-1 text-[12px] text-muted">
                 {cardFields.assignedToDisplayFormat !== 'fullName' && <Avatar identity={item.assignedTo} size={16} />}
                 {cardFields.assignedToDisplayFormat !== 'avatarOnly' && (
                   <span className="max-w-28 truncate">{item.assignedTo.displayName}</span>
@@ -120,7 +119,7 @@ function TimelineCard({
                 <span
                   key={tag}
                   style={{ backgroundColor: tc }}
-                  className="inline-flex h-[18px] items-center rounded-sm px-1.5 text-2xs font-medium text-white"
+                  className="inline-flex h-[18px] items-center rounded-sm px-1.5 text-[12px] font-medium text-white"
                 >
                   {tag}
                 </span>
@@ -135,7 +134,7 @@ function TimelineCard({
           const val = item.fields[af.referenceName]
           if (val === undefined || val === null || val === '') return null
           return (
-            <div key={af.referenceName} className="truncate text-[11px] text-muted">
+            <div key={af.referenceName} className="truncate text-[12px] text-muted">
               <span className="font-medium">{af.displayName ?? af.referenceName}:</span> {String(val)}
             </div>
           )
@@ -187,7 +186,7 @@ function IterationColumn({
         <span className="truncate text-[12px] font-semibold" title={iteration.path}>
           {iteration.name}
         </span>
-        <span className="narrow ml-1 shrink-0 text-[11px] text-muted">
+        <span className="narrow ml-1 shrink-0 text-[12px] text-muted">
           {shortDate(iteration.startDate)}–{shortDate(iteration.finishDate)}
         </span>
       </div>
@@ -364,14 +363,14 @@ export function PlanTimelineView() {
               title={favSet.has(plan.id) ? 'Remover dos favoritos' : 'Favoritar'}
               className="text-muted hover:text-progress-ink"
             >
-              <AdoIcon name="FavoriteStar" className={`size-4 ${favSet.has(plan.id) ? 'fill-zone-progress text-zone-progress' : ''}`} />
+              <AdoIcon name={favSet.has(plan.id) ? 'FavoriteStarFill' : 'FavoriteStar'} size={16} className={favSet.has(plan.id) ? 'text-zone-progress' : ''} />
             </button>
           </span>
         }
         subtitle={plan.description}
         actions={
           <>
-            <Button icon={<AdoIcon name="Settings" size={14} />} onClick={() => navigate('settings')}>
+            <Button icon={<AdoIcon name="Settings" size={16} />} onClick={() => navigate('settings')}>
               Configurações
             </Button>
             <ExternalButton url={webUrl(org, `${seg(project)}/_deliveryplans/plan?id=${plan.id}`)} />
@@ -382,13 +381,13 @@ export function PlanTimelineView() {
       <Toolbar>
         <div className="flex items-center gap-1">
           <IconButton title="Período anterior" onClick={() => shiftWindow(-14)}>
-            <AdoIcon name="ChevronLeft" className="size-4" />
+            <AdoIcon name="ChevronLeft" size={16} />
           </IconButton>
-          <Button size="sm" icon={<AdoIcon name="Calendar" size={14} />} onClick={goToday}>
+          <Button icon={<AdoIcon name="Calendar" size={16} />} onClick={goToday}>
             Hoje
           </Button>
           <IconButton title="Próximo período" onClick={() => shiftWindow(14)}>
-            <AdoIcon name="ChevronRight" className="size-4" />
+            <AdoIcon name="ChevronRight" size={16} />
           </IconButton>
         </div>
 
@@ -400,7 +399,7 @@ export function PlanTimelineView() {
 
         <div className="flex items-center gap-1">
           <IconButton title="Diminuir zoom" disabled={zoomIdx === 0} onClick={() => setZoomIdx((z) => Math.max(0, z - 1))}>
-            <ZoomOut className="size-4" />
+            <AdoIcon name="ZoomOut" size={16} />
           </IconButton>
           <span className="narrow w-12 text-center text-[12px] text-muted">{Math.round((pxPerDay / 12) * 100)}%</span>
           <IconButton
@@ -408,13 +407,12 @@ export function PlanTimelineView() {
             disabled={zoomIdx === ZOOM_LEVELS.length - 1}
             onClick={() => setZoomIdx((z) => Math.min(ZOOM_LEVELS.length - 1, z + 1))}
           >
-            <ZoomIn className="size-4" />
+            <AdoIcon name="ZoomIn" size={16} />
           </IconButton>
         </div>
 
         <Button
-          size="sm"
-          icon={allCollapsed ? <ChevronsUpDown className="size-3.5" /> : <ChevronsDownUp className="size-3.5" />}
+          icon={allCollapsed ? <AdoIcon name="ChevronUnfold10" size={16} /> : <AdoIcon name="ChevronFold10" size={16} />}
           onClick={toggleAll}
           disabled={!teams.length}
         >
@@ -466,7 +464,7 @@ export function PlanTimelineView() {
                     return (
                       <div
                         key={idx}
-                        style={{ left: diff * pxPerDay, backgroundColor: mk.color || '#2f6fde' }}
+                        style={{ left: diff * pxPerDay, backgroundColor: mk.color || 'var(--color-accent)' }}
                         className="absolute bottom-0 z-10 -translate-x-1/2 rounded-t-sm px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-white"
                         title={`${mk.label} (${shortDate(mk.date)})`}
                       >
@@ -490,7 +488,7 @@ export function PlanTimelineView() {
                   return (
                     <div
                       key={idx}
-                      style={{ left: 224 + diff * pxPerDay, borderColor: mk.color || '#2f6fde' }}
+                      style={{ left: 224 + diff * pxPerDay, borderColor: mk.color || 'var(--color-accent)' }}
                       className="pointer-events-none absolute top-0 bottom-0 z-10 border-l-2 border-dashed opacity-60"
                     />
                   )
@@ -517,13 +515,13 @@ export function PlanTimelineView() {
                           className="flex items-start gap-1.5 text-left font-semibold hover:text-link"
                         >
                           {isCollapsed ? (
-                            <AdoIcon name="ChevronRight" className="mt-0.5 size-4 shrink-0 text-muted" />
+                            <AdoIcon name="ChevronRight" size={16} className="mt-0.5 shrink-0 text-muted" />
                           ) : (
-                            <AdoIcon name="ChevronDown" className="mt-0.5 size-4 shrink-0 text-muted" />
+                            <AdoIcon name="ChevronDown" size={16} className="mt-0.5 shrink-0 text-muted" />
                           )}
                           <span className="min-w-0 flex-1 truncate">{team.name}</span>
                         </button>
-                        <div className="mt-1 flex items-center justify-between pl-5 text-[11px] text-muted">
+                        <div className="mt-1 flex items-center justify-between pl-5 text-[12px] text-muted">
                           <span className="truncate">{team.backlog?.pluralName ?? 'Backlog'}</span>
                           <span className="narrow font-semibold">{totalItems}</span>
                         </div>

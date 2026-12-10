@@ -156,18 +156,18 @@ export function CapacityTab({ org, project, team, sprint, iterations }: { org: s
             ))
           }
         </Popover>
-        <Button size="sm" disabled={missing.length === 0} onClick={() => setDraft([...rows, ...missing.map(blank)])}>
+        <Button disabled={missing.length === 0} onClick={() => setDraft([...rows, ...missing.map(blank)])}>
           Adicionar os membros do time que faltam{missing.length > 0 ? ` (${missing.length})` : ''}
         </Button>
-        <Button size="sm" disabled={!previous} loading={copyPrev.isPending} onClick={() => copyPrev.mutate()} title={previous ? `Copiar de ${previous.name}` : 'Não há sprint anterior'}>
+        <Button disabled={!previous} loading={copyPrev.isPending} onClick={() => copyPrev.mutate()} title={previous ? `Copiar de ${previous.name}` : 'Não há sprint anterior'}>
           Copiar do sprint anterior
         </Button>
         <span className="flex-1" />
         {msg && <span className="text-[12px] text-fail-ink">{msg}</span>}
-        <Button size="sm" disabled={!dirty} onClick={() => { setDraft(null); setDraftOff(null); setMsg(null) }}>
+        <Button disabled={!dirty} onClick={() => { setDraft(null); setDraftOff(null); setMsg(null) }}>
           Desfazer
         </Button>
-        <Button size="sm" variant="primary" disabled={!dirty} loading={save.isPending} onClick={() => save.mutate()}>
+        <Button variant="primary" disabled={!dirty} loading={save.isPending} onClick={() => save.mutate()}>
           Salvar
         </Button>
       </div>

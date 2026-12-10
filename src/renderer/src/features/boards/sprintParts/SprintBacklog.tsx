@@ -4,7 +4,6 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { DndContext, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { GripVertical } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 import type { Zone } from '@/lib/zones'
 import { Button, Empty, ErrorBox, IdCell, Person, StateLabel } from '@/components/ui'
@@ -29,13 +28,13 @@ function SortableRow({ row, selected, checked, zone, onToggle, onOpen, children 
       ref={setNodeRef}
       style={{ transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined, transition, opacity: isDragging ? 0.5 : 1 }}
       onClick={() => onOpen(row.w.id)}
-      className={`h-9 cursor-pointer border-b border-border hover:bg-surface-2 ${selected ? 'bg-surface-2' : 'bg-surface'}`}
+      className={`h-9 cursor-pointer border-b border-grid-line hover:bg-row-hover ${selected ? 'bg-row-selected' : 'bg-surface'}`}
     >
       <td className="w-24 px-2" onClick={(e) => e.stopPropagation()}>
         <span className="flex items-center gap-1">
           {row.top ? (
             <button type="button" aria-label="Arrastar para reordenar" className="cursor-grab text-muted active:cursor-grabbing" {...attributes} {...listeners}>
-              <GripVertical className="size-4" />
+              <AdoIcon name="GripperDotsVertical" size={16} />
             </button>
           ) : (
             <span className="inline-block size-4" />
@@ -183,10 +182,10 @@ export function SprintBacklog({
         mineCount={items.filter(mine).length}
         extra={
           <>
-            <Button size="sm" variant="primary" icon={<AdoIcon name="CalculatorAddition" size={14} />} onClick={() => setNewOpen(true)}>
+            <Button variant="primary" icon={<AdoIcon name="CalculatorAddition" size={16} />} onClick={() => setNewOpen(true)}>
               Novo work item
             </Button>
-            <Button size="sm" variant={planning ? 'primary' : 'default'} onClick={() => setPlanning((p) => !p)}>
+            <Button variant={planning ? 'primary' : 'default'} onClick={() => setPlanning((p) => !p)}>
               Planejamento
             </Button>
           </>
@@ -237,7 +236,7 @@ export function SprintBacklog({
                     type="button"
                     disabled={picked.size === 0 || i.id === sprint.id || moveTo.isPending}
                     onClick={() => moveTo.mutate(i.path)}
-                    className="flex w-full flex-col items-start border-l-[3px] border-transparent px-3 py-1.5 text-left hover:bg-surface-2 disabled:opacity-50"
+                    className="flex w-full flex-col items-start border-l-[3px] border-transparent px-3 py-1.5 text-left hover:bg-surface-2 disabled:text-disabled"
                   >
                     <span className="truncate">
                       {i.name}

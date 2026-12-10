@@ -62,7 +62,7 @@ export function NewItemPanel({
                   type="button"
                   aria-pressed={on}
                   onClick={() => setType(t)}
-                  className={`flex h-8 items-center gap-2 rounded-sm border px-2 text-left text-sm ${on ? 'border-accent bg-surface-2 font-semibold' : 'border-border bg-surface hover:bg-surface-2'}`}
+                  className={`flex h-8 items-center gap-2 rounded-sm px-2 text-left text-sm ${on ? 'bg-tint font-semibold' : 'bg-fill hover:bg-fill-hover'}`}
                 >
                   <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
                   <span className="truncate">{t}</span>

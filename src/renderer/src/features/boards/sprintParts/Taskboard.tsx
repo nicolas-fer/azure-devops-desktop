@@ -3,11 +3,10 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { DndContext, PointerSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
-import { ChevronDown, ChevronRight, PanelRight, Settings2 } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 import { ado, seg } from '@/lib/api'
 import type { Zone } from '@/lib/zones'
-import { Button, Empty, ErrorBox, IconButton, IdCell, Input, Person, Select, ZoneSquare, ZoneStripe } from '@/components/ui'
+import { Button, Empty, ErrorBox, IconButton, IdCell, Input, Person, Select, TypeBar, ZoneSquare } from '@/components/ui'
 import { asIdentity, patchWorkItem, typeIcon, wiKey, type TeamIteration, type WiState, type WorkItem } from '../lib'
 import { FilterBar, isFiltering, matchesFields, matchesText, type Filters } from './FilterBar'
 import { MenuItem, Popover } from './Popover'
@@ -172,7 +171,7 @@ function TaskCard({
       style={{ transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined, opacity: isDragging ? 0.5 : 1 }}
       className="relative flex cursor-pointer overflow-hidden rounded-md bg-surface shadow-sm hover:bg-row-hover active:cursor-grabbing"
     >
-      <ZoneStripe zone={zone} mine={mine} />
+      <TypeBar color={ico.color} />
       <div className="min-w-0 flex-1 p-2">
         <div className="mb-1 flex items-center gap-1.5">
           <Icon className="size-3.5 shrink-0" style={{ color: ico.color }} />
@@ -395,13 +394,13 @@ export function Taskboard({
               <option value="historias">Agrupar: Histórias</option>
               <option value="pessoas">Agrupar: Pessoas</option>
             </Select>
-            <Button size="sm" onClick={() => setCollapsed(new Set(lanes.map((l) => l.key)))}>Recolher tudo</Button>
-            <Button size="sm" onClick={() => setCollapsed(new Set())}>Expandir tudo</Button>
+            <Button onClick={() => setCollapsed(new Set(lanes.map((l) => l.key)))}>Recolher tudo</Button>
+            <Button onClick={() => setCollapsed(new Set())}>Expandir tudo</Button>
             <Popover
               align="right"
               width={240}
               trigger={({ toggle }) => (
-                <Button size="sm" icon={<Settings2 className="size-3.5" />} onClick={toggle}>
+                <Button icon={<AdoIcon name="Settings" size={16} />} onClick={toggle}>
                   Opções de coluna
                 </Button>
               )}
@@ -424,7 +423,7 @@ export function Taskboard({
                 </>
               )}
             </Popover>
-            <Button size="sm" variant={details ? 'primary' : 'default'} icon={<PanelRight className="size-3.5" />} onClick={() => setDetails((d) => !d)}>
+            <Button variant={details ? 'primary' : 'default'} icon={<AdoIcon name="DockRight" size={16} />} onClick={() => setDetails((d) => !d)}>
               Detalhes do trabalho
             </Button>
           </>
@@ -464,7 +463,7 @@ export function Taskboard({
                       <div className="w-[240px] shrink-0">
                         <div className="flex items-start gap-1">
                           <button type="button" aria-label={open ? 'Recolher linha' : 'Expandir linha'} aria-expanded={open} onClick={() => toggle(l.key)} className="mt-0.5 shrink-0 rounded-sm hover:bg-surface-2">
-                            {open ? <AdoIcon name="ChevronDown" className="size-4" /> : <AdoIcon name="ChevronRight" className="size-4" />}
+                            {open ? <AdoIcon name="ChevronDown" size={16} /> : <AdoIcon name="ChevronRight" size={16} />}
                           </button>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5">
@@ -484,7 +483,7 @@ export function Taskboard({
                           </div>
                           {l.parent && (
                             <IconButton title="Nova tarefa filha" className="size-6" onClick={() => { setAdding(l.key); setNewTitle('') }}>
-                              <AdoIcon name="CalculatorAddition" className="size-4" />
+                              <AdoIcon name="CalculatorAddition" size={16} />
                             </IconButton>
                           )}
                         </div>

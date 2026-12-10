@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 import type { Team } from '@/lib/api'
 import { Button, ErrorBox, Field, Input, Modal, Select, Textarea } from '@/components/ui'
@@ -416,7 +415,7 @@ export function AnalyticsWizardModal({
               <Button onClick={() => setVerified(true)}>Verificar view</Button>
               {verified && (
                 <span className="inline-flex items-center gap-1.5 text-sm font-medium text-done-ink">
-                  <CheckCircle2 className="size-4" />
+                  <AdoIcon name="CheckCircle" size={16} />
                   Configuração válida e pronta para salvar.
                 </span>
               )}

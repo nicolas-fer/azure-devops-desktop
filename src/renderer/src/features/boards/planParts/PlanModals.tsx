@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { ArrowUp, ArrowDown } from 'lucide-react'
 import { AdoIcon } from '@/components/AdoIcon'
 import type { Team } from '@/lib/api'
 import { Button, ErrorBox, Field, IconButton, Input, Modal, Select, Textarea } from '@/components/ui'
@@ -72,10 +71,10 @@ function TeamBacklogRowEditor({
       {onMove && (
         <>
           <IconButton title="Mover para cima" disabled={index === 0} onClick={() => onMove(-1)}>
-            <ArrowUp className="size-3.5" />
+            <AdoIcon name="ArrowUp" size={14} />
           </IconButton>
           <IconButton title="Mover para baixo" disabled={index === total - 1} onClick={() => onMove(1)}>
-            <ArrowDown className="size-3.5" />
+            <AdoIcon name="ArrowDown" size={14} />
           </IconButton>
         </>
       )}
