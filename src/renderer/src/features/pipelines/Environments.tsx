@@ -1,18 +1,17 @@
-// Environments: lista com a última implantação por zona e detalhe com recursos e histórico de implantações.
+// Environments: lista com a última implantação por zona e detalhe com abas (Recursos, Deployments, Aprovações e checks, Permissões de pipeline).
 import { useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Server } from 'lucide-react'
-import { Badge, Empty, ErrorBox, Input, Loading, PageHeader, Person, Section, StateLabel, Standings, Table, TimeAgo, Toolbar, formatDate, type Column, type Zone } from '@/components/ui'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Plus, Server, ShieldCheck, KeyRound } from 'lucide-react'
+import { Button, Empty, ErrorBox, Input, Loading, PageHeader, StateLabel, Standings, Table, Tabs, TimeAgo, Toolbar, type Column, type Zone } from '@/components/ui'
 import { useScope } from '@/lib/context'
-import { envRecordZone, formatMs, pipelinesBase, runDurationMs } from './lib'
+import { pipelinesBase } from './lib'
 import { useEnvLastRecords, useEnvRecords, useEnvironment, useEnvironments } from './queries'
-import type { EnvDeploymentRecord, Environment } from './types'
-
-const ENV_LABEL: Record<Zone, string> = { done: 'Concluída', fail: 'Com falha', progress: 'Em andamento', review: 'Aguardando aprovação', new: 'Sem implantação', idle: 'Cancelada' }
-const ZONE_ORDER: Zone[] = ['done', 'progress', 'fail', 'new', 'idle']
-
-/** Zona de um registro de implantação; sem registro, "novo" (nunca implantado). */
-const recZone = (r?: EnvDeploymentRecord | null): Zone => envRecordZone(r) ?? 'new'
+import type { Environment } from './types'
+import { ChecksPanel } from './envParts/ChecksPanel'
+import { EnvMenu, NewEnvironmentModal } from './envParts/EnvModals'
+import { DeploymentsTab, ResourcesTab } from './envParts/EnvTabs'
+import { PipelinePermissions } from './envParts/PipelinePermissions'
+import { ENV_LABEL, ZONE_ORDER, recZone } from './envParts/labels'
 
 export function EnvironmentsList() {
   const { org, project } = useScope()
@@ -27,10 +26,10 @@ export function EnvironmentsList() {
   )
   const [zone, setZone] = useState<Zone | null>(null)
   const [search, setSearch] = useState('')
+  const [creating, setCreating] = useState(false)
 
   const rows = useMemo(
-    () =>
-      list.map((e, i) => ({ env: e, rec: last[i]?.data ?? null, zone: recZone(last[i]?.data ?? null), loading: last[i]?.isLoading ?? false })),
+    () => list.map((e, i) => ({ env: e, rec: last[i]?.data ?? null, zone: recZone(last[i]?.data ?? null), loading: last[i]?.isLoading ?? false })),
     [list, last]
   )
   const counts = useMemo(() => {
@@ -46,6 +45,7 @@ export function EnvironmentsList() {
       key: 'name',
       header: 'Environment',
       width: '32%',
+      sortValue: (r) => r.env.name.toLowerCase(),
       render: (r) => (
         <div className="min-w-0">
           <div className="truncate font-medium">{r.env.name}</div>
@@ -79,19 +79,39 @@ export function EnvironmentsList() {
       header: 'Recursos',
       width: 100,
       align: 'right',
+      sortValue: (r) => r.env.resources?.length ?? 0,
       render: (r) => <span className="narrow font-medium">{r.env.resources?.length ?? 0}</span>
     },
     {
       key: 'when',
       header: 'Modificado',
       width: 120,
-      render: (r) => <span className="text-[12px] text-muted"><TimeAgo date={r.env.lastModifiedOn} /></span>
+      sortValue: (r) => r.env.lastModifiedOn ?? '',
+      render: (r) => (
+        <span className="text-[12px] text-muted">
+          <TimeAgo date={r.env.lastModifiedOn} />
+        </span>
+      )
+    },
+    {
+      key: 'menu',
+      header: '',
+      width: 44,
+      render: (r) => <EnvMenu org={org} project={project} env={r.env} />
     }
   ]
 
   return (
     <>
-      <PageHeader title="Environments" subtitle={envs.data ? `${list.length} environment(s)` : undefined} />
+      <PageHeader
+        title="Environments"
+        subtitle={envs.data ? `${list.length} environment(s)` : undefined}
+        actions={
+          <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setCreating(true)}>
+            Novo environment
+          </Button>
+        }
+      />
       <Toolbar className="bg-bg">
         {envs.data && list.length > 0 && (
           <Standings
@@ -105,24 +125,48 @@ export function EnvironmentsList() {
       </Toolbar>
       {envs.isLoading && <Loading label="Carregando environments…" />}
       {envs.isError && <ErrorBox error={envs.error} onRetry={() => envs.refetch()} />}
-      {envs.data && list.length === 0 && <Empty title="Nenhum environment neste projeto" icon={<Server className="size-6" />} />}
-      {envs.data && list.length > 0 &&
+      {envs.data && list.length === 0 && (
+        <Empty title="Nenhum environment neste projeto" icon={<Server className="size-6" />}>
+          Crie um environment para controlar implantações e aprovações.
+        </Empty>
+      )}
+      {envs.data &&
+        list.length > 0 &&
         (shown.length === 0 ? (
           <Empty title="Nenhum environment corresponde ao filtro" />
         ) : (
           <Table persistKey="pipelines.environments" rows={shown} columns={columns} rowKey={(r) => r.env.id} zone={(r) => r.zone} onRowClick={(r) => navigate(`${base}/environments/${r.env.id}`)} />
         ))}
+      {creating && (
+        <NewEnvironmentModal
+          org={org}
+          project={project}
+          onClose={() => setCreating(false)}
+          onCreated={(env, kind) => {
+            setCreating(false)
+            navigate(`${base}/environments/${env.id}${kind === 'vm' ? '?tab=resources&add=vm' : ''}`)
+          }}
+        />
+      )}
     </>
   )
 }
+
+type EnvTab = 'resources' | 'deployments' | 'checks' | 'permissions'
+const TAB_KEYS: EnvTab[] = ['resources', 'deployments', 'checks', 'permissions']
 
 export function EnvironmentDetail() {
   const { environmentId } = useParams()
   const id = Number(environmentId)
   const { org, project } = useScope()
   const base = pipelinesBase(org, project)
+  const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
   const env = useEnvironment(org, project, id)
   const records = useEnvRecords(org, project, id, 30)
+  const tabParam = params.get('tab') as EnvTab | null
+  const tab: EnvTab = tabParam && TAB_KEYS.includes(tabParam) ? tabParam : 'resources'
+  const setTab = (t: EnvTab) => setParams({ tab: t }, { replace: true })
 
   if (env.isLoading) return <Loading label="Carregando environment…" />
   if (env.isError) return <ErrorBox error={env.error} onRetry={() => env.refetch()} />
@@ -137,71 +181,46 @@ export function EnvironmentDetail() {
         subtitle={e.description}
         breadcrumb={
           <>
-            <Link className="hover:text-fg" to={base}>Pipelines</Link>
+            <Link className="hover:text-fg" to={base}>
+              Pipelines
+            </Link>
             <span>/</span>
-            <Link className="hover:text-fg" to={`${base}/environments`}>Environments</Link>
+            <Link className="hover:text-fg" to={`${base}/environments`}>
+              Environments
+            </Link>
           </>
         }
-        actions={<StateLabel zone={recZone(latest)}>{ENV_LABEL[recZone(latest)]}</StateLabel>}
-      />
-      <div className="grid gap-4 p-6 xl:grid-cols-[320px_1fr]">
-        <Section title={`Recursos (${e.resources?.length ?? 0})`}>
-          {(e.resources?.length ?? 0) === 0 ? (
-            <div className="px-3 py-4 text-muted">Nenhum recurso (Kubernetes ou VM) vinculado a este environment.</div>
-          ) : (
-            <ul className="divide-y divide-border">
-              {e.resources!.map((r) => (
-                <li key={r.id} className="flex items-center gap-2 px-3 py-2">
-                  <span className="min-w-0 flex-1 truncate font-medium">{r.name}</span>
-                  <Badge>{r.type}</Badge>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Section>
-
-        <Section title="Histórico de implantações">
-          {records.isLoading && <Loading label="Carregando implantações…" />}
-          {records.isError && <ErrorBox error={records.error} onRetry={() => records.refetch()} />}
-          {records.data && records.data.length === 0 && <div className="px-3 py-4 text-muted">Nenhuma implantação registrada.</div>}
-          {records.data && records.data.length > 0 && (
-            <DeployTable records={records.data} />
-          )}
-        </Section>
-      </div>
+        actions={
+          <>
+            <StateLabel zone={recZone(latest)}>{ENV_LABEL[recZone(latest)]}</StateLabel>
+            <EnvMenu
+              org={org}
+              project={project}
+              env={e}
+              onDeleted={() => navigate(`${base}/environments`)}
+              extra={[
+                { label: 'Aprovações e checks', icon: <ShieldCheck className="size-3.5" />, onClick: () => setTab('checks') },
+                { label: 'Permissões de pipeline', icon: <KeyRound className="size-3.5" />, onClick: () => setTab('permissions') }
+              ]}
+            />
+          </>
+        }
+      >
+        <Tabs<EnvTab>
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { key: 'resources', label: 'Recursos', count: e.resources?.length ?? 0 },
+            { key: 'deployments', label: 'Deployments' },
+            { key: 'checks', label: 'Aprovações e checks' },
+            { key: 'permissions', label: 'Permissões de pipeline' }
+          ]}
+        />
+      </PageHeader>
+      {tab === 'resources' && <ResourcesTab key={params.get('add') ?? 'x'} org={org} project={project} env={e} openAdd={params.get('add') === 'vm' ? 'vm' : null} />}
+      {tab === 'deployments' && <DeploymentsTab org={org} project={project} envId={id} />}
+      {tab === 'checks' && <ChecksPanel org={org} project={project} resourceType="environment" resourceId={id} />}
+      {tab === 'permissions' && <PipelinePermissions org={org} project={project} resourceType="environment" resourceId={id} />}
     </>
   )
 }
-
-function DeployTable({ records }: { records: EnvDeploymentRecord[] }) {
-  const cols: Column<EnvDeploymentRecord>[] = [
-    { key: 'pipeline', header: 'Pipeline', render: (r) => <span className="truncate">{r.definition?.name ?? '—'}</span> },
-    {
-      key: 'stage',
-      header: 'Stage / job',
-      render: (r) => <span className="truncate text-muted">{[r.stageName, r.jobName].filter(Boolean).join(' · ') || '—'}</span>
-    },
-    { key: 'status', header: 'Status', width: 140, render: (r) => <StateLabel zone={recZone(r)}>{ENV_LABEL[recZone(r)]}</StateLabel> },
-    {
-      key: 'dur',
-      header: 'Duração',
-      width: 90,
-      align: 'right',
-      render: (r) => <span className="narrow font-medium">{formatMs(runDurationMs({ startTime: r.startTime ?? undefined, finishTime: r.finishTime ?? undefined }))}</span>
-    },
-    {
-      key: 'when',
-      header: 'Quando',
-      width: 130,
-      render: (r) => <span className="text-[12px] whitespace-nowrap text-muted">{formatDate(r.finishTime ?? r.startTime, 'dd/MM HH:mm')}</span>
-    },
-    {
-      key: 'owner',
-      header: 'Responsável',
-      width: 170,
-      render: (r) => (r.owner?.displayName ? <Person identity={{ id: '', displayName: r.owner.displayName }} size={18} /> : <span className="text-muted">—</span>)
-    }
-  ]
-  return <Table persistKey="pipelines.environments.deployments" rows={records} columns={cols} rowKey={(r) => r.id} zone={recZone} />
-}
-
