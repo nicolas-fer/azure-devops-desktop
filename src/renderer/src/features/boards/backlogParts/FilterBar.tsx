@@ -95,7 +95,7 @@ export function FilterBar({
   return (
     <Toolbar>
       <ToolbarSearch value={filters.text} onChange={(e) => set({ text: e.target.value })} placeholder="Filtrar por palavra-chave" aria-label="Filtrar por palavra-chave" />
-      <ToolbarGroup end>
+      <ToolbarGroup end wrap>
         {extra}
         <MultiSelect label="Tipos" options={opts.types} value={filters.types} onChange={(v) => set({ types: v })} />
         <MultiSelect label="Atribuído a" options={opts.assigned} value={filters.assigned} onChange={(v) => set({ assigned: v })} />

@@ -7,7 +7,7 @@ import { colDef, type ColumnDef } from './model'
 
 const LEAD_PX = 52 // coluna de arrastar e seleção
 const TAIL_PX = 36 // coluna de ações "…"
-const TITLE_MIN = 160
+const TITLE_MIN = 280
 
 const prefOf = (c: ColumnDef | undefined) => Number(/(\d+)px/.exec(c?.width ?? '')?.[1]) || 120
 
