@@ -207,7 +207,7 @@ function SettingsNav({ title, subtitle, root, nav }: { title: string; subtitle?:
   return (
     <nav aria-label={title} className="flex w-[260px] shrink-0 flex-col overflow-auto border-r border-border bg-header pb-4 text-fg">
       <div className="flex min-h-12 shrink-0 flex-col justify-center pt-3 pr-3 pl-8">
-        <div className="truncate text-lg font-semibold">{title}</div>
+        <div className="text-lg font-semibold break-words">{title}</div>
         {subtitle && <div className="truncate text-[12px] text-muted">{subtitle}</div>}
       </div>
       {nav.map((n, i) => (
