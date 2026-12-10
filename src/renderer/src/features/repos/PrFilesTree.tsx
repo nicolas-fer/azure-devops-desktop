@@ -135,11 +135,16 @@ export function PrFilesPane({
   items,
   selectedPath,
   onSelect,
+  viewed,
+  onToggleViewed,
   children
 }: {
   items: PrFileItem[]
   selectedPath?: string
   onSelect: (path: string) => void
+  /** Caminhos já marcados como vistos (opcional). */
+  viewed?: Set<string>
+  onToggleViewed?: (path: string) => void
   children: ReactNode
 }) {
   const [query, setQuery] = useState('')
@@ -261,8 +266,20 @@ export function PrFilesPane({
             selected ? 'border-rule-strong bg-surface-2 font-semibold' : 'border-transparent'
           )}
         >
-          <File className="size-3.5 shrink-0 text-muted" />
-          <span className="min-w-0 flex-1 truncate">{n.name}</span>
+          {onToggleViewed ? (
+            <input
+              type="checkbox"
+              checked={viewed?.has(n.path) ?? false}
+              title="Marcar como visto"
+              aria-label={`Marcar ${n.name} como visto`}
+              onClick={(e) => e.stopPropagation()}
+              onChange={() => onToggleViewed(n.path)}
+              className="size-3.5 shrink-0 accent-[var(--color-accent)]"
+            />
+          ) : (
+            <File className="size-3.5 shrink-0 text-muted" />
+          )}
+          <span className={cx('min-w-0 flex-1 truncate', viewed?.has(n.path) && 'text-muted')}>{n.name}</span>
           <ChangeTag type={n.changeType} />
         </div>
       )

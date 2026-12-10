@@ -76,7 +76,7 @@ export const MERGE_OPTIONS: { value: string; label: string }[] = [
   { value: 'squash', label: 'Squash commit' },
   { value: 'noFastForward', label: 'Merge (sem fast-forward)' },
   { value: 'rebase', label: 'Rebase e fast-forward' },
-  { value: 'rebaseMerge', label: 'Rebase e merge' }
+  { value: 'rebaseMerge', label: 'Merge semi-linear (rebase e merge)' }
 ]
 
 export const VOTES = [
