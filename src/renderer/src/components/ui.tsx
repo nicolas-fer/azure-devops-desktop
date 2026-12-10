@@ -5,7 +5,7 @@
 import { clsx } from 'clsx'
 import { formatDistanceToNow, format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { AdoIcon } from './AdoIcon'
+import { AdoIcon, type AdoIconName } from './AdoIcon'
 import {
   Component,
   useEffect,
@@ -272,7 +272,10 @@ export function PageHeader({
         )}
         {subtitle && <div className="min-w-0 truncate text-sm text-muted">{subtitle}</div>}
         <div className="flex-1" />
-        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+        {/* Toda ação direta tem 32px e texto de 14px, mesmo que o chamador passe size="sm" */}
+        {actions && (
+          <div className="flex shrink-0 items-center gap-2 [&>:is(button,a,select,input)]:h-8 [&>:is(button,a,select,input)]:text-sm">{actions}</div>
+        )}
       </div>
       {/* As abas têm 8px de respiro lateral: o recuo alinha o texto da primeira com o título */}
       {children && <div className="mt-2 [&>[role=tablist]]:-mx-2">{children}</div>}
@@ -315,9 +318,26 @@ export function Tabs<K extends string>({
   )
 }
 
-/** Barra de filtros (vss-FilterBar): caixa de 4px de raio com preenchimento neutro, logo abaixo do cabeçalho. */
+// Campos de texto e selects aninhados na barra de filtros: sem borda nem fundo próprios, 32px, raio de 2px.
+// O foco mantém a borda azul e o anel de foco do fieldCls (o :focus tem mais especificidade que estas variantes).
+const filterBarFieldCls =
+  '[&_select]:h-8 [&_select]:rounded-sm [&_select]:border-transparent [&_select]:bg-transparent [&_select]:hover:bg-fill ' +
+  '[&_input:not([type=checkbox]):not([type=radio])]:h-8 [&_input:not([type=checkbox]):not([type=radio])]:rounded-sm ' +
+  '[&_input:not([type=checkbox]):not([type=radio])]:border-transparent [&_input:not([type=checkbox]):not([type=radio])]:bg-transparent ' +
+  '[&_input:not([type=checkbox]):not([type=radio])]:hover:bg-fill'
+
+/**
+ * Classes do botão-gatilho de um dropdown de filtro dentro da Toolbar (vss-FilterBar): 32px, sem borda,
+ * fundo transparente e hover neutro. Uso: <button className={clsx(filterTriggerCls, 'inline-flex items-center gap-1')}>.
+ */
+export const filterTriggerCls = 'h-8 px-2 rounded-sm border-0 bg-transparent text-sm text-fg hover:bg-fill'
+
+/**
+ * Barra de filtros (vss-FilterBar): caixa de 4px de raio com preenchimento neutro, logo abaixo do cabeçalho.
+ * Input de texto e select aninhados ficam transparentes (sem borda), com hover neutro, e voltam à borda azul no foco.
+ */
 export function Toolbar({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={clsx('mx-6 my-2 flex flex-wrap items-center gap-2 rounded-md bg-fill p-2', className)}>{children}</div>
+  return <div className={clsx('mx-6 my-2 flex flex-wrap items-center gap-2 rounded-md bg-fill p-2', filterBarFieldCls, className)}>{children}</div>
 }
 
 /** Card (bolt-card): superfície com raio de 4px e elevação, título em title-xs. Use em painéis e trilhos. */
@@ -335,9 +355,39 @@ export function Section({ title, actions, children, className }: { title: ReactN
 
 // ---------------------------------------------------------------- Estados
 
-/** Barra de 3px na borda esquerda de um card, na cor do estado (como os cards do quadro do portal). */
+/**
+ * Barra de 3px na borda esquerda de um card, na cor do estado.
+ * @deprecated O portal não tem faixa colorida de estado em linhas: use ZoneSquare (bolinha) ou StatusIcon.
+ * Para a borda esquerda dos cards do quadro, use TypeBar. Será removido quando as telas deixarem de importá-lo.
+ */
 export function ZoneStripe({ zone }: { zone: Zone; mine?: boolean }) {
   return <span aria-hidden className={clsx('w-[3px] shrink-0 self-stretch', zoneBg[zone])} />
+}
+
+const statusIconByZone: Record<Zone, { name: AdoIconName; cls: string }> = {
+  done: { name: 'StatusSuccess', cls: 'text-zone-done' },
+  fail: { name: 'StatusFailed', cls: 'text-zone-fail' },
+  review: { name: 'StatusWarning', cls: 'text-zone-review' },
+  progress: { name: 'StatusRunning', cls: 'text-zone-progress' },
+  new: { name: 'StatusQueued', cls: 'text-muted' },
+  idle: { name: 'StatusCanceled', cls: 'text-muted' }
+}
+
+/**
+ * Ícone de status do portal (sucesso, falha, aviso, em execução, na fila, cancelado) escolhido pela zona.
+ * Uso: resultado de build/run, status de PR e de etapas; informe title para leitores de tela.
+ */
+export function StatusIcon({ zone, size = 16, title, className }: { zone: Zone; size?: number; title?: string; className?: string }) {
+  const s = statusIconByZone[zone]
+  return <AdoIcon name={s.name} size={size} title={title} className={clsx('shrink-0', s.cls, className)} />
+}
+
+/**
+ * Barra vertical de 3px na borda esquerda de um card de work item (cards do quadro do portal), pintada com a cor
+ * do tipo (string CSS, ex.: "#009ccc"). Sem cor usa bg-fill-active. Uso: primeiro filho de um card flex.
+ */
+export function TypeBar({ color }: { color?: string }) {
+  return <span aria-hidden className={clsx('w-[3px] shrink-0 self-stretch', !color && 'bg-fill-active')} style={color ? { backgroundColor: color } : undefined} />
 }
 
 /** Bolinha de estado de 8px (o indicador de estado dos work items no portal). */
