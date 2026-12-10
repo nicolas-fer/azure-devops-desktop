@@ -254,7 +254,7 @@ export function PipelinesList() {
     {
       key: 'actions',
       header: '',
-      width: 240,
+      width: 120,
       align: 'right',
       render: (d) => (
         <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
