@@ -72,9 +72,9 @@ export function BoardFilterBar({
   const active = filters.text || filters.types.length || filters.assignees.length || filters.tags.length || filters.iterations.length || filters.areas.length || filters.parents.length
   return (
     // Busca e dropdowns andam juntos: se não couberem ao lado dos contadores, descem como um bloco só
-    <div className="flex flex-1 basis-[52rem] items-center gap-2">
+    <div className="flex min-w-0 flex-1 basis-[52rem] flex-wrap items-center gap-2">
       <ToolbarSearch value={filters.text} onChange={(e) => set({ text: e.target.value })} placeholder="Filtrar por palavra-chave" aria-label="Filtrar por palavra-chave" />
-      <ToolbarGroup end>
+      <ToolbarGroup end wrap>
         <MultiFilter label="Tipos" options={options.types} value={filters.types} onChange={(types) => set({ types })} />
         <MultiFilter label="Atribuído a" options={options.assignees} value={filters.assignees} onChange={(assignees) => set({ assignees })} />
         <MultiFilter label="Tags" options={options.tags} value={filters.tags} onChange={(tags) => set({ tags })} />

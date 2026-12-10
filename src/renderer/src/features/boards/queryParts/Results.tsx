@@ -328,7 +328,7 @@ export function ResultsView({
             {data.queryType !== 'flat' && <span className="text-[12px] text-muted">{data.queryType === 'tree' ? 'Árvore de work items' : 'Work items e links diretos'}</span>}
           </ToolbarGroup>
         )}
-        <ToolbarGroup end>
+        <ToolbarGroup end wrap>
           <span className="text-[12px] text-muted">Painel de triagem</span>
           <Button variant={panel === 'right' ? 'primary' : 'default'} title="Formulário à direita" icon={<AdoIcon name="DockRight" size={16} />} onClick={() => onPanel('right')} />
           <Button variant={panel === 'bottom' ? 'primary' : 'default'} title="Formulário embaixo" icon={<AdoIcon name="PanelBottom" size={16} />} onClick={() => onPanel('bottom')} />

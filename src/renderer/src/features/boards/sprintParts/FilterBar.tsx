@@ -107,7 +107,7 @@ export function FilterBar({
       {extra && <Toolbar variant="command">{extra}</Toolbar>}
       <Toolbar>
         <ToolbarSearch value={value.text} onChange={(e) => set({ text: e.target.value })} placeholder="Filtrar por palavra-chave ou #ID" aria-label="Filtrar por palavra-chave" />
-        <ToolbarGroup end>
+        <ToolbarGroup end wrap>
           <MultiFilter label="Tipos" options={opts.types} value={value.types} onChange={(v) => set({ types: v })} />
           <MultiFilter label="Atribuído a" options={opts.people} value={value.people} onChange={(v) => set({ people: v })} />
           <MultiFilter label="Estados" options={opts.states} value={value.states} onChange={(v) => set({ states: v })} />

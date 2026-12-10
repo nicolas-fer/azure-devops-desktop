@@ -313,9 +313,9 @@ export function WorkItemsPage() {
         )}
         <MineToggle active={filters.mineOnly} onChange={(v) => patchFilters({ mineOnly: v })} count={data.filter(isMine).length} />
         {/* Busca e dropdowns andam juntos: se não couberem ao lado dos contadores, descem como um bloco só */}
-        <div className="flex flex-1 basis-[56rem] items-center gap-2">
+        <div className="flex min-w-0 flex-1 basis-[56rem] flex-wrap items-center gap-2">
           <ToolbarSearch value={filters.text} onChange={(e) => patchFilters({ text: e.target.value })} placeholder="Filtrar por palavra-chave" aria-label="Filtrar por palavra-chave" />
-          <ToolbarGroup end>
+          <ToolbarGroup end wrap>
             <MultiSelect label="Tipos" options={opts.types} value={filters.types} onChange={(v) => patchFilters({ types: v })} />
             <MultiSelect label="Atribuído a" options={opts.assignees} value={filters.assignees} onChange={(v) => patchFilters({ assignees: v })} />
             <MultiSelect label="Estados" options={opts.states} value={filters.states} onChange={(v) => patchFilters({ states: v })} />
