@@ -19,12 +19,12 @@ const MARKETPLACE_URL = 'https://marketplace.visualstudio.com/azuredevops'
 const DOCS_URL = 'https://learn.microsoft.com/pt-br/azure/devops/'
 const REPO_URL = 'https://github.com/nicolas-fer/azure-devops-desktop'
 
-/** Símbolo da marca nas duas versões do kit: "cor" no tema claro e "negativo" no escuro (cores em index.css). */
+/** Símbolo da marca: o D na cor do texto e o commit no azul de comunicação, nos dois temas. */
 function AppMark() {
   return (
     <svg viewBox="10 8 48 48" aria-hidden className="size-5 shrink-0">
-      <path d="M10 8H20V56H10Z" fill="var(--brand-mark-stem)" />
-      <path d="M24 8H34A24 24 0 0 1 34 56H24V46H34A14 14 0 0 0 34 18H24Z" fill="var(--brand-mark-bowl)" />
+      <path d="M13 8H29A24 24 0 0 1 48.5 18.009A14 14 0 0 0 38.5 21.717A14 14 0 0 0 29 18H20V46H29A14 14 0 0 0 38.5 42.283A14 14 0 0 0 48.5 45.991A24 24 0 0 1 29 56H13A3 3 0 0 1 10 53V11A3 3 0 0 1 13 8Z" fill="var(--text-primary-color)" />
+      <path d="M58 32A10 10 0 1 1 38 32A10 10 0 1 1 58 32Z" fill="var(--communication-background)" />
     </svg>
   )
 }

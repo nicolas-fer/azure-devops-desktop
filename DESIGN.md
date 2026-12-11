@@ -42,8 +42,6 @@ colors:
   focus-ring: "#0078d4"
   focus-halo: "rgba(0, 120, 212, 0.23)"
   scrim: "rgba(255, 255, 255, 0.86)"
-  brand-mark-stem: "#1c9c82"
-  brand-mark-bowl: "#0d3b44"
   dark-communication-blue: "#0078d4"
   dark-communication-blue-hover: "#0067b5"
   dark-link-blue: "#98c6ff"
@@ -74,8 +72,6 @@ colors:
   dark-focus-ring: "#79b5ff"
   dark-focus-halo: "rgba(121, 181, 255, 0.55)"
   dark-scrim: "rgba(32, 31, 30, 0.80)"
-  dark-brand-mark-stem: "#3fd1b5"
-  dark-brand-mark-bowl: "#ffffff"
 typography:
   title-l:
     fontFamily: "Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, Helvetica Neue, Helvetica, Ubuntu, Arial, sans-serif"
@@ -497,7 +493,7 @@ Cantos quase retos. Botões, campos, dropdowns, itens de menu e botões de ícon
 Ícones de interface vêm da fonte Fluent UI System Icons (MIT), a mesma empacotada no azure-devops-ui, e são chamados pelos nomes de ícone do portal: 470 nomes mapeados para o glifo e a variante (contorno ou preenchida). Tamanho padrão de 16px; 24px nos serviços. A fonte Fabric MDL2 do portal não é usada, por restrição de licença. Os quatro ícones coloridos de Boards, Repos, Pipelines e Artifacts são arte da Microsoft, sem licença aberta: ficam isolados numa pasta própria e podem ser trocados por glifos Fluent para distribuição.
 
 ### Brand Mark
-O símbolo em D do kit de marca aparece no cabeçalho, ao lado do nome "DevOps Desktop": versão "cor" no tema claro (haste #1c9c82, bojo #0d3b44) e "negativo" no escuro (haste #3fd1b5, bojo branco). O verde da marca não é cor de interface.
+O símbolo do kit de marca é o D de DevOps Desktop desenhado por um pull request: a linha sai, recebe um commit e volta. No cabeçalho ele fica ao lado do nome, com 20px: a linha usa a cor do texto principal de cada tema e o commit usa o Azul de Comunicação (#0078d4). No ícone do app, o símbolo é todo branco sobre o azul.
 
 ## Do's and Don'ts
 

@@ -137,8 +137,6 @@
   --build-output-error-color: rgb(233, 45, 61);
   --page-background: rgba(var(--palette-neutral-2), 1);
   --surface-subtle: rgba(var(--palette-neutral-4), 1);
-  --brand-mark-stem: #1c9c82;
-  --brand-mark-bowl: #0d3b44;
   --nav-vertical-solid: rgb(235, 235, 235);
   --tabstrip-background: rgba(var(--palette-neutral-10), 1);
   --zone-new: rgb(178, 178, 178);
@@ -273,8 +271,6 @@
   --component-htmlEditor-foreground-color: rgba(0, 0, 0, .9);
   --page-background: rgba(var(--palette-neutral-2), 1);
   --surface-subtle: rgba(var(--palette-neutral-8), 1);
-  --brand-mark-stem: #3fd1b5;
-  --brand-mark-bowl: #ffffff;
   --nav-vertical-solid: rgba(var(--palette-neutral-8), 1);
   --tabstrip-background: rgb(17, 16, 15);
   --zone-new: rgb(138, 136, 134);
@@ -407,8 +403,6 @@
     --component-htmlEditor-foreground-color: rgba(0, 0, 0, .9);
     --page-background: rgba(var(--palette-neutral-2), 1);
     --surface-subtle: rgba(var(--palette-neutral-8), 1);
-  --brand-mark-stem: #3fd1b5;
-  --brand-mark-bowl: #ffffff;
     --nav-vertical-solid: rgba(var(--palette-neutral-8), 1);
     --tabstrip-background: rgb(17, 16, 15);
     --zone-new: rgb(138, 136, 134);
