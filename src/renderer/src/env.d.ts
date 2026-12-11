@@ -11,6 +11,10 @@ declare global {
       defaultOrg: () => Promise<string | null>
       openExternal: (url: string) => Promise<void>
     }
+    appWindow: {
+      /** Cores dos botões minimizar/maximizar/fechar. */
+      setTitleBar: (colors: { color: string; symbolColor: string }) => Promise<void>
+    }
     pty: {
       /** Inicia um shell com o Claude Code na pasta; devolve o id da sessão. */
       spawn: (opts: { cwd: string; cols: number; rows: number }) => Promise<number>

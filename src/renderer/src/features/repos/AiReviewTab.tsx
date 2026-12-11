@@ -1,10 +1,11 @@
 // Aba Revisão IA do PR: terminal embutido (xterm.js + PTY) com o Claude Code aberto no clone local do repositório.
 import '@xterm/xterm/css/xterm.css'
-import { Terminal } from '@xterm/xterm'
+import { Terminal, type ITheme } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button, Code, Empty, cx } from '@/components/ui'
 import { AdoIcon } from '@/components/AdoIcon'
+import { isDarkTheme, onThemeChange } from '@/shell/theme'
 import type { GitPullRequest } from './repoApi'
 
 interface SavedClone {
@@ -41,29 +42,54 @@ function repoNameFromRemote(url: string): string | null {
 
 const shortRef = (ref: string) => ref.replace(/^refs\/heads\//, '')
 
-const terminalTheme = {
-  background: '#0d3b44',
-  foreground: '#e8f1f0',
-  cursor: '#3fd1b5',
-  cursorAccent: '#0d3b44',
-  selectionBackground: '#165460',
-  black: '#0d3b44',
-  red: '#d93a3a',
-  green: '#1e9e5a',
-  yellow: '#e3a008',
-  blue: '#2f6fde',
-  magenta: '#7a3fe0',
-  cyan: '#3fd1b5',
-  white: '#e8f1f0',
-  brightBlack: '#8fb1b0',
-  brightRed: '#f07a7a',
-  brightGreen: '#4cc985',
-  brightYellow: '#f0c24b',
-  brightBlue: '#7fa6f0',
-  brightMagenta: '#c3a5ff',
-  brightCyan: '#3fd1b5',
-  brightWhite: '#ffffff'
+// Fundo e texto são os neutros do app (--background-color em index.css); as 16 cores ANSI são as do terminal do VS Code.
+const darkTerminal: ITheme = {
+  background: '#201f1e',
+  foreground: '#f3f2f1',
+  cursor: '#f3f2f1',
+  cursorAccent: '#201f1e',
+  selectionBackground: '#264f78',
+  black: '#000000',
+  red: '#cd3131',
+  green: '#0dbc79',
+  yellow: '#e5e510',
+  blue: '#2472c8',
+  magenta: '#bc3fbc',
+  cyan: '#11a8cd',
+  white: '#e5e5e5',
+  brightBlack: '#666666',
+  brightRed: '#f14c4c',
+  brightGreen: '#23d18b',
+  brightYellow: '#f5f543',
+  brightBlue: '#3b8eea',
+  brightMagenta: '#d670d6',
+  brightCyan: '#29b8db',
+  brightWhite: '#e5e5e5'
 }
+const lightTerminal: ITheme = {
+  background: '#ffffff',
+  foreground: '#201f1e',
+  cursor: '#201f1e',
+  cursorAccent: '#ffffff',
+  selectionBackground: '#add6ff',
+  black: '#000000',
+  red: '#cd3131',
+  green: '#107c10',
+  yellow: '#949800',
+  blue: '#0451a5',
+  magenta: '#bc05bc',
+  cyan: '#0598bc',
+  white: '#555555',
+  brightBlack: '#666666',
+  brightRed: '#cd3131',
+  brightGreen: '#14ce14',
+  brightYellow: '#b5ba00',
+  brightBlue: '#0451a5',
+  brightMagenta: '#bc05bc',
+  brightCyan: '#0598bc',
+  brightWhite: '#a5a5a5'
+}
+const terminalTheme = () => (isDarkTheme() ? darkTerminal : lightTerminal)
 
 export function AiReviewTab({ pr }: { org: string; project: string; pr: GitPullRequest }) {
   const repoId = pr.repository.id
@@ -99,7 +125,12 @@ export function AiReviewTab({ pr }: { org: string; project: string; pr: GitPullR
       scrollback: 5000,
       fontFamily: "'Cascadia Code', Consolas, monospace",
       fontSize: 13,
-      theme: terminalTheme
+      // O Claude Code escolhe as próprias cores: garante contraste quando elas não combinam com o fundo
+      minimumContrastRatio: 4.5,
+      theme: terminalTheme()
+    })
+    const offTheme = onThemeChange(() => {
+      term.options.theme = terminalTheme()
     })
     const fit = new FitAddon()
     term.loadAddon(fit)
@@ -149,6 +180,7 @@ export function AiReviewTab({ pr }: { org: string; project: string; pr: GitPullR
     return () => {
       disposed = true
       ro.disconnect()
+      offTheme()
       inputSub.dispose()
       resizeSub.dispose()
       subs.forEach((off) => off())
@@ -237,7 +269,7 @@ export function AiReviewTab({ pr }: { org: string; project: string; pr: GitPullR
       {error && <Notice icon={<AdoIcon name="Warning" size={14} className="mt-px shrink-0 text-fail-ink" />}>{error}</Notice>}
 
       {/* Keydown não sobe para os atalhos do app (Ctrl+W, Ctrl+T, F5, Alt+←): o terminal recebe as teclas. */}
-      <div className="min-h-0 flex-1 bg-surface-2 p-2" onKeyDown={(e) => e.stopPropagation()}>
+      <div className="min-h-0 flex-1 bg-field p-2" onKeyDown={(e) => e.stopPropagation()}>
         <div ref={termRef} className="h-full w-full" />
       </div>
     </div>

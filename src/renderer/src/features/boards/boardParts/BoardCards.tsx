@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from 'react'
 import { useDraggable, useDroppable } from '@dnd-kit/core'
 import { AdoIcon } from '@/components/AdoIcon'
-import { Badge, IdCell, Person, StateLabel, TypeBar, ZoneSquare, type Zone } from '@/components/ui'
+import { Badge, CardAssignee, IdCell, StateLabel, TypeBar, ZoneSquare, type Zone } from '@/components/ui'
 import { asIdentity, isBlocked, typeIcon, type TeamIteration, type WorkItem } from '../lib'
 import { Popover, menuItemCls } from './Popover'
 import { DEFAULT_CARD_FIELDS, fillFor, splitTags, tagColor, type BoardCol, type BoardRow, type CardRuleSettings, type CardSettings, type FieldDef } from './boardApi'
@@ -306,6 +306,11 @@ export function BoardCard({
             ))}
           </div>
         )}
+        {display.assignee && has('System.AssignedTo') && (
+          <div className="mb-1.5">
+            <CardAssignee identity={who} />
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-1">
           {display.tags && has('System.Tags') && tags.slice(0, 3).map((t) => {
             const bg = tagColor(t, rules)
@@ -339,15 +344,6 @@ export function BoardCard({
               {f[effortRef]}
             </span>
           )}
-          {display.assignee &&
-            has('System.AssignedTo') &&
-            (who ? (
-              <Person identity={who} size={20} />
-            ) : (
-              <span className="inline-flex size-5 items-center justify-center rounded-full border border-dashed border-border text-[10px] text-muted" title="Não atribuído">
-                —
-              </span>
-            ))}
         </div>
         {showList && (open || adding) && (
           <div className="mt-2 flex flex-col gap-1 border-t border-border pt-2" onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, Menu, shell } from 'electron'
+import { app, BrowserWindow, ipcMain, Menu, nativeTheme, shell } from 'electron'
 import { join } from 'node:path'
 import { adoRequest, type AdoRequest } from './ado'
 import { killAllSessions, killSession, resizeSession, spawnSession, writeSession, type SpawnOptions } from './pty'
@@ -25,7 +25,11 @@ Menu.setApplicationMenu(
   ])
 )
 
+const TITLE_BAR_HEIGHT = 36
+
 function createWindow(): void {
+  // Cores da abertura, pelo tema do sistema; o renderer manda as do tema do app assim que carrega (window:titleBar).
+  const dark = nativeTheme.shouldUseDarkColors
   const win = new BrowserWindow({
     width: 1440,
     height: 900,
@@ -34,11 +38,11 @@ function createWindow(): void {
     title: 'DevOps Desktop',
     // Abas na barra de título: o Windows desenha minimizar/maximizar/fechar sobre a faixa de 36px.
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#0a2f36', symbolColor: '#e8f1f0', height: 36 },
+    titleBarOverlay: { color: dark ? '#11100f' : '#dadada', symbolColor: dark ? '#ffffff' : '#000000', height: TITLE_BAR_HEIGHT },
     // Em dev o ícone vem do build/icon.ico; no app empacotado o electron-builder
     // grava o mesmo ícone no .exe e a janela herda dele.
     icon: app.isPackaged ? undefined : join(app.getAppPath(), 'build/icon.ico'),
-    backgroundColor: '#1b1b1f',
+    backgroundColor: dark ? '#252423' : '#f8f8f8',
     autoHideMenuBar: true,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -64,6 +68,11 @@ ipcMain.handle('ado:request', (_e, req: AdoRequest) => adoRequest(req))
 ipcMain.handle('ado:hasPat', () => Boolean(process.env.AZURE_DEVOPS_EXT_PAT))
 ipcMain.handle('ado:defaultOrg', () => process.env.AZURE_DEVOPS_ORG ?? null)
 ipcMain.handle('shell:openExternal', (_e, url: string) => shell.openExternal(url))
+// Botões da janela na cor da faixa de abas. O macOS não tem essa faixa desenhada pelo sistema.
+ipcMain.handle('window:titleBar', (e, colors: { color: string; symbolColor: string }) => {
+  if (process.platform === 'darwin') return
+  BrowserWindow.fromWebContents(e.sender)?.setTitleBarOverlay({ color: colors.color, symbolColor: colors.symbolColor, height: TITLE_BAR_HEIGHT })
+})
 
 // Terminal da Revisão IA (PTY) e escolha da pasta do clone
 ipcMain.handle('pty:spawn', (e, opts: SpawnOptions) => spawnSession(e.sender, opts))

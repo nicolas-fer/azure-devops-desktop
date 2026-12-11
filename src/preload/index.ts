@@ -24,6 +24,10 @@ contextBridge.exposeInMainWorld('ado', {
   openExternal: (url: string) => ipcRenderer.invoke('shell:openExternal', url)
 })
 
+contextBridge.exposeInMainWorld('appWindow', {
+  setTitleBar: (colors: { color: string; symbolColor: string }) => ipcRenderer.invoke('window:titleBar', colors)
+})
+
 contextBridge.exposeInMainWorld('pty', {
   spawn: (opts: { cwd: string; cols: number; rows: number }) => ipcRenderer.invoke('pty:spawn', opts),
   write: (id: number, data: string) => ipcRenderer.invoke('pty:write', id, data),

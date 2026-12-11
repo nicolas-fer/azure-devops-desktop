@@ -93,8 +93,9 @@ export function typeIcon(type?: string): { icon: AdoIconName; color: string } {
   const exact = TYPE_ICON[type ?? '']
   if (exact) return exact
   const t = (type ?? '').toLowerCase()
-  if (t.includes('story')) return TYPE_ICON['User Story']!
+  // Bug antes de story: "Bug Story" é um bug
   if (t.includes('bug')) return TYPE_ICON.Bug!
+  if (t.includes('story')) return TYPE_ICON['User Story']!
   if (t.includes('task') || t.includes('tarefa')) return TYPE_ICON.Task!
   if (t.includes('feature')) return TYPE_ICON.Feature!
   if (t.includes('epic') || t.includes('épico')) return TYPE_ICON.Epic!

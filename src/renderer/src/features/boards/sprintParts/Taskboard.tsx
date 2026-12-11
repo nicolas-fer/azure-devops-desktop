@@ -6,12 +6,12 @@ import { DndContext, PointerSensor, useDraggable, useDroppable, useSensor, useSe
 import { AdoIcon } from '@/components/AdoIcon'
 import { ado, seg } from '@/lib/api'
 import type { Zone } from '@/lib/zones'
-import { Button, Empty, ErrorBox, IconButton, IdCell, Input, Person, Select, TypeBar, ZoneSquare } from '@/components/ui'
+import { Badge, Button, CardAssignee, Empty, ErrorBox, IconButton, Input, Select, StateLabel, TypeBar, ZoneSquare } from '@/components/ui'
 import { asIdentity, patchWorkItem, typeIcon, wiKey, type TeamIteration, type WiState, type WorkItem } from '../lib'
 import { FilterBar, isFiltering, matchesFields, matchesText, type Filters } from './FilterBar'
 import { MenuItem, Popover } from './Popover'
 import { WorkDetails } from './WorkDetails'
-import { NONE, REMAINING, errMsg, parentOf, personOf, remainingOf, useCapacity, useTeamDaysOff, type TeamMemberRef } from './common'
+import { COMPLETED, NONE, REMAINING, errMsg, parentOf, personOf, remainingOf, tagsOf, useCapacity, useTeamDaysOff, type TeamMemberRef } from './common'
 
 type GroupBy = 'historias' | 'pessoas'
 
@@ -71,7 +71,7 @@ function CardMenu({ w, iterations, current, onOpen, onMoveIteration, onDelete }:
             setSub(false)
             toggle()
           }}
-          className="size-5"
+          className="!size-5"
         >
           <AdoIcon name="More" size={14} />
         </IconButton>
@@ -124,6 +124,42 @@ function CardMenu({ w, iterations, current, onOpen, onMoveIteration, onDelete }:
   )
 }
 
+/** Primeira linha dos cards: ícone do tipo, número em negrito e título corrido, como no portal. */
+function CardTitle({ w }: { w: WorkItem }) {
+  const ico = typeIcon(w.fields['System.WorkItemType'])
+  return (
+    <>
+      <AdoIcon name={ico.icon} size={14} className="mr-1.5 align-[-2px]" style={{ color: ico.color }} />
+      <span className="mr-1.5 font-semibold">{w.id}</span>
+      {w.fields['System.Title']}
+    </>
+  )
+}
+
+/** Até 3 tags; as demais viram "…" com a lista na dica. */
+function CardTags({ w }: { w: WorkItem }) {
+  const tags = tagsOf(w)
+  if (tags.length === 0) return null
+  return (
+    <div className="mt-1.5 flex flex-wrap gap-1">
+      {tags.slice(0, 3).map((t) => (
+        <Badge key={t} className="max-w-full">
+          <span className="truncate" title={t}>
+            {t}
+          </span>
+        </Badge>
+      ))}
+      {tags.length > 3 && (
+        <span title={tags.slice(3).join(', ')}>
+          <Badge>…</Badge>
+        </span>
+      )}
+    </div>
+  )
+}
+
+const hours = (v: unknown) => `${Number(v).toLocaleString('pt-BR')}h`
+
 function TaskCard({
   w,
   zone,
@@ -150,6 +186,7 @@ function TaskCard({
   const [editRem, setEditRem] = useState<string | null>(null)
   const [editWho, setEditWho] = useState(false)
   const rem = f[REMAINING]
+  const completed = f[COMPLETED]
   const commitRem = () => {
     if (editRem === null) return
     const n = editRem.trim() === '' ? null : Number(editRem)
@@ -172,33 +209,10 @@ function TaskCard({
     >
       <TypeBar color={ico.color} />
       <div className="min-w-0 flex-1 p-2">
-        <div className="mb-1 flex items-center gap-1.5">
-          <AdoIcon name={ico.icon} size={14} className="shrink-0" style={{ color: ico.color }} />
-          <IdCell className="text-[12px]">#{w.id}</IdCell>
-          <span className="flex-1" />
-          {editRem !== null ? (
-            <span {...stop}>
-              <Input
-                type="number"
-                min={0}
-                step="0.5"
-                autoFocus
-                value={editRem}
-                aria-label="Trabalho restante (h)"
-                className="h-6 w-16 px-1 text-right text-[12px]"
-                onChange={(e) => setEditRem(e.target.value)}
-                onBlur={commitRem}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') commitRem()
-                  if (e.key === 'Escape') setEditRem(null)
-                }}
-              />
-            </span>
-          ) : (
-            <button type="button" title="Editar trabalho restante" className="narrow rounded-sm px-1 text-[12px] font-semibold hover:bg-surface-2" {...stop} onClick={(e) => { e.stopPropagation(); setEditRem(rem === undefined ? '' : String(rem)) }}>
-              {rem !== undefined ? `${rem}h` : '– h'}
-            </button>
-          )}
+        <div className="flex items-start gap-1">
+          <div className="min-w-0 flex-1 leading-[18px] break-words">
+            <CardTitle w={w} />
+          </div>
           <CardMenu
             w={w}
             iterations={iterations}
@@ -208,8 +222,9 @@ function TaskCard({
             onDelete={() => onDelete(w)}
           />
         </div>
-        {/* Título sempre ocupa 2 linhas e a linha de responsável sempre existe: todos os cards ficam da mesma altura */}
-        <div className="line-clamp-2 min-h-9 leading-[18px]">{f['System.Title']}</div>
+        <div className="mt-1.5">
+          <StateLabel zone={zone}>{f['System.State']}</StateLabel>
+        </div>
         <div className="mt-1 flex h-6 items-center" {...stop}>
           {editWho ? (
             <Select
@@ -232,10 +247,42 @@ function TaskCard({
             </Select>
           ) : (
             <button type="button" title="Alterar responsável" className="flex min-w-0 flex-1 items-center rounded-sm text-left hover:bg-surface-2" onClick={() => setEditWho(true)}>
-              {who ? <Person identity={who} size={18} /> : <span className="text-[12px] text-muted">Não atribuído</span>}
+              <CardAssignee identity={who} />
             </button>
           )}
         </div>
+        <div className="mt-1 flex min-h-6 flex-wrap items-center gap-x-1 text-[12px] text-muted">
+          {completed !== undefined && completed !== null && (
+            <span className="mr-auto">
+              Concluído <span className="text-fg">{hours(completed)}</span>
+            </span>
+          )}
+          <span>Restante</span>
+          {editRem !== null ? (
+            <span {...stop}>
+              <Input
+                type="number"
+                min={0}
+                step="0.5"
+                autoFocus
+                value={editRem}
+                aria-label="Trabalho restante (h)"
+                className="h-6 w-16 px-1 text-right text-[12px]"
+                onChange={(e) => setEditRem(e.target.value)}
+                onBlur={commitRem}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') commitRem()
+                  if (e.key === 'Escape') setEditRem(null)
+                }}
+              />
+            </span>
+          ) : (
+            <button type="button" title="Editar trabalho restante" className="narrow rounded-sm px-1 text-[12px] font-semibold text-fg hover:bg-surface-2" {...stop} onClick={(e) => { e.stopPropagation(); setEditRem(rem === undefined ? '' : String(rem)) }}>
+              {rem !== undefined && rem !== null ? hours(rem) : '– h'}
+            </button>
+          )}
+        </div>
+        <CardTags w={w} />
       </div>
     </div>
   )
@@ -455,7 +502,7 @@ export function Taskboard({
                   const open = !collapsed.has(l.key)
                   const laneTasks = shown(l)
                   const remaining = laneTasks.reduce((s, t) => s + remainingOf(t), 0)
-                  const ico = l.parent ? typeIcon(l.parent.fields['System.WorkItemType']) : null
+                  const p = l.parent
                   return (
                     <div key={l.key} className="flex gap-3 border-b border-border py-2">
                       <div className="w-[240px] shrink-0">
@@ -463,27 +510,39 @@ export function Taskboard({
                           <button type="button" aria-label={open ? 'Recolher linha' : 'Expandir linha'} aria-expanded={open} onClick={() => toggle(l.key)} className="mt-0.5 shrink-0 rounded-sm hover:bg-surface-2">
                             {open ? <AdoIcon name="ChevronDown" size={16} /> : <AdoIcon name="ChevronRight" size={16} />}
                           </button>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
-                              {ico && <AdoIcon name={ico.icon} size={14} className="shrink-0" style={{ color: ico.color }} />}
-                              {l.parent && <IdCell className="text-[12px]">#{l.parent.id}</IdCell>}
-                            </div>
-                            {l.parent ? (
-                              <button type="button" className="line-clamp-2 text-left font-semibold hover:underline" onClick={() => onOpen((l.parent as WorkItem).id)}>
-                                {l.title}
-                              </button>
-                            ) : (
-                              <div className="line-clamp-2 font-semibold">{l.title}</div>
-                            )}
-                            <div className="narrow text-[12px] text-muted">
-                              {laneTasks.length} {laneTasks.length === 1 ? 'tarefa' : 'tarefas'} · {remaining}h
+                          <div className={p ? 'flex min-w-0 flex-1 overflow-hidden rounded-md bg-surface shadow-sm' : 'min-w-0 flex-1'}>
+                            {p && <TypeBar color={typeIcon(p.fields['System.WorkItemType']).color} />}
+                            <div className={p ? 'min-w-0 flex-1 p-2' : undefined}>
+                              {p ? (
+                                <div className="flex items-start gap-1">
+                                  <button type="button" title={l.title} className={`min-w-0 flex-1 text-left leading-[18px] break-words hover:underline ${open ? '' : 'line-clamp-1'}`} onClick={() => onOpen(p.id)}>
+                                    <CardTitle w={p} />
+                                  </button>
+                                  <IconButton title="Nova tarefa filha" className="!size-5" onClick={() => { setAdding(l.key); setNewTitle('') }}>
+                                    <AdoIcon name="CalculatorAddition" size={14} />
+                                  </IconButton>
+                                </div>
+                              ) : groupBy === 'pessoas' ? (
+                                <CardAssignee identity={asIdentity(l.tasks[0]?.fields['System.AssignedTo'])} size={24} />
+                              ) : (
+                                <div className="line-clamp-2 font-semibold">{l.title}</div>
+                              )}
+                              {p && open && (
+                                <>
+                                  <div className="mt-1.5">
+                                    <StateLabel zone={zone(p)}>{p.fields['System.State']}</StateLabel>
+                                  </div>
+                                  <div className="mt-1">
+                                    <CardAssignee identity={asIdentity(p.fields['System.AssignedTo'])} />
+                                  </div>
+                                  <CardTags w={p} />
+                                </>
+                              )}
+                              <div className="narrow mt-1 text-[12px] text-muted">
+                                {laneTasks.length} {laneTasks.length === 1 ? 'tarefa' : 'tarefas'} · {hours(remaining)}
+                              </div>
                             </div>
                           </div>
-                          {l.parent && (
-                            <IconButton title="Nova tarefa filha" className="size-6" onClick={() => { setAdding(l.key); setNewTitle('') }}>
-                              <AdoIcon name="CalculatorAddition" size={16} />
-                            </IconButton>
-                          )}
                         </div>
                         {adding === l.key && l.parent && (
                           <div className="mt-1 flex gap-1 pl-5">

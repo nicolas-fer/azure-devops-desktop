@@ -28,6 +28,7 @@ import type { UseQueryResult } from '@tanstack/react-query'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { openExternal, type IdentityRef } from '@/lib/api'
+import { useAvatarSrc } from '@/lib/avatar'
 import { zoneBg, type Zone } from '@/lib/zones'
 import { useTabActive } from '@/tabs/context'
 
@@ -600,11 +601,12 @@ export const Code = ({ children, className }: { children: ReactNode; className?:
 const avatarPalette = ['#3E7C6B', '#8A5A2B', '#4B5FA8', '#9C3D5A', '#5B7A2E', '#2D6E8A', '#6B6B3A', '#A0522D']
 
 /**
- * Avatar com iniciais (as imagens do ADO exigem auth). Com imageUrl mostra a foto; se ela falhar ao carregar,
- * volta para as iniciais.
+ * Foto da pessoa (identity.imageUrl ou imageUrl, buscada com o PAT). Sem foto, enquanto ela carrega ou se
+ * falhar, mostra as iniciais.
  */
 export function Avatar({ identity, name, size = 22, imageUrl }: { identity?: IdentityRef | null; name?: string; size?: number; imageUrl?: string | null }) {
   const [imgFailed, setImgFailed] = useState(false)
+  const src = useAvatarSrc(identity, imageUrl)
   const n = identity?.displayName ?? name ?? '?'
   const initials = n
     .replace(/[<[(].*$/, '')
@@ -615,10 +617,10 @@ export function Avatar({ identity, name, size = 22, imageUrl }: { identity?: Ide
     .join('')
   let h = 0
   for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0
-  if (imageUrl && !imgFailed) {
+  if (src && !imgFailed) {
     return (
       <img
-        src={imageUrl}
+        src={src}
         alt=""
         title={n}
         width={size}
@@ -659,6 +661,22 @@ export function Person({ identity, size = 20 }: { identity?: IdentityRef | null;
     <span className="inline-flex min-w-0 items-center gap-1.5">
       <Avatar identity={identity} size={size} />
       <span className="truncate">{identity.displayName}</span>
+    </span>
+  )
+}
+
+/** Responsável de um card de work item: foto e nome; sem responsável, o boneco cinza e "Não atribuído". */
+export function CardAssignee({ identity, size = 20 }: { identity?: IdentityRef | null; size?: number }) {
+  return (
+    <span className="flex min-w-0 items-center gap-1.5 text-[12px]">
+      {identity ? (
+        <Avatar identity={identity} size={size} />
+      ) : (
+        <span aria-hidden style={{ width: size, height: size }} className="inline-flex shrink-0 items-center justify-center rounded-full bg-fill-active">
+          <AdoIcon name="Person" size={Math.round(size * 0.65)} />
+        </span>
+      )}
+      <span className="truncate">{identity ? identity.displayName : 'Não atribuído'}</span>
     </span>
   )
 }

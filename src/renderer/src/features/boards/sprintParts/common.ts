@@ -5,6 +5,7 @@ import { ado, adoList, seg } from '@/lib/api'
 import { asIdentity, fetchWorkItems, idsOf, runWiql, sq, teamPath, wiKey, WI_FIELDS, type TeamIteration, type WorkItem } from '../lib'
 
 export const REMAINING = 'Microsoft.VSTS.Scheduling.RemainingWork'
+export const COMPLETED = 'Microsoft.VSTS.Scheduling.CompletedWork'
 export const ACTIVITY = 'Microsoft.VSTS.Common.Activity'
 export const STACK_RANK = 'Microsoft.VSTS.Common.StackRank'
 export const NONE = '__none__'
@@ -76,7 +77,8 @@ export function useSprintItems(org: string, project: string, sprint: TeamIterati
     enabled: !!sprint,
     queryFn: async () => {
       const wiql = `SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.IterationPath] = '${sq((sprint as TeamIteration).path)}' ORDER BY [Microsoft.VSTS.Common.StackRank] ASC, [System.Id] ASC`
-      return fetchWorkItems(org, project, idsOf(await runWiql(org, project, wiql, 200)), WI_FIELDS)
+      // Com 200 (o padrão) uma sprint grande vinha cortada: tarefas sumiam e os pais apareciam sem filhas
+      return fetchWorkItems(org, project, idsOf(await runWiql(org, project, wiql, 2000)), WI_FIELDS)
     }
   })
 }

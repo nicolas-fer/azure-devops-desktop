@@ -19,9 +19,35 @@ export function applyTheme(pref: ThemePref) {
   document.documentElement.setAttribute('data-theme', pref)
 }
 
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)')
+
+/** Tema em uso agora, já resolvido quando a preferência é "system". */
+export function isDarkTheme(): boolean {
+  const pref = readTheme()
+  return pref === 'dark' || (pref === 'system' && systemDark.matches)
+}
+
+/** Avisa quando o tema em uso pode ter mudado: pela preferência do app ou pelo sistema. */
+export function onThemeChange(cb: () => void): () => void {
+  const unsubscribe = subscribe(cb)
+  systemDark.addEventListener('change', cb)
+  return () => {
+    unsubscribe()
+    systemDark.removeEventListener('change', cb)
+  }
+}
+
+/** Pinta os botões da janela com a cor da faixa de abas do tema (--tabstrip-background em index.css). */
+function syncTitleBar() {
+  const color = getComputedStyle(document.documentElement).getPropertyValue('--tabstrip-background').trim()
+  if (color) void window.appWindow.setTitleBar({ color, symbolColor: isDarkTheme() ? '#ffffff' : '#000000' })
+}
+
 /** Chamado em main.tsx antes da primeira pintura. */
 export function applyStoredTheme() {
   applyTheme(readTheme())
+  syncTitleBar()
+  onThemeChange(syncTitleBar)
 }
 
 export function setTheme(pref: ThemePref) {
